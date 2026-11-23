@@ -86,6 +86,20 @@ coop-mods-20261123.zip
 `…\DedicatedServer\engine\Modules\`）→ 启动器勾选 → 进服。
 双端必须用同一个包，否则 Coop 会以模块版本不一致拒绝加入。
 
+### 只打一个模组
+
+```powershell
+# 只构建 + 打包 XpMultiplier；不碰 CoopFamily
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\package.ps1 -Mod XpMultiplier
+
+# 已经构建过，只想重新压一次
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\package.ps1 -Mod XpMultiplier -SkipBuild
+```
+
+产物 `dist\<Mod>-v<版本>-coop.zip`，里面同样**没有多余嵌套层**
+（解压到 `Modules\` 就是 `Modules\<Mod>\`）。单独包只适合"只更新一个模组"的场合；
+发给新玩家时还是一体包更省事，免得漏装。
+
 ## 环境
 
 - .NET SDK 6（`tools\find-dotnet.ps1` 会自动找：`COOP_DOTNET` → PATH → 工作区里的便携 SDK）
@@ -99,6 +113,24 @@ dotnet build mods\CoopFamily\CoopFamily.csproj -c Release `
   -p:BannerlordRoot="D:\...\Mount & Blade II Bannerlord" `
   -p:CoopServerRoot="D:\...\DedicatedServer"
 ```
+
+## 客户端 / 服务端差异
+
+Coop 的模块清单校验要求两端装同一套模块（缺一个或版本不一致就进不去），
+所以每个模组两边都要装。但"两边都装"不等于"两边二进制一样"：
+
+| 模组 | 构建 | 客户端 | 服务端 |
+|---|---|---|---|
+| **CoopFamily** | 双目标 | `netstandard2.0`（约 56 KB）：对话选项与条件、直接求婚的 barter、放行原版"玩家必须未婚"条件、聘礼归零、替换婚姻/生育模型（让本机 UI 判定和服务端一致） | `net6.0`（约 83 KB）：替换模型 + 4 个 Harmony 补丁（恋爱/婚姻校验放行、聘礼归零、`MarriageAction` 婚后修复）、出生改族/快速成长/多配偶每日修复、直接求婚的服务端校验 |
+| **XpMultiplier** | 单目标 | 同一份 DLL：仅为通过模块校验、界面数值一致 | 同一份 DLL：真正算倍率的地方（服务端权威） |
+
+所以：
+
+- CoopFamily 的模块目录里 `bin\Win64_Shipping_Client` 与 `bin\Win64_Shipping_Server`
+  **是两个不同的 DLL**，装的时候别互换（包和脚本都已经放好了）；
+- XpMultiplier 两边是同一份 `netstandard2.0` DLL，构建脚本会自动复制两份到两个 bin 目录；
+- 判断"某个改动要不要动客户端"：改**判定/数值**通常只需服务端；改**对话/界面/提示**
+  才需要客户端。两边共享的代码（规则、配置、日志）会同时进两个 DLL。
 
 ## 版本与发布
 
