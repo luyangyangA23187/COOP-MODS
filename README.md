@@ -27,7 +27,10 @@ coop-mods\
 ├─ tools\
 │  ├─ find-dotnet.ps1      # 找一个真能用的 dotnet SDK（本机 PATH 那个是坏的）
 │  ├─ build-all.ps1        # 依次构建 mods\ 下所有模组
+│  ├─ package.ps1          # 打单个模组的发布 zip
+│  ├─ package-all.ps1      # 打「全部模组」一体包（dist\bundle + coop-mods-<日期>.zip）
 │  └─ bump-version.ps1     # 改版本号（csproj + SubModule.xml 同步）
+├─ dist\                   # 发布物（gitignore）：一体包 / 单模组包 / bundle 目录
 ├─ .gitignore
 ├─ CHANGELOG.md
 └─ README.md
@@ -48,6 +51,40 @@ powershell -NoProfile -ExecutionPolicy Bypass -File mods\CoopFamily\install.ps1
 
 构建产物在各模组的 `stage\<ModName>\`，整个目录拷到 `Modules\`（客户端）或
 `…\DedicatedServer\engine\Modules\`（服务器）即可。
+
+## 打包（分发用）
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-all.ps1
+```
+
+产出（`dist\` 已 gitignore）：
+
+```
+dist\
+├─ coop-mods-YYYYMMDD.zip        ← 一体包：客机解压到 Modules\ 就直接齐活
+├─ bundle\                       ← 一体包解压后的目录（想直接拷文件夹也行）
+├─ CoopFamily-v1.1.2-coop.zip    ← 单模组包（只更新一个模组时用）
+└─ XpMultiplier-v1.0.0-coop.zip
+```
+
+一体包的结构**没有多余嵌套层**：zip 根就是各模组目录，外加 `安装说明.txt`、
+`版本.txt`（每个模组的版本 + DLL 哈希）、各模组的 `install.ps1` / `uninstall.ps1`。
+
+```
+coop-mods-20261123.zip
+├─ CoopFamily\        ← 解压后 = Modules\CoopFamily\
+├─ XpMultiplier\
+├─ 安装说明.txt       ← 客户端/服务端怎么装、升级、排错
+├─ 版本.txt
+├─ install.ps1
+└─ uninstall.ps1
+```
+
+所以分发流程就是：把 `dist\coop-mods-<日期>.zip` 发给每个人 →
+解压到 `…\Mount & Blade II Bannerlord\Modules\`（服务器是
+`…\DedicatedServer\engine\Modules\`）→ 启动器勾选 → 进服。
+双端必须用同一个包，否则 Coop 会以模块版本不一致拒绝加入。
 
 ## 环境
 
@@ -78,7 +115,7 @@ Tag 规则：`<Mod>-vX.Y.Z`，例如 `CoopFamily-v1.1.2`、`XpMultiplier-v1.0.0`
 ```powershell
 powershell -File tools\bump-version.ps1 -Mod CoopFamily -Version 1.1.3
 # 改 CHANGELOG.md、release-docs\安装说明.txt
-powershell -File tools\build-all.ps1 -Only CoopFamily
+powershell -File tools\package-all.ps1
 git add -A; git commit -m "CoopFamily 1.1.3: ..."
 git tag CoopFamily-v1.1.3
 ```

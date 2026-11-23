@@ -1,0 +1,152 @@
+﻿# 打「全部模组」一体包：一个 zip，客机解压到 Modules\ 下就直接齐活。
+#
+# 用法：
+#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-all.ps1
+#   powershell ... -File tools\package-all.ps1 -SkipBuild
+#
+# 产物：
+#   dist\bundle\<Mod>\...                解压好的目录（可直接拷）
+#   dist\coop-mods-<yyyyMMdd>.zip        上面这个目录的压缩包
+#   dist\<Mod>-v<版本>-coop.zip          单模组包（只更新一个模组时用）
+#
+# zip 里没有多余的嵌套层：解压到
+#   ...\Mount & Blade II Bannerlord\Modules\        → Modules\CoopFamily\...、Modules\XpMultiplier\...
+# 服务端同理解压到 ...\DedicatedServer\engine\Modules\。
+
+param([switch]$SkipBuild)
+
+$ErrorActionPreference = 'Stop'
+
+$repo = Split-Path -Parent $PSScriptRoot
+$modsRoot = Join-Path $repo 'mods'
+$dist = Join-Path $repo 'dist'
+$bundle = Join-Path $dist 'bundle'
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+
+if (-not (Test-Path $dist)) { New-Item -ItemType Directory -Force -Path $dist | Out-Null }
+if (Test-Path $bundle) { Remove-Item $bundle -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $bundle | Out-Null
+
+$mods = @()
+foreach ($dir in Get-ChildItem $modsRoot -Directory | Sort-Object Name) {
+    $subModule = Join-Path $dir.FullName 'ModuleTemplate\SubModule.xml'
+    if (-not (Test-Path $subModule)) { continue }
+
+    $version = ''
+    $m = [regex]::Match((Get-Content $subModule -Raw -Encoding UTF8), '<Version value="v([^"]+)"')
+    if ($m.Success) { $version = $m.Groups[1].Value }
+
+    $mods += [pscustomobject]@{ Name = $dir.Name; Dir = $dir.FullName; Version = $version }
+}
+
+if ($mods.Count -eq 0) { throw "no modules found under $modsRoot" }
+
+# --- 构建 -------------------------------------------------------------------
+if (-not $SkipBuild) {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'build-all.ps1')
+    if ($LASTEXITCODE -ne 0) { throw "build-all failed" }
+}
+
+# --- 组装 bundle -------------------------------------------------------------
+$manifest = New-Object System.Collections.Generic.List[string]
+$manifest.Add("coop-mods 一体包")
+$manifest.Add("打包时间: " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
+$manifest.Add("")
+
+foreach ($mod in $mods) {
+    $stage = Join-Path $mod.Dir "stage\$($mod.Name)"
+    if (-not (Test-Path $stage)) { throw "stage missing for $($mod.Name): $stage" }
+
+    $target = Join-Path $bundle $mod.Name
+    Copy-Item -Path $stage -Destination $target -Recurse -Force
+
+    # 每个模组自己的安装/卸载脚本也带上（可选使用）
+    foreach ($script in @('install.ps1', 'uninstall.ps1')) {
+        $p = Join-Path $mod.Dir $script
+        if (Test-Path $p) { Copy-Item $p $bundle }
+    }
+
+    $dllClient = Join-Path $target "bin\Win64_Shipping_Client\$($mod.Name).dll"
+    $dllServer = Join-Path $target "bin\Win64_Shipping_Server\$($mod.Name).dll"
+    $hash = ''
+    if (Test-Path $dllClient) { $hash = (Get-FileHash $dllClient -Algorithm SHA256).Hash.Substring(0, 16) }
+
+    $clientState = if (Test-Path $dllClient) { 'yes' } else { 'MISSING' }
+    $serverState = if (Test-Path $dllServer) { 'yes' } else { 'MISSING' }
+
+    $manifest.Add(("{0,-14} v{1,-8} client={2} server={3} sha256[client]={4}" -f `
+        $mod.Name, $mod.Version, $clientState, $serverState, $hash))
+}
+
+$readme = @'
+Bannerlord Coop 模组一体包
+==========================
+
+这个压缩包里是本服务器用的全部模组，解压即用，不需要跑脚本。
+
+怎么装（客户端和服务器都要装同一份！双端版本必须完全一致，否则进不去）
+------------------------------------------------------------------
+1. 完全退出游戏 / 关闭服务器。
+2. 把压缩包里的**文件夹**（CoopFamily、XpMultiplier）直接解压到：
+
+     客户端： ...\steamapps\common\Mount & Blade II Bannerlord\Modules\
+     服务器： ...\DedicatedServer\engine\Modules\
+
+   解压完应该是：
+     Modules\CoopFamily\SubModule.xml
+     Modules\CoopFamily\bin\Win64_Shipping_Client\CoopFamily.dll
+     Modules\CoopFamily\bin\Win64_Shipping_Server\CoopFamily.dll
+     Modules\XpMultiplier\SubModule.xml
+     ...
+
+   注意：不要多套一层（Modules\CoopFamily\CoopFamily\... 是错的），
+   也不要解压到 Documents 里的存档目录。
+
+3. 客户端：启动器「模组」页勾选 CoopFamily、XpMultiplier（放在 Coop 之后）。
+
+4. 服务器：确认 server-config.json 的 "modules" 里两个都有，例如
+     "modules": ["xxFemaleHead", "XpMultiplier", "CoopFamily"]
+
+5. 启动，进档生效，不需要开新档。
+
+升级
+----
+用新压缩包覆盖同名文件夹即可；双端要一起换。覆盖前先退游戏/关服务器
+（DLL 被占用时覆盖会失败）。
+
+里面还有什么
+------------
+· 版本.txt      每个模组的版本号与 DLL 哈希，排查"两端版本不一致"时看这个
+· 安装说明.txt  本文件
+· 每个模组目录里的 安装说明.txt / README 是该模组的详细说明（配置键、日志、自检）
+
+出问题先看
+----------
+· CoopData\CoopFamily.log       角色标记 [S] 服务端 / [C] 客户端
+· Modules\XpMultiplier\xp_multiplier.log
+· 联机报 "Wrong version of module" = 两端版本不一致；"module ... is required" = 某端没装
+'@
+
+[System.IO.File]::WriteAllText((Join-Path $bundle '安装说明.txt'), $readme, $utf8)
+[System.IO.File]::WriteAllText((Join-Path $bundle '版本.txt'), ($manifest -join "`r`n") + "`r`n", $utf8)
+
+# --- 压缩 -------------------------------------------------------------------
+$stamp = Get-Date -Format 'yyyyMMdd'
+$zip = Join-Path $dist "coop-mods-$stamp.zip"
+if (Test-Path $zip) { Remove-Item $zip -Force }
+Compress-Archive -Path (Join-Path $bundle '*') -DestinationPath $zip -CompressionLevel Optimal
+
+# --- 单模组包（只更新一个模组时用），复用 package.ps1 ------------------------
+foreach ($mod in $mods) {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'package.ps1') -Mod $mod.Name -SkipBuild | Out-Null
+}
+
+Write-Host ""
+Write-Host "bundle dir : $bundle" -ForegroundColor Green
+Write-Host ("bundle zip : {0}  ({1:N0} bytes)" -f $zip, (Get-Item $zip).Length) -ForegroundColor Green
+Write-Host ""
+Write-Host "== 版本.txt ==" -ForegroundColor Cyan
+$manifest | ForEach-Object { Write-Host $_ }
+Write-Host ""
+Write-Host "== dist ==" -ForegroundColor Cyan
+Get-ChildItem $dist -File | Sort-Object Name | ForEach-Object { "{0,10}  {1}" -f $_.Length, $_.Name }
