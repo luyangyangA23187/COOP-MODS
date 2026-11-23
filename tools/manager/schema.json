@@ -1,0 +1,353 @@
+{
+  "version": 1,
+  "fileHint": "CoopData\\mod-config.json",
+  "sections": {
+    "familyRules": {
+      "title": "家族 / 婚姻 / 生育（CoopFamily）",
+      "note": "服务端权威判定；保存后重启服务器生效。客户端读不到自己的配置时按宽松默认显示。",
+      "fields": [
+        {
+          "key": "allowSameGenderMarriage",
+          "label": "允许同性结婚",
+          "description": "开启后同性英雄之间也能结婚。注意：两位女性配偶会各自照常怀孕，两位男性则永远不会有孩子。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "allowRelatedMarriage",
+          "label": "允许近亲结婚",
+          "description": "开启后 3 代以内的亲属也能结婚。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "spouseAlwaysJoinPlayerClan",
+          "label": "配偶婚后加入玩家家族",
+          "description": "开启后与玩家家族成员结婚的外人并入玩家家族；不会搬动别家族长（避免出现无主家族）。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "minMarriageAgeMale",
+          "label": "男性最低结婚年龄",
+          "description": "原版为 18。",
+          "type": "number",
+          "default": 18,
+          "min": 12,
+          "max": 60,
+          "step": 1
+        },
+        {
+          "key": "minMarriageAgeFemale",
+          "label": "女性最低结婚年龄",
+          "description": "原版为 18。",
+          "type": "number",
+          "default": 18,
+          "min": 12,
+          "max": 60,
+          "step": 1
+        },
+        {
+          "key": "minRelationForMarriage",
+          "label": "直接求婚所需好感度",
+          "description": "好感度达到这个值时，与 NPC 对话的主菜单里才会出现「我想与你结为夫妻。」。它不再限制正常结婚流程——没到也能走原版追求结婚。0 = 不限好感度（任何关系都能直接求婚）。",
+          "type": "number",
+          "default": 50,
+          "min": 0,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "key": "enableDirectProposal",
+          "label": "开启直接求婚对话",
+          "description": "好感度达标时，对话里出现「我想与你结为夫妻。」，对方立刻答应（不看恋爱等级、不用追求小游戏）。双端都要装 v1.1.x。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "instantMarriageFree",
+          "label": "求婚时聘礼归零",
+          "description": "快捷求婚走 barter 界面时把价格压到 0，否则 AI 会因 -声望 直接拒绝。关掉则要自己掏聘礼。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "enableNpcMarriage",
+          "label": "开启 NPC 自主结婚",
+          "description": "关闭时完全走原版逻辑（原版 AI 之间几乎不通婚）。开启后用下方的每日概率与年龄差。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "enableNpcAgeDifferenceLimit",
+          "label": "限制 NPC 结婚年龄差",
+          "description": "超过下方差值的两个 NPC 不会结婚。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "applyRelationGateToNpc",
+          "label": "关系门槛也作用于 NPC（已废弃）",
+          "description": "好感度现在只控制玩家的「直接求婚」选项，不再作为结婚门槛，此开关暂无作用（保留键位兼容旧配置）。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "npcDailyMarriageChance",
+          "label": "NPC 每日结婚概率（%）",
+          "description": "原版基准为 0.2。",
+          "type": "number",
+          "default": 0.2,
+          "min": 0,
+          "max": 100,
+          "step": 0.1
+        },
+        {
+          "key": "npcMaxAgeDifference",
+          "label": "NPC 最大年龄差",
+          "description": "仅在开启年龄差限制时生效。",
+          "type": "number",
+          "default": 20,
+          "min": 0,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "key": "enableCustomPregnancy",
+          "label": "使用三档自定义怀孕概率",
+          "description": "关闭时用原版公式：概率随已有子女数平方衰减，并按家族成年领主数收敛。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "childJoinsMotherClan",
+          "label": "孩子加入母亲家族",
+          "description": "关闭则加入父亲家族。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "chanceMainHero",
+          "label": "主角及配偶每日概率（%）",
+          "description": "仅在开启三档概率时生效。",
+          "type": "number",
+          "default": 2,
+          "min": 0,
+          "max": 100,
+          "step": 0.1
+        },
+        {
+          "key": "chancePlayerClan",
+          "label": "玩家家族成员（%）",
+          "description": "仅在开启三档概率时生效。",
+          "type": "number",
+          "default": 2,
+          "min": 0,
+          "max": 100,
+          "step": 0.1
+        },
+        {
+          "key": "chanceOthers",
+          "label": "其他英雄（%）",
+          "description": "仅在开启三档概率时生效。",
+          "type": "number",
+          "default": 2,
+          "min": 0,
+          "max": 100,
+          "step": 0.1
+        },
+        {
+          "key": "minPregnancyAge",
+          "label": "最小生育年龄",
+          "description": "原版 18。",
+          "type": "number",
+          "default": 18,
+          "min": 12,
+          "max": 60,
+          "step": 1
+        },
+        {
+          "key": "maxPregnancyAge",
+          "label": "最大生育年龄",
+          "description": "原版 45。",
+          "type": "number",
+          "default": 45,
+          "min": 12,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "key": "pregnancyDays",
+          "label": "孕期天数",
+          "description": "原版 36 天（加速模式 18 天，本模组统一按此值）。",
+          "type": "number",
+          "default": 36,
+          "min": 1,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "key": "maternalMortality",
+          "label": "分娩死亡概率（%）",
+          "description": "原版 1.5。",
+          "type": "number",
+          "default": 1.5,
+          "min": 0,
+          "max": 100,
+          "step": 0.1
+        },
+        {
+          "key": "stillbirth",
+          "label": "死产概率（%）",
+          "description": "原版 1。",
+          "type": "number",
+          "default": 1,
+          "min": 0,
+          "max": 100,
+          "step": 0.1
+        },
+        {
+          "key": "femaleOffspring",
+          "label": "女婴概率（%）",
+          "description": "原版 51。",
+          "type": "number",
+          "default": 51,
+          "min": 0,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "key": "twins",
+          "label": "双胞胎概率（%）",
+          "description": "原版 3；只要大于 0，每次怀孕会预留 2 个子女名额。",
+          "type": "number",
+          "default": 3,
+          "min": 0,
+          "max": 100,
+          "step": 0.1
+        },
+        {
+          "key": "playerMaxChildren",
+          "label": "玩家家族子女上限",
+          "description": "计入存活成年子女与怀孕中预留名额；0 表示该家族完全不再生育（不是不限）。",
+          "type": "number",
+          "default": 30,
+          "min": 0,
+          "max": 300,
+          "step": 1
+        },
+        {
+          "key": "lordMaxChildren",
+          "label": "领主家族子女上限",
+          "description": "同上。老存档实测最大族仅 12 个孩子，30 很安全。",
+          "type": "number",
+          "default": 30,
+          "min": 0,
+          "max": 300,
+          "step": 1
+        },
+        {
+          "key": "enableFastGrowth",
+          "label": "开启孩子快速成长",
+          "description": "每个游戏日额外增加下方天数的年龄，出生当天不生效。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "growthDaysPerDay",
+          "label": "每日额外年龄天数",
+          "description": "默认 30。",
+          "type": "number",
+          "default": 30,
+          "min": 0,
+          "max": 300,
+          "step": 1
+        },
+        {
+          "key": "growthStopAge",
+          "label": "停止成长的年龄",
+          "description": "到达该年龄后不再加速，且永不超过游戏设定的成年年龄。",
+          "type": "number",
+          "default": 6,
+          "min": 1,
+          "max": 18,
+          "step": 1
+        },
+        {
+          "key": "allowMultipleSpouses",
+          "label": "允许多配偶",
+          "description": "开启后可在已婚状态下继续求爱、求婚、结婚。正妻仍占原版配偶栏位，其余妻子以单向指针挂在玩家身上，照常怀孕生子、加入玩家家族。双端都需 v1.1.x。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "onlyPlayerPolygamy",
+          "label": "仅玩家可多配偶",
+          "description": "目前多配偶只实现到玩家；NPC 之间仍是原版一夫一妻，本开关暂不改变行为。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "allowMarryMarriedTarget",
+          "label": "可娶已婚对象",
+          "description": "抢婚：可以娶已经结婚的女性。她会被搬进你的家族，原配降级为前夫并掉关系；族长不会被抢（避免无主家族）。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "exHusbandRelationPenalty",
+          "label": "抢婚关系惩罚",
+          "description": "娶走别人的妻子后，对方前夫对你的关系变化。0 = 不惩罚。",
+          "type": "number",
+          "default": -40,
+          "min": -100,
+          "max": 0,
+          "step": 5
+        }
+      ]
+    },
+    "xpMultiplier": {
+      "title": "经验倍率（XpMultiplier）",
+      "note": "服务端计算；保存后重启服务器生效。",
+      "fields": [
+        {
+          "key": "skill_xp",
+          "label": "技能经验倍率",
+          "description": "所有技能经验来源的倍数，1 为原版。",
+          "type": "number",
+          "default": 3,
+          "min": 0.1,
+          "max": 100,
+          "step": 0.1
+        },
+        {
+          "key": "troop_xp",
+          "label": "兵种经验倍率",
+          "description": "战斗结算、每日训练、队长共享经验。",
+          "type": "number",
+          "default": 3,
+          "min": 0.1,
+          "max": 100,
+          "step": 0.1
+        },
+        {
+          "key": "level_speed",
+          "label": "等级升级速度",
+          "description": "等级所需经验按此倍数下调，1 为原版。",
+          "type": "number",
+          "default": 3,
+          "min": 0.1,
+          "max": 100,
+          "step": 0.1
+        },
+        {
+          "key": "player_only",
+          "label": "只加速玩家家族",
+          "description": "true 时 AI 领主保持原版速度；false 时全场所有领主一起加速。",
+          "type": "bool",
+          "default": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "text": {
+    "Bannerlord Coop Dedicated Server Manager": "Bannerlord Coop 专用服务器管理器",
+    "Open Manager": "打开管理器",
+    "Exit Manager": "退出管理器",
+    "Import Bannerlord Save": "导入 Bannerlord 存档",
+    "Bannerlord Save": "Bannerlord 存档",
+    "Log File": "日志文件",
+    "Only .sav files can be imported.": "只能导入 .sav 文件。",
+    "Game Saves": "Game Saves",
+    "SubModule.xml is not a valid module descriptor (no <Module> with an <Id value=\"...\"/>).": "SubModule.xml 不是有效的模块描述文件（缺少带 <Id value=\"...\"/> 的 <Module>）。",
+    "The mod list must be a list of module ids.": "模组列表必须是模块 ID 数组。",
+    "The server is running. Stop it before changing its mods; the list is read when the server starts.": "服务器正在运行。请先停止服务器再修改模组；模组列表在服务器启动时读取。",
+    "The save name must be a string.": "存档名必须是字符串。",
+    "The paired Coop session JSON is missing.": "缺少配对的 Coop 会话 JSON。",
+    "The create-save request is invalid.": "新建存档请求无效。",
+    "The blank campaign template is not available.": "空白战役模板不可用。",
+    "The export-save request is invalid.": "导出存档请求无效。",
+    "The rename-save request is invalid.": "重命名存档请求无效。",
+    "The duplicate-save request is invalid.": "复制存档请求无效。",
+    "The delete-save request is invalid.": "删除存档请求无效。",
+    "The restore-backup request is invalid.": "恢复备份请求无效。",
+    "The backup generation must be 1 or 2.": "备份版本必须是 1 或 2。",
+    "The active-save request is invalid.": "设置当前存档的请求无效。",
+    "The log id must be a string.": "日志 ID 必须是字符串。",
+    "The log id is invalid.": "日志 ID 无效。",
+    "The read-log request is invalid.": "读取日志请求无效。",
+    "The requested log file does not exist.": "请求的日志文件不存在。",
+    "The export-log request is invalid.": "导出日志请求无效。",
+    "A server is already running from this installation and data directory. Stop it in its own window before starting another one.": "此安装与数据目录下已有一个服务器在运行。请先在它自己的窗口中停止它，然后再启动新的服务器。",
+    "The console command must be a string.": "控制台指令必须是字符串。",
+    "The console command cannot be empty.": "控制台指令不能为空。",
+    "The console command is too long.": "控制台指令过长。",
+    "The console command contains invalid control characters.": "控制台指令包含无效的控制字符。",
+    "The server is not running.": "服务器未在运行。",
+    "The managed command must be a string.": "托管指令必须是字符串。",
+    "The server command channel has not confirmed a request from the launcher. Cheats remain disabled.": "服务器指令通道尚未确认启动器的请求，作弊指令仍不可用。",
+    "The managed command cannot be empty.": "托管指令不能为空。",
+    "The managed command is too long.": "托管指令过长。",
+    "The managed command contains invalid control characters.": "托管指令包含无效的控制字符。",
+    "The server did not confirm the command before the timeout.": "服务器在超时前未确认该指令。",
+    "The server was force-stopped before confirming the command.": "服务器在确认指令前已被强制停止。",
+    "The server exited before confirming the command.": "服务器在确认指令前已退出。",
+    "The managed-command request is invalid.": "托管指令请求无效。",
+    "The packaged cheat catalog could not be found.": "找不到随程序打包的指令目录。",
+    "The cheat catalog contains an invalid parameter.": "指令目录包含无效参数。",
+    "The cheat catalog contains an invalid command.": "指令目录包含无效指令。",
+    "The packaged cheat catalog is invalid.": "随程序打包的指令目录无效。",
+    "Unknown launcher page.": "未知的启动器页面。",
+    "The launcher settings payload must be an object.": "启动器设置数据必须是对象。",
+    "External URL is not allowed": "不允许使用外部 URL",
+    "Could not load launcher preferences:": "无法加载启动器偏好设置：",
+    "Could not load launcher settings:": "无法加载启动器设置：",
+    "[launcher] stopping the server (saving the world first — up to ~30s)…": "[启动器] 正在停止服务器（先保存世界，最多约 30 秒）…",
+    "[launcher] graceful shutdown timed out; force-killing the server.": "[启动器] 优雅关闭超时，正在强制结束服务器。",
+    "[launcher] the server agreement must be accepted before the server can start.": "[启动器] 必须先接受服务器协议，服务器才能启动。",
+    "[launcher] server command channel did not respond; Cheats remain disabled.": "[启动器] 服务器指令通道无响应，作弊指令仍不可用。",
+    "Enter the save name without the .sav extension.": "请输入存档名，不要带 .sav 扩展名。",
+    "Enter the save name without a file extension.": "请输入存档名，不要带文件扩展名。",
+    "The save name is invalid.": "存档名无效。",
+    "The save name contains invalid filename characters.": "存档名包含无效的文件名字符。",
+    "The save name cannot end with a period or space.": "存档名不能以句点或空格结尾。",
+    "The save name is reserved by Windows.": "该名称是 Windows 保留名称。",
+    "default_new_game is reserved for the blank campaign template.": "default_new_game 为空白战役模板保留。",
+    "A save name is required.": "必须填写存档名。",
+    "Autosave minutes must be zero or a positive whole number.": "自动存档分钟数必须为 0 或正整数。",
+    "The connection password cannot exceed 128 characters.": "连接密码不能超过 128 个字符。",
+    "The player join port must be between 1 and 65535.": "玩家联机端口必须在 1 到 65535 之间。",
+    "The server installation could not be found, so its mod-config.default.json is unavailable.": "找不到服务器安装目录，因此其 mod-config.default.json 不可用。",
+    "server configuration": "服务器配置",
+    "mod configuration": "模组配置",
+    "Birth and Aging Options": "出生与衰老选项",
+    "Multiplayer": "多人联机",
+    "Fast Mode": "快速模式"
+  },
+  "chunks": {
+    "Export \u0000": [
+      "导出 ",
+      ""
+    ],
+    "The \u0000 payload must be an object.": [
+      "",
+      " 数据必须是对象。"
+    ],
+    "\u0000 must contain a JSON object.": [
+      "",
+      " 必须包含 JSON 对象。"
+    ],
+    "\u0000 has not been created yet. Start the server once to create it.": [
+      "",
+      " 尚未创建。请启动一次服务器以创建它。"
+    ],
+    "\u0000 is missing from the server installation.": [
+      "",
+      " 在服务器安装目录中缺失。"
+    ],
+    "The folder \"\u0000\" holds the module \"\u0000\". Rename the folder to \"\u0000\" so the server can find it.": [
+      "文件夹 “",
+      "” 中包含模块 “",
+      "”。请把文件夹重命名为 “",
+      "”，以便服务器能够找到它。"
+    ],
+    "\u0000 needs the official \u0000 module, which the dedicated server doesn't have, so \u0000 can't run on it.": [
+      "",
+      "\u0000 需要官方 ",
+      "\u0000 模块，而专用服务器不包含该模块，因此 ",
+      "\u0000 无法在其中运行。"
+    ],
+    "\u0000 isn't installed.": [
+      "",
+      "\u0000 未安装。"
+    ],
+    "\u0000 is installed but turned off.": [
+      "",
+      "\u0000 已安装但未启用。"
+    ],
+    "\u0000 needs \u0000 loaded before it. Move \u0000 above \u0000 in the load order.": [
+      "",
+      "\u0000 需要在它之前加载 ",
+      "\u0000。请把 ",
+      "\u0000 移到加载顺序中 ",
+      "\u0000 的上方。"
+    ],
+    " \u0000 or newer": [
+      " ",
+      "\u0000 或更高版本"
+    ],
+    "The internal server launcher is missing: \u0000. Reinstall the dedicated server.": [
+      "内置服务器启动器缺失：",
+      "。请重新安装专用服务器。"
+    ],
+    "The \"\u0000\" setting in \u0000 is not an object. Fix it by hand before saving from the manager.": [
+      "",
+      " 中的 “",
+      "” 设置不是对象。请手动修复后再从管理器保存。"
+    ],
+    "The save \"\u0000\" does not exist.": [
+      "存档 “",
+      "” 不存在。"
+    ],
+    "A save named \"\u0000\" already exists.": [
+      "名为 “",
+      "” 的存档已存在。"
+    ],
+    "\"\u0000\" is being hosted by the running server. Stop the server before changing it, or its next save will overwrite the change.": [
+      "“",
+      "” 正被运行中的服务器托管。请先停止服务器再修改，否则它下次存档会覆盖这些更改。"
+    ],
+    "The log filename \"\u0000\" is invalid.": [
+      "日志文件名 “",
+      "” 无效。"
+    ],
+    "[launcher] The mod list could not be read (\u0000), so a mod error will not say which mods depend on it.": [
+      "[启动器] 无法读取模组列表（",
+      "），因此模组报错时不会指出哪些模组依赖它。"
+    ],
+    "UDP \u0000 is already in use. Stop the other server or choose a different Player Join Port in Server Config before starting.": [
+      "UDP ",
+      " 已被占用。请先停止另一个服务器，或在「服务器配置」中改用其他玩家联机端口后再启动。"
+    ],
+    "The cheat catalog command \u0000 has invalid arguments.": [
+      "指令目录中的指令 ",
+      " 参数无效。"
+    ],
+    "The development server launcher is missing: \u0000. Prepare .stage-win with windows\\run-windows.ps1 -PrepareOnly and the required ModuleAssets.": [
+      "开发版服务器启动器缺失：",
+      "\u0000。请用 windows\\run-windows.ps1 -PrepareOnly 准备 .stage-win，并补齐所需的 ModuleAssets。"
+    ]
+  }
+}

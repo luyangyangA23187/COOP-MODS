@@ -23,3 +23,6 @@ _modcheck/
 *.suo
 Thumbs.db
 desktop.ini
+
+# 管理器工具的运行产物（未命中词条清单等）
+tools/manager/out/

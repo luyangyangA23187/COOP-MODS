@@ -29,7 +29,8 @@ coop-mods\
 │  ├─ build-all.ps1        # 依次构建 mods\ 下所有模组
 │  ├─ package.ps1          # 打单个模组的发布 zip
 │  ├─ package-all.ps1      # 打「全部模组」一体包（dist\bundle + coop-mods-<日期>.zip）
-│  └─ bump-version.ps1     # 改版本号（csproj + SubModule.xml 同步）
+│  ├─ bump-version.ps1     # 改版本号（csproj + SubModule.xml 同步）
+│  └─ manager\             # 管理器增强：新 tab（模组配置）+ 汉化「字典重放」
 ├─ dist\                   # 发布物（gitignore）：一体包 / 单模组包 / bundle 目录
 ├─ .gitignore
 ├─ CHANGELOG.md
@@ -175,3 +176,22 @@ git tag CoopFamily-v1.1.3
 如果以后想把启动器汉化补丁也纳入版本管理，可以新建 `patches\launcher-zh\`，
 它和模组的构建方式不同（是对打包好的 JS/CSS 做替换 + 哈希清单），
 建议单独一个目录、单独一套 apply/restore 脚本。
+
+## 管理器增强（与模组解耦）
+
+Coop 更新会换掉 `dist\assets\index-<哈希>.js`，所以旧的两套「直接替换 bundle」补丁必然失效。
+`tools\manager\` 换了一种做法：**只追加、不改 Coop 页面代码**。
+
+```powershell
+# 在管理器左侧加一个「模组」tab（配置 familyRules / xpMultiplier）
+powershell -File tools\manager\apply.ps1            # 注入（幂等；-Check 只检查、-Remove 还原）
+# 汉化改成「字典重放」，更新后重新套一遍
+powershell -File tools\manager\zh-apply.ps1 -Apply
+```
+
+- 注入点就三处固定文件名：`dist\index.html`（一行 script）、`dist-electron\index.mjs`（preload 桥）、
+  `dist-electron\index.js`（我们的 IPC）；`-Remove` 能逐字节还原；
+- tab 的字段来自 `tools\manager\schema.json`，读写 `CoopData\mod-config.json` 的
+  `familyRules` / `xpMultiplier` 段（JSONC 安全，注释保留）；
+- 汉化不再整份替换，按字典对当前 bundle 做 UI 文案替换 + 指令目录按 id 合并，
+  未命中的词条列在 `tools\manager\out\`。详见 [tools/manager/README.md](tools/manager/README.md)。
