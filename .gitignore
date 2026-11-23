@@ -1,0 +1,25 @@
+# 构建产物
+bin/
+obj/
+stage/
+out/
+dist/
+
+# 发布包 / 日志
+*.zip
+*.log
+*.7z
+
+# 工作区里的重家伙（反编译、便携 SDK、备份）
+_build/
+_decomp/
+_backup/
+_modcheck/
+
+# 编辑器 / 系统
+.vs/
+.vscode/
+*.user
+*.suo
+Thumbs.db
+desktop.ini

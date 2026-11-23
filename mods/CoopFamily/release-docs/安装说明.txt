@@ -1,0 +1,228 @@
+﻿==============================
+ CoopFamily v1.1.2
+ 联机用「家族 / 婚姻 / 生育」规则模组
+==============================
+
+【v1.1.2 更新：全部是 bug 修复】
+  · **队友看不到「求婚」选项** —— 根因：familyRules 这段配置不随 Coop 同步
+    （ModConfigData 把它当未知键塞进 UnknownKeys，NetworkLoadModConfig 只发
+    modOptions）。队友机器上没有这段配置时，客户端拿内置默认「好感度 >=50」去挡，
+    表现就是"只有主机能看到求婚"。修法：
+      - 客户端读不到自己的 familyRules 时改用「宽松显示默认值」：只在界面上放宽，
+        真正的判定仍由服务端那份配置决定；
+      - minRelationForMarriage 只有**显式配置过**才生效，没配置 = 不挡；
+      - 客户端与服务端重复的关系门槛，以服务端为准。
+  · **第二个玩家永远修不到多配偶指针** —— 每天一次的兜底修复原来只修
+    Hero.MainHero 和 Clan.PlayerClan；而专用服务器上 MainHero 是 Pacarios、
+    PlayerClan 是早就不用的 Therycos（实测日志），等于只修了一个 NPC 家族。
+    现在按 Coop 玩家表列出所有玩家英雄逐个修（实测两个玩家都修好了）。
+  · **婚后配偶可能被搬进另一个玩家的家族** —— GetClanAfterMarriage、子女上限、
+    「玩家家族」判断都改成按「这一对里的玩家方」推家族，不再用 PlayerClan 单点。
+  · **寡妇/鳏夫永远不能再婚** —— IsSuitableForMarriage 要求配偶"活着"，配偶已死
+    但指针没清时直接判不合适；现在按丧偶处理，允许再婚。
+  · 女女能怀孕 / 男男不能 —— 复核后确认这是**原版行为**（只给"有配偶的女性"掷骰、
+    父亲取她的配偶），本来就没坏，v1.1.2 没有改动这一块（中途加过一个开关，已撤掉）。
+  · **客户端第一次结婚后原版求婚选项消失** —— 客户端补丁原来按本机
+    allowMultipleSpouses 决定装不装，配置缺失时就不装；现在恒装，条件里再判断。
+  · **配置来源会在同一进程内换文件** —— Coop 会改写 BANNERLORD_USER_DIR /
+    COOP_DATA_DIR（实测加载前是管理器给的目录，加载后变成文档目录），导致配置、
+    日志、自检标记指向不同地方。现在第一次解析就把目录钉住。
+  · 日志加日期 + 角色标记（[S] 服务端 / [C] 客户端）：两边写同一个 log 文件，
+    原来只有 HH:mm:ss，跨天、双写之后完全分不清是谁打的。
+  · 求婚条件的隐藏日志现在带双方名字和家族，例如：
+    [dialog] 求婚选项不显示：交战中 | me=千早爱音 clan=嫖娼的娼 -> npc=xxx clan=yyy
+  · 子女数按「游戏日」缓存（原来每天要给每个有配偶的女性英雄扫一遍全部英雄，
+    上百万次遍历，日切时会卡）。
+
+  · 新增服务器诊断：在 CoopData 里放 CoopFamily.selftest，内容写 players
+    或 players:break —— 会打印玩家表/玩家英雄/玩家家族并跑一遍多配偶修复
+    （players:break 先破坏再修，用来验证修复真的覆盖到第二个玩家）。
+【v1.1.1 更新】
+  · **直接求婚**：好感度 ≥50 时，对话主菜单里会出现「我想与你结为夫妻。」，
+    对方立刻答应——不用追求小游戏、不看恋爱等级，已婚未婚都行。
+    好感度是跟**你正在对话的那个人本人**算（就是百科里显示的那个数字），不限族长。
+  · 好感度不再是「能不能结婚」的门槛——只是这个选项出现条件；
+    没到 50 也能走原版追求流程结婚。
+  · 抢婚：打开 "allowMarryMarriedTarget" 后，可以娶已经结婚的女性
+    —— 她会搬进你的家族，原配降级成"前夫"并按 "exHusbandRelationPenalty" 掉关系
+  · 修复：专用服务器上"玩家英雄"识别错了（原来只认 Hero.MainHero，
+    联机时那是另一个玩家）→ 改成查 Coop 玩家表 + 读存档 json 兜底
+  · 管理器「模组配置」新增"抢婚关系惩罚"数字框
+
+【v1.1.0 更新】
+  · 多配偶（后宫）正式可用：玩家可以在已有配偶的情况下继续求爱、求婚、结婚
+  · 打通了 Harmony：不再只能用「替换 GameModel」这一条路，
+    现在可以直接补丁 Coop 自己的恋爱/婚姻校验（靠复用 Coop 已加载的 0Harmony）
+  · 工程改成双目标：服务器 net6.0（带 Harmony 补丁），客户端 netstandard2.0（Harmony 走反射）
+
+【这是什么】
+给 Bannerlord Coop（v0.1.7 / 游戏 v1.4.8）专用服务器做的规则模组，参考
+MarriageFertility（婚姻和生育）的实现思路重写，只保留「家族与生育」部分，
+去掉全部成人内容与单机专用逻辑。
+
+服务端权威：所有判定在服务端执行，客户端只做同规则的显示镜像。
+双端必须安装同一版本，否则联机无法进入（Coop 会报
+"Server does not support module ..." 或 "Wrong version of module ..."）。
+
+【已实现的功能】
+一、婚姻规则
+  · 同性结婚开关
+  · 近亲（3 代以内）结婚开关
+  · 男 / 女最低结婚年龄分开设置
+  · 主角与 NPC 的好感度门槛（默认 50）——**只决定「直接求婚」选项是否出现**，
+    不再阻断正常结婚流程
+  · 配偶婚后必定加入玩家家族（不搬运别家族长，避免无主家族）
+  · NPC 之间的每日自主结婚概率 + 年龄差上限（默认关闭，走原版）
+
+二、生育规则
+  · 生育年龄上下限（默认 18–45）
+  · 孕期天数（默认 36；注意：开启游戏「加速模式」也不会减半了）
+  · 分娩死亡 / 死产 / 女婴 / 双胞胎 概率（默认 1.5% / 1% / 51% / 3%）
+  · 三档每日怀孕概率：主角及配偶 / 玩家家族成员 / 其他英雄（默认 2%/2%/2%，默认关闭）
+  · 子女数量硬上限：玩家家族与领主家族分开（默认 30 / 30），
+    计入「成年子女」与「怀孕中预留名额」（每次怀孕预留 2 个，因为有双胞胎）
+  · 孩子出生后加入母亲家族（默认开启）
+
+三、多配偶（v1.1.0 新增，默认关闭）
+  · 打开 "allowMultipleSpouses" 后，玩家可以在已婚状态下继续追求、迎娶其他女性
+  · 正妻仍占原版的配偶栏位（百科里能看到），其余妻子以「单向指针」挂在玩家身上，
+    所以每个人都会照常怀孕、生孩子、进玩家家族
+  · 婚前的「双方必须未婚」校验（Coop 的 RomanceAuthority / MarriageBarterHandler）
+    在服务端被放行；客户端的求婚对话选项也同步放宽
+  · 结婚时原版会把旧配偶降级成「前配偶」并清空反向指针——模组会在结婚前后
+    自动把指针关系修回来，并把被误加进「前配偶」列表的人清掉
+  · 丧偶、读档后会自动修复一次（每游戏日兜底一次）
+  · 抢婚（"allowMarryMarriedTarget"）：可以娶已婚女性；
+    她会被搬进你的家族，原配自动变成"前夫"（配偶指针清空），
+    并按 "exHusbandRelationPenalty"（默认 -40）扣你和他的关系。
+    已婚的族长不会被抢，避免无主家族。
+    她的孩子留在前夫家族（血缘上父亲仍是前夫）。
+
+四、直接求婚（v1.1.1 新增，默认开启）
+  · 和任意 NPC 对话时，只要好感度 ≥50（"minRelationForMarriage"），
+    主菜单里就会出现「我想与你结为夫妻。」
+  · 选了她/他立刻答应，不用追求、不用说服，恋爱等级也无所谓
+  · 之后仍然走 Coop 的婚姻 barter 界面（这是客户端→服务端唯一的婚姻通道），
+    但聘礼价格已归零（"instantMarriageFree"），点确认就成
+  · 服务端会复核：好感度、是否不同家族、她是否玩家/囚犯、这一对是否满足婚姻规则
+  · 不出现的常见原因：同家族、正在交战、好感不够、她已经是你的配偶、她是玩家
+
+五、孩子成长
+  · 快速成长：每个游戏日额外增加若干「年龄天」，到设定年龄封顶
+    （默认关闭；开启后默认 +30 天/天，6 岁封顶）
+
+【安装】
+1. 先完全退出游戏和专用服务器（管理器也要退，否则 DLL 被占用）。
+2. 右键 install.ps1 →「使用 PowerShell 运行」；
+   或在 PowerShell 里执行：
+      powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
+   脚本会：
+      · 复制模组到服务器的 engine\Modules\CoopFamily
+      · 复制模组到客户端的 Modules\CoopFamily
+      · 把 "CoopFamily" 加进 server-config.json 的 "modules"
+      · 在 LauncherData.xml 里勾选 CoopFamily
+3. 启动服务器（管理器正常启动即可）。
+4. 客户端启动器里的 Mods 页确认 CoopFamily 已勾选，然后正常联机。
+
+【配置】
+全部参数在：
+  %USERPROFILE%\Documents\Mount and Blade II Bannerlord\CoopData\mod-config.json
+里的 "familyRules" 段（这个文件也是 Coop 的主配置，本模组只在末尾追加了一段）。
+
+也可以直接用管理器的「模组配置」页改：
+  难度设置 → 联机玩法选项 → 经验倍率 → **家族与婚姻**（32 项，分 6 组，可折叠）
+  管理器需要先打过「_可视化补丁」，改完点右上角「保存配置」即可写回同一个文件。
+
+改完需要重启服务器（或重新载入战役）才会套用。
+
+几个容易踩的点：
+  · "playerMaxChildren" / "lordMaxChildren" 填 0 表示该家族「不再生育」，
+    不是「不限」。真要放开请填 300。
+  · "minRelationForMarriage" 填 0 表示关闭关系门槛。
+  · 关系门槛默认只作用于「与玩家家族相关的婚姻」；把
+    "applyRelationGateToNpc" 设为 true 会让 AI 之间也受 50 关系限制，
+    结果是 AI 基本不再通婚。
+  · "allowMultipleSpouses"（多配偶）在 v1.1.0 已真正生效，默认 false。
+    打开后建议同时确认服务器和客户端都装了 v1.1.0，
+    否则客户端不会放宽求婚对话选项（服务端仍然能放行，但界面里点不出来）。
+
+【卸载】
+  powershell -NoProfile -ExecutionPolicy Bypass -File uninstall.ps1
+（mod-config.json 里的 familyRules 段会保留，不影响原版）
+
+【已知限制 / 风险】
+  · Coop 升级后如果改了 MarriageModel / PregnancyModel 的接口，需要重新编译。
+  · 规则部分仍然用「替换 GameModel 实例」实现（更抗 Coop 升级）；
+    v1.1.0 起新增的少数几处（Coop 内部的恋爱校验、原版结婚动作、对话条件）
+    改用 Harmony 补丁——0Harmony 是复用 Coop 模块目录里的那一份，
+    通过 AppDomain.AssemblyResolve 重定向，不要自己再打包一份（会冲突、IL emit 崩溃）。
+  · 代价：Coop 自己挂在 DefaultMarriageModel 上的补丁（玩家↔玩家的同性/
+    近亲限制）对本模组的实例不再生效——这部分规则已在本模组里重新实现。
+  · 多配偶下，玩家自己百科页的「家族」栏只显示正妻（原版只有一个配偶栏位）；
+    其他妻子的页面上会显示「配偶：你」。
+  · 「入赘 / 母系婚姻」尚未实现（配置项 enableMatrilocalMarriage 预留）。
+
+【常见提示】
+  · 老存档加载时服务端会打印一行：
+      [Coop] Save "xxx" module mismatch: "CoopFamily" (ModuleAddedToGame). Forcing load anyway.
+    这是正常的——存档本来没带这个模组，Coop 只是提示「模块有增补」，会自动强制加载，
+    不需要重开存档。
+  · 服务器第一次启动会比较慢（约 40–60 秒才出现 CAMPAIGN LOADED），属正常。
+  · 若客户端进服被拒，先确认客户端启动器里 CoopFamily 已勾选、且两边 DLL 一致：
+      fc /b "<服务器>\engine\Modules\CoopFamily\bin\Win64_Shipping_Server\CoopFamily.dll"
+            "<游戏>\Modules\CoopFamily\bin\Win64_Shipping_Client\CoopFamily.dll"
+
+【实测记录（用「伦敦战役」存档，1846 英雄 / 1505 部队 / Summer 13, 1087）】
+  · 模组加载、32 个配置键全部读到
+  · MarriageModel / PregnancyModel 均替换成功，实测生效值：
+      婚龄 18/18、孕期 36 天、双胞胎 3%
+  · 战役加载完成、UDP 4200 监听正常、无异常
+  · 家族子女数分布（用于校核 30 的上限是否合理）：
+      clans=91  median=4  p90=8  max=12  达到上限=0
+    也就是说现存最大的家族才 12 个孩子，离默认上限 30 很远，
+    给老存档装这个模组不会出现「集体绝育」。
+
+【多配偶自检（v1.1.0 实测记录）】
+  在 CoopData 目录放一个空文件 CoopFamily.selftest，服务端加载完战役就会
+  自动跑一遍「连娶三个」的检查，结果写进 CoopFamily.log，跑完把标记改名 .done。
+  ⚠ 自检会真的把玩家娶给 NPC 并搬动家族，务必在一份存档副本上跑。
+  实测（存档副本 / 玩家 Pacarios）：
+
+    [polygamy] patch OK: Hero.get_Spouse
+    [polygamy] patch OK: MarriageAction.ApplyInternal
+    [polygamy] patch OK: RomanceAuthority.TryValidatePair
+    [polygamy] patch OK: MarriageBarterHandler.TryResolveMarriageContext
+    [selftest] coop gate: TryValidatePair(married player, Sora) -> result=True reason=<null>
+    [polygamy] before marriage: previous primary wife = Zoana
+    [polygamy] restored one-way pointer: Zoana -> Pacarios
+    final: spouses=3 [Zoana, Sora, Adrichea] primary=Adrichea exSpouses=0
+    RESULT: ALL PASS
+
+  13 项断言全部通过（妻子数量、每人指针、家族归属、前配偶列表干净）。
+
+  抢婚用例（v1.1.1，同一份存档副本上继续跑）：
+
+    [selftest] target=Zerosica (married to Lucon) ... relation to ex-husband=65
+    [polygamy] before marriage: Zerosica is married to Lucon (stealing)
+    [polygamy] ex-husband Lucon: relation 100 -> 60 (penalty -40)
+    [selftest] PASS - stolen woman is now a wife
+    [selftest] PASS - stolen woman points at player
+    [selftest] PASS - stolen woman in player clan
+    [selftest] PASS - ex-husband has no spouse
+    [selftest] PASS - penalty applied (delta -40, want -40)
+    [selftest] steal checks: PASS | player: spouses=4 [Zerosica, Zoana, Sora, Adrichea]
+
+  注：日志里 "65 -> 100" 那一段是原版婚姻流程顺带抬高的关系，
+  我们的 -40 是在那之后精确施加的，所以最终是 100-40=60。
+
+【技术备注（改代码时看）】  · 1.4.8 的 Clan.Heroes 里【不含未成年子女】——实测 248 个孩子，
+    clan.Heroes 一个都没装。所以子女计数必须遍历 Hero.AllAliveHeroes
+    再按 hero.Clan 比对，不能遍历 clan.Heroes（第一版就是这么写错的，
+    导致上限永不触发，已修）。
+  · Hero.Clan / Hero.Spouse / Hero.BirthDay 由 Coop 的 HeroSync(AutoSync)
+    自动同步，改完不需要自己发网络包。
+
+【日志】
+  %USERPROFILE%\Documents\Mount and Blade II Bannerlord\CoopData\CoopFamily.log
+每次启动会打印：配置来源、服务端/客户端角色、全部生效参数、
+模型绑定结果（含实际生效的婚龄/孕期/双胞胎概率）。

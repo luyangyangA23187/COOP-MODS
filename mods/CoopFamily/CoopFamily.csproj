@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net6.0</TargetFrameworks>
+    <AssemblyName>CoopFamily</AssemblyName>
+    <Version>1.1.2</Version>
+    <AssemblyVersion>1.1.2.0</AssemblyVersion>
+    <FileVersion>1.1.2.0</FileVersion>
+    <RootNamespace>CoopFamily</RootNamespace>
+    <LangVersion>10</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <Deterministic>true</Deterministic>
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>CS0436;MSB3270</NoWarn>
+    <PlatformTarget>x64</PlatformTarget>
+    <!-- 游戏目录 / 专用服务器目录：换机器时用 -p:BannerlordRoot=... -p:CoopServerRoot=... 覆盖，
+         或者设置同名环境变量（MSBuild 会自动读）。 -->
+    <BannerlordRoot Condition="'$(BannerlordRoot)' == ''">D:\Games\steam\steamapps\common\Mount &amp; Blade II Bannerlord</BannerlordRoot>
+    <CoopServerRoot Condition="'$(CoopServerRoot)' == ''">D:\Games\steam\steamapps\workshop\content\261550\3770450698\DedicatedServer</CoopServerRoot>
+    <BannerlordBin>$(BannerlordRoot)\bin\Win64_Shipping_Client</BannerlordBin>
+    <CoopBin>$(BannerlordRoot)\Modules\Coop\bin\Win64_Shipping_Client</CoopBin>
+    <CoopServerBin>$(CoopServerRoot)\engine\Modules\Coop\bin\Win64_Shipping_Server</CoopServerBin>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="TaleWorlds.CampaignSystem">
+      <HintPath>$(BannerlordBin)\TaleWorlds.CampaignSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.Core">
+      <HintPath>$(BannerlordBin)\TaleWorlds.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.MountAndBlade">
+      <HintPath>$(BannerlordBin)\TaleWorlds.MountAndBlade.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.Library">
+      <HintPath>$(BannerlordBin)\TaleWorlds.Library.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.ObjectSystem">
+      <HintPath>$(BannerlordBin)\TaleWorlds.ObjectSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.Localization">
+      <HintPath>$(BannerlordBin)\TaleWorlds.Localization.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.SaveSystem">
+      <HintPath>$(BannerlordBin)\TaleWorlds.SaveSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- 编译期引用 Coop 自带的那一份 0Harmony；运行期由 HarmonyBridge 重定向到
+         已加载的实例，所以绝不能把 dll 复制到我们自己的模块目录里。
+         只有 net6.0（专用服务器）这一份才引用它：客户端是 .NET Framework 4.7.2，
+         用的是 net472 版 0Harmony，暂时不需要（UI 类补丁以后再说）。 -->
+    <Reference Include="0Harmony" Condition="'$(TargetFramework)' == 'net6.0'">
+      <HintPath>$(CoopServerBin)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
