@@ -28,7 +28,7 @@ resources\app\dist-electron\index.js   末尾追加主进程 IPC：coopmods:load
 ## 新 tab 做了什么
 
 - 左侧导航追加「模组」（找不到导航就退化成右下角浮动按钮；React 重渲染把它冲掉会自动补回）；
-- 面板字段来自 `schema.json`（`familyRules` / `multipleFix` / `affixLoot` / `livingCharacters` / `hoi`）；
+- 面板字段来自 `schema.json`（`familyRules` / `multipleFix` / `affixLoot` / `livingCharacters` / `battleImmersion` / `hoi` 六段）；
 - 读取/保存 `CoopData\mod-config.json` 的这几个段：
   - 我们自己的 IPC 直接读写文件，**不经过** Coop 的 `mod-config:save`（它只认 difficulty/modOptions，会把我们的段丢掉）；
   - 写入是 JSONC 安全的：注释保留、只替换/插入我们这三个段，写前自检 JSON 合法性；
