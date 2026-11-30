@@ -37,6 +37,7 @@ foreach ($p in @($defsPath, $modsPath, $itemsPath)) {
     if (-not (Test-Path $p)) { throw "模块数据缺失: $p (先跑 mods\AffixLoot\build.ps1)" }
 }
 
+$stageDir = Join-Path $modRoot 'stage\AffixLoot'
 $gameBin = Join-Path $BannerlordRoot 'bin\Win64_Shipping_Client'
 if (-not (Test-Path (Join-Path $gameBin 'TaleWorlds.CampaignSystem.dll'))) {
     throw "game assemblies not found under $gameBin"
@@ -371,34 +372,59 @@ for ($i = 1; $i -le 4; $i++) {
 }
 Write-Host "  OK  4 档宝石（al_gem_1..4，Type=Goods）"
 
-# ── 附魔台 API / 操作码：一键分解 ──────────────────────────────────────────
-# 主 DLL 与 Coop 卫星各有一份 AffixOp，编号必须一致（4 = 一键分解）。
-# 卫星要引用 Common 才能加载，离线不碰它；这里只验主 DLL 的常量与 API 形状。
-Write-Host "== 9. 一键分解（op=4）==" -ForegroundColor Cyan
+# ── 附魔台同步：命令 kind / 归属判定 / 客户端不乐观写 ──────────────────────
+# 联机不再有卫星程序集，也不再靠「客户端先改本地等回弹」：
+# 四个操作都是 C 命令（enchant.*），服务端用对端身份解析归属、先全量校验再一次提交，
+# 客户端只等回执。
+Write-Host "== 9. 附魔同步（C 命令 enchant.*）==" -ForegroundColor Cyan
 $apiType = $asm.GetType('AffixLoot.AffixLootApi', $true)
-$opType = $asm.GetType('AffixLoot.AffixOp', $true)
+$syncType = $asm.GetType('AffixLoot.EnchantSync', $true)
 
-$opField = $opType.GetField('DisenchantAll', [System.Reflection.BindingFlags]'Public,Static')
-if ($null -eq $opField) { throw "AffixOp 里没有 DisenchantAll 常量" }
-$opValue = $opField.GetRawConstantValue()
-if ([int]$opValue -ne 4) { throw ("AffixOp.DisenchantAll 应当是 4，实际 " + $opValue) }
-
-foreach ($name in @('DisenchantAll', 'CountDisenchantable')) {
-    $method = $apiType.GetMethod($name, [System.Reflection.BindingFlags]'Public,Static')
-    if ($null -eq $method) { throw ("AffixLootApi 缺少 " + $name) }
-    $params = @($method.GetParameters() | ForEach-Object { $_.ParameterType.Name })
-    Write-Host ("  OK  AffixLootApi." + $name + "(" + ($params -join ', ') + ")")
+foreach ($k in @('KindDisenchant', 'KindDisenchantAll', 'KindUpgrade', 'KindEnchant')) {
+    $f = $syncType.GetField($k, $flags)
+    if ($null -eq $f) { throw ("EnchantSync 缺少 Kind 常量 " + $k) }
+    $v = [string]$f.GetRawConstantValue()
+    if ($v -notmatch '^enchant\.') { throw ($k + " 的 kind 应当以 enchant. 开头，实际 " + $v) }
+    Write-Host ("  OK  " + $k + " = " + $v)
 }
 
-$sourcePath = Join-Path $repo 'mods\AffixLoot.Coop\CoopBridge.cs'
-$sourceText = Get-Content -Raw -Encoding UTF8 $sourcePath
-if ($sourceText -notmatch 'DisenchantAll\s*=\s*4') {
-    throw "Coop 卫星的 AffixOp.DisenchantAll 不是 4（两端操作码必须一致）"
+foreach ($n in @('Install', 'RequestDisenchant', 'RequestDisenchantAll', 'RequestUpgrade', 'RequestEnchant',
+                'CheckActor', 'CheckPartyOwner', 'CheckItems', 'CheckUpgradeLevel', 'CheckEnchantLevel',
+                'ResolveRoster')) {
+    if ($null -eq $syncType.GetMethod($n, $flagsAll)) { throw ("EnchantSync 缺少 " + $n) }
 }
-if ($sourceText -notmatch 'case AffixOp\.DisenchantAll') {
-    throw "Coop 卫星没有处理 DisenchantAll（服务端会回「未知操作」）"
+Write-Host "  OK  四个请求入口 + 归属/形状判定 + ResolveRoster 都在"
+
+# 归属判定①（纯函数，反射调用）：服务端反查到的英雄必须等于请求里自报的英雄。
+$checkActor = $syncType.GetMethod('CheckActor', $flagsAll)
+$same = [string]$checkActor.Invoke($null, [object[]]@('hero_player', 'hero_player'))
+if (-not [string]::IsNullOrEmpty($same)) { throw ("CheckActor 对同一个英雄应当放行，实际: " + $same) }
+$diff = [string]$checkActor.Invoke($null, [object[]]@('hero_player', 'hero_other'))
+if ([string]::IsNullOrEmpty($diff)) { throw "CheckActor 没有拒绝「请求 HeroId 与 peer 不符」" }
+Write-Host ("  OK  请求 HeroId 与 peer 不符 → 拒绝：" + $diff)
+$noPeer = [string]$checkActor.Invoke($null, [object[]]@($null, 'hero_player'))
+if ([string]::IsNullOrEmpty($noPeer)) { throw "CheckActor 没有拒绝「服务端认不出对端」" }
+Write-Host ("  OK  peer 解析失败 → 拒绝：" + $noPeer)
+
+# 归属判定②：物品栏所属部队必须是这个英雄本人的。
+$checkOwner = $syncType.GetMethod('CheckPartyOwner', $flagsAll)
+if ([string]::IsNullOrEmpty([string]$checkOwner.Invoke($null, [object[]]@('hero_player', 'hero_other')))) {
+    throw "CheckPartyOwner 没有拒绝「部队不是本人的」"
 }
-Write-Host "  OK  AffixOp.DisenchantAll=4；卫星的 switch 里有这项"
+if (-not [string]::IsNullOrEmpty([string]$checkOwner.Invoke($null, [object[]]@('hero_player', 'hero_player')))) {
+    throw "CheckPartyOwner 对本人部队应当放行"
+}
+Write-Host "  OK  部队归属不是本人 → 拒绝；本人 → 放行"
+
+# 请求形状：空清单 / 缺物品 id / 合法清单。
+$checkItems = $syncType.GetMethod('CheckItems', $flagsAll)
+if ([string]::IsNullOrEmpty([string]$checkItems.Invoke($null, [object[]]@('', 512)))) { throw "CheckItems 没有拒绝空清单" }
+if ([string]::IsNullOrEmpty([string]$checkItems.Invoke($null, [object[]]@('|mod_x', 512)))) { throw "CheckItems 没有拒绝缺物品 id 的条目" }
+if ([string]::IsNullOrEmpty([string]$checkItems.Invoke($null, [object[]]@('sword_a|;sword_b|', 1)))) { throw "CheckItems 没有拒绝超过单次上限的清单" }
+if (-not [string]::IsNullOrEmpty([string]$checkItems.Invoke($null, [object[]]@('sword_a|mod_x;sword_b|', 512)))) {
+    throw "CheckItems 对合法清单应当放行"
+}
+Write-Host "  OK  物品清单形状校验（空清单 / 缺 id / 合法）"
 
 # 列表不再写死 60 条（背包一多"只显示一部分"的那个 bug）
 $behaviorPath = Join-Path $repo 'mods\AffixLoot\Behaviors\EnchantBehavior.cs'
@@ -406,7 +432,16 @@ $behaviorText = Get-Content -Raw -Encoding UTF8 $behaviorPath
 if ($behaviorText -match 'roster\.Count\s*&&\s*elements\.Count\s*<') {
     throw "EnchantBehavior 又给列表加了截断（roster.Count && elements.Count < N）"
 }
-Write-Host "  OK  分解/附魔列表不再截断到 60 条"
+# 客户端四操作必须走命令，不能再有"发完就本地改"或旧卫星调用
+foreach ($n in @('RequestDisenchant', 'RequestDisenchantAll', 'RequestUpgrade', 'RequestEnchant')) {
+    if ($behaviorText -notmatch ('EnchantSync\.' + $n + '\(')) {
+        throw ("EnchantBehavior 没有走 EnchantSync." + $n) 
+    }
+}
+if ($behaviorText -match 'SatelliteBridge\.' -or $behaviorText -match 'AffixOp\.') {
+    throw "EnchantBehavior 还在用已删除的卫星入口（SatelliteBridge/AffixOp）"
+}
+Write-Host "  OK  分解/附魔列表不再截断；四个操作都走 EnchantSync 命令，无一走旧卫星"
 
 # ── 战旗：FallbackGroup 映射 + 只能带战役数值 ─────────────────────────────
 Write-Host "== 10. 战旗（banner）==" -ForegroundColor Cyan
@@ -442,7 +477,12 @@ if ($refNames -contains 'Common') { throw "AffixLoot.dll 引用了 Common.dll（
 if ($refNames -contains '0Harmony' -or $refNames -contains 'HarmonyLib') {
     throw "AffixLoot.dll 自带 Harmony（会和 Coop 的 0Harmony 打架）"
 }
-Write-Host ("  OK  主 DLL 未引用 Common/Harmony；引用: " + ($refNames -join ', '))
+foreach ($bad in @('protobuf-net', 'protobuf-net.Core', 'CoopSync', 'LiteNetLib')) {
+    if ($refNames -contains $bad) {
+        throw ("AffixLoot.dll 不该引用 " + $bad + "（同步走 SyncKernel 反射加载 CoopSync.SyncEnvelope，主 DLL 不带消息类型）")
+    }
+}
+Write-Host ("  OK  主 DLL 未引用 Common/Harmony/protobuf-net/CoopSync；引用: " + ($refNames -join ', '))
 
 foreach ($n in @('CoopBridge.Log', 'CoopBridge.Env', 'CoopBridge.Paths', 'CoopBridge.Cfg',
                 'CoopBridge.CoopReflect', 'CoopBridge.HarmonyHost', 'CoopBridge.Session',
@@ -456,21 +496,40 @@ foreach ($n in @('AffixLoot.Log', 'AffixLoot.CoopConfig', 'AffixLoot.HarmonyBrid
                 'AffixLoot.HarmonyReflect', 'AffixLoot.CoopNet')) {
     if ($null -ne $asm.GetType($n, $false)) { throw ("旧基础设施还在: " + $n + "（应改用 CoopBridge）") }
 }
-if ($null -eq $asm.GetType('AffixLoot.SatelliteBridge', $false)) { throw "缺少 SatelliteBridge（卫星程序集入口）" }
-Write-Host "  OK  旧的 Log/CoopConfig/HarmonyBridge/CoopNet 已清掉，卫星入口是 SatelliteBridge"
 
-# bug1：联机战利品必须挂在 Coop 的 MapEventResultsInterface 上（原版事件在联机下不派发）
-$hookType = $asm.GetType('AffixLoot.CoopLootHook', $false)
-if ($null -eq $hookType) { throw "缺少 CoopLootHook（联机战利品钩子）" }
-foreach ($m in @('OnCasualtiesLooted', 'OnItemsLooted')) {
-    $postfix = $hookType.GetMethod($m, $flagsAll)
-    if ($null -eq $postfix) { throw ("CoopLootHook 缺少后置 " + $m) }
-    $ps = @($postfix.GetParameters())
-    if ($ps.Count -ne 1 -or $ps[0].ParameterType.Name -ne 'Dictionary`2') {
-        throw ("CoopLootHook." + $m + " 只应注入 Dictionary<MapEventParty, ItemRoster>（Harmony 按参数名匹配）")
-    }
+# 卫星程序集整条已删：唯一的 Coop 消息类型（CoopSync.SyncEnvelope）由同步内核反射加载，
+# 主 DLL 不需要任何 Coop 程序集，也就不需要 SatelliteBridge / 卫星目录 / stage 里的卫星 DLL。
+foreach ($n in @('AffixLoot.SatelliteBridge', 'AffixLoot.AffixOp')) {
+    if ($null -ne $asm.GetType($n, $false)) { throw ($n + " 应当已删除（同步改走 SyncKernel 命令）") }
 }
-Write-Host "  OK  CoopLootHook 两个后置方法都只注入 playerLootRosters 字典"
+$satDir = Join-Path $repo 'mods\AffixLoot.Coop'
+if (Test-Path $satDir) { throw "mods\AffixLoot.Coop 应当整目录删除（卫星只剩转发壳，没有第二个消息类型）" }
+foreach ($side in @('Win64_Shipping_Client', 'Win64_Shipping_Server')) {
+    foreach ($dll in @('AffixLoot.dll', 'CoopSync.dll')) {
+        $path = Join-Path $stageDir ("bin\" + $side + "\" + $dll)
+        if (-not (Test-Path $path)) { throw ("stage 缺少 " + $side + "\" + $dll) }
+    }
+    $satDll = Join-Path $stageDir ("bin\" + $side + "\AffixLoot.Coop.dll")
+    if (Test-Path $satDll) { throw ("stage 里还留着卫星 DLL: " + $satDll) }
+}
+Write-Host "  OK  旧的 Log/CoopConfig/HarmonyBridge/CoopNet 已清掉；卫星目录/SatelliteBridge 已删除"
+
+# bug1：联机战利品只走原版事件一条路（Coop v0.1.7 确实派发 OnCollectLootItems），
+# 双跑钩子必须不存在，否则同一份 roster 会被上两遍词缀。
+$hookType = $asm.GetType('AffixLoot.CoopLootHook', $false)
+if ($null -ne $hookType) { throw "CoopLootHook 还在（与 Coop 派发的原版事件双跑，会重复上词缀）" }
+$battleLootPath = Join-Path $repo 'mods\AffixLoot\Behaviors\BattleLootBehavior.cs'
+$battleLootText = Get-Content -Raw -Encoding UTF8 $battleLootPath
+if ($battleLootText -notmatch 'MapEventResultsInterface') {
+    throw "BattleLootBehavior 的注释没有写清依据（MapEventResultsInterface 真的派发原版事件）"
+}
+if ($battleLootText -notmatch 'OnCollectLootItems\(') {
+    throw "BattleLootBehavior 没有订阅/实现原版 OnCollectLootItems"
+}
+if ($battleLootText -match 'SourceCoopCasualties|SourceCoopItems|CoopLootHook\.') {
+    throw "BattleLootBehavior 还留着双跑时代的来源标记/钩子引用"
+}
+Write-Host "  OK  战利品只有原版事件一条路；CoopLootHook 已删除，注释写明了 MapEventResultsInterface 的依据"
 
 # bug2：玩家份额保底 1 件（Coop 拿归一化后的占比去 RoundRandomized，<0.5 恒为 0 件）
 $battleModelsPath = Join-Path $repo 'mods\AffixLoot\Models\BattleModels.cs'
@@ -488,8 +547,8 @@ $enchantType = $asm.GetType('AffixLoot.EnchantLogic', $true)
 foreach ($n in @('TryDisenchant', 'TryDisenchantAll', 'TryUpgrade', 'Enchant')) {
     if ($null -eq $enchantType.GetMethod($n, $flags)) { throw ("EnchantLogic 缺少 " + $n) }
 }
-foreach ($n in @('TryDisenchant', 'TryDisenchantAll', 'TryUpgrade')) {
-    if ($null -eq $apiType.GetMethod($n, $flags)) { throw ("AffixLootApi 缺少 " + $n + "（服务端路径要用原子版）") }
+foreach ($n in @('EnchantCostGems', 'EnchantUpgradeRatio', 'EnchantDisenchantYield')) {
+    if ($null -eq $apiType.GetProperty($n, $flags)) { throw ("AffixLootApi 缺少 " + $n + "（服务端与单机同一份比例）") }
 }
 $enchantBehaviorText = Get-Content -Raw -Encoding UTF8 $behaviorPath
 if ($enchantBehaviorText -match '(?m)^\s*private\s+static\s+void\s+TakeGems') {
@@ -502,23 +561,29 @@ if ($enchantBehaviorText -notmatch 'EnchantLogic\.TryDisenchant\(' -or
 }
 Write-Host "  OK  分解/一键分解/合成/附魔都收敛到 EnchantLogic（先校验后提交）"
 
-# bug4：卫星必须按 NetPeer 映射玩家身份并校验物品归属，不能再信请求里的 HeroId
-if ($sourceText -match 'MessageBroker\.Instance\.Subscribe' -or $sourceText -match 'network\.SendAll\(') {
-    throw "Coop 卫星又自己订阅/广播了（订阅与发送统一走 CoopBridge.Msg）"
+# bug4：服务端必须按 peer 反查身份并校验归属，且「校验 + 提交」要串行化。
+# 卫星已删除，这段判定改由主 DLL 的 Core\EnchantSync.cs 承担。
+$syncSourcePath = Join-Path $repo 'mods\AffixLoot\Core\EnchantSync.cs'
+$syncSourceText = Get-Content -Raw -Encoding UTF8 $syncSourcePath
+if ($syncSourceText -match 'MessageBroker\.Instance\.Subscribe' -or $syncSourceText -match 'network\.SendAll\(') {
+    throw "EnchantSync 又自己订阅/广播了（收发统一走 CoopBridge.Sync.SyncKernel）"
 }
-if ($sourceText -notmatch 'Msg\.Subscribe\(' -or $sourceText -notmatch 'Msg\.Send\(') {
-    throw "Coop 卫星没有走 CoopBridge.Msg"
+if ($syncSourceText -notmatch 'SyncKernel\.On\(' -or $syncSourceText -notmatch 'SyncKernel\.Send\(') {
+    throw "EnchantSync 没有走同步内核（SyncKernel.On/Send）"
 }
-if ($sourceText -notmatch 'TryGetPlayer' -or $sourceText -notmatch 'ResolvePlayerHeroId') {
-    throw "Coop 卫星没有按 NetPeer 解析玩家身份（bug4）"
+if ($syncSourceText -notmatch 'SyncKernel\.ResolveHeroId\(') {
+    throw "EnchantSync 没有用 ResolveHeroId 反查对端身份（bug4）"
 }
-if ($sourceText -notmatch 'string\.Equals\(request\.HeroId, playerHeroId') {
-    throw "Coop 卫星没有比对请求里的 HeroId 与登录玩家（bug4）"
+if ($syncSourceText -notmatch 'CheckActor\(' -or $syncSourceText -notmatch 'CheckPartyOwner\(') {
+    throw "EnchantSync 没有两段归属校验（身份 + 部队归属）"
 }
-if ($sourceText -notmatch 'OwnsRequestedItems') {
-    throw "Coop 卫星没有校验物品归属（bug4）"
+if ($syncSourceText -notmatch 'lock \(CommitGate\)') {
+    throw "EnchantSync 的校验+提交没有串行化（同一玩家并发两次会双花宝石）"
 }
-Write-Host "  OK  卫星：Msg 收发 + NetPeer→HeroId 身份校验 + 物品归属校验"
+if ($syncSourceText -notmatch 'req\.Reply\(') {
+    throw "EnchantSync 没有回执（客户端会一直等）"
+}
+Write-Host "  OK  同步内核命令 + ResolveHeroId 归属校验 + 两段判定 + CommitGate 串行 + 回执"
 
 # ── 日志 ───────────────────────────────────────────────────────────────────
 Write-Host "== 12. 日志 ==" -ForegroundColor Cyan

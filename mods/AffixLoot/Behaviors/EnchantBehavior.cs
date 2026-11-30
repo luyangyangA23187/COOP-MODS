@@ -27,8 +27,9 @@ namespace AffixLoot
     /// 这样"扣宝石 / 给宝石 / 换词缀"全都是 ItemRoster 的增删，
     /// 而 ItemRoster 的增删 Coop 本来就会同步——材料层不需要任何自定义网络代码。
     ///
-    /// 整个流程只在客户端跑（城镇菜单选项是本地执行），改的是本地玩家的队伍，
-    /// 改动会作为 roster delta 广播给服务端和其它人。
+    /// 联机时客户端**不写**物品栏（写了也只有本机生效，下一次 roster 对账就回弹）：
+    /// 点确认后只发一条同步命令（EnchantSync），服务端校验归属并一次性提交，
+    /// 客户端收到回执才提示结果并刷新界面。单机仍然在本进程里直接调 EnchantLogic。
     /// </summary>
     internal sealed class EnchantBehavior : CampaignBehaviorBase
     {
@@ -332,37 +333,18 @@ namespace AffixLoot
         }
 
         // ── 联机：把操作发给服务端执行（客户端改物品栏不会同步）────────────
-        private static string LocalHeroId()
-        {
-            try
-            {
-                Hero hero = Hero.MainHero;
-                return hero == null ? null : hero.StringId;
-            }
-            catch
-            {
-                return null;
-            }
-        }
+        // 走同步内核的 C 命令（EnchantSync）：客户端只发、**不改本地**，
+        // 服务端校验归属后一次性提交，回执（见 OnServerReply）到了才刷新界面。
 
         private void SendDisenchant(List<EquipmentElement> elements)
         {
-            // "物品id|modifierId;物品id|modifierId;…"（id 里只有字母数字下划线，不会撞分隔符）
-            StringBuilder items = new StringBuilder();
             int count = 0;
             for (int i = 0; i < elements.Count; i++)
             {
-                EquipmentElement element = elements[i];
-                if (element.Item == null)
+                if (elements[i].Item != null)
                 {
-                    continue;
+                    count++;
                 }
-
-                if (count > 0) { items.Append(';'); }
-                items.Append(element.Item.StringId);
-                items.Append('|');
-                items.Append(element.ItemModifier == null ? string.Empty : element.ItemModifier.StringId);
-                count++;
             }
 
             if (count == 0)
@@ -372,14 +354,9 @@ namespace AffixLoot
             }
 
             Log.Info("[enchant] 准备发送分解请求: " + count + " 件（联机）");
-            if (SatelliteBridge.Send(AffixOp.Disenchant, LocalHeroId(), items.ToString(), null, null, null, 0))
+            if (EnchantSync.RequestDisenchant(elements))
             {
-                Message("已提交到服务器：" + count + " 件装备，等服务器拆完同步回来。", Colors.Cyan);
-                Log.Info("[enchant] 已发送分解请求 " + count + " 件（联机）");
-            }
-            else
-            {
-                Message("提交失败：连不上服务器。", Colors.Red);
+                Message("已提交到服务器：" + count + " 件装备，等服务器回执。", Colors.Cyan);
             }
         }
 
@@ -387,29 +364,20 @@ namespace AffixLoot
         {
             // 不带物品清单：服务端自己扫背包（几百件也不会把消息撑大）
             Log.Info("[enchant] 准备发送一键分解请求（联机）");
-            if (SatelliteBridge.Send(AffixOp.DisenchantAll, LocalHeroId(), null, null, null, null, 0))
+            if (EnchantSync.RequestDisenchantAll())
             {
-                Message("已提交到服务器：把背包里所有词缀装备都拆了，等服务器把宝石同步回来。", Colors.Cyan);
-                Log.Info("[enchant] 已发送一键分解请求（联机）");
-            }
-            else
-            {
-                Message("提交失败：连不上服务器。", Colors.Red);
+                Message("已提交到服务器：把背包里所有词缀装备都拆了，等服务器回执。", Colors.Cyan);
             }
         }
 
         private void SendUpgrade(int level, int times, RarityTier from, RarityTier to)
         {
+            // 只发档位：能合成几颗、扣多少颗，都由服务端按它自己的配置和物品栏算（客户端算的不作数）。
             Log.Info("[enchant] 准备发送合成请求: 档位=" + level + "（联机）");
-            if (SatelliteBridge.Send(AffixOp.Upgrade, LocalHeroId(), null, null, null, null, level))
+            if (EnchantSync.RequestUpgrade(level))
             {
                 Message("已提交到服务器：合成 " + from.Name + "宝石（预计 " + times + " 颗" + to.Name + "宝石），"
-                    + "等同步。", Colors.Cyan);
-                Log.Info("[enchant] 已发送合成请求 " + from.Name + " 档（联机）");
-            }
-            else
-            {
-                Message("提交失败：连不上服务器。", Colors.Red);
+                    + "等服务器回执。", Colors.Cyan);
             }
         }
 
@@ -779,7 +747,7 @@ namespace AffixLoot
             string targetModifierId = target.ItemModifier == null ? string.Empty : target.ItemModifier.StringId;
 
             Log.Info("[enchant] 准备发送附魔请求: " + targetItemId + " → " + modifier.StringId + " 档位=" + level + "（联机）");
-            if (SatelliteBridge.Send(AffixOp.Enchant, LocalHeroId(), null, targetItemId, targetModifierId, modifier.StringId, level))
+            if (EnchantSync.RequestEnchant(targetItemId, targetModifierId, modifier.StringId, level))
             {
                 StringBuilder names = new StringBuilder();
                 for (int i = 0; i < defs.Count; i++)
@@ -787,12 +755,7 @@ namespace AffixLoot
                     if (i > 0) { names.Append('·'); }
                     names.Append(defs[i].Name);
                 }
-                Message("已提交到服务器：" + (rarity == null ? "?" : rarity.Name) + "：" + names + "，等同步。", Colors.Cyan);
-                Log.Info("[enchant] 已发送附魔请求 " + targetItemId + " → " + modifier.StringId + "（联机）");
-            }
-            else
-            {
-                Message("提交失败：连不上服务器。", Colors.Red);
+                Message("已提交到服务器：" + (rarity == null ? "?" : rarity.Name) + "：" + names + "，等服务器回执。", Colors.Cyan);
             }
         }
 
@@ -876,6 +839,61 @@ namespace AffixLoot
             catch
             {
                 Log.Info("[enchant] " + text);
+            }
+        }
+
+        /// <summary>
+        /// 服务端回执（游戏线程，由同步内核派发）：成功显示服务端摘要，失败显示原因。
+        /// 只做"提示 + 刷新"，不在这里改物品栏 —— 物品栏的权威变更已经在服务端提交过了。
+        /// </summary>
+        internal static void OnServerReply(string text, bool ok)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(text))
+                {
+                    text = ok ? "已生效。" : "服务器没有给出原因，请重试。";
+                }
+
+                Message(text, ok ? Colors.Cyan : Colors.Yellow);
+                Log.Info("[enchant] 服务端回执: ok=" + ok + " " + text);
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[enchant] 显示回执失败: " + e.Message);
+            }
+
+            if (ok)
+            {
+                RefreshAfterApply();
+            }
+        }
+
+        /// <summary>回执成功后刷新：宝石计数缓存失效 + 重进附魔台菜单（菜单选项是按数量算的可选状态）。</summary>
+        private static void RefreshAfterApply()
+        {
+            try
+            {
+                AffixTotals.Invalidate();
+                PlayerScope.Refresh();
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[enchant] 刷新缓存失败: " + e.Message);
+            }
+
+            try
+            {
+                var context = Campaign.Current == null ? null : Campaign.Current.CurrentMenuContext;
+                if (context != null && context.GameMenu != null && context.GameMenu.StringId == WorkshopMenuId)
+                {
+                    // 没有"刷新当前菜单"的公开 API，只能重进一次：选项文案里的宝石数量才会更新。
+                    GameMenu.SwitchToMenu(WorkshopMenuId);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[enchant] 刷新附魔台菜单失败: " + e.Message);
             }
         }
     }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using AffixLoot.Models;
 using CoopBridge;
+using CoopBridge.Sync;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.CampaignSystem.TournamentGames;
@@ -36,6 +37,10 @@ namespace AffixLoot
             {
                 Log.Init("AffixLoot", Paths.LogFile("affix_loot.log", "AFFIXLOOT"), false);
                 Env.Refresh();
+
+                // 同步内核：Init 只在加载期调一次（可重复调），业务回调由 Tick 在游戏线程派发。
+                SyncKernel.Init("affixLoot");
+                EnchantSync.Install();
             }
             catch (Exception e)
             {
@@ -99,15 +104,6 @@ namespace AffixLoot
                 if (Cfg.EnchantEnabled)
                 {
                     starter.AddBehavior(new EnchantBehavior());
-                    // 联机：客户端发请求、服务端执行（客户端直接改物品栏 Coop 不会同步）
-                    SatelliteBridge.Initialize();
-                }
-
-                // 联机战利品钩子（Coop 不派发原版 OnCollectLootsItemsEvent，得挂它自己的结算方法）。
-                // Coop 的 GameInterface 通常晚于本模块加载，所以这里只试一次，之后靠 OnApplicationTick 重试。
-                if (Cfg.BattleEnabled)
-                {
-                    CoopLootHook.TryInstall();
                 }
 
                 InstallPatches();
@@ -132,13 +128,9 @@ namespace AffixLoot
                 AffixTotals.Invalidate();
                 PlayerScope.Refresh();
                 Log.Info("[game] 战役已初始化，词缀表 " + AffixCatalog.AffixCount + " 条，缓存 modifier "
-                    + AffixCatalog.CachedModifierCount + " 个，联机战利品钩子=" + CoopLootHook.Status);
+                    + AffixCatalog.CachedModifierCount + " 个，同步=" + (SyncKernel.Available ? "可用" : "不可用(等待 Coop)")
+                    + " side=" + Env.Side);
                 AffixCatalog.ProbeRuntime();
-
-                if (Cfg.BattleEnabled)
-                {
-                    CoopLootHook.TryInstall();
-                }
             }
             catch (Exception e)
             {
@@ -146,21 +138,18 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>Coop 的 GameInterface / 0Harmony 是延迟加载的，钩子要重试（内部 1 秒节流）。</summary>
+        /// <summary>每帧驱动同步内核：心跳、超时、命令派发（单机自动空转，不产生开销）。</summary>
         protected override void OnApplicationTick(float dt)
         {
             base.OnApplicationTick(dt);
 
             try
             {
-                if (Cfg.BattleEnabled)
-                {
-                    CoopLootHook.Tick(dt);
-                }
+                SyncKernel.Tick();
             }
             catch (Exception e)
             {
-                Log.Error("[loot] 钩子重试失败: " + e);
+                Log.Error("[sync] 内核 Tick 失败: " + e);
             }
         }
 
@@ -171,8 +160,6 @@ namespace AffixLoot
             try
             {
                 Session.NotifyEnded("game-end");
-                SatelliteBridge.Reset();
-                CoopLootHook.ReArm();
             }
             catch (Exception e)
             {
@@ -201,8 +188,6 @@ namespace AffixLoot
             {
                 PlayerScope.Refresh();
                 AffixTotals.Invalidate();
-                SatelliteBridge.Reset();
-                CoopLootHook.ReArm();
             }
             catch (Exception e)
             {

@@ -31,7 +31,8 @@
 
   <!-- 不引用 0Harmony：双端都是同一个 netstandard2.0 程序集，都靠
        CoopBridge.HarmonyHost 反射 Coop 已经加载的那一份，避免自带副本和 Coop 打架。
-       也不引用 Common.dll：主 DLL 一引用，模块加载的类型扫描阶段就会整模块失败，
-       网络层在 AffixLoot.Coop.dll（卫星程序集）里。 -->
+       也不引用 Common.dll / protobuf-net / CoopSync：主 DLL 一引用 Common，模块加载的
+       类型扫描阶段就会整模块失败。联机消息统一走 libs\CoopBridge\Sync\SyncKernel，
+       它反射加载 CoopSync.dll 里的唯一消息类型 CoopSync.SyncEnvelope。 -->
 
 </Project>

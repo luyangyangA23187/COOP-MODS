@@ -11,22 +11,21 @@ namespace AffixLoot
     /// <summary>
     /// 战斗战利品：把赢家拿到的战利品名单里的白板物品换成带词缀的同款。
     ///
-    /// 两条来源都要接：
-    ///   · 单机：原版 MapEvent 结算完对每个赢家队伍派发 CampaignEvents.OnCollectLootsItemsEvent；
-    ///   · 联机：Coop 不走原版结算，而是在 MapEventResultsInterface 里重写了一遍，
-    ///     **整条链都不派发上面那个事件**（grep 过 Coop v0.1.7 全仓源码，0 命中）。
-    ///     所以联机那一半由 CoopLootHook 挂在 Coop 的两个私有结算方法上做后置，
-    ///     改的是 PackPlayerLootData 之前的 playerLootRosters，物品随 NetworkPlayerLootData 送到玩家。
+    /// 只有一条来源：原版 CampaignEvents.OnCollectLootsItemsEvent。
+    /// 联机下它照样会派发 —— Coop v0.1.7 没有重写掉原版结算，只是替换了"物品从哪来"：
+    /// reference\BannerlordCoop\source\GameInterface\Services\MapEvents\Interfaces\MapEventResultsInterface.cs
+    /// 的 LootDefeatedPartyItems 在 :536 派发 OnCollectLootItems(winnerParty.Party, playerLootRosters[winnerParty])
+    /// （有 Coop 玩家专属背包时），否则 :540 派发 OnCollectLootItems(winnerParty.Party, winnerParty.RosterToReceiveLootItems)。
+    /// 所以这里不需要任何 Harmony 钩子；以前那条双跑钩子（CoopLootHook）只会让同一份 roster
+    /// 在 LootDefeatedPartyCasualties 与 LootDefeatedPartyItems 之间被上两遍词缀，已整条删除。
     ///
-    /// 真正"上词缀"的逻辑在 ApplyToRoster 里，两条来源共用（预算、概率、幸运系数都一致）。
+    /// 真正"上词缀"的逻辑在 ApplyToRoster 里。
     /// 随机的部分只能在服务端跑：MBRandom 在双端各是各的，客户端自己摇必然分叉。
     /// </summary>
     internal sealed class BattleLootBehavior : CampaignBehaviorBase
     {
-        /// <summary>来源标记（写进日志，用来分辨是哪条路进的）。</summary>
+        /// <summary>来源标记（写进日志）。</summary>
         internal const string SourceVanilla = "原版事件";
-        internal const string SourceCoopCasualties = "Coop 尸体掉落";
-        internal const string SourceCoopItems = "Coop 败方物品";
 
         public override void RegisterEvents()
         {

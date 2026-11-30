@@ -23,7 +23,7 @@
 | **金额** | 每档一个 `price_factor`（1.25 → 7.2），卖价跟着涨；物品名自带"锋锐的"前缀 |
 | **战役数值** | 19 项：队伍上限/俘虏上限/负重/士气/生命上限/队伍移速/工资降低/治疗/食物/视野/战利品数量/品质/声望/影响力/练兵/招降/攻城器械/兵员存活/招募费 |
 | **城镇商店** | 每日给货架补词缀物品；目标数按繁荣度分档（2/4/6），单城上限 8 |
-| **战斗战利品** | 赢家拿到的战利品名单里按概率换词缀；一场最多 6 件；只给玩家队伍。**联机下挂在 Coop 的 `MapEventResultsInterface` 上**（原版 `OnCollectLootsItemsEvent` 在 Coop 里根本不派发），见 §8 |
+| **战斗战利品** | 赢家拿到的战利品名单里按概率换词缀；一场最多 6 件；只给玩家队伍。订阅原版 `CampaignEvents.OnCollectLootItems`——Coop 的 `MapEventResultsInterface.LootDefeatedPartyItems` 在 `:536` / `:540` 确实派发它（`reference\BannerlordCoop\source\GameInterface\Services\MapEvents\Interfaces\MapEventResultsInterface.cs`），见 §8 |
 | **竞技场奖品** | 玩家夺冠时奖品换成词缀版（替掉原版发奖逻辑，不会发两件） |
 | **锻造** | 玩家打造的装备按概率换词缀版（**联机下只有本机生效**，见 §7） |
 | **敌人装备** | 敌方小兵按概率穿词缀装备（**各客户端本地生成，观感可能不同**，见 §7） |
@@ -135,7 +135,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-all.ps1
 - 服务端：`...\DedicatedServer\engine\Modules\AffixLoot\`
 
 双端必须用**同一个包**（模块 id + 版本一致，否则 Coop 拒绝加入）。
-`bin\Win64_Shipping_Client` 与 `bin\Win64_Shipping_Server` 里是**同一份 DLL**。
+`bin\Win64_Shipping_Client` 与 `bin\Win64_Shipping_Server` 里各有**两个** DLL：`AffixLoot.dll`（同一份）
+和全仓共用的 `CoopSync.dll`（`libs\CoopSync`，六个模组双端装的是同一个文件，`build.ps1` 会自动拷）。
 
 ---
 
@@ -192,10 +193,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-all.ps1
 ```
 词缀表已加载: 词缀 63 条 × 稀有度 4 档 → 预计 ItemModifier 844 条, 物品组 20 个
 [market] 达努斯提卡 补了 2 件词缀物品（现有 2 / 目标 4 / 上限 8）
-[loot] 玩家部队(张三) 战利品来源=Coop 尸体掉落 候选=12 预算=6 概率=0.30 幸运=0.12 → 上词缀 3 件
+[loot] 原版事件: 队伍=张三的部队(玩家) 是玩家队伍=True 名单件数=12
+[loot] 结果(原版事件): 上词缀 3 件 / 候选 12 / 预算 6 / 概率 0.3 / 幸运 0.12 | 词缀侧统计: …
 [loot] 玩家份额保底 1 件/具: 1 支玩家队伍（归一化后不足 1，Coop 的 RoundRandomized 会取整成 0）
-[net] 附魔请求: op=3 声明队伍=player_1 来源=2 服务端=True
-[net] 拒绝附魔请求: op=1 对端=2 声明队伍=player_9 原因=只能操作自己的队伍（请求里的玩家与你登录的玩家不一致）。
+[enchant] 准备发送一键分解请求（联机）
+[enchant] 服务端回执: ok=True 一键分解 5 件 → 宝石 5 颗（神话 2 / 传说 3）
+[enchant] 服务端拒绝 kind=enchant.upgrade req=… 原因=只能操作自己的队伍。
 [arena] 张三 的冠军奖品: 神话的竞技场长剑（狂暴/神话）
 [enemy] imperial_recruit 穿上了带词缀的装备（本场第 1 个）
 ```
@@ -217,13 +220,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-affixloot.ps1
 组合的数值不超上限、`AffixIds` 单条/组合 id 往返一致、`AffixCatalog.GetPool` 的池顺序与 defs 一致、
 队伍上限 tooltip/硬上限、4 颗宝石物品齐全。
 
-第 11 节还钉住这次重构的四条结构约束（详见 §8）：主 DLL 的引用表里没有 `Common`/`0Harmony`；
+第 11 节还钉住这次重构的结构约束（详见 §8）：主 DLL 的引用表里没有 `Common`/`0Harmony`/`protobuf-net`/`CoopSync`；
 `CoopBridge` 九个中间层类型都在、模组自己的 `Log`/`CoopConfig`/`HarmonyBridge`/`CoopNet` 已不存在；
-`CoopLootHook` 的两个后置方法只注入 `playerLootRosters` 字典；`Models\BattleModels.cs` 里有
+`CoopLootHook` 与 `mods\AffixLoot.Coop\` 卫星目录**必须不存在**；`Models\BattleModels.cs` 里有
 「玩家份额不足 1 件就抬到 1」的护栏且能由 `loot_restore_player_share` 关掉；`EnchantLogic` 的
 `TryDisenchant/TryDisenchantAll/TryUpgrade` 存在且 `EnchantBehavior` 没有自己那套 `TakeGems`；
-卫星里没有 `MessageBroker.Instance.Subscribe` / `network.SendAll(`，而是 `Msg.Subscribe`/`Msg.Send`
-外加 `NetPeer → HeroId` 身份校验与物品归属校验。
+`Core\EnchantSync.cs` 里有四个 Kind 常量、`SyncKernel.On/Send/ResolveHeroId`、两段归属校验、
+`lock` 串行化与 `req.Reply` 回执，且 `EnchantBehavior` 的四个操作都调 `EnchantSync.*` 而不是旧卫星入口。
 
 ---
 
@@ -249,39 +252,33 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-affixloot.ps1
 
 ### 附魔台（v0.2 新增，联机为服务端权威）
 
-> **联机下会走网络**：客户端选完只发一条请求，**服务端**执行删旧/加新/扣宝石，再由 Coop 的
-> `ItemRosterPatch` 广播；服务端回一条结果消息，客户端弹提示。
+> **联机下会走网络，而且只走 C 命令车道（四个 kind）**：客户端选完**只发命令、不改本地**，服务端校验归属后在
+> `lock` 里一次性提交，再由 Coop 的 `ItemRoster` 同步广播；回执到达后客户端才刷新界面、弹提示。
 > 客户端直接改 `ItemRoster` 是不行的——Coop 对已注册 roster 在客户端只改本机、不发网络
 > （`Client changed managed AddToCounts`），会复制/回滚。
 >
-> 两个程序集：
-> - `AffixLoot.dll`：零 Coop 依赖（**不能**引用 `Common.dll`：模块加载时的类型扫描早于 Coop 的
->   程序集解析器，一引用就 `Could not load file or assembly 'Common'` 整模块加载失败）。
-> - `AffixLoot.Coop.dll`：唯一引用 Coop `Common.dll` 的卫星，运行时由 `Core\SatelliteBridge.cs` 在
->   "Common 已加载"之后 `Assembly.LoadFrom` 加载；消息是 `[ProtoContract]` + `IMessage`。
->
-> **网络层只有一份实现**：两端都用源码级编进来的 `libs\CoopBridge\Msg`
-> （`Msg.Subscribe` / `Msg.Send(message)` / `Msg.Send(peer, message)`），它替我们处理了
-> 弱引用保活（用静态 `List<Delegate>` 钉住处理器）、`RuntimeTypeModel` 的 protobuf 登记、
-> `Session.ResetAll` 时的退订。下面三条坑因此只需要在 `libs\CoopBridge` 里守一次：
-> 1. `MessageBroker.Subscribe` 存的是**弱引用**，静态方法组的 `Delegate.Target` 是 `null` →
->    等于没订阅（发送端一切正常、接收端一行日志都没有）；所以处理器一律是实例方法，
->    并且实例被静态字段强引用；
-> 2. `INetwork.SendAll` 在 **0 个已连接对端**时**静默丢弃**，所以发送前先数
->    `NetManager.ConnectedPeerList`，0 就明确报失败，别把"没抛异常"当"发出去了"；
-> 3. `INetwork` 不能永久缓存——Coop 每个会话重建容器，重连后旧 `CoopClient` 已是死对象。
->
-> **服务端不信客户端报的身份**：`AffixRequest.HeroId` 只是个字符串。服务端拿
-> `NetPeer` 去 `IPlayerManager.TryGetPlayer(peer, out player)` 反查 `player.HeroId`
-> （`ResolvePlayerHeroId`），对不上就拒绝；再校验请求里点名的每件装备确实在这个玩家的
-> 背包（`ItemRoster.FindIndexOfElement >= 0`）或装备槽里，否则回「不在你名下」。
-> 回执用 `Msg.Send(peer, response)` **单播**给发起人，不再广播给全服。
+> - 程序集只有一个 `AffixLoot.dll`，**零 Coop 依赖**（不能引用 `Common.dll`：模块加载时的类型扫描
+>   早于 Coop 的程序集解析器，一引用就 `Could not load file or assembly 'Common'` 整模块加载失败）。
+>   跨端消息走全仓共用的 `CoopSync.SyncEnvelope`（`libs\CoopSync`，编成 `CoopSync.dll`，六个模组双端同装），
+>   由 `SyncKernel` 在 `Common` 已加载后反射加载。**旧的 `mods\AffixLoot.Coop\` 卫星、
+>   `Core\SatelliteBridge.cs`、`Core\AffixOp.cs`、`Core\NetLog.cs` 已删除**。
+> - 四个 Kind 在 `Core\EnchantSync.cs`：`enchant.disenchant` / `enchant.disenchant_all` /
+>   `enchant.upgrade` / `enchant.enchant`。消息体是同步内核的「长度:内容」二元组
+>   （`SyncWriter` / `SyncReader`，`libs\CoopBridge\Sync\SyncValues.cs`），不是 protobuf。
+> - **服务端不信客户端报的身份**：`SyncKernel.ResolveHeroId(req.Peer)` 拿 `NetPeer` 反查
+>   `IPlayerManager.TryGetPlayer → player.HeroId`，再要求它等于请求里声明的队伍归属，最后验
+>   英雄所在部队的队长（退回所有者）就是这个人——两段判定在 `EnchantSync.CheckActor` / `CheckPartyOwner`。
+>   回执**单播**给发起人，不广播。
+> - 单条消息最多带 **512 件**（`EnchantSync.MaxItemsPerRequest`）：要拆更多用「一键分解」，
+>   那条命令**不带清单**，服务端自己扫背包。
+> - 收发全部经 `SyncKernel`（`libs\CoopBridge\Sync\SyncKernel.cs`）：弱引用订阅、
+>   `INetwork.SendAll` 在 0 个对端时静默丢弃、`INetwork` 每个会话重建，这三条坑在中间层统一挡掉。
 
 - 入口是 `town` / `castle` 菜单里的一项「去附魔台」，点进去五项（分解词缀装备 / **一键分解全部** /
   合成宝石 / 附魔装备 / 离开），后续全走原版多选对话框与 `InformationManager.ShowInquiry` 确认框，
   **没有自绘 Gauntlet 页面**，也不依赖 UIExtenderEx。
 - **一键分解全部**（2026-11-29）：把背包里**所有**带词缀的装备一次拆光（叠放的按件数算）。
-  联机下走新操作码 `op=4`：消息里**不带物品清单**，服务端自己扫玩家背包再执行，
+  联机下走单独一条命令 `enchant.disenchant_all`：消息里**不带物品清单**，服务端自己扫玩家背包再执行，
   所以几百件也不会把消息撑大。原版多选弹窗只有一个底部按钮（另一个是右上角 X），
   塞不下并排的两个按钮，所以「一键」做成附魔台菜单里紧接着「分解词缀装备」的第二项（点一下 + 确认）。
 - **列表不再截断**：分解列表和附魔选装备列表以前写死 `elements.Count < 60`，背包一多就只显示前 60 件
@@ -294,7 +291,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-affixloot.ps1
   数值用 `EquipmentElement.GetModified*`，和人物界面同口径。
 - **单机/联机只差一步 roster 适配**：分解、一键分解、合成宝石、附魔四件事的核心逻辑都在
   `Core\EnchantLogic.cs`（`TryDisenchant` / `TryDisenchantAll` / `TryUpgrade` / `Enchant`），
-  `Behaviors\EnchantBehavior.cs` 只负责菜单、提示和"单机直接调 / 联机发请求"的分流。
+  `Behaviors\EnchantBehavior.cs` 只负责菜单、提示、以及"单机直接调 / 联机发命令"的分流
+  （联机下它**不写本地**，等服务端回执才刷新界面，见 `Core\EnchantSync.cs`）。
   **每一条都是先全量校验、再一次性提交**：包里有一件已经卖掉、叠放数量不够、宝石不够，
   都会在动手之前返回错误文本，不会出现"拆到一半停下"的半成品状态（v0.2 早期的
   `Disenchant` 是边遍历边 `AddToCounts`，中途失败就只拆了一部分）。
@@ -305,7 +303,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-affixloot.ps1
 
 ---
 
-## 8. 中间层重构（2026-11-30）
+## 8. 同步层重设计（2026-12）
+
+### 8.1 基础设施仍然只有 `libs\CoopBridge`
 
 模组自己的基础设施全部删掉，改用源码级编进来的 `libs\CoopBridge`（同一份 DLL 里 `internal` 直接可用）：
 
@@ -314,27 +314,37 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-affixloot.ps1
 | `Core\Log.cs` | `CoopBridge.Log`（`Log.Init("AffixLoot", Paths.LogFile("affix_loot.log", "AFFIXLOOT"), false)`） |
 | `Core\CoopConfig.cs` | `CoopBridge.Cfg`（`Cfg.Load("affixLoot", ModuleData\affix_config.txt)`，段缺失自动退回文本配置） |
 | `Harmony\HarmonyBridge.cs` | `CoopBridge.HarmonyHost`（`Ensure()` / `Create(id)` → `HarmonyHandle.Patch`） |
-| `Core\CoopNet.cs` | `Core\SatelliteBridge.cs`（加载卫星）+ 卫星内的 `CoopBridge.Msg` |
+| `Core\CoopNet.cs` + `Core\SatelliteBridge.cs` + 卫星 `AffixLoot.Coop` | `libs\CoopBridge\Sync` 的 `SyncKernel`（消息是 `libs\CoopSync` 的 `CoopSync.SyncEnvelope`，反射加载） |
 | `Log` 里的 `ModPaths` | `Core\ModPaths.cs`（`ModuleRoot` 取 `Paths.ModuleRoot`） |
 
-顺带修掉的四个 bug：
+### 8.2 卫星整条删除，附魔台改走 C 命令
 
-1. **联机战利品完全不生效**：`Behaviors\BattleLootBehavior.cs` 原来订阅原版 `OnCollectLootsItemsEvent`，
-   但 Coop 走自己的 `MapEventResultsInterface.LootDefeatedPartyCasualties`（`MapEventResultsInterface.cs:321`）/
-   `LootDefeatedPartyItems`（`:458`），整条链**不派发那个事件**。新增 `Behaviors\CoopLootHook.cs`：
-   给这两个私有方法各挂一个后置，**只注入 `Dictionary<MapEventParty, ItemRoster> playerLootRosters`**
-   （Harmony 按参数名匹配，Coop 改其它参数类型也不会失效），改在 `PackPlayerLootData` 之前 →
-   物品随 `NetworkPlayerLootData` 送到对应玩家。只在 `Env.IsServer` 上装；类型/方法找不到就
-   `Log.Warn` 一次并退回单机行为，客户端明确跳过。
-2. **玩家战利品份额算成 0 件**：Coop 把 `GetLootCasualtyChances` 的返回值当「每具尸体给几件」用
+删掉的（整目录/整文件，`tools\selftest-affixloot.ps1` 会用 `GetType` 与目录存在性反证它们真的没了）：
+
+- `mods\AffixLoot.Coop\`（`CoopBridge.cs` / `TypeRegistration.cs` / `CoopProbe.cs` / `AffixLoot.Coop.csproj`）；
+- `Core\SatelliteBridge.cs`、`Core\AffixOp.cs`、`Core\NetLog.cs`、`Behaviors\CoopLootHook.cs`。
+
+替换它的是 `Core\EnchantSync.cs`：四个 Kind（`enchant.disenchant` / `enchant.disenchant_all` /
+`enchant.upgrade` / `enchant.enchant`），客户端 `Behaviors\EnchantBehavior.cs` 只发命令、**不乐观写**，
+回执到了才刷新界面；服务端在 `lock`（`CommitGate`）里**先全量校验、再一次性提交**，
+归属由 `SyncKernel.ResolveHeroId(peer)` 解析后再比一次队伍队长。单次最多 512 件。
+
+### 8.3 战利品回到唯一一条来源
+
+`Behaviors\BattleLootBehavior.cs` 订阅原版 `CampaignEvents.OnCollectLootItems`，由
+`MapEventResultsInterface.LootDefeatedPartyItems` 在 `:536` / `:540` 派发
+（`reference\BannerlordCoop\source\GameInterface\Services\MapEvents\Interfaces\MapEventResultsInterface.cs`）。
+旧的 `CoopLootHook` 给 `LootDefeatedPartyCasualties` 与 `LootDefeatedPartyItems` 各挂一个后置，
+同一份 roster 会被**挂两遍词缀**（同一件装备上叠两层、数值翻倍），所以那条路整条删掉，
+而不是留着「兜底」。
+
+### 8.4 顺带留下的两个教训
+
+1. **玩家战利品份额算成 0 件**：Coop 把 `GetLootCasualtyChances` 的返回值当「每具尸体给几件」用
    （`MBRandom.RoundRandomized(占比)`），而归一化后的占比通常 < 0.5 → 恒 0 件。
-   `Models\BattleModels.cs:142` 起对每支玩家队伍做「不足 1 件就抬到 1」的保底（开关
-   `loot_restore_player_share`），并在 `:162` 打一行保底轨迹。
-3. **附魔台两套实现、一键分解不原子**：`Behaviors\EnchantBehavior.cs` 里的 `TakeGems`/`AddGems`/
-   `CountGems`/`RarityOf` 私有副本与第二套 `ApplyEnchant` 全部删掉，统一走 `Core\EnchantLogic.cs`；
-   分解/一键分解/合成改成 `TryDisenchant` / `TryDisenchantAll` / `TryUpgrade` —— **先只读校验全部，
-   再一次性提交**，中途任何一件不合法都返回错误文本且 roster 一个字节都不动。
-4. **服务端不校验物品归属**：`AffixLoot.Coop\CoopBridge.cs` 以前直接拿客户端给的 `HeroId` 改队伍。
-   现在按 `NetPeer → IPlayerManager.TryGetPlayer → player.HeroId` 反查身份并与请求比对，
-   再逐件校验装备在请求者的背包或装备槽里（`OwnsRequestedItems`），否则回错误；
-   回执从 `SendAll` 广播改成 `Msg.Send(peer, response)` 单播。
+   `Models\BattleModels.cs` 里对每支玩家队伍做「不足 1 件就抬到 1」的保底（开关
+   `loot_restore_player_share`）。
+2. **附魔台以前有两套实现**：`Behaviors\EnchantBehavior.cs` 里的 `TakeGems`/`AddGems`/`CountGems`/
+   `RarityOf` 私有副本与第二套 `ApplyEnchant` 全部删掉，统一走 `Core\EnchantLogic.cs` 的
+   `TryDisenchant` / `TryDisenchantAll` / `TryUpgrade` / `Enchant`：**先只读校验全部，再一次性提交**，
+   中途任何一件不合法都返回错误文本且 roster 不动。
