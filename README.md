@@ -23,11 +23,13 @@
 
 | 库 | 作用 |
 |---|---|
-| [CoopBridge](libs/CoopBridge) | 中间层：日志、路径、配置解析、Coop 反射、Harmony 宿主、网络与消息、玩家身份、会话重置 |
+| [CoopBridge](libs/CoopBridge) | 中间层：日志、路径、配置解析、Coop 反射、Harmony 宿主、网络与消息、玩家身份、会话重置、同步内核 `Sync\` |
+| [CoopSync](libs/CoopSync) | 唯一跨端消息 `SyncEnvelope`：编成 `CoopSync.dll`，六个模组双端各装同一份 |
 | [CoopUiExtender](libs/CoopUiExtender) | 在既有 Gauntlet 页面里追加可折叠分区、追加按钮 |
 | [CoopDialogue](libs/CoopDialogue) | 声明式对话：条件、置灰提示、选项与结果 |
 
-三个库各有一份 README，改之前先读。中间层的边界与规矩见 [AGENTS.md §3](../AGENTS.md)。
+三个库各有一份 README，改之前先读。中间层的边界与规矩见 [AGENTS.md §3](../AGENTS.md)，
+同步层（命令 / 文档 / 归属 / epoch）的设计见 [docs/design/同步层重设计.md](docs/design/同步层重设计.md)。
 
 ## 构建
 
@@ -44,7 +46,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File mods\CoopFamily\install.ps1
 
 产物在各模组的 `stage\<Mod>\`，把整个目录拷到 `Modules\`（客户端）或
 `…\DedicatedServer\engine\Modules\`（服务器）即可。**两端装同一份 DLL**（单目标 `netstandard2.0`），
-不需要区分客户端/服务端文件。
+再加一份 `CoopSync.dll`（六个模组共用，`build.ps1` 会一起拷；`package-all.ps1` 校验双端与跨模组同哈希）。
 
 构建环境：`tools\find-dotnet.ps1` 会自动找 SDK（`COOP_DOTNET` → PATH → 工作区便携 SDK）；
 游戏与专用服务器路径在 `Directory.Build.props` 里，换机器用 `BANNERLORD_DIR` 环境变量或
@@ -67,8 +69,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\package.ps1 -Mod Multi
 ## 测试
 
 ```powershell
-# 离线自检（不启动游戏）
+# 离线自检（不启动游戏）；同步层与打包一致性用 selftest-sync
 powershell -File tools\selftest-multiplefix.ps1
+powershell -File tools\selftest-sync.ps1
 
 # 独立 data-dir 的测试服务器（端口从 5000 起，避开线上 4200）
 powershell -File tools\testserver\run-server.ps1 -SaveSource "...\某存档.sav"
@@ -94,6 +97,7 @@ Tag 规则：`<Mod>-vX.Y.Z`。发布流程：`bump-version.ps1` → 改 `CHANGEL
 
 1. `mods\<NewMod>\` 放源码 + csproj + `ModuleTemplate\`；
 2. csproj 里 `<Compile Include="..\..\libs\CoopBridge\**\*.cs" />`（**不要**自己写 Log/配置解析/Harmony 宿主）；
+   跨端消息只走 `libs\CoopSync` 的 `SyncKernel`，不要新建消息类型或卫星程序集（见 AGENTS §3.3）；
 3. 写 `build.ps1`（`find-dotnet.ps1` 取 SDK，产物落 `stage\<NewMod>\`），`build-all` 会自动发现；
 4. 写 `README.md`、加 `CHANGELOG.md` 一节、需要配置就加 `tools\manager\schema.json`；
 5. 提交并打 tag。
@@ -116,7 +120,7 @@ powershell -File tools\manager\zh-apply.ps1 -Apply   # 汉化改成「字典重�
 ```
 coop-mods\
 ├─ mods\              # 每个模组：源码 + csproj + ModuleTemplate\ + build/install 脚本 + README
-├─ libs\              # 共享源码库：CoopBridge / CoopUiExtender / CoopDialogue
+├─ libs\              # 共享源码库：CoopBridge / CoopSync / CoopUiExtender / CoopDialogue
 ├─ tools\             # 构建、打包、版本、自检、测试服务器、管理器增强
 ├─ docs\              # design\（现行设计） research\（调研） archive\（归档）
 ├─ Directory.Build.props   # 目标框架、基础引用、游戏/Coop 路径（唯一来源）

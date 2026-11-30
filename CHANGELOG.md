@@ -9,6 +9,60 @@
 
 ## 未发布 — 全仓重构（2026-11-30）
 
+### 同步层重设计（2026-12）
+
+**一条通道**：跨端只剩一个消息类型 `CoopSync.SyncEnvelope`（`libs\CoopSync`，编成 `CoopSync.dll`，
+六个模组双端装同一份），字段 `Kind` / `RequestId` / `Epoch` / `Actor` / `Target` / `Rev` / `DocKey` /
+`Payload` / `Ok` / `Reason`。不再有每模组一个 `.Coop.dll` 卫星、不再新增 `IMessage` 实现。
+Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 protobuf）。
+规范见 [`docs\design\同步层重设计.md`](docs/design/同步层重设计.md)。
+
+**三条车道**（`libs\CoopBridge\Sync`）：
+
+- **C 命令** `SyncKernel.Send` / `On`：客户端发命令带 `RequestId`，服务端用 `ResolveHeroId(peer)`
+  解析归属（客户端自称的 actor 不可信）后再校验一次，回执单播给发起者；
+- **M 变更**：改 Coop 已托管的状态只准走 Coop 有补丁的入口（`MarriageAction.Apply`、
+  `Equipment.AddEquipmentToSlotWithoutAgent`、`ItemRoster.AddToCounts` …），不裸写同步字段；
+- **D 文档** `SyncKernel.Publish` / `OnDoc`：Coop 不管的自有状态整份带 `Rev` 广播，客户端只应用更新的一份。
+
+**内核**（`libs\CoopBridge\Sync\SyncKernel.cs`）：`Epoch` 是会话代际（服务端每次会话重置换新值，
+客户端收到新代际的文档或 `sync.hello` 时采用它并清空已知 `Rev`，旧 rev 作废、由 `sync.resync` 补发）；
+`RequestId` 去重（同一条 10 分钟内只执行一次，重复请求重发同一份回执）；服务端权威归属解析；
+`Rev` 单调只增、过期文档直接丢；网络线程只拆包入队，应用统一在游戏线程 `Tick()` 里派发；
+超时（`ReplyTimeoutSeconds`）只提示「服务端没有回执（可能没连上服务器）。」不重发。
+命令与文档的收 / 回执 / 应用各落一行 `[sync]` 日志（kind、req、actor、target、result）。
+
+**行为变化：客户端零乐观写**。命令发出后不改本地状态，等回执（失败才提示）；D 文档收到才应用。
+删掉的全部是双写/回放/对账那套：装备影子基准 + 500ms 对账 + `CoopWriteGuard` 写窗口、
+配偶的 2 秒静默镜像与每日 `RepairAll` 纠偏、附魔的本地乐观写。
+
+**各模组迁移与删除**（路径以仓库为准，删除项可直接 `Test-Path` 反证）：
+
+- **LivingCharacters**：删 `Client\EquipmentSync.cs`、`Client\EquipmentSnapshotSync.cs`、
+  `Client\CoopWriteGuard.cs`、`Ipc\AppearanceBridge.cs`、`Ipc\AppearanceMessages.cs`、
+  `Ipc\EquipmentBridge.cs`、`Ipc\EquipmentMessages.cs`；新增 `Server\EquipmentServer.cs`、
+  `Server\AppearanceServer.cs`、`Server\SyncRules.cs`（纯 string/bool 的归属规则）、
+  `Client\AppearanceSync.cs`、`Client\EquipmentHook.cs`、`Client\EquipmentCommands.cs`。
+  装备只有 C 命令（服务端写 → Coop 补丁 → `SendAll(NetworkUpdateItemSlots)` → 客户端游戏线程写槽），
+  不需要 D 文档；`appearance.set` 现在传全部 8 段面部 key（此前只传 6 段，改外观会抹掉第 7/8 段）。
+  Ipc 卫星保留，但只承载英雄事件（`Ipc\EventsBridge.cs` / `HeroEventsMessages.cs` / `Transport.cs`）。
+- **AffixLoot**：整个 `mods\AffixLoot.Coop\` 卫星删除（`CoopBridge.cs` / `TypeRegistration.cs` /
+  `CoopProbe.cs` / csproj），同时删 `Core\SatelliteBridge.cs`、`Core\AffixOp.cs`、`Core\NetLog.cs`、
+  `Behaviors\CoopLootHook.cs`；新增 `Core\EnchantSync.cs`（`enchant.disenchant` /
+  `enchant.disenchant_all` / `enchant.upgrade` / `enchant.enchant`，服务端先全量校验再在 lock 内一次性提交）。
+  战利品只保留 `BattleLootBehavior` 订阅原版 `CampaignEvents.OnCollectLootItems` —— 旧 `CoopLootHook` 的
+  两个后置会把同一份 roster 挂两遍词缀，已整条删掉。
+- **CoopFamily**：删 `ClientPolygamyMirror.cs`（推演 setter + 2 秒静默 + 回放比对的双权威）；
+  新增 `SpouseGraph.cs`（整图快照 + 编解码）、`SpouseSync.cs`（D 文档 `doc=spouse`）、
+  `MarryCommand.cs`（C 命令 `marry.request` / `marry.seize`）、`FamilyRules.EvaluateMarriageRequest`
+  （服务端唯一判定入口）；`InstantMarriagePatches` 改为仅服务端；每日 `RepairAll` 删除（保留 `Repair`）。
+- **其余三个模组**（MultipleFix / CoopBattleImmersion / HOI）：本轮同步用法以各自代码为准，
+  但同样随包发同一份 `CoopSync.dll`（双端、跨模组同哈希）。
+
+**新增 `tools\selftest-sync.ps1`**：不启动游戏，验六模组双端 12 份 `CoopSync.dll` 同哈希、
+`SyncEnvelope` 字段形状、`SyncWriter`/`SyncReader` 往返、`SyncKernel` 入口齐全、客户端主 DLL 不引用
+`Common` / protobuf-net / `CoopSync` / Harmony（`-Module <Mod>` 只验一个模组）。
+
 ### 中间层 `libs\CoopBridge`
 
 - 把每个模组各复制一份的 `Log` / `CoopEnv` / `CoopConfig` / `HarmonyBridge` / 反射工具抽成**源码级共享库**

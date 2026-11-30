@@ -11,10 +11,11 @@
 | 文档 | 一句话 | 状态 |
 |---|---|---|
 | [中间层规范](design/中间层规范.md) | CoopBridge 的约定、边界、新模组接入、Coop/游戏更新后的排查顺序 | **现行** |
+| [同步层重设计](design/同步层重设计.md) | 唯一消息 `SyncEnvelope`、命令/变更/文档三条车道、`SyncKernel` 契约、各模组现状与未迁移项 | **现行** |
 | [联机UI扩展 v2](design/联机UI扩展-v2.md) | CoopUiExtender 的分层、比例版面与自适应、家族页按钮、为什么不用 UIExtenderEx | **现行** |
-| [词缀战利品](design/词缀战利品.md) | AffixLoot 的数据模型、投放面、附魔台、服务端权威与卫星程序集 | **现行** |
+| [词缀战利品](design/词缀战利品.md) | AffixLoot 的数据模型、投放面、附魔台、服务端权威与附魔命令通道 | **现行** |
 | [更鲜活的角色](design/更鲜活的角色.md) | LivingCharacters 的性格两层、记忆外置存储、第三方介入、客户端 UI | **现行** |
-| [家族婚姻](design/家族婚姻-CoopFamily.md) | CoopFamily 的 Coop 约束、正妻/妾室模型、锚点与丧偶、客户端镜像 | **现行** |
+| [家族婚姻](design/家族婚姻-CoopFamily.md) | CoopFamily 的 Coop 约束、正妻/妾室模型、锚点与丧偶、配偶文档与求婚命令 | **现行** |
 
 ## 调研与评估（`research\`）
 
