@@ -315,6 +315,8 @@ namespace CoopFamily
                 {
                     Log.Info("[polygamy] married " + Polygamy.NameOf(firstHero) + " <-> " + Polygamy.NameOf(secondHero)
                         + " (no anchor)");
+                    // 配偶拓扑还是变了（原版双向 + exSpouses），整份文档广播出去
+                    SpouseSync.PublishAll("marriage-no-anchor");
                     return;
                 }
 
@@ -343,6 +345,8 @@ namespace CoopFamily
                     _pendingPreviousWife = null;
                     _pendingDisplacedHusband = null;
                     Log.Info("[polygamy] player <-> player marriage, keep vanilla pointers");
+                    // 玩家↔玩家不加妾室，但 exSpouses 变了，文档还是要发（客户端编辑器显示用）
+                    SpouseSync.PublishAll("marriage-player-player");
                     return;
                 }
 
@@ -377,6 +381,9 @@ namespace CoopFamily
                 Log.Info("[polygamy] married " + Polygamy.NameOf(firstHero) + " <-> " + Polygamy.NameOf(secondHero)
                     + " | keptFirstWife=" + keptFirstWife
                     + " | " + Polygamy.NameOf(anchor) + ": " + Polygamy.Describe(anchor));
+
+                // 服务端权威指针已经定稿：整份配偶图立刻广播（含前妻/前夫/被抢的对端）
+                SpouseSync.PublishAll("afterMarriage");
             }
             catch (Exception e)
             {

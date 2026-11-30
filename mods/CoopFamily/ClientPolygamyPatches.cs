@@ -144,7 +144,13 @@ namespace CoopFamily
 
         // ── 前缀 ────────────────────────────────────────────────────
 
-        /// <summary>"跟眼前这位对话英雄求婚"——原版要求玩家未婚。</summary>
+        /// <summary>
+        /// "跟眼前这位对话英雄求婚"——原版要求玩家未婚。
+        /// 这里**只**做「按钮该不该亮」的本地提示：活着、非在押、不同势力交战、不是已有配偶。
+        /// 真正的判定（同性/近亲/子女上限/对方已婚/聘礼/是否玩家）全在服务端
+        /// FamilyRules.EvaluateMarriageRequest 里做，最终以服务端回执为准；
+        /// 客户端不再调 MarriageModel.IsCoupleSuitableForMarriage 自己跑一遍规则。
+        /// </summary>
         private static bool MainHeroConditionPrefix(RomanceCampaignBehavior __instance, ref bool __result)
         {
             if (!IsActive())
@@ -167,13 +173,12 @@ namespace CoopFamily
 
             try
             {
-                // 等价于原版 private MarriageCourtshipPossibility(main, other)：
-                //   IsCoupleSuitableForMarriage(...) && !IsAtWarAgainstFaction(...)
-                // 直接调公开 API，不走反射——同性/多配偶/抢婚的判定全在
-                // FamilyMarriagePatches 挂在原版 MarriageModel 上的补丁里，这里只要不额外拦住就行。
-                bool possible = Campaign.Current != null
-                    && Campaign.Current.Models != null
-                    && Campaign.Current.Models.MarriageModel.IsCoupleSuitableForMarriage(main, other)
+                // 本地"能不能点"的提示：只做不需要权威状态就能确定的粗筛。
+                bool possible = main.IsAlive
+                    && other.IsAlive
+                    && !main.IsPrisoner
+                    && !other.IsPrisoner
+                    && !ReferenceEquals(Polygamy.GetSpouseRaw(main), other)
                     && !FactionManager.IsAtWarAgainstFaction(main.MapFaction, other.MapFaction);
 
                 __result = possible;
@@ -181,7 +186,7 @@ namespace CoopFamily
             }
             catch (Exception e)
             {
-                Log.Error("[client] marriage possibility check failed", e);
+                Log.Error("[client] marriage possibility check failed（保持原版结果，最终以服务端回执为准）", e);
                 return true;
             }
         }

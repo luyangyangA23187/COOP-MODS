@@ -21,8 +21,9 @@ namespace CoopFamily
     /// LivingCharacters 拖崩。**签名是跨模组的契约**，改名字/改参数要同步改
     /// `LivingCharacters\Dialogue\CoopFamilyBridge.cs`，并把 <see cref="ApiVersion"/> 加一。
     ///
-    /// 这里的判定和 <c>InstantMarriagePatches</c>（服务端）共用同一份 <c>familyRules</c> 配置，
-    /// 所以客户端置灰的门槛和服务端真正会拒的门槛是同一个数。
+    /// **客户端这里的判定只是"按钮该不该亮"的提示**：真正会不会成，由服务端
+    /// <c>FamilyRules.EvaluateMarriageRequest</c> 判，结果通过 <c>MarryCommand</c> 的回执回来。
+    /// 客户端不再自己跑一遍婚姻模型（那样两套判定迟早不一致，还会在联机时给出假绿灯）。
     /// </summary>
     public static class DialogueApi
     {
@@ -140,18 +141,17 @@ namespace CoopFamily
                         "好感度不足：当前 " + relation + "，需要 " + cfg.MinRelationForMarriage + "。");
                 }
 
-                bool suitable = Campaign.Current != null
-                    && Campaign.Current.Models != null
-                    && Campaign.Current.Models.MarriageModel.IsCoupleSuitableForMarriage(me, npc);
-                if (!suitable)
+                // 只提示"本地就能看出来"的两条（都是配置读出来的，不跑婚姻模型）。
+                // 同性 / 近亲 / 子女上限 / 对方已婚这些，最终由服务端判，理由走回执。
+                if (me.IsFemale == npc.IsFemale && !cfg.AllowSameGenderMarriage)
                 {
-                    return Diag(me, npc,
-                        "婚姻模型判定不合适 isLeader=" + (npc.Clan != null && npc.Clan.Leader == npc)
-                        + " isFemale=" + npc.IsFemale
-                        + " isLord=" + npc.IsLord
-                        + " isMarried=" + (npc.Spouse != null)
-                        + " relation=" + relation,
-                        "按当前婚姻规则不合适（年龄、性别、家族等级、已有配偶都可能）。");
+                    return Diag(me, npc, "同性且未开启同性婚姻",
+                        "同性婚姻在本服务器未开启（最终以服务端回执为准）。");
+                }
+                if (!cfg.AllowRelatedMarriage && FamilyRules.AreRelated(me, npc, 3))
+                {
+                    return Diag(me, npc, "近亲且未开启近亲婚姻",
+                        "你们是近亲，本服务器不允许近亲结婚（最终以服务端回执为准）。");
                 }
 
                 return null;
@@ -164,8 +164,12 @@ namespace CoopFamily
         }
 
         /// <summary>
-        /// 发起婚姻 barter。Coop 的客户端 `MarriageAction` 是被硬拦的，
-        /// 客户端→服务端唯一的婚姻通道就是婚姻 barter（MarriageBarterPatch ↔ MarriageBarterHandler）。
+        /// 发起婚事。联机且同步内核可用时发一条服务端命令（marry.request / marry.seize），
+        /// 判定与落地全在服务端；命令发不出去（单机 / 内核不可用）才退回原来的婚姻 barter。
+        ///
+        /// 为什么不再优先走 barter：barter 那条路服务端最终也调 MarriageAction.Apply，
+        /// 但它带着一堆原版前置（恋爱等级、聘礼、对话上下文），同性/近亲/多配偶要在
+        /// 三四处补丁上分别开口子；改成一条命令只需要服务端判一次。
         /// </summary>
         public static void StartBarter(Hero me, Hero npc)
         {
@@ -180,6 +184,14 @@ namespace CoopFamily
                 {
                     return;
                 }
+
+                // 首选：服务端命令（SlotAuto → 有正妻就自动当妾室）
+                if (MarryCommand.Request(npc, MarryCommand.SlotAuto, 0, null))
+                {
+                    Log.Info("[api] 婚事命令已发出: " + Polygamy.NameOf(npc));
+                    return;
+                }
+
                 if (BarterManager.Instance == null || PartyBase.MainParty == null)
                 {
                     Log.Warn("[api] barter 不可用（BarterManager/MainParty 为空）");

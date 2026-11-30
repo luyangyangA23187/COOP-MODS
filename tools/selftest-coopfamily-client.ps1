@@ -9,13 +9,16 @@
 #   3) 检查 Installed：为 true 说明两组补丁都真挂上了
 #        · ClientEncyclopediaPatch：EncyclopediaHeroPageVM.Refresh（家族栏补妾室）
 #          + ConversationHelper.GetHeroRelationToHeroTextShort（正妻/妾室称呼）
-#        · ClientPolygamyMirror：Hero.set_Spouse（把 Coop 同步来的换配偶消息
-#          落定成「第一个是正妻、后面是妾室」）
+#        · SpouseSync：配偶文档 doc=spouse 的应用入口（客户端写 _spouse 的唯一路径）；
+#          原来的 ClientPolygamyMirror 已整类删除，这里改成断言它**不存在** + 新入口存在
+#        · MarryCommand：求婚/抢婚服务端命令（marry.request / marry.seize）与客户端发送入口
+#        · FamilyRules 的纯规则（同性/近亲/子女上限）+ SpouseGraph 文档编解码往返
 #   4) 反射调 ClientPolygamyPatches.Install()：三条原版对话条件补丁有没有挂上，
 #      并把调情台词的选词规则（PickFlirtationLine）四种组合各验一遍——
 #      这条纯文案补丁修的是「女玩家 × 女 NPC 却说『你还没有娶妻』」。
-#   注：只验证"补丁挂得上 + 选词规则对"，不验证行为；行为要在真人客户端联机里看
-#       CoopData\CoopFamily.log 的 `[ui] spouse mirror applied` 行。
+#   注：只验证"补丁挂得上 + 纯规则对"，不验证联机行为；行为要在真人客户端联机里看
+#       CoopData\CoopFamily.log 的 `[sync] 配偶图应用 rev=...` 行（客户端）
+#       与 `[sync] 配偶图发布(stage)` 行（服务端）。
 #
 # 不启动战役、不改任何文件（日志写到临时目录）。
 
@@ -89,9 +92,81 @@ $encyclopediaType = $asm.GetType('CoopFamily.ClientEncyclopediaPatch', $true)
 $encyclopediaType.GetMethod('TryInstall', $flags).Invoke($null, [object[]]@()) | Out-Null
 $encyclopediaOk = [bool]$encyclopediaType.GetProperty('Installed', $flags).GetValue($null, $null)
 
-$mirrorType = $asm.GetType('CoopFamily.ClientPolygamyMirror', $true)
-$mirrorType.GetMethod('TryInstall', $flags).Invoke($null, [object[]]@()) | Out-Null
-$mirrorOk = [bool]$mirrorType.GetProperty('Installed', $flags).GetValue($null, $null)
+# ── 同步车道（2026-12-01：配偶状态改成「服务端整份文档 + 客户端只应用」）──
+# ClientPolygamyMirror（Hero.set_Spouse 镜像 + 2 秒静默 + 回放比对）已整类删除。
+# 现在客户端写配偶指针只有一条路：SpouseSync.ApplyDoc → ApplyEntries（裸写 _spouse，
+# 不触发 setter 级联）；求婚/抢婚改成服务端命令 MarryCommand。
+$mirrorOk = $true
+if ($null -ne $asm.GetType('CoopFamily.ClientPolygamyMirror', $false)) {
+    $mirrorOk = $false
+    Write-Host '  FAIL  ClientPolygamyMirror 还在（客户端会和服务端抢着写配偶指针）' -ForegroundColor Red
+}
+
+$spouseSyncOk = $false
+$spouseSyncType = $asm.GetType('CoopFamily.SpouseSync', $false)
+if ($null -eq $spouseSyncType) {
+    Write-Host '  FAIL  CoopFamily.SpouseSync 不存在（客户端没有应用配偶文档的入口）' -ForegroundColor Red
+} else {
+    $docKeyField = $spouseSyncType.GetField('DocKey', $flags)
+    $docKey = if ($null -eq $docKeyField) { '<missing>' } else { [string]$docKeyField.GetRawConstantValue() }
+    $hasInstall = ($null -ne $spouseSyncType.GetMethod('Install', $flags))
+    $hasPublish = ($null -ne $spouseSyncType.GetMethod('PublishAll', $flags))
+    $hasApplyDoc = ($null -ne $spouseSyncType.GetMethod('ApplyDoc', $flags))
+    $hasApplyEntries = ($null -ne $spouseSyncType.GetMethod('ApplyEntries', $flags))
+    $hasFindHero = ($null -ne $spouseSyncType.GetMethod('FindHero', $flags))
+    $spouseSyncOk = ($docKey -eq 'spouse') -and $hasInstall -and $hasPublish -and $hasApplyDoc -and $hasApplyEntries -and $hasFindHero
+    Write-Host ("  sync  SpouseSync DocKey=" + $docKey + " Install=" + $hasInstall + " PublishAll=" + $hasPublish +
+        " ApplyDoc=" + $hasApplyDoc + " ApplyEntries=" + $hasApplyEntries + " FindHero=" + $hasFindHero) -ForegroundColor DarkGray
+}
+
+# 婚姻命令：Kind 名与槽位常量是跨端契约（服务端注册、客户端发，同一份 DLL），
+# 拼错一个字符就是"选项点了没反应"，所以把字面值也钉住。
+$marryOk = $false
+$marryType = $asm.GetType('CoopFamily.MarryCommand', $false)
+if ($null -eq $marryType) {
+    Write-Host '  FAIL  CoopFamily.MarryCommand 不存在（客户端没法发求婚命令）' -ForegroundColor Red
+} else {
+    $kinds = @{}
+    foreach ($n in @('RequestKind', 'SeizeKind')) {
+        $f = $marryType.GetField($n, $flags)
+        $kinds[$n] = if ($null -eq $f) { '<missing>' } else { [string]$f.GetRawConstantValue() }
+    }
+    $slots = @{}
+    foreach ($n in @('SlotAuto', 'SlotPrimary', 'SlotConcubine')) {
+        $f = $marryType.GetField($n, $flags)
+        $slots[$n] = if ($null -eq $f) { -1 } else { [int]$f.GetRawConstantValue() }
+    }
+    $hasRequest = ($null -ne $marryType.GetMethod('Request', $flags))
+    $hasInstall = ($null -ne $marryType.GetMethod('Install', $flags))
+    $hasHandle = ($null -ne $marryType.GetMethod('Handle', $flags))
+    $marryOk = ($kinds['RequestKind'] -eq 'marry.request') -and ($kinds['SeizeKind'] -eq 'marry.seize') -and
+        ($slots['SlotAuto'] -eq 0) -and ($slots['SlotPrimary'] -eq 1) -and ($slots['SlotConcubine'] -eq 2) -and
+        $hasRequest -and $hasInstall -and $hasHandle
+    Write-Host ("  marry " + $kinds['RequestKind'] + " / " + $kinds['SeizeKind'] + " 槽位=" +
+        $slots['SlotAuto'] + "/" + $slots['SlotPrimary'] + "/" + $slots['SlotConcubine'] +
+        " Request=" + $hasRequest + " Install=" + $hasInstall + " Handle=" + $hasHandle) -ForegroundColor DarkGray
+}
+
+# ── 端别门：directproposal（InstantMarriagePatches）只在服务端安装 ──
+# 客户端直接调 MarriageAction.Apply 会被 Coop 吞掉且不发请求，那套补丁在客户端永远跑不到；
+# 客户端改走 marry.request 命令。这里按当前 Env 判：
+#   客户端 → 必须"没装 + 打了跳过日志"；服务端 → 必须真装上。
+$directOk = $false
+$directType = $asm.GetType('CoopFamily.InstantMarriagePatches', $false)
+if ($null -eq $directType) {
+    Write-Host '  FAIL  CoopFamily.InstantMarriagePatches 不存在（服务端的求婚放行没有入口）' -ForegroundColor Red
+} else {
+    $envType = $asm.GetType('CoopBridge.Env', $false)
+    $envIsServer = if ($null -eq $envType) { $false } else { [bool]$envType.GetProperty('IsServer', $flags).GetValue($null, $null) }
+    $directType.GetMethod('Install', $flags).Invoke($null, [object[]]@()) | Out-Null
+    $directInstalled = [bool]$directType.GetProperty('Installed', $flags).GetValue($null, $null)
+    $gateLogged = $true
+    if (-not $envIsServer) {
+        $gateLogged = (Test-Path $logFile) -and (((Get-Content $logFile -Encoding UTF8) -join [Environment]::NewLine).Contains('仅服务端生效'))
+    }
+    $directOk = if ($envIsServer) { $directInstalled } else { (-not $directInstalled) -and $gateLogged }
+    Write-Host ("  direct isServer=" + $envIsServer + " Installed=" + $directInstalled + " 跳过日志=" + $gateLogged) -ForegroundColor DarkGray
+}
 
 # ── 原版对话条件补丁（2026-11-28：多配偶放宽 + 调情台词按"对面性别"选词）──
 # 调情那句原版只按**玩家**性别挑（玩家女 → 「大人，我注意到你还没有娶妻」），
@@ -167,6 +242,72 @@ if ($virileOk) {
     Write-Host ("  virile 无天赋=" + $m00 + " 母有=" + $m10 + " 父有=" + $m01 + " 双方有=" + $m11) -ForegroundColor DarkGray
 }
 
+# ── 规则纯逻辑（2026-12-01：婚姻判定全部搬到服务端，这里验不依赖战役的那几段）──
+# FamilyRules.CheckXxx 只吃基元类型、不碰 TaleWorlds，所以能离线验；
+# 服务端 EvaluateMarriageRequest 按顺序调它们，失败回执里的中文原因就是这些字符串。
+# 返回 null = 通过，非空 = 玩家能看懂的原因。
+$rulesOk = $false
+$rulesType = $asm.GetType('CoopFamily.FamilyRules', $false)
+if ($null -eq $rulesType) {
+    Write-Host '  FAIL  CoopFamily.FamilyRules 不存在（服务端判定没有入口）' -ForegroundColor Red
+} else {
+    $sameGender = $rulesType.GetMethod('CheckSameGender', $flags)
+    $relatedRule = $rulesType.GetMethod('CheckRelated', $flags)
+    $childLimit = $rulesType.GetMethod('CheckChildLimit', $flags)
+    $rulesOk = ($null -ne $sameGender) -and ($null -ne $relatedRule) -and ($null -ne $childLimit)
+    if (-not $rulesOk) {
+        Write-Host '  FAIL  CheckSameGender / CheckRelated / CheckChildLimit 缺方法' -ForegroundColor Red
+    } else {
+        # 同性：allow=? involvesPlayer=? —— 只对"玩家参与且配置允许"放行
+        $ruleCases = @(
+            @{ m = $sameGender;  args = @($false, $false, $true);  pass = $true;  label = '异性' },
+            @{ m = $sameGender;  args = @($true,  $true,  $true);  pass = $true;  label = '同性+允许+玩家参与' },
+            @{ m = $sameGender;  args = @($true,  $false, $true);  pass = $false; label = '同性+未开启' },
+            @{ m = $sameGender;  args = @($true,  $true,  $false); pass = $false; label = '同性+允许+无玩家' },
+            @{ m = $relatedRule; args = @($false, $false);         pass = $true;  label = '非近亲' },
+            @{ m = $relatedRule; args = @($true,  $true);          pass = $true;  label = '近亲+允许' },
+            @{ m = $relatedRule; args = @($true,  $false);         pass = $false; label = '近亲+未开启' },
+            @{ m = $childLimit;  args = @(3, 30);                  pass = $true;  label = '子女 3/30' },
+            @{ m = $childLimit;  args = @(30, 30);                 pass = $false; label = '子女 30/30 到顶' },
+            @{ m = $childLimit;  args = @(0, 0);                   pass = $false; label = '子女上限 0' }
+        )
+        foreach ($c in $ruleCases) {
+            $verdict = $c.m.Invoke($null, [object[]]$c.args)
+            $isPass = ($null -eq $verdict)
+            if ($isPass -ne $c.pass) { $rulesOk = $false }
+            $shown = if ($isPass) { 'pass(null)' } else { 'reject(' + $verdict + ')' }
+            Write-Host ("  rule  " + $c.label + " -> " + $shown) -ForegroundColor DarkGray
+        }
+    }
+}
+
+# ── 配偶文档编解码往返（整图单 key 的 payload：条数 + 每条 [英雄, 正妻, 妾室列表, 已故列表]）──
+# 全是字符串处理，不碰战役对象；中文 id / 空列表 / 多妻都要能原样回来。
+$graphOk = $false
+$graphType = $asm.GetType('CoopFamily.SpouseGraph', $false)
+if ($null -eq $graphType) {
+    Write-Host '  FAIL  CoopFamily.SpouseGraph 不存在（配偶文档没有编解码）' -ForegroundColor Red
+} else {
+    $roundTrip = $graphType.GetMethod('RoundTripCheck', $flags)
+    if ($null -eq $roundTrip) {
+        Write-Host '  FAIL  SpouseGraph.RoundTripCheck 不存在' -ForegroundColor Red
+    } else {
+        $graphOk = $true
+        $graphCases = @(
+            @{ hero = 'hero_player'; primary = 'hero_wife1'; conc = @('hero_wife2', 'hero_wife3'); ex = @('hero_dead1'); label = '一正妻+两妾+一已故' },
+            @{ hero = 'hero_lonely'; primary = '';           conc = @();                       ex = @();             label = '无配偶边' },
+            @{ hero = '英雄_中文';   primary = '妻子_一';     conc = @('妾室_二');              ex = @();             label = '中文 id' }
+        )
+        foreach ($c in $graphCases) {
+            $args = [object[]]@([string]$c.hero, [string]$c.primary, [string[]]$c.conc, [string[]]$c.ex, [string]$null)
+            $ok = [bool]$roundTrip.Invoke($null, $args)
+            $detail = [string]$args[4]
+            if (-not $ok) { $graphOk = $false }
+            Write-Host ("  graph " + $c.label + " -> " + $ok + "  " + $detail) -ForegroundColor DarkGray
+        }
+    }
+}
+
 # ── 对话层契约（2026-11-27：对话搬到 LivingCharacters，本模组只留机制）──
 # 这里验两件事：
 #   1) CoopFamily.DialogueApi 的形状没变（ApiVersion=1、四个方法、Describe 能跑）；
@@ -240,8 +381,18 @@ if ($null -eq $apiType) {
 Write-Host ''
 if ($encyclopediaOk) { Write-Host 'PASS: 百科多配偶显示补丁已安装（家族栏 + 正妻/妾室称呼）' -ForegroundColor Green }
 else { Write-Host 'FAIL: 百科补丁没装上（看下面的日志）' -ForegroundColor Red }
-if ($mirrorOk) { Write-Host 'PASS: 客户端多配偶镜像已安装（Hero.set_Spouse）' -ForegroundColor Green }
-else { Write-Host 'FAIL: 多配偶镜像没装上（看下面的日志）' -ForegroundColor Red }
+if ($mirrorOk) { Write-Host 'PASS: ClientPolygamyMirror 已删除（客户端不再和服务端抢着写配偶指针）' -ForegroundColor Green }
+else { Write-Host 'FAIL: ClientPolygamyMirror 还在（双权威会互相覆盖）' -ForegroundColor Red }
+if ($spouseSyncOk) { Write-Host 'PASS: 配偶文档入口完整（doc=spouse：Install / PublishAll / ApplyDoc / ApplyEntries）' -ForegroundColor Green }
+else { Write-Host 'FAIL: SpouseSync 入口不全（客户端应用不了服务端的配偶图）' -ForegroundColor Red }
+if ($marryOk) { Write-Host 'PASS: 婚姻命令就绪（marry.request / marry.seize + 槽位 0/1/2）' -ForegroundColor Green }
+else { Write-Host 'FAIL: 婚姻命令缺失或 Kind 名不一致（求婚点了没反应）' -ForegroundColor Red }
+if ($directOk) { Write-Host 'PASS: directproposal 端别门正确（只有服务端装，客户端走命令）' -ForegroundColor Green }
+else { Write-Host 'FAIL: directproposal 端别门不对（客户端会白装一套跑不到的补丁 / 服务端反而没装）' -ForegroundColor Red }
+if ($rulesOk) { Write-Host 'PASS: 婚姻规则纯逻辑正确（同性 / 近亲 / 子女上限各档）' -ForegroundColor Green }
+else { Write-Host 'FAIL: 婚姻规则纯逻辑不对（服务端会放行不该放行的婚事）' -ForegroundColor Red }
+if ($graphOk) { Write-Host 'PASS: 配偶文档编解码往返一致（含中文 id / 空边 / 多妻）' -ForegroundColor Green }
+else { Write-Host 'FAIL: 配偶文档编解码往返不一致（客户端会落错指针）' -ForegroundColor Red }
 if ($conditionsOk) { Write-Host 'PASS: 原版对话条件补丁已安装（未婚放宽 ×2 + 调情台词按对面性别）' -ForegroundColor Green }
 else { Write-Host 'FAIL: 原版对话条件补丁没装上（同性求婚台词会退回原版男性视角）' -ForegroundColor Red }
 if ($polygamyOk) { Write-Host 'PASS: 多配偶补丁已安装（Hero.get_Spouse 闸门 + MarriageAction.Apply，没有挂 ApplyInternal）' -ForegroundColor Green }
@@ -269,5 +420,6 @@ if (Test-Path $lcLogFile) {
     Get-Content $lcLogFile -Encoding UTF8
 }
 
-if (-not ($encyclopediaOk -and $mirrorOk -and $conditionsOk -and $pickOk -and $virileOk -and $dialogueOk -and $bridgeOk -and $polygamyOk -and $marriageOk)) { exit 1 }
+if (-not ($encyclopediaOk -and $mirrorOk -and $spouseSyncOk -and $marryOk -and $directOk -and $rulesOk -and $graphOk -and
+          $conditionsOk -and $pickOk -and $virileOk -and $dialogueOk -and $bridgeOk -and $polygamyOk -and $marriageOk)) { exit 1 }
 exit 0

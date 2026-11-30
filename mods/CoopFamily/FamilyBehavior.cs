@@ -92,17 +92,16 @@ namespace CoopFamily
                 // 日常不写这个文件就没有额外日志。
                 Diagnostics.LogPregnancyDaily();
 
-                if (!Config.Current.AllowMultipleSpouses)
-                {
-                    return;
-                }
-
+                // 以前这里每天跑一次 Polygamy.RepairAll("daily") 做「每日纠偏」：
+                // 服务端按自己推演的规则重新摆指针，客户端再靠 ClientPolygamyMirror 猜。
+                // 现在没有第二个权威了——服务端只在「拓扑真的变了」的地方（结婚/纳妾/
+                // 抢婚/丧偶）改指针并整份发文档，日 tick 不再推演，也就没有要纠的偏。
+                // 这里只保留「把可能泄漏的门深度清掉」这一个防御动作。
                 Polygamy.ResetGate();
-                Polygamy.RepairAll("daily");
             }
             catch (Exception e)
             {
-                Log.Error("OnDailyTick (polygamy repair) failed", e);
+                Log.Error("OnDailyTick failed", e);
             }
         }
 
@@ -132,7 +131,10 @@ namespace CoopFamily
                 }
 
                 Polygamy.ResetGate();
-                Polygamy.RepairAll("heroKilled");
+
+                // 指针修完 = 服务端权威状态定稿：整份配偶图广播（客户端只按字段落指针，
+                // 不再在客户端重放原版 setter 的级联）。不再全量 RepairAll。
+                SpouseSync.PublishAll("heroKilled");
             }
             catch (Exception e)
             {

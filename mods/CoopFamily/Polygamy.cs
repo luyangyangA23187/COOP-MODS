@@ -323,7 +323,11 @@ namespace CoopFamily
             }
         }
 
-        private static void AddExSpouse(Hero hero, Hero ex)
+        /// <summary>
+        /// 把 ex 记进 hero 的 _exSpouses（去重）。公开是因为客户端应用配偶文档时
+        /// 也要把服务端那份"已故/前任配偶"落到本地（Coop 不自动同步这个字段）。
+        /// </summary>
+        public static void AddExSpouse(Hero hero, Hero ex)
         {
             try
             {
@@ -347,7 +351,11 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>每天的兜底修复：把玩家英雄和玩家家族成员的婚姻关系拉回合法状态。</summary>
+        /// <summary>
+        /// 兜底修复：把玩家英雄和玩家家族成员的婚姻关系拉回合法状态。
+        /// 注意：**不再由日 tick 调用**（每日纠偏已随"双权威"删除），
+        /// 现在只有 PolygamySelfTest 的离线自检会用它验证 Repair 本身。
+        /// </summary>
         public static void RepairAll(string stage)
         {
             if (!Enabled)

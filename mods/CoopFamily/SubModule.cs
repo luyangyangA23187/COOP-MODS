@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using CoopBridge;
+using CoopBridge.Sync;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.Core;
@@ -48,6 +49,12 @@ namespace CoopFamily
             bool harmony = HarmonyHost.Available;
             Log.Once(ref _bridgeLogged, "info", "[bridge] 0Harmony=" + (harmony ? "available" : "missing")
                 + " | GameInterface=" + (CoopReflect.FindAssembly("GameInterface") != null ? "loaded" : "pending"));
+
+            // 同步内核：单机自动空转；联机时服务端发布配偶文档、客户端应用文档 + 发求婚命令。
+            // Init 可重复调用（Session 重建后 Tick 会自己补），这里只保证启动即就绪。
+            SyncKernel.Init("coopFamily");
+            SpouseSync.Install();
+            MarryCommand.Install();
         }
 
         protected override void OnGameStart(Game game, IGameStarter starterObject)
@@ -152,8 +159,8 @@ namespace CoopFamily
             // 必须整体 try/catch，别让缺程序集把服务端的模组加载拖垮。
             ClientInstall("ClientPolygamyPatches.Install", ClientPolygamyPatches.Install);
 
-            // 把 Coop 同步过来的换配偶消息改成「第一个是正妻、后面是妾室」
-            ClientInstall("ClientPolygamyMirror.TryInstall", ClientPolygamyMirror.TryInstall);
+            // 配偶指针不再靠 ClientPolygamyMirror 猜：服务端整份文档 → 客户端 SpouseSync.OnDoc
+            // 一个方法里落 _spouse（见 SpouseSync.ApplyEntries），那条路径不需要额外的客户端补丁。
 
             // 百科里显示正妻 / 妾室（UI 程序集是懒加载的，装不上就每帧重试）
             ClientInstall("ClientEncyclopediaPatch.TryInstall", ClientEncyclopediaPatch.TryInstall);
@@ -177,9 +184,14 @@ namespace CoopFamily
 
             try
             {
+                // 单机时 Tick 内部直接空转；联机时它负责心跳/超时/把网络回调派发到游戏线程。
+                SyncKernel.Tick();
+
+                // 客户端：待应用的配偶文档（战役还没加载时先缓存的那些）在这里落盘，
+                // 百科补丁的延迟重试也靠这里驱动。
                 if (Env.IsClient)
                 {
-                    ClientPolygamyMirror.Tick(dt);
+                    SpouseSync.Tick(dt);
                     ClientEncyclopediaPatch.Tick(dt);
                 }
             }

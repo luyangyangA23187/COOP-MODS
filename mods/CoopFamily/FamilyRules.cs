@@ -434,5 +434,223 @@ namespace CoopFamily
             int remaining = limit - GetLivingChildCountCached(clan) - GetReservedBirthSlots(clan);
             return remaining >= MaxBirthSlotsPerPregnancy();
         }
+
+        // ── 纯逻辑规则（只吃值参，不碰 TaleWorlds 对象）───────────────
+        // 这三条 + CheckTargetSpouse/CheckSlot 是「服务端命令判定」的骨架：
+        // 抽成纯函数才能被 tools\selftest-coopfamily-client.ps1 反射跑到，
+        // 否则同性/近亲/上限这些规则只能靠真人开游戏试。
+
+        /// <summary>
+        /// 同性配对。null = 通过。
+        /// 和 AllowsSameGenderPair 同一语义：配置开着**且**这一对里有玩家才放行
+        /// （否则 AI 世界会自己冒出同性夫妻）。
+        /// </summary>
+        public static string CheckSameGender(bool sameGender, bool allowSameGender, bool involvesPlayer)
+        {
+            if (!sameGender)
+            {
+                return null;
+            }
+            if (allowSameGender && involvesPlayer)
+            {
+                return null;
+            }
+            if (allowSameGender)
+            {
+                return "同性婚姻只对玩家参与的配对开放（这一对里没有玩家）。";
+            }
+            return "同性婚姻在本服务器未开启（配置 allowSameGenderMarriage）。";
+        }
+
+        /// <summary>近亲。null = 通过。</summary>
+        public static string CheckRelated(bool related, bool allowRelated)
+        {
+            if (!related || allowRelated)
+            {
+                return null;
+            }
+            return "你们是近亲，本服务器不允许近亲结婚（配置 allowRelatedMarriage）。";
+        }
+
+        /// <summary>子女上限。null = 通过；limit &lt;= 0 表示本服务器关闭生育。</summary>
+        public static string CheckChildLimit(int livingChildren, int limit)
+        {
+            if (limit <= 0)
+            {
+                return "本服务器关闭了生育（子女上限 0），不再添人口。";
+            }
+            if (livingChildren < limit)
+            {
+                return null;
+            }
+            return "子女已达上限（" + livingChildren + "/" + limit + "），不能再添人口。";
+        }
+
+        /// <summary>对方是否已经有配偶、那个人是不是另一个玩家。null = 通过。</summary>
+        public static string CheckTargetSpouse(
+            bool targetMarried, bool targetSpouseIsPlayer, bool allowMarryMarriedTarget, bool seize)
+        {
+            if (!targetMarried)
+            {
+                return null;
+            }
+            if (targetSpouseIsPlayer)
+            {
+                return "对方已经和另一名玩家成婚，不能再娶。";
+            }
+            if (!allowMarryMarriedTarget)
+            {
+                return "对方已有配偶，本服务器不允许抢婚（配置 allowMarryMarriedTarget）。";
+            }
+            if (!seize)
+            {
+                return "对方已有配偶：这是抢婚，请从「抢婚」入口发起。";
+            }
+            return null;
+        }
+
+        /// <summary>槽位：已经有正妻时只能纳妾（1 = 正妻，2 = 妾室）。null = 通过。</summary>
+        public static string CheckSlot(int slot, bool hasLivingPrimary, string primaryName)
+        {
+            if (!hasLivingPrimary || slot != 1)
+            {
+                return null;
+            }
+            return "你已有正妻" + (string.IsNullOrEmpty(primaryName) ? "" : "（" + primaryName + "）")
+                + "，只能纳为妾室。";
+        }
+
+        /// <summary>
+        /// 服务端权威判定：能不能把 target 娶/抢为妻妾。
+        /// 返回 null = 通过；非 null = 玩家能看懂的中文原因（直接进回执）。
+        /// asConcubine：这次落地后 target 是妾室（true）还是正妻（false）。
+        /// </summary>
+        public static string EvaluateMarriageRequest(
+            Hero actor, Hero target, int slot, bool seize, out bool asConcubine)
+        {
+            asConcubine = false;
+            Config cfg = Config.Current;
+            if (cfg == null)
+            {
+                return "服务器配置还没加载，请稍后再试。";
+            }
+            if (actor == null)
+            {
+                return "找不到发起人。";
+            }
+            if (target == null)
+            {
+                return "找不到对方。";
+            }
+            if (ReferenceEquals(actor, target))
+            {
+                return "不能和自己成婚。";
+            }
+            if (!actor.IsAlive)
+            {
+                return "你已经不在人世了。";
+            }
+            if (!target.IsAlive)
+            {
+                return "对方已经不在人世了。";
+            }
+            if (!IsPlayerHero(actor))
+            {
+                return "只有玩家本人可以求婚。";
+            }
+            if (actor.IsPrisoner)
+            {
+                return "你正在被关押，谈不了婚事。";
+            }
+            if (target.IsPrisoner)
+            {
+                return "对方正在被关押，谈不了婚事。";
+            }
+            if (actor.Clan == null)
+            {
+                return "你还没有家族，谈不了婚事。";
+            }
+            if (target.Clan != null && target.Clan == actor.Clan)
+            {
+                return "同一个家族的人不能成婚。";
+            }
+            if (FactionManager.IsAtWarAgainstFaction(actor.MapFaction, target.MapFaction))
+            {
+                return "双方势力正在交战，谈不了婚事。";
+            }
+
+            int minAgeTarget = target.IsFemale ? cfg.MinMarriageAgeFemale : cfg.MinMarriageAgeMale;
+            if (target.Age < minAgeTarget)
+            {
+                return "对方还没到可以成婚的年龄（" + minAgeTarget + " 岁）。";
+            }
+            int minAgeActor = actor.IsFemale ? cfg.MinMarriageAgeFemale : cfg.MinMarriageAgeMale;
+            if (actor.Age < minAgeActor)
+            {
+                return "你还没到可以成婚的年龄（" + minAgeActor + " 岁）。";
+            }
+
+            string reason = CheckSameGender(
+                actor.IsFemale == target.IsFemale, cfg.AllowSameGenderMarriage, true);
+            if (reason != null)
+            {
+                return reason;
+            }
+            reason = CheckRelated(AreRelated(actor, target, 3), cfg.AllowRelatedMarriage);
+            if (reason != null)
+            {
+                return reason;
+            }
+
+            // 玩家↔玩家的婚事在 Coop 里另外一套规则（PlayerMarriageModelPatches 硬否同性/近亲），
+            // 而且两条玩家谱系谁迁就谁没有权威答案：这里直接拒掉，让玩家之间各自找 NPC。
+            if (IsPlayerHero(target))
+            {
+                return "对方是另一名玩家，不能这样成婚。";
+            }
+
+            Hero targetSpouse = Polygamy.GetSpouseRaw(target);
+            bool targetMarried = targetSpouse != null && targetSpouse.IsAlive && targetSpouse != actor;
+            reason = CheckTargetSpouse(
+                targetMarried, targetMarried && IsPlayerHero(targetSpouse), cfg.AllowMarryMarriedTarget, seize);
+            if (reason != null)
+            {
+                return reason;
+            }
+
+            Hero primary = Polygamy.GetSpouseRaw(actor);
+            bool hasPrimary = primary != null && primary.IsAlive && primary != target;
+            if (hasPrimary && !cfg.AllowMultipleSpouses)
+            {
+                return "本服务器只允许一夫一妻：你已经有配偶（" + Polygamy.NameOf(primary) + "）。";
+            }
+            reason = CheckSlot(slot, hasPrimary, hasPrimary ? Polygamy.NameOf(primary) : null);
+            if (reason != null)
+            {
+                return reason;
+            }
+            asConcubine = hasPrimary;
+
+            if (cfg.ShouldApplyRelationGate)
+            {
+                int relation = actor.GetRelation(target);
+                if (relation < cfg.MinRelationForMarriage)
+                {
+                    return "好感度不足：当前 " + relation + "，需要 " + cfg.MinRelationForMarriage + "。";
+                }
+            }
+
+            Clan clan = actor.Clan;
+            if (clan != null)
+            {
+                reason = CheckChildLimit(GetLivingChildCountCached(clan), GetChildLimit(clan));
+                if (reason != null)
+                {
+                    return reason;
+                }
+            }
+
+            return null;
+        }
     }
 }

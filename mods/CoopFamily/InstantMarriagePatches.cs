@@ -19,6 +19,15 @@ namespace CoopFamily
         private static bool _installed;
         private static HarmonyHandle _harmony;
 
+        /// <summary>
+        /// true = 这一端（服务端）真的走过安装流程。客户端因为端别门被跳过，保持 false；
+        /// 离线自检用它核对"客户端没有重装服务端那套补丁"。
+        /// </summary>
+        public static bool Installed
+        {
+            get { return _installed && _harmony != null; }
+        }
+
         public static void Install()
         {
             if (_installed)
@@ -26,6 +35,19 @@ namespace CoopFamily
                 return;
             }
             _installed = true;
+
+            // 端别门：这套补丁只在**服务端**有意义。
+            //   · 客户端调 MarriageAction.Apply 会被 Coop 的 RomanceActionPatches prefix 直接吞掉
+            //     （RomanceActionPatches.cs:55-64，客户端不发请求），我们补的东西永远跑不到；
+            //   · MarriageBarterHandler.TryResolveMarriageContext / RomanceAuthority.TryValidateMarriage
+            //     都是服务端解码请求后的入口。
+            // 客户端改走 marry.request / marry.seize 命令（MarryCommand），不再自己落地婚姻；
+            // 所以客户端连 Harmony 都不创建，避免和服务端的补丁同 ID 打架。
+            if (!Env.IsServer)
+            {
+                Log.Info("[directproposal] 仅服务端生效：客户端改走 marry.request / marry.seize 命令，不装本补丁集");
+                return;
+            }
 
             try
             {

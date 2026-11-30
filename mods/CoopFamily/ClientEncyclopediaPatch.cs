@@ -22,9 +22,10 @@ namespace CoopFamily
     ///      原版正妻叫「配偶」，这里在"确实有妾室"时改叫「正妻」，妾室叫「妾室」。
     ///      百科家族栏和人物关系 tooltip 都走这个函数。
     ///
-    /// 数据来源：读档 / 进服时是服务端原样（含单向指针）；联机中新娶的那几位由
-    /// `ClientPolygamyMirror` 按 setter 消息落定后写回（服务端裸写不广播）。
-    /// 剩下的已知边界：服务端丧偶后提拔正妻那次是纯裸写，客户端只能按「第一位妻子」显示。
+    /// 数据来源：联机时由服务端整份配偶文档说话——客户端 SpouseSync.OnDoc 用
+    /// Polygamy.SetSpouseRaw 把 _spouse 裸写成本地副本（不再有 ClientPolygamyMirror 猜 setter），
+    /// 应用完调用 RefreshOpenPage() 把正开着的这一页重画一次。
+    /// 读档/进服时文档到达前显示的是存档原样（那是服务端保存的同一份指针，不需要额外修）。
     /// </summary>
     internal static class ClientEncyclopediaPatch
     {
@@ -41,6 +42,8 @@ namespace CoopFamily
         private static bool _failed;
         private static float _retryTimer;
         private static FieldInfo _relatedField;
+        // 最后一帧还开着的百科英雄页（弱引用：页面被 Gauntlet 回收后不该被我们拖住）。
+        private static WeakReference _openPage;
 
         public static bool Installed
         {
@@ -116,8 +119,9 @@ namespace CoopFamily
 
             MethodInfo refresh = CoopReflect.Method(typeof(EncyclopediaHeroPageVM), "Refresh");
             MethodInfo addWives = CoopReflect.Method(typeof(ClientEncyclopediaPatch), nameof(AddWivesPrefix));
-            bool pagePatched = refresh != null && addWives != null
-                && harmony.Patch(refresh, prefix: addWives);
+            MethodInfo remember = CoopReflect.Method(typeof(ClientEncyclopediaPatch), nameof(RefreshPostfix));
+            bool pagePatched = refresh != null && addWives != null && remember != null
+                && harmony.Patch(refresh, prefix: addWives, postfix: remember);
 
             MethodInfo relation = CoopReflect.Method(typeof(ConversationHelper), "GetHeroRelationToHeroTextShort");
             MethodInfo relationPrefix = CoopReflect.Method(typeof(ClientEncyclopediaPatch), nameof(RelationPrefix));
@@ -136,6 +140,42 @@ namespace CoopFamily
                 + " role=" + rolePatched
                 + "（refresh=" + (refresh != null ? "ok" : "missing")
                 + ", relation=" + (relation != null ? "ok" : "missing") + "）");
+        }
+
+        /// <summary>Refresh 后缀：记住当前页，供配偶文档应用后主动重画。</summary>
+        private static void RefreshPostfix(EncyclopediaHeroPageVM __instance)
+        {
+            if (__instance != null)
+            {
+                _openPage = new WeakReference(__instance);
+            }
+        }
+
+        /// <summary>
+        /// 配偶文档落地后调用：如果百科正停在一个英雄页上，重画一次它的「家族」栏。
+        /// 只在有打开的页面时动 UI，其余时候是一次空调用。
+        /// </summary>
+        public static void RefreshOpenPage()
+        {
+            try
+            {
+                EncyclopediaHeroPageVM page = (_openPage == null ? null : _openPage.Target) as EncyclopediaHeroPageVM;
+                if (page == null)
+                {
+                    return;
+                }
+                Hero hero = page.Obj as Hero;
+                if (hero == null)
+                {
+                    return;
+                }
+                page.Refresh();
+                Log.Debug("[ui] 配偶文档应用后刷新百科页: " + Polygamy.NameOf(hero));
+            }
+            catch (Exception e)
+            {
+                Log.Error("[ui] RefreshOpenPage failed", e);
+            }
         }
 
         // ── 补丁 1：把妾室补进家族候选列表 ──────────────────────────

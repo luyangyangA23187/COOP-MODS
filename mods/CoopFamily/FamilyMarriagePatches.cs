@@ -26,9 +26,38 @@ namespace CoopFamily
         private static bool _installed;
         private static HarmonyHandle _harmony;
 
+        // 强制配对通道：服务端 marry 命令落地时临时打开（[ThreadStatic]，只影响当前线程
+        // 这次 MarriageAction.Apply 的那一次判定）。用途只有一个——翻案 Coop 对
+        // 「玩家↔玩家」同性/近亲的硬否（PlayerMarriageModelPatches.cs:13-31）。
+        [ThreadStatic] private static Hero _forcedFirst;
+        [ThreadStatic] private static Hero _forcedSecond;
+
         public static bool Installed
         {
             get { return _installed; }
+        }
+
+        /// <summary>打开强制配对（服务端命令专用，必须 try/finally 关掉）。</summary>
+        public static void BeginForcedPair(Hero first, Hero second)
+        {
+            _forcedFirst = first;
+            _forcedSecond = second;
+        }
+
+        public static void EndForcedPair()
+        {
+            _forcedFirst = null;
+            _forcedSecond = null;
+        }
+
+        public static bool IsForcedPair(Hero first, Hero second)
+        {
+            if (first == null || second == null)
+            {
+                return false;
+            }
+            return (ReferenceEquals(_forcedFirst, first) && ReferenceEquals(_forcedSecond, second))
+                || (ReferenceEquals(_forcedFirst, second) && ReferenceEquals(_forcedSecond, first));
         }
 
         public static void Install()
@@ -125,6 +154,17 @@ namespace CoopFamily
         private static void CouplePostfix(
             DefaultMarriageModel __instance, Hero firstHero, Hero secondHero, ref bool __result)
         {
+            // 强制配对优先：服务端的 marry 命令已经在我们自己的规则里判过了，
+            // 这里把 Coop prefix 写的 false 直接翻成 true——
+            // Harmony 的语义是「prefix 返回 false 时 postfix 照样执行」，
+            // 所以这个 postfix 正好能改掉 Coop 的硬否（坑 §7.3 的反向用法）。
+            if (IsForcedPair(firstHero, secondHero))
+            {
+                Log.Info("[marriage] 强制配对放行: " + Polygamy.NameOf(firstHero) + " <-> " + Polygamy.NameOf(secondHero));
+                __result = true;
+                return;
+            }
+
             // Coop 的玩家↔玩家接管：它 prefix 里自己写 __result 并跳过原版，
             // 我们的 postfix 照样会被调用，这里必须原样放行。
             if (FamilyRules.IsPlayerHero(firstHero) && FamilyRules.IsPlayerHero(secondHero))
