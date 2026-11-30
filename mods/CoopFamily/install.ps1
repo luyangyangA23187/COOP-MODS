@@ -89,10 +89,10 @@ if (Test-Path $launcherData) {
         <IsSelected>true</IsSelected>
       </UserModData>
 "@
-        $anchor = '<Id>XpMultiplier</Id>'
+        $anchor = '<Id>MultipleFix</Id>'
         $idx = $text.IndexOf($anchor)
         if ($idx -lt 0) {
-            Write-Warning 'could not find XpMultiplier entry in LauncherData.xml; enable CoopFamily in the launcher Mods tab manually'
+            Write-Warning 'could not find MultipleFix entry in LauncherData.xml; enable CoopFamily in the launcher Mods tab manually'
         } else {
             $end = $text.IndexOf('</UserModData>', $idx)
             if ($end -lt 0) { throw 'malformed LauncherData.xml' }

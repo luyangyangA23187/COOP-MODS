@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using CoopBridge;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Settlements;
 
 namespace CoopFamily
 {
@@ -214,6 +217,272 @@ namespace CoopFamily
             catch
             {
                 return "<err>";
+            }
+        }
+
+        // ── 生育诊断 ────────────────────────────────────────────────
+        //
+        // 排「配偶一直不怀孕」时，光看配置没用：原版每天只对**有配偶的存活女性**跑一次
+        // `RefreshSpouseVisit`，而它先过 `CheckAreNearby`（`&&` 短路），不通过连
+        // `PregnancyModel.GetDailyChanceOfPregnancyForHero` 都不会被调用。专用服务器上
+        // `CheckAreNearby` 还被 Coop 换成了它自己的实现（同聚落/同队伍，或"母亲不是玩家家族"
+        // 才再掷 20%）。所以真正要看的不是概率，而是：她在哪、你俩算不算"在一起"、
+        // 有没有卡在逃亡/无聚落状态、家族子女上限还剩多少。
+        //
+        // 触发方式：
+        //   1) 服务器启动/读档后自动打一次（DumpPregnancyState）；
+        //   2) `CoopData\CoopFamily.preglog` 存在时，每个游戏日再打一次（LogPregnancyDaily）。
+        // 只读，不改任何状态。
+
+        private const string PregnancyLogFlag = "CoopFamily.preglog";
+
+        /// <summary>读档后打一次所有玩家配偶的生育状态。</summary>
+        public static void DumpPregnancyState(string tag)
+        {
+            if (!Env.IsServer)
+            {
+                return;
+            }
+
+            try
+            {
+                List<Hero> players = FamilyRules.PlayerHeroes();
+                for (int i = 0; i < players.Count; i++)
+                {
+                    DumpCouplesOf(players[i], tag);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warn("DumpPregnancyState failed: " + e.Message);
+            }
+        }
+
+        /// <summary>每日一行（需要 CoopData\CoopFamily.preglog 这个标记文件）。</summary>
+        public static void LogPregnancyDaily()
+        {
+            if (!Env.IsServer || !PregnancyLogEnabled())
+            {
+                return;
+            }
+
+            try
+            {
+                List<Hero> players = FamilyRules.PlayerHeroes();
+                for (int i = 0; i < players.Count; i++)
+                {
+                    DumpCouplesOf(players[i], "daily");
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warn("LogPregnancyDaily failed: " + e.Message);
+            }
+        }
+
+        private static bool PregnancyLogEnabled()
+        {
+            try
+            {
+                string dir = Paths.DataRoot;
+                return dir != null && System.IO.File.Exists(System.IO.Path.Combine(dir, PregnancyLogFlag));
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static void DumpCouplesOf(Hero player, string tag)
+        {
+            if (player == null || !player.IsAlive)
+            {
+                return;
+            }
+
+            // 女女夫妻两边都会各自掷骰（原版对每个"有配偶的女性"都跑一次），
+            // 所以玩家本人也要打一行。
+            if (player.IsFemale)
+            {
+                Hero spouse = player.Spouse;
+                if (spouse != null && spouse.IsAlive)
+                {
+                    LogCouple(player, spouse, tag);
+                }
+            }
+
+            List<Hero> wives = Polygamy.WivesOf(player);
+            for (int i = 0; i < wives.Count; i++)
+            {
+                Hero wife = wives[i];
+                if (wife == null || !wife.IsAlive || !wife.IsFemale || wife == player)
+                {
+                    continue;
+                }
+                LogCouple(wife, player, tag);
+            }
+        }
+
+        private static void LogCouple(Hero mother, Hero father, string tag)
+        {
+            try
+            {
+                Location a = Location.Of(mother);
+                Location b = Location.Of(father);
+                bool sameSettlement = a.Settlement != null && a.Settlement == b.Settlement;
+                bool sameParty = a.Party != null && a.Party == b.Party;
+
+                // 只读地问一次模型：真实概率是它给的（注意原版只在 CheckAreNearby 通过后
+                // 才会调用它；这里无条件调用是为了让日志能显示"如果在一起会是几 %"）。
+                float chance = 0f;
+                try
+                {
+                    if (Campaign.Current != null && Campaign.Current.Models != null)
+                    {
+                        chance = Campaign.Current.Models.PregnancyModel.GetDailyChanceOfPregnancyForHero(mother);
+                    }
+                }
+                catch
+                {
+                    chance = -1f;
+                }
+
+                bool capacity = false;
+                try
+                {
+                    capacity = FamilyRules.HasCapacityForPregnancy(mother, father);
+                }
+                catch
+                {
+                    capacity = false;
+                }
+
+                Log.Info("[preg] " + tag
+                    + " 母亲=" + Polygamy.NameOf(mother) + "(" + SafeId(mother) + ")"
+                    + " 女=" + mother.IsFemale
+                    + " 年龄=" + mother.Age.ToString("0.0")
+                    + " 怀孕=" + mother.IsPregnant
+                    + " 状态=" + DescribeState(mother)
+                    + " | 父亲=" + Polygamy.NameOf(father) + "(" + SafeId(father) + ")"
+                    + " 状态=" + DescribeState(father)
+                    + " | 同聚落=" + sameSettlement + " 同队伍=" + sameParty
+                    + " | 母亲位置=" + a.Describe()
+                    + " 父亲位置=" + b.Describe()
+                    + " | 占用=母(" + DescribeBusy(mother) + ")/父(" + DescribeBusy(father) + ")"
+                    + " 天赋=母(" + (FamilyPregnancyModel.HasVirile(mother) ? "儿孙满堂" : "无")
+                    + ")/父(" + (FamilyPregnancyModel.HasVirile(father) ? "儿孙满堂" : "无") + ")"
+                    + " 母亲家族是玩家家族=" + FamilyRules.IsPlayerClan(mother.Clan)
+                    + " 有生育容量=" + capacity
+                    + " 模型概率=" + (chance < 0f ? "<err>" : (chance * 100f).ToString("0.##") + "%")
+                    + " 距离内概率=" + (((sameSettlement || sameParty) && !IsBusy(mother) && !IsBusy(father))
+                        ? (chance < 0f ? "?" : (chance * 100f).ToString("0.##") + "%")
+                        : "0%（不同聚落或有人在打仗/围城）"));
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[preg] " + tag + " 记录失败: " + e.Message);
+            }
+        }
+
+        private static string DescribeState(Hero hero)
+        {
+            try
+            {
+                return hero.HeroState.ToString() + (hero.IsPregnant ? "/pregnant" : "");
+            }
+            catch
+            {
+                return "?";
+            }
+        }
+
+        /// <summary>
+        /// 原版/Coop 的生育判定会跳过「有人在打仗」的那天：Coop 的
+        /// `CheckAreNearby` 只要发现父母任一方在 MapEvent / SiegeEvent 里就直接返回 false。
+        /// </summary>
+        private static bool IsBusy(Hero hero)
+        {
+            try
+            {
+                MobileParty party = hero.PartyBelongedTo;
+                return party != null && (party.MapEvent != null || party.SiegeEvent != null);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static string DescribeBusy(Hero hero)
+        {
+            try
+            {
+                MobileParty party = hero.PartyBelongedTo;
+                if (party == null)
+                {
+                    return "无队伍";
+                }
+                if (party.SiegeEvent != null)
+                {
+                    return "围城";
+                }
+                if (party.MapEvent != null)
+                {
+                    return "会战";
+                }
+                return "闲";
+            }
+            catch
+            {
+                return "?";
+            }
+        }
+
+        private struct Location
+        {
+            public MobileParty Party;
+            public Settlement Settlement;
+            public Settlement Staying;
+
+            public static Location Of(Hero hero)
+            {
+                var result = new Location();
+                try
+                {
+                    result.Staying = hero.StayingInSettlement;
+
+                    MobileParty party = hero.PartyBelongedTo;
+                    if (party != null && party.AttachedTo != null)
+                    {
+                        party = party.AttachedTo;
+                    }
+                    result.Party = party;
+
+                    Settlement settlement = hero.CurrentSettlement;
+                    if (settlement == null && party != null)
+                    {
+                        settlement = party.CurrentSettlement;
+                    }
+                    result.Settlement = settlement;
+                }
+                catch
+                {
+                    // ignore
+                }
+                return result;
+            }
+
+            public string Describe()
+            {
+                var sb = new StringBuilder();
+                sb.Append("队伍=").Append(Party == null ? "<none>" : Party.Name.ToString());
+                sb.Append("/聚落=").Append(Settlement == null ? "<none>" : Settlement.Name.ToString());
+
+                // StayingInSettlement 只有"无队伍、寄住在城里"的英雄才会填；
+                // 逃亡（Fugitive）状态下通常是 null —— 那就是"没有位置"，
+                // 原版的"同聚落"判定永远不成立，等于永远不会怀孕。
+                sb.Append("/寄住=").Append(Staying == null ? "<none>" : Staying.Name.ToString());
+                return sb.ToString();
             }
         }
 

@@ -1,7 +1,6 @@
-#if NET6_0_OR_GREATER
 using System;
 using System.Reflection;
-using HarmonyLib;
+using CoopBridge;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.BarterSystem.Barterables;
 
@@ -18,7 +17,7 @@ namespace CoopFamily
     internal static class InstantMarriagePatches
     {
         private static bool _installed;
-        private static Harmony _harmony;
+        private static HarmonyHandle _harmony;
 
         public static void Install()
         {
@@ -30,7 +29,7 @@ namespace CoopFamily
 
             try
             {
-                _harmony = HarmonyBridge.CreateHarmony("CoopFamily.directproposal");
+                _harmony = HarmonyHost.Create("CoopFamily.directproposal");
             }
             catch (Exception e)
             {
@@ -40,10 +39,10 @@ namespace CoopFamily
 
             try
             {
-                MethodInfo unit = AccessTools.Method(typeof(MarriageBarterable), "GetUnitValueForFaction");
-                if (unit != null)
+                MethodInfo unit = CoopReflect.Method(typeof(MarriageBarterable), "GetUnitValueForFaction");
+                MethodInfo unitPrefix = CoopReflect.Method(typeof(InstantMarriagePatches), nameof(UnitValuePrefix));
+                if (unit != null && unitPrefix != null && _harmony.Patch(unit, prefix: unitPrefix))
                 {
-                    _harmony.Patch(unit, prefix: new HarmonyMethod(typeof(InstantMarriagePatches), nameof(UnitValuePrefix)));
                     Log.Info("[directproposal] patch OK: MarriageBarterable.GetUnitValueForFaction");
                 }
             }
@@ -52,16 +51,15 @@ namespace CoopFamily
                 Log.Error("[directproposal] patch FAILED: GetUnitValueForFaction", e);
             }
 
-            Assembly gameInterface = HarmonyBridge.FindLoaded("GameInterface");
-            if (gameInterface == null)
+            if (CoopReflect.FindAssembly("GameInterface") == null)
             {
                 Log.Info("[directproposal] GameInterface 未加载，跳过 TryValidateMarriage");
                 return;
             }
 
-            Type romance = gameInterface.GetType(
-                "GameInterface.Services.Heroes.RomanceFlow.RomanceAuthority", false);
-            MethodInfo validate = romance == null ? null : AccessTools.Method(romance, "TryValidateMarriage");
+            Type romance = CoopReflect.FindType(
+                "GameInterface.Services.Heroes.RomanceFlow.RomanceAuthority", "GameInterface");
+            MethodInfo validate = romance == null ? null : CoopReflect.Method(romance, "TryValidateMarriage");
 
             if (validate == null)
             {
@@ -71,9 +69,11 @@ namespace CoopFamily
 
             try
             {
-                _harmony.Patch(validate,
-                    prefix: new HarmonyMethod(typeof(InstantMarriagePatches), nameof(ValidateMarriagePrefix)));
-                Log.Info("[directproposal] patch OK: RomanceAuthority.TryValidateMarriage");
+                MethodInfo validatePrefix = CoopReflect.Method(typeof(InstantMarriagePatches), nameof(ValidateMarriagePrefix));
+                if (validatePrefix != null && _harmony.Patch(validate, prefix: validatePrefix))
+                {
+                    Log.Info("[directproposal] patch OK: RomanceAuthority.TryValidateMarriage");
+                }
             }
             catch (Exception e)
             {
@@ -81,11 +81,11 @@ namespace CoopFamily
             }
 
             // 允许"直接向对话对象本人求婚"（对方不是族长也行）
-            Type barterHandler = gameInterface.GetType(
-                "GameInterface.Services.Barters.Handlers.MarriageBarterHandler", false);
+            Type barterHandler = CoopReflect.FindType(
+                "GameInterface.Services.Barters.Handlers.MarriageBarterHandler", "GameInterface");
             MethodInfo resolveContext = barterHandler == null
                 ? null
-                : AccessTools.Method(barterHandler, "TryResolveMarriageContext");
+                : CoopReflect.Method(barterHandler, "TryResolveMarriageContext");
 
             if (resolveContext == null)
             {
@@ -95,9 +95,11 @@ namespace CoopFamily
 
             try
             {
-                _harmony.Patch(resolveContext,
-                    prefix: new HarmonyMethod(typeof(InstantMarriagePatches), nameof(ResolveContextPrefix)));
-                Log.Info("[directproposal] patch OK: MarriageBarterHandler.TryResolveMarriageContext");
+                MethodInfo resolvePrefix = CoopReflect.Method(typeof(InstantMarriagePatches), nameof(ResolveContextPrefix));
+                if (resolvePrefix != null && _harmony.Patch(resolveContext, prefix: resolvePrefix))
+                {
+                    Log.Info("[directproposal] patch OK: MarriageBarterHandler.TryResolveMarriageContext");
+                }
             }
             catch (Exception e)
             {
@@ -193,14 +195,13 @@ namespace CoopFamily
 
             try
             {
-                Assembly gameInterface = HarmonyBridge.FindLoaded("GameInterface");
-                if (gameInterface == null)
+                if (CoopReflect.FindAssembly("GameInterface") == null)
                 {
                     return false;
                 }
 
-                Type containerType = gameInterface.GetType("GameInterface.ContainerProvider", false);
-                Type ifaceType = gameInterface.GetType("GameInterface.Services.ObjectManager.IObjectManager", false);
+                Type containerType = CoopReflect.FindType("GameInterface.ContainerProvider", "GameInterface");
+                Type ifaceType = CoopReflect.FindType("GameInterface.Services.ObjectManager.IObjectManager", "GameInterface");
                 if (containerType == null || ifaceType == null)
                 {
                     return false;
@@ -330,4 +331,3 @@ namespace CoopFamily
         }
     }
 }
-#endif

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CoopBridge;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.SaveSystem;
@@ -34,7 +35,7 @@ namespace CoopFamily
         {
             try
             {
-                if (!CoopEnv.IsServer)
+                if (!Env.IsServer)
                 {
                     return;
                 }
@@ -81,7 +82,17 @@ namespace CoopFamily
         {
             try
             {
-                if (!CoopEnv.IsServer || !Config.Current.AllowMultipleSpouses)
+                if (!Env.IsServer)
+                {
+                    return;
+                }
+
+                // 生育诊断：CoopData\CoopFamily.preglog 存在时，每天给每个玩家配偶打一行
+                // （她在不在聚落、算不算"在一起"、模型概率、家族还剩多少生育容量）。
+                // 日常不写这个文件就没有额外日志。
+                Diagnostics.LogPregnancyDaily();
+
+                if (!Config.Current.AllowMultipleSpouses)
                 {
                     return;
                 }
@@ -99,12 +110,28 @@ namespace CoopFamily
         {
             try
             {
-                if (!CoopEnv.IsServer || !Config.Current.AllowMultipleSpouses)
+                if (!Env.IsServer || !Config.Current.AllowMultipleSpouses)
                 {
                     return;
                 }
 
-                // 丧偶会把两侧指针连锁清空（Hero.Spouse 的 setter 行为），修一次
+                // 只有跟玩家有关的死亡才需要修：一场大战几十上百人死亡，每次都全量
+                // RepairAll（玩家 × 全英雄 × 每位成员再全英雄找妻子）会白扫上百万次。
+                if (!IsPolygamyRelevantDeath(victim))
+                {
+                    return;
+                }
+
+                // 必须赶在 KillCharacterAction 执行 victim.Spouse = null 之前把死者的
+                // 指针裸清掉，否则那条 setter 会反向清掉存活一方的槽位（丧偶会把
+                // 刚提上来的正妻、甚至整个正妻槽清空）。见 Polygamy.DetachDeadSpouse。
+                Hero survivor = Polygamy.DetachDeadSpouse(victim);
+                if (survivor != null)
+                {
+                    Polygamy.Repair(survivor, "heroKilled");
+                }
+
+                Polygamy.ResetGate();
                 Polygamy.RepairAll("heroKilled");
             }
             catch (Exception e)
@@ -113,11 +140,50 @@ namespace CoopFamily
             }
         }
 
+        /// <summary>
+        /// 死者和玩家/玩家家族有关系吗（本人、家族成员、他们的配偶，
+        /// 或者配偶是个有多位妻子的后宫主——那种死亡会把正妻槽连带清掉）。
+        /// </summary>
+        private static bool IsPolygamyRelevantDeath(Hero victim)
+        {
+            if (victim == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                if (FamilyRules.IsPlayerHero(victim) || FamilyRules.IsPlayerClanHero(victim))
+                {
+                    return true;
+                }
+
+                Hero spouse = Polygamy.GetSpouseRaw(victim);
+                if (spouse == null || !spouse.IsAlive)
+                {
+                    return false;
+                }
+                if (FamilyRules.IsPlayerHero(spouse) || FamilyRules.IsPlayerClanHero(spouse))
+                {
+                    return true;
+                }
+
+                // 0 玩家服务器 / 玩家表还没就绪时 IsPlayerHero 认不出人，但"这位有多位
+                // 妻子"本身就是危险信号（一次扫描，只在已婚英雄死亡时才跑）。
+                return Polygamy.WifeCount(spouse) > 1;
+            }
+            catch
+            {
+                // 判定失败就照旧全修，宁可慢一点
+                return true;
+            }
+        }
+
         private static void OnDailyTickHero(Hero hero)
         {
             try
             {
-                if (!CoopEnv.IsServer || !Config.Current.EnableFastGrowth)
+                if (!Env.IsServer || !Config.Current.EnableFastGrowth)
                 {
                     return;
                 }

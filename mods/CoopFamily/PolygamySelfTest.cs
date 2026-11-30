@@ -1,8 +1,8 @@
-#if NET6_0_OR_GREATER
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using CoopBridge;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.Library;
@@ -25,7 +25,7 @@ namespace CoopFamily
             string dir;
             try
             {
-                dir = CoopConfig.ResolveCoopDataDir();
+                dir = Paths.DataRoot;
             }
             catch (Exception e)
             {
@@ -110,6 +110,15 @@ namespace CoopFamily
                 return;
             }
 
+            // 支持 "dialogs" —— 打印对话层入口状态。
+            // 注：对话定义本身已经搬到 LivingCharacters（`Dialogue\DialogueEntry.cs`），
+            // 这里能打印的只剩「机制侧」的门槛配置 + 本入口的存活状态。
+            if (name.StartsWith("dialogs", StringComparison.OrdinalIgnoreCase))
+            {
+                Log.Info("[selftest] " + DialogueApi.Describe());
+                return;
+            }
+
             // 支持 "players" —— 多玩家诊断：玩家表、玩家英雄、玩家家族、修一遍多配偶指针。
             // "players:break" 会先把每个玩家英雄的「正妻指针」清掉，再交给 RepairAll 修，
             // 用来验证修复逻辑真的覆盖到"非 MainHero 的第二个玩家"。
@@ -158,7 +167,7 @@ namespace CoopFamily
             }
 
             bool doSteal = string.IsNullOrEmpty(name);
-            Hero player = string.IsNullOrEmpty(name) ? FamilyRules.LocalPlayerHero() : FindHeroByName(name);
+            Hero player = string.IsNullOrEmpty(name) ? ResolveTestPlayer() : FindHeroByName(name);
 
             if (player == null)
             {
@@ -225,8 +234,13 @@ namespace CoopFamily
 
                 LogDiag(player, candidates[0]);
 
+                // 同性婚姻规则：玩家参与才允许，NPC 之间永远不允许
+                TestSameGenderRule(player);
+
                 int existing = Polygamy.WivesOf(player).Count;
                 int need = desired - existing;
+                // 已经有更多妻子时不要往回删，期望值按现有数量算
+                int expectedTotal = Math.Max(desired, existing);
                 Log.Info("[selftest] existing spouses=" + existing + ", need " + need + " more to reach " + desired);
 
                 if (need <= 0)
@@ -235,6 +249,7 @@ namespace CoopFamily
                 }
 
                 List<Hero> married = new List<Hero>();
+                Hero primaryBefore = player.Spouse;
                 for (int i = 0; i < need && i < candidates.Count; i++)
                 {
                     Hero target = candidates[i];
@@ -252,13 +267,27 @@ namespace CoopFamily
                 }
 
                 bool pass = true;
-                pass &= Check("has " + desired + " spouses", Polygamy.WivesOf(player).Count == desired);
+                pass &= Check("has " + expectedTotal + " spouses", Polygamy.WivesOf(player).Count == expectedTotal);
                 for (int i = 0; i < married.Count; i++)
                 {
                     pass &= Check("spouse#" + (i + 1) + " still points at " + Polygamy.NameOf(player),
                         married[i].Spouse == player);
                 }
                 pass &= Check("primary spouse alive", player.Spouse != null && player.Spouse.IsAlive);
+
+                // 规矩：第一个娶的是正妻，后面娶的都是妾室（槽位不能跟着新娶的跑）
+                if (primaryBefore != null && primaryBefore.IsAlive
+                    && Polygamy.WivesOf(player).Contains(primaryBefore))
+                {
+                    pass &= Check("first wife keeps the primary slot (" + Polygamy.NameOf(primaryBefore) + ")",
+                        ReferenceEquals(player.Spouse, primaryBefore));
+                }
+                else if (married.Count > 0)
+                {
+                    pass &= Check("first newly married wife becomes primary (" + Polygamy.NameOf(married[0]) + ")",
+                        ReferenceEquals(player.Spouse, married[0]));
+                }
+
                 pass &= Check("exSpouses clean", Polygamy.ExSpouseCount(player) == 0);
                 Log.Info("[selftest] RESULT: " + (pass ? "ALL PASS" : "SOME CHECKS FAILED")
                     + " | " + Polygamy.Describe(player));
@@ -267,6 +296,10 @@ namespace CoopFamily
                 {
                     TestStealMarriedWoman(player);
                 }
+
+                // 丧偶回归：妻子死亡（尤其妾室死亡）不能把正妻槽/其他妻子带走
+                TestWifeDeath(player, false);
+                TestWifeDeath(player, true);
             }
             finally
             {
@@ -464,6 +497,41 @@ namespace CoopFamily
             Log.Info("[selftest] dumped " + shown + " heroes for keyword '" + keyword + "'");
         }
 
+        /// <summary>
+        /// 自检默认拿谁当"玩家"。
+        /// 不能用 Hero.MainHero 了事：专用服务器上 MainHero 常常不是玩家（实测
+        /// 伦敦战役里 MainHero 是 Pacarios，玩家英雄是别的两个），那样自检会一直在
+        /// 跑 NPC 路径，"玩家专属"的规则（同性允许、抢婚扣关系）根本验不到。
+        /// 顺序：本地玩家英雄（客户端）→ Coop 玩家表/存档 json 里第一个活着的 → MainHero。
+        /// </summary>
+        private static Hero ResolveTestPlayer()
+        {
+            Hero local = FamilyRules.LocalPlayerHero();
+            if (local != null && FamilyRules.IsPlayerHero(local))
+            {
+                return local;
+            }
+
+            try
+            {
+                List<Hero> players = FamilyRules.PlayerHeroes();
+                for (int i = 0; i < players.Count; i++)
+                {
+                    Hero candidate = players[i];
+                    if (candidate != null && candidate.IsAlive && candidate.Clan != null)
+                    {
+                        return candidate;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[selftest] 玩家英雄解析失败: " + e.Message);
+            }
+
+            return local;
+        }
+
         private static Hero FindHeroByName(string name)
         {
             MBReadOnlyList<Hero> all = Hero.AllAliveHeroes;
@@ -520,7 +588,10 @@ namespace CoopFamily
                 + " age=" + wife.Age.ToString("0.0")
                 + " clan=" + (wife.Clan == null ? "<none>" : wife.Clan.Name.ToString()));
 
-            MarriageAction.Apply(player, wife, false);
+            // 和真实 barter 路径同序：MarriageBarterable.Apply 固定是
+            // MarriageAction.Apply(被求婚方, 求婚方)，也就是新娘在前。
+            // 锚点判断必须与参数先后无关（Polygamy.ChooseAnchor）。
+            MarriageAction.Apply(wife, player, false);
 
             Log.Info("[selftest] " + label + " done | player: " + Polygamy.Describe(player)
                 + " | wife.Spouse=" + Polygamy.NameOf(wife.Spouse)
@@ -589,19 +660,192 @@ namespace CoopFamily
             Log.Info("[selftest] coop gate: TryValidatePair(married player, married " + Polygamy.NameOf(target) + ") -> "
                 + ValidatePair(player, target));
 
-            MarriageAction.Apply(player, target, false);
+            Hero primaryBeforeSteal = player.Spouse;
+            // 同真实 barter 路径：新娘在前（抢婚最容易把锚点判反的那种顺序）
+            MarriageAction.Apply(target, player, false);
 
             bool pass = true;
             pass &= Check("stolen woman is now a wife", Polygamy.WivesOf(player).Contains(target));
             pass &= Check("stolen woman points at player", target.Spouse == player);
             pass &= Check("stolen woman in player clan", target.Clan == player.Clan);
+            if (primaryBeforeSteal != null && primaryBeforeSteal.IsAlive && primaryBeforeSteal != target)
+            {
+                // 已经有一位正妻时，抢来的这位是妾室，不能占槽位
+                pass &= Check("stolen woman is a concubine (" + Polygamy.NameOf(primaryBeforeSteal)
+                    + " keeps the primary slot)", ReferenceEquals(player.Spouse, primaryBeforeSteal));
+            }
             pass &= Check("ex-husband has no spouse", exHusband.Spouse == null);
-            pass &= Check("penalty applied (delta " + PolygamyPatches.LastExHusbandRelationDelta + ", want " + penalty + ")",
-                PolygamyPatches.LastExHusbandRelationDelta == penalty);
+            bool playerRecognized = FamilyRules.IsPlayerHero(player);
+            if (!playerRecognized)
+            {
+                // 0 玩家的专用服务器上 Coop 玩家表是空的，IsPlayerHero 对 MainHero 也返回 false，
+                // 结婚补丁按"NPC 配对"走：配偶指针照样修，但"抢婚扣关系"是玩家规则，不会执行。
+                Log.Info("[selftest] 玩家身份不可用（0 玩家服务器），跳过前夫关系惩罚检查");
+            }
+            else if (exHusband.IsAlive)
+            {
+                pass &= Check("penalty applied (delta " + PolygamyPatches.LastExHusbandRelationDelta + ", want " + penalty + ")",
+                    PolygamyPatches.LastExHusbandRelationDelta == penalty);
+            }
+            else
+            {
+                // 存档里可能留着"配偶已死但指针没清"的寡妇，这时前夫死了就不扣关系
+                Log.Info("[selftest] ex-husband " + Polygamy.NameOf(exHusband) + " is dead, skip relation penalty check");
+            }
 
             Log.Info("[selftest] steal checks: " + (pass ? "PASS" : "FAIL")
                 + " | player: " + Polygamy.Describe(player)
                 + " | ex-husband relation=" + player.GetRelation(exHusband));
+        }
+
+        /// <summary>
+        /// 同性婚姻规则：只有玩家参与（玩家↔同性 NPC / 玩家↔玩家）才允许；
+        /// 普通 NPC 之间永远不允许。玩家判定走 Coop 玩家表，不是 MainHero。
+        /// </summary>
+        private static void TestSameGenderRule(Hero player)
+        {
+            Log.Info("[selftest] ----- same-gender rule -----");
+            try
+            {
+                Hero sameGenderNpc = null;
+                Hero otherSameGenderNpc = null;
+
+                MBReadOnlyList<Hero> all = Hero.AllAliveHeroes;
+                for (int i = 0; i < all.Count; i++)
+                {
+                    Hero h = all[i];
+                    if (h == null || !h.IsAlive || h == player || h.IsChild || !h.IsLord)
+                    {
+                        continue;
+                    }
+                    if (h.IsFemale != player.IsFemale || FamilyRules.IsPlayerHero(h))
+                    {
+                        continue;
+                    }
+
+                    if (sameGenderNpc == null)
+                    {
+                        sameGenderNpc = h;
+                    }
+                    else if (!ReferenceEquals(h, sameGenderNpc))
+                    {
+                        otherSameGenderNpc = h;
+                        break;
+                    }
+                }
+
+                if (sameGenderNpc == null || otherSameGenderNpc == null)
+                {
+                    Log.Info("[selftest] 找不到两个同性 NPC，跳过同性规则用例");
+                    return;
+                }
+
+                bool cfgAllows = Config.Current.AllowSameGenderMarriage;
+                Log.Info("[selftest] sameGenderConfig=" + cfgAllows
+                    + " player=" + Polygamy.NameOf(player)
+                    + " (isPlayerHero=" + FamilyRules.IsPlayerHero(player) + ")"
+                    + " npcA=" + Polygamy.NameOf(sameGenderNpc)
+                    + " npcB=" + Polygamy.NameOf(otherSameGenderNpc));
+
+                if (cfgAllows)
+                {
+                    if (FamilyRules.IsPlayerHero(player))
+                    {
+                        Check("player + same-gender NPC allowed",
+                            FamilyRules.AllowsSameGenderPair(player, sameGenderNpc));
+                    }
+                    else
+                    {
+                        // 0 玩家服务器上 Coop 玩家表是空的，玩家侧规则没法在这验
+                        Log.Info("[selftest] 玩家身份不可用（0 玩家服务器），跳过「玩家同性允许」检查");
+                    }
+                    Check("same-gender NPC pair rejected",
+                        !FamilyRules.AllowsSameGenderPair(sameGenderNpc, otherSameGenderNpc));
+                }
+                else
+                {
+                    Check("same-gender off: player + same-gender NPC rejected",
+                        !FamilyRules.AllowsSameGenderPair(player, sameGenderNpc));
+                    Check("same-gender off: NPC pair rejected",
+                        !FamilyRules.AllowsSameGenderPair(sameGenderNpc, otherSameGenderNpc));
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[selftest] TestSameGenderRule failed", e);
+            }
+        }
+
+        /// <summary>
+        /// 丧偶回归：妻子死亡不能把正妻槽/其他妻子带走。
+        /// 时序坑：KillCharacterAction 先派发 HeroKilledEvent，之后才 victim.Spouse = null，
+        /// 那条 setter 会反向清存活一方的槽位（妾室死亡时清的是正妻槽）。
+        /// </summary>
+        private static void TestWifeDeath(Hero player, bool killPrimary)
+        {
+            Log.Info("[selftest] ----- wife death (" + (killPrimary ? "primary" : "concubine") + ") -----");
+            try
+            {
+                List<Hero> wives = Polygamy.WivesOf(player);
+                if (wives.Count < 2)
+                {
+                    Log.Info("[selftest] 妻子少于 2 位，跳过丧偶用例");
+                    return;
+                }
+
+                Hero primaryBefore = player.Spouse;
+                Hero victim = null;
+                if (killPrimary)
+                {
+                    victim = primaryBefore;
+                }
+                else
+                {
+                    for (int i = 0; i < wives.Count; i++)
+                    {
+                        if (!ReferenceEquals(wives[i], primaryBefore))
+                        {
+                            victim = wives[i];
+                            break;
+                        }
+                    }
+                }
+
+                if (victim == null || !victim.IsAlive)
+                {
+                    Log.Info("[selftest] 找不到可杀的妻子，跳过");
+                    return;
+                }
+
+                int countBefore = wives.Count;
+                Log.Info("[selftest] killing " + (killPrimary ? "primary " : "concubine ")
+                    + Polygamy.NameOf(victim) + " | before: " + Polygamy.Describe(player));
+
+                KillCharacterAction.ApplyByOldAge(victim, false);
+
+                bool pass = true;
+                pass &= Check("dead wife no longer counts", !Polygamy.WivesOf(player).Contains(victim));
+                pass &= Check("wife count decreased", Polygamy.WivesOf(player).Count == countBefore - 1);
+                pass &= Check("player still has a living primary",
+                    player.Spouse != null && player.Spouse.IsAlive && !ReferenceEquals(player.Spouse, victim));
+                if (killPrimary)
+                {
+                    pass &= Check("promoted primary is one of the remaining wives",
+                        Polygamy.WivesOf(player).Contains(player.Spouse));
+                }
+                else
+                {
+                    pass &= Check("concubine death keeps the primary",
+                        ReferenceEquals(player.Spouse, primaryBefore));
+                }
+
+                Log.Info("[selftest] wife death " + (killPrimary ? "(primary)" : "(concubine)") + ": "
+                    + (pass ? "PASS" : "FAIL") + " | " + Polygamy.Describe(player));
+            }
+            catch (Exception e)
+            {
+                Log.Error("[selftest] TestWifeDeath failed", e);
+            }
         }
 
         private static void Verify(Hero player, Hero wife1, Hero wife2, int expectedWives)
@@ -676,21 +920,19 @@ namespace CoopFamily
         {
             try
             {
-                Assembly gameInterface = HarmonyBridge.FindLoaded("GameInterface");
-                if (gameInterface == null)
+                if (CoopReflect.FindAssembly("GameInterface") == null)
                 {
                     return "GameInterface not loaded";
                 }
 
-                Type type = gameInterface.GetType(
-                    "GameInterface.Services.Heroes.RomanceFlow.RomanceAuthority", false);
+                Type type = CoopReflect.FindType(
+                    "GameInterface.Services.Heroes.RomanceFlow.RomanceAuthority", "GameInterface");
                 if (type == null)
                 {
                     return "RomanceAuthority not found";
                 }
 
-                MethodInfo method = type.GetMethod(
-                    "TryValidatePair", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+                MethodInfo method = CoopReflect.Method(type, "TryValidatePair");
                 if (method == null)
                 {
                     return "TryValidatePair not found";
@@ -707,4 +949,3 @@ namespace CoopFamily
         }
     }
 }
-#endif

@@ -1,9 +1,9 @@
-#if NET6_0_OR_GREATER || NETSTANDARD2_0
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using CoopBridge;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Library;
 
@@ -222,7 +222,7 @@ namespace CoopFamily
         {
             try
             {
-                string coopData = CoopConfig.ResolveCoopDataDir();
+                string coopData = Paths.DataRoot;
                 if (string.IsNullOrEmpty(coopData))
                 {
                     return null;
@@ -337,14 +337,13 @@ namespace CoopFamily
 
             try
             {
-                Assembly gameInterface = HarmonyBridge.FindLoaded("GameInterface");
-                if (gameInterface == null)
+                if (CoopReflect.FindAssembly("GameInterface") == null)
                 {
                     return false;
                 }
 
-                Type containerType = gameInterface.GetType("GameInterface.ContainerProvider", false);
-                Type ifaceType = gameInterface.GetType("GameInterface.Services.Players.IPlayerManager", false);
+                Type containerType = CoopReflect.FindType("GameInterface.ContainerProvider", "GameInterface");
+                Type ifaceType = CoopReflect.FindType("GameInterface.Services.Players.IPlayerManager", "GameInterface");
                 if (containerType == null || ifaceType == null)
                 {
                     Log.Info("[players] ContainerProvider/IPlayerManager not found");
@@ -404,4 +403,3 @@ namespace CoopFamily
         }
     }
 }
-#endif

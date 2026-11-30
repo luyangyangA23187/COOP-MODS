@@ -1,4 +1,5 @@
 using System;
+using CoopBridge;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.CampaignSystem.GameComponents;
@@ -78,7 +79,12 @@ namespace CoopFamily
                             ? cfg.ChancePlayerClan
                             : cfg.ChanceOthers;
 
-                    return Math.Max(0f, Math.Min(100f, percent)) / 100f;
+                    // 原版「儿孙满堂」（DefaultPerks.Charm.Virile，+30%）是加在
+                    // **最终概率**上的（ExplainedNumber.AddFactor），跟"基础概率从哪来"无关。
+                    // 自定义档位直接 return percent/100 会把这个天赋整个吞掉——
+                    // 孩子数量、家族规模那套原版公式是我们主动不用，但天赋是玩家的
+                    // 实际收益，必须照原版叠上去；父母任一方有都算。
+                    return ApplyVirilePerk(Math.Max(0f, Math.Min(100f, percent)) / 100f, hero, spouse);
                 }
 
                 return VanillaChance(hero, spouse);
@@ -123,20 +129,59 @@ namespace CoopFamily
                 return 0f;
             }
 
+            return ApplyVirilePerk(chance, hero, spouse);
+        }
+
+        /// <summary>
+        /// 原版「儿孙满堂」（`DefaultPerks.Charm.Virile`）效果是 +30%（`PrimaryBonus`），
+        /// 且**父母任一方有**都算（原版：`hero.GetPerkValue(Virile) || hero.Spouse.GetPerkValue(Virile)`）。
+        /// 自定义概率档位也必须叠这个系数，否则开 `enableCustomPregnancy` 就等于把玩家的天赋收益吞掉。
+        /// </summary>
+        private static float ApplyVirilePerk(float chance, Hero hero, Hero spouse)
+        {
             try
             {
-                if (hero.GetPerkValue(DefaultPerks.Charm.Virile)
-                    || spouse.GetPerkValue(DefaultPerks.Charm.Virile))
-                {
-                    chance *= 1f + DefaultPerks.Charm.Virile.PrimaryBonus;
-                }
+                return chance * VirileMultiplier(HasVirile(hero), HasVirile(spouse));
             }
             catch
             {
                 // 技能/特长系统尚未就绪时忽略加成
+                return chance;
+            }
+        }
+
+        /// <summary>
+        /// 天赋倍率（纯函数，自检可以直接调）：父母任一方有「儿孙满堂」就 ×1.3。
+        /// 加成值从 `DefaultPerks.Charm.Virile.PrimaryBonus` 读（不写死），读不到时退回 0.3。
+        /// </summary>
+        internal static float VirileMultiplier(bool motherHasPerk, bool fatherHasPerk)
+        {
+            if (!motherHasPerk && !fatherHasPerk)
+            {
+                return 1f;
             }
 
-            return chance;
+            try
+            {
+                return 1f + DefaultPerks.Charm.Virile.PrimaryBonus;
+            }
+            catch
+            {
+                return 1.3f;
+            }
+        }
+
+        /// <summary>诊断用：这个英雄有没有「儿孙满堂」。</summary>
+        public static bool HasVirile(Hero hero)
+        {
+            try
+            {
+                return hero != null && hero.GetPerkValue(DefaultPerks.Charm.Virile);
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using CoopBridge;
 
 namespace CoopFamily
 {
@@ -11,7 +12,12 @@ namespace CoopFamily
         public static Config Current = new Config();
 
         // ── 婚姻规则 ───────────────────────────────────────────────
+        /// <summary>
+        /// 同性婚姻：**只对玩家参与的配对生效**（玩家↔同性 NPC、玩家↔玩家）。
+        /// 普通 NPC 之间永远不允许，即使这里打开——见 FamilyRules.AllowsSameGenderPair。
+        /// </summary>
         public bool AllowSameGenderMarriage = false;
+        /// <summary>近亲婚姻（目前对 NPC 之间的通婚也生效，和 allowSameGenderMarriage 不同）。</summary>
         public bool AllowRelatedMarriage = false;
         public int MinMarriageAgeMale = 18;
         public int MinMarriageAgeFemale = 18;
@@ -94,9 +100,6 @@ namespace CoopFamily
         public bool EnableNpcAgeDifferenceLimit = false;
         public int NpcMaxAgeDifference = 20;
 
-        /// <summary>入赘/母系婚姻（M4 启用，现在只占位）。</summary>
-        public bool EnableMatrilocalMarriage = false;
-
         // ── 生育规则 ───────────────────────────────────────────────
         public bool EnableCustomPregnancy = false;
         public float ChanceMainHero = 2f;
@@ -119,6 +122,74 @@ namespace CoopFamily
         public bool EnableFastGrowth = false;
         public int GrowthDaysPerDay = 30;
         public int GrowthStopAge = 6;
+
+        /// <summary>
+        /// 从 CoopData\mod-config.json 的 familyRules 段读配置（键名与管理器 schema 一致）。
+        /// loaded = false 表示本机根本没有这个段（队友机器上很常见：familyRules 不进 modOptions、
+        /// 不上网），调用方据此决定要不要退回 Config.CreatePermissiveClientDefaults()。
+        /// </summary>
+        public static Config Load(out bool loaded)
+        {
+            Config c = new Config();
+            CfgSection section = null;
+            try
+            {
+                section = Cfg.Load("familyRules");
+            }
+            catch (Exception e)
+            {
+                Log.Error("[config] 读取 familyRules 段失败，使用内置默认值", e);
+            }
+
+            loaded = section != null && section.Count > 0;
+            if (!loaded)
+            {
+                c.Clamp();
+                return c;
+            }
+
+            c.AllowSameGenderMarriage = section.GetBool("allowSameGenderMarriage", c.AllowSameGenderMarriage);
+            c.AllowRelatedMarriage = section.GetBool("allowRelatedMarriage", c.AllowRelatedMarriage);
+            c.MinMarriageAgeMale = section.GetInt("minMarriageAgeMale", c.MinMarriageAgeMale, 12, 60);
+            c.MinMarriageAgeFemale = section.GetInt("minMarriageAgeFemale", c.MinMarriageAgeFemale, 12, 60);
+            c.MinRelationForMarriage = section.GetInt("minRelationForMarriage", c.MinRelationForMarriage, 0, 100);
+            // 这个键在不在，决定「好感门槛」是否真的生效（没配 = 不做门槛，别拿内置 50 挡人）。
+            c.RelationGateConfigured = section.Has("minRelationForMarriage");
+            c.ApplyRelationGateToNpc = section.GetBool("applyRelationGateToNpc", c.ApplyRelationGateToNpc);
+            c.EnableDirectProposal = section.GetBool("enableDirectProposal", c.EnableDirectProposal);
+            c.InstantMarriageFree = section.GetBool("instantMarriageFree", c.InstantMarriageFree);
+            c.SpouseAlwaysJoinPlayerClan = section.GetBool("spouseAlwaysJoinPlayerClan", c.SpouseAlwaysJoinPlayerClan);
+            c.AllowMultipleSpouses = section.GetBool("allowMultipleSpouses", c.AllowMultipleSpouses);
+            c.OnlyPlayerPolygamy = section.GetBool("onlyPlayerPolygamy", c.OnlyPlayerPolygamy);
+            c.AllowMarryMarriedTarget = section.GetBool("allowMarryMarriedTarget", c.AllowMarryMarriedTarget);
+            c.ExHusbandRelationPenalty = section.GetInt("exHusbandRelationPenalty", c.ExHusbandRelationPenalty, -100, 0);
+            c.EnableNpcMarriage = section.GetBool("enableNpcMarriage", c.EnableNpcMarriage);
+            c.NpcDailyMarriageChance = section.GetFloat("npcDailyMarriageChance", c.NpcDailyMarriageChance, 0f, 100f);
+            c.EnableNpcAgeDifferenceLimit = section.GetBool("enableNpcAgeDifferenceLimit", c.EnableNpcAgeDifferenceLimit);
+            c.NpcMaxAgeDifference = section.GetInt("npcMaxAgeDifference", c.NpcMaxAgeDifference, 0, 100);
+
+            c.EnableCustomPregnancy = section.GetBool("enableCustomPregnancy", c.EnableCustomPregnancy);
+            c.ChanceMainHero = section.GetFloat("chanceMainHero", c.ChanceMainHero, 0f, 100f);
+            c.ChancePlayerClan = section.GetFloat("chancePlayerClan", c.ChancePlayerClan, 0f, 100f);
+            c.ChanceOthers = section.GetFloat("chanceOthers", c.ChanceOthers, 0f, 100f);
+            c.MinPregnancyAge = section.GetInt("minPregnancyAge", c.MinPregnancyAge, 12, 60);
+            c.MaxPregnancyAge = section.GetInt("maxPregnancyAge", c.MaxPregnancyAge, 12, 100);
+            c.PregnancyDays = section.GetFloat("pregnancyDays", c.PregnancyDays, 1f, 100f);
+            c.MaternalMortality = section.GetFloat("maternalMortality", c.MaternalMortality, 0f, 100f);
+            c.Stillbirth = section.GetFloat("stillbirth", c.Stillbirth, 0f, 100f);
+            c.FemaleOffspring = section.GetFloat("femaleOffspring", c.FemaleOffspring, 0f, 100f);
+            c.Twins = section.GetFloat("twins", c.Twins, 0f, 100f);
+            c.PlayerMaxChildren = section.GetInt("playerMaxChildren", c.PlayerMaxChildren, 0, 300);
+            c.LordMaxChildren = section.GetInt("lordMaxChildren", c.LordMaxChildren, 0, 300);
+            c.ChildJoinsMotherClan = section.GetBool("childJoinsMotherClan", c.ChildJoinsMotherClan);
+
+            c.EnableFastGrowth = section.GetBool("enableFastGrowth", c.EnableFastGrowth);
+            c.GrowthDaysPerDay = section.GetInt("growthDaysPerDay", c.GrowthDaysPerDay, 0, 300);
+            c.GrowthStopAge = section.GetInt("growthStopAge", c.GrowthStopAge, 1, 18);
+
+            c.Clamp();
+            return c;
+        }
 
         public void Clamp()
         {

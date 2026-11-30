@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CoopBridge;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
 
@@ -178,6 +179,24 @@ namespace CoopFamily
             }
             Hero spouse = hero.Spouse;
             return spouse != null && IsPlayerHero(spouse);
+        }
+
+        /// <summary>
+        /// 同性配对是否允许。`allowSameGenderMarriage` **只对玩家参与的配对生效**：
+        /// 玩家可以和同性 NPC 结婚、玩家之间也可以；**普通 NPC 之间永远不允许**，
+        /// 免得 AI 世界里冒出一堆同性夫妻。
+        ///
+        /// 注意"玩家"走 Coop 玩家表（IsPlayerHero），不是 Hero.MainHero——
+        /// 专用服务器上 MainHero 只指向其中一个玩家，甚至会指向一个旧英雄。
+        /// </summary>
+        public static bool AllowsSameGenderPair(Hero first, Hero second)
+        {
+            Config cfg = Config.Current;
+            if (cfg == null || !cfg.AllowSameGenderMarriage)
+            {
+                return false;
+            }
+            return IsPlayerHero(first) || IsPlayerHero(second);
         }
 
         /// <summary>该对夫妻是否至少有一方属于玩家（用于决定关系门槛是否生效）。</summary>
