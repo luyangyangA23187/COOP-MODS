@@ -41,6 +41,18 @@ Copy-Item $dll (Join-Path $modOut 'bin\Win64_Shipping_Server\HOI.dll')
 Copy-Item (Join-Path $src 'ModuleTemplate\SubModule.xml') $modOut
 Copy-Item (Join-Path $src 'ModuleTemplate\ModuleData\*') (Join-Path $modOut 'ModuleData')
 Copy-Item (Join-Path $src 'ModuleTemplate\ModuleSounds\*') (Join-Path $modOut 'ModuleSounds')
+
+# 同步信封：全仓共用的自定义消息类型（libs\CoopSync）。运行时 SyncKernel 反射加载它，
+# 缺这份 DLL 时同步会静默停用（日志里只有 "消息通道还没就绪"），所以这里必须一起拷，且两端同文件。
+$syncProj = Join-Path $src '..\..\libs\CoopSync\CoopSync.csproj'
+$syncDll  = Join-Path $src '..\..\libs\CoopSync\bin\Release\CoopSync.dll'
+if (-not (Test-Path $syncDll)) {
+    $syncDotnet = & (Join-Path $src '..\..\tools\find-dotnet.ps1')
+    & $syncDotnet build $syncProj -c Release --nologo -v quiet | Out-Null
+}
+if (-not (Test-Path $syncDll)) { throw "CoopSync.dll missing: $syncDll" }
+Copy-Item $syncDll (Join-Path (Join-Path $modOut 'bin\Win64_Shipping_Client') 'CoopSync.dll') -Force
+Copy-Item $syncDll (Join-Path (Join-Path $modOut 'bin\Win64_Shipping_Server') 'CoopSync.dll') -Force
 Copy-Item (Join-Path $src 'README.md') (Join-Path $modOut '安装说明.txt')
 
 Write-Output "module assembled: $modOut"

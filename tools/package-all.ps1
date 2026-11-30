@@ -50,6 +50,8 @@ if (-not $SkipBuild) {
 # --- 组装 bundle -------------------------------------------------------------
 $manifest = New-Object System.Collections.Generic.List[string]
 $badModules = New-Object System.Collections.Generic.List[string]
+# 模组名 -> 该模组目录里 CoopSync.dll 的哈希（六份必须一致）
+$syncHashes = @{}
 $manifest.Add("coop-mods 一体包")
 $manifest.Add("打包时间: " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
 $manifest.Add("")
@@ -68,14 +70,43 @@ foreach ($mod in $mods) {
     if (Test-Path $dllClient) { $hash = (Get-FileHash $dllClient -Algorithm SHA256).Hash }
     if (Test-Path $dllServer) { $hashServer = (Get-FileHash $dllServer -Algorithm SHA256).Hash }
 
+    # 同步信封 CoopSync.dll 是六个模组共用的同一个程序集（同一个 IMessage 类型）。
+    # 各模组目录、双端都必须同字节：一旦出现两份定义，Msg.Subscribe 会挂到彼此看不见的类型上，
+    # 表现是发送端正常、接收端一行日志都没有。所以这里逐个模块比哈希。
+    $syncClient = Join-Path $target "bin\Win64_Shipping_Client\CoopSync.dll"
+    $syncServer = Join-Path $target "bin\Win64_Shipping_Server\CoopSync.dll"
+    $syncHash = ''
+    if (Test-Path $syncClient) { $syncHash = (Get-FileHash $syncClient -Algorithm SHA256).Hash }
+    $syncHashServer = ''
+    if (Test-Path $syncServer) { $syncHashServer = (Get-FileHash $syncServer -Algorithm SHA256).Hash }
+    if (-not $syncHash -or -not $syncHashServer) {
+        $badModules += "$($mod.Name)(缺 CoopSync.dll)"
+    } elseif ($syncHash -ne $syncHashServer) {
+        $badModules += "$($mod.Name)(CoopSync 双端不一致)"
+    }
+    $syncHashes[$mod.Name] = $syncHash
+
     $clientState = if (Test-Path $dllClient) { 'yes' } else { 'MISSING' }
     $serverState = if (Test-Path $dllServer) { 'yes' } else { 'MISSING' }
     # 单目标构建：双端必须是同一份 DLL。旧的双目标模组才会出现 mismatch。
     $sameDll = if ($hash -and $hashServer) { if ($hash -eq $hashServer) { 'same' } else { 'MISMATCH' } } else { '-' }
     if ($sameDll -eq 'MISMATCH') { $badModules += $mod.Name }
 
-    $manifest.Add(("{0,-16} v{1,-8} client={2} server={3} dll={4} sha256={5}" -f `
-        $mod.Name, $mod.Version, $clientState, $serverState, $sameDll, $hash.Substring(0, [Math]::Min(16, $hash.Length))))
+    $syncShort = if ($syncHash) { $syncHash.Substring(0, [Math]::Min(16, $syncHash.Length)) } else { '-' }
+    $manifest.Add(("{0,-16} v{1,-8} client={2} server={3} dll={4} sha256={5} sync={6}" -f `
+        $mod.Name, $mod.Version, $clientState, $serverState, $sameDll, $hash.Substring(0, [Math]::Min(16, $hash.Length)), $syncShort))
+}
+
+# 六个模组目录里的 CoopSync.dll 必须是同一个文件：它是全仓唯一的自定义消息类型，
+# 出现两份定义时订阅会挂到彼此看不见的类型上（发送正常、接收零日志）。
+$distinctSync = $syncHashes.Values | Where-Object { $_ } | Sort-Object -Unique
+if ($distinctSync.Count -gt 1) {
+    $badModules += "CoopSync 跨模组不一致($($distinctSync.Count) 份)"
+    Write-Host ""
+    Write-Host "[WARN] 六个模组里的 CoopSync.dll 不是同一份：" -ForegroundColor Red
+    foreach ($k in ($syncHashes.Keys | Sort-Object)) {
+        Write-Host ("  {0,-18} {1}" -f $k, ($(if ($syncHashes[$k]) { $syncHashes[$k].Substring(0, 16) } else { '-' })))
+    }
 }
 
 $modNames = ($mods | ForEach-Object { $_.Name }) -join '、'

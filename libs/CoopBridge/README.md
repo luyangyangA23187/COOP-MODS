@@ -13,6 +13,7 @@
 1. **我现在在哪一端？** → `Env`
 2. **怎么安全地和 Coop / 游戏内部打交道？** → `CoopReflect` / `CoopNet` / `Msg` / `HarmonyHost` / `PlayerProbe`
 3. **日志、路径、配置、会话生命周期怎么统一？** → `Log` / `Paths` / `Cfg` / `Session`
+4. **跨端同步怎么写？** → `Sync\SyncKernel`（命令 / 文档 / 归属 / epoch / rev / 回执）
 
 Coop 或游戏更新时，**只改这里**，模组代码不动。
 
@@ -30,6 +31,8 @@ Coop 或游戏更新时，**只改这里**，模组代码不动。
 | `PlayerProbe.cs` | 玩家身份三态判定（`Player` / `NotPlayer` / `Unknown`），含 `Clan.PlayerClan` NRE 兜底 |
 | `Cfg.cs` | 读 `CoopData\mod-config.json` 的一个段（JSONC 容错、按 mtime 缓存、带上下界） |
 | `Session.cs` | 新开局 / 会话结束 / 重连的统一钩子 |
+| `Sync\SyncKernel.cs` | 同步内核：订阅唯一的 `CoopSync.SyncEnvelope`、游戏线程队列、epoch / requestId 去重 / rev / 归属解析 / 超时 / `[sync]` 日志 |
+| `Sync\SyncValues.cs` | `SyncWriter` / `SyncReader`：业务 payload 的编码（不用数组，一律字符串分隔，带损坏检测） |
 
 ## 最小接入
 
@@ -47,6 +50,35 @@ protected override void OnSubModuleLoad()
     Session.OnReset("MyMod", () => { /* 清掉自己缓存的 Coop 对象 */ });
 }
 ```
+
+## 同步层（`Sync\`）
+
+跨端**只允许**有一种消息：`CoopSync.SyncEnvelope`（编在 `libs\CoopSync`，六个模组双端共装同一份
+`CoopSync.dll`）。别再新增 `IMessage` 实现——Coop 的 `SerializableTypeMapper` 按类型全名登记 id，
+类型越多越容易在「收到消息时还没注册」上翻车。
+
+    // 服务端：一条命令
+    SyncKernel.On("equip.set", req =>
+    {
+        var who = SyncKernel.ResolveHeroId(req.Peer);   // 归属一律服务端解析
+        if (who != req.Target) { req.Reply(false, "这不是你队伍里的英雄。"); return; }
+        var spec = req.Body.Str();                       // 业务自己的编码
+        req.Reply(true, null, w => w.Add(result));
+    });
+
+    // 客户端：发命令 + 回执（零乐观写）
+    SyncKernel.Send("equip.set", heroId, w => w.Add(spec), (ok, reason) => Notify(ok, reason));
+
+    // 服务端：一份文档（整份状态 + rev）
+    SyncKernel.Publish("spouse", w => { w.Add(count); ... });
+
+    // 客户端：应用文档；界面打开时先 Hold，关闭再 Release
+    SyncKernel.Hold("spouse");
+    SyncKernel.OnDoc("spouse", doc => ApplyGraph(doc.Body));
+
+规矩：客户端**零乐观写**；服务端只在游戏线程应用；命令幂等（同 `RequestId` 10 分钟内只执行一次）；
+文档 `Rev` 只增、只应用更新的；拒绝要给玩家看得懂的一句话。
+细节与迁移状态见 `..\..\docs\design\同步层重设计.md`。
 
 ## 三条最容易踩的规矩
 

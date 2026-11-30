@@ -40,6 +40,18 @@ Copy-Item $dllMain (Join-Path $serverBin 'LivingCharacters.dll')
 Copy-Item $dllIpc  (Join-Path $clientBin 'LivingCharacters.Ipc.dll')
 Copy-Item $dllIpc  (Join-Path $serverBin 'LivingCharacters.Ipc.dll')
 
+# 同步信封：全仓共用的自定义消息类型（libs\CoopSync）。运行时 SyncKernel 反射加载它，
+# 缺这份 DLL 时同步会静默停用（日志里只有 "消息通道还没就绪"），所以这里必须一起拷，且两端同文件。
+$syncProj = Join-Path $src '..\..\libs\CoopSync\CoopSync.csproj'
+$syncDll  = Join-Path $src '..\..\libs\CoopSync\bin\Release\CoopSync.dll'
+if (-not (Test-Path $syncDll)) {
+    $syncDotnet = & (Join-Path $src '..\..\tools\find-dotnet.ps1')
+    & $syncDotnet build $syncProj -c Release --nologo -v quiet | Out-Null
+}
+if (-not (Test-Path $syncDll)) { throw "CoopSync.dll missing: $syncDll" }
+Copy-Item $syncDll (Join-Path $clientBin 'CoopSync.dll') -Force
+Copy-Item $syncDll (Join-Path $serverBin 'CoopSync.dll') -Force
+
 # Hard requirement: both sides are byte-identical single-target DLLs.
 $hClient = (Get-FileHash (Join-Path $clientBin 'LivingCharacters.dll') -Algorithm SHA256).Hash
 $hServer = (Get-FileHash (Join-Path $serverBin 'LivingCharacters.dll') -Algorithm SHA256).Hash

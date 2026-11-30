@@ -48,30 +48,20 @@ Copy-Item (Join-Path $modData 'affix_defs.xml') (Join-Path $modOut 'ModuleData')
 Copy-Item (Join-Path $modData 'affix_modifiers.xml') (Join-Path $modOut 'ModuleData')
 Copy-Item (Join-Path $modData 'affix_items.xml') (Join-Path $modOut 'ModuleData')
 
+# 同步信封：全仓共用的自定义消息类型（libs\CoopSync）。运行时 SyncKernel 反射加载它，
+# 缺这份 DLL 时同步会静默停用（日志里只有 "消息通道还没就绪"），所以这里必须一起拷，且两端同文件。
+$syncProj = Join-Path $src '..\..\libs\CoopSync\CoopSync.csproj'
+$syncDll  = Join-Path $src '..\..\libs\CoopSync\bin\Release\CoopSync.dll'
+if (-not (Test-Path $syncDll)) {
+    $syncDotnet = & (Join-Path $src '..\..\tools\find-dotnet.ps1')
+    & $syncDotnet build $syncProj -c Release --nologo -v quiet | Out-Null
+}
+if (-not (Test-Path $syncDll)) { throw "CoopSync.dll missing: $syncDll" }
+Copy-Item $syncDll (Join-Path (Join-Path $modOut 'bin\Win64_Shipping_Client') 'CoopSync.dll') -Force
+Copy-Item $syncDll (Join-Path (Join-Path $modOut 'bin\Win64_Shipping_Server') 'CoopSync.dll') -Force
+
 $readme = Join-Path $src 'README.md'
 if (Test-Path $readme) { Copy-Item $readme (Join-Path $modOut '安装说明.txt') }
 
 Write-Output "module assembled: $modOut"
 Get-ChildItem $modOut -Recurse -File | ForEach-Object { "{0}`t{1}" -f $_.FullName.Substring($modOut.Length + 1), $_.Length }
-
-# ── Coop 卫星程序集（唯一引用 Coop Common.dll 的那一半）──────────────────────
-# 主 DLL 不引用 Common（引用了会在模块加载的类型扫描阶段直接崩），
-# 真正收发消息的代码在 AffixLoot.Coop.dll 里，运行时由 CoopNet 反射加载。
-$coopDir  = Join-Path $src '..\AffixLoot.Coop'
-$coopProj = Join-Path $coopDir 'AffixLoot.Coop.csproj'
-$coopOut  = Join-Path $coopDir 'out'
-$coopDll  = Join-Path $coopOut 'AffixLoot.Coop.dll'
-if (Test-Path $coopProj) {
-    if (-not $SkipBuild) {
-        $dotnetExe = & (Join-Path $src '..\..\tools\find-dotnet.ps1')
-        & $dotnetExe build $coopProj -c Release -o $coopOut --nologo | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "satellite build failed with exit code $LASTEXITCODE" }
-    }
-    if (Test-Path $coopDll) {
-        Copy-Item $coopDll (Join-Path $modOut 'bin\Win64_Shipping_Client') -Force
-        Copy-Item $coopDll (Join-Path $modOut 'bin\Win64_Shipping_Server') -Force
-        Write-Output ("satellite: AffixLoot.Coop.dll ({0} bytes)" -f (Get-Item $coopDll).Length)
-    } else {
-        Write-Warning "satellite dll missing: $coopDll"
-    }
-}

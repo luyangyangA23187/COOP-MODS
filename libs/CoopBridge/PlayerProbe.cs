@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Party;
 
 namespace CoopBridge
 {
@@ -24,8 +25,10 @@ namespace CoopBridge
     {
         private static MethodInfo _heroMethod;
         private static MethodInfo _clanMethod;
+        private static MethodInfo _partyMethod;
         private static bool _heroProbed;
         private static bool _clanProbed;
+        private static bool _partyProbed;
 
         public static string LastError { get; private set; }
 
@@ -33,8 +36,10 @@ namespace CoopBridge
         {
             _heroMethod = null;
             _clanMethod = null;
+            _partyMethod = null;
             _heroProbed = false;
             _clanProbed = false;
+            _partyProbed = false;
             LastError = null;
         }
 
@@ -107,6 +112,50 @@ namespace CoopBridge
             }
         }
 
+        /// <summary>
+        /// 这支部队是不是真人玩家的。
+        ///
+        /// 专用服务器上 MainParty 不代表玩家，判定只能靠 Coop 的 IsPlayerParty；
+        /// 解析不到就返回 Unknown —— 调用方按"不确定就别动"处理，绝不能当 false。
+        ///
+        /// 背景：LivingCharacters 的 AI 驱动以前只查 IsMainParty，于是在服务端给玩家队伍下
+        /// 移动令；Coop 把这次 SetMoveGoToPoint 转成权威行为快照广播，客户端按快照里的
+        /// 服务端坐标 ApplyForcedPosition，玩家就"出来事件瞬移"了。
+        /// </summary>
+        public static PlayerKind Of(MobileParty party)
+        {
+            if (party == null)
+            {
+                return PlayerKind.NotPlayer;
+            }
+
+            MethodInfo m = PartyMethod();
+            if (m != null)
+            {
+                try
+                {
+                    object r = m.Invoke(null, new object[] { party });
+                    if (r is bool)
+                    {
+                        return (bool)r ? PlayerKind.Player : PlayerKind.NotPlayer;
+                    }
+                }
+                catch (Exception e)
+                {
+                    LastError = "IsPlayerParty 调用失败: " + (e.InnerException ?? e).Message;
+                }
+            }
+
+            try
+            {
+                return ReferenceEquals(MobileParty.MainParty, party) ? PlayerKind.Player : PlayerKind.Unknown;
+            }
+            catch
+            {
+                return PlayerKind.Unknown;
+            }
+        }
+
         public static bool IsPlayer(Hero hero)
         {
             return Of(hero) == PlayerKind.Player;
@@ -115,6 +164,33 @@ namespace CoopBridge
         public static bool IsPlayer(Clan clan)
         {
             return Of(clan) == PlayerKind.Player;
+        }
+
+        public static bool IsPlayer(MobileParty party)
+        {
+            return Of(party) == PlayerKind.Player;
+        }
+
+        private static MethodInfo PartyMethod()
+        {
+            if (_partyProbed)
+            {
+                return _partyMethod;
+            }
+
+            _partyProbed = true;
+            Type t = CoopReflect.FindType(
+                "GameInterface.Services.MobileParties.Extensions.MobilePartyExtensions", "GameInterface");
+            if (t != null)
+            {
+                _partyMethod = CoopReflect.Method(t, "IsPlayerParty", typeof(MobileParty));
+                if (_partyMethod != null)
+                {
+                    Log.Info("[player] 通过 Coop MobilePartyExtensions.IsPlayerParty 判定玩家部队");
+                }
+            }
+
+            return _partyMethod;
         }
 
         private static MethodInfo HeroMethod()

@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 同步信封：全仓唯一的自定义 Coop 消息类型。
+       它只做一件事——承载 SyncEnvelope 的 protobuf 契约，所以这是**唯一**需要引用
+       Coop 的 Common.dll / protobuf-net 的同步侧程序集。主 DLL（各模组）永远不引用它，
+       而是在启动时 Assembly.LoadFrom 加载本 DLL，再用反射读写信封字段。
+
+       为什么所有模组共用一个类型而不是各编一份：Coop 的 SerializableTypeMapper 按
+       类型全名做 FNV 哈希登记 id，同名类型来自不同程序集时只有先注册的那一份能反序列化；
+       共用一个类型既避免这个坑，也让「一条通道」成立（见 docs\design\同步层重设计.md）。 -->
+  <PropertyGroup>
+    <AssemblyName>CoopSync</AssemblyName>
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <RootNamespace>CoopSync</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 只用 Coop 已加载的那一份（客户端 Modules\Coop\bin，服务端 engine\Modules\Coop\bin）。 -->
+    <Reference Include="Common">
+      <HintPath Condition="Exists('$(CoopBin)\Common.dll')">$(CoopBin)\Common.dll</HintPath>
+      <HintPath Condition="!Exists('$(CoopBin)\Common.dll')">$(CoopServerBin)\Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="protobuf-net">
+      <HintPath Condition="Exists('$(CoopBin)\protobuf-net.dll')">$(CoopBin)\protobuf-net.dll</HintPath>
+      <HintPath Condition="!Exists('$(CoopBin)\protobuf-net.dll')">$(CoopServerBin)\protobuf-net.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="protobuf-net.Core">
+      <HintPath Condition="Exists('$(CoopBin)\protobuf-net.Core.dll')">$(CoopBin)\protobuf-net.Core.dll</HintPath>
+      <HintPath Condition="!Exists('$(CoopBin)\protobuf-net.Core.dll')">$(CoopServerBin)\protobuf-net.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
