@@ -1,37 +1,28 @@
 using System;
-using System.Collections.Generic;
+using System.Globalization;
+using CoopBridge.Sync;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 
 namespace LivingCharacters
 {
     /// <summary>
-    /// 「改外观」的联机那一半（客户端）：
+    /// 「改外观」的联机那一半（客户端）：发一条 C 命令 appearance.set，服务端校验归属后在
+    /// 游戏线程里写 Hero.StaticBodyProperties / Weight / Build，Coop 的受管属性前缀随后把这些
+    /// 值广播给所有客户端。客户端**不写**权威状态，也没有本地预览。
     ///
-    ///   - 有 Coop：把结果发 `AppearanceRequest` 给服务端，**客户端自己不写**——
-    ///     Coop 的 hero 同步是服务端权威的，客户端写只会在 Coop 客户端日志里留一条
-    ///     "Client updated managed ..." 然后不广播（队友看不到、读档还原）。
-    ///   - 没 Coop（单机）：直接本地写，行为和第一版一致。
+    /// 2026-12 改造删掉的东西：Pending/PendingAt 双缓冲 + 20 秒超时兜底。回执现在直接挂在
+    /// SyncKernel.Send 的回调上（内核在游戏线程派发，重发请求也不会重跑业务），
+    /// 不需要自己维护"等谁的回包"。
     ///
-    /// 回包到达时（服务端已经写完并广播，Coop 的自动同步会把三个属性送到这台客户端），
-    /// 再调当时的回调刷新界面（家族成员列表 / 头像）。
+    /// 单机（没装 Coop）：本地就是权威，直接本地写，行为和第一版一致。
     /// </summary>
     internal static class AppearanceSync
     {
-        private const int TimeoutMs = 20000;
-
-        private static readonly object Gate = new object();
-        private static readonly Dictionary<string, Action> Pending = new Dictionary<string, Action>(StringComparer.Ordinal);
-        private static readonly Dictionary<string, int> PendingAt = new Dictionary<string, int>(StringComparer.Ordinal);
-
         /// <summary>提交一次外观修改。返回 true 表示已经交给服务端（或单机已经写完）。</summary>
         public static bool Submit(Hero hero, BodyProperties body, Action onApplied)
         {
-            if (hero == null)
-            {
-                return false;
-            }
-            if (string.IsNullOrEmpty(hero.StringId))
+            if (hero == null || string.IsNullOrEmpty(hero.StringId))
             {
                 return false;
             }
@@ -46,130 +37,73 @@ namespace LivingCharacters
                 return true;
             }
 
-            ulong[] keys =
+            string heroId = hero.StringId;
+
+            // 8 段面部 key 一段都不能少：老实现只传了 Key1..Key6，每改一次外观就把第 7/8 段擦成 0。
+            string[] keyTexts =
             {
-                body.KeyPart1, body.KeyPart2, body.KeyPart3, body.KeyPart4,
-                body.KeyPart5, body.KeyPart6, body.KeyPart7, body.KeyPart8
+                body.KeyPart1.ToString(CultureInfo.InvariantCulture),
+                body.KeyPart2.ToString(CultureInfo.InvariantCulture),
+                body.KeyPart3.ToString(CultureInfo.InvariantCulture),
+                body.KeyPart4.ToString(CultureInfo.InvariantCulture),
+                body.KeyPart5.ToString(CultureInfo.InvariantCulture),
+                body.KeyPart6.ToString(CultureInfo.InvariantCulture),
+                body.KeyPart7.ToString(CultureInfo.InvariantCulture),
+                body.KeyPart8.ToString(CultureInfo.InvariantCulture)
             };
 
-            if (!IpcBridge.RequestAppearance(hero.StringId, keys, body.Weight, body.Build))
+            string weightText = body.Weight.ToString("R", CultureInfo.InvariantCulture);
+            string buildText = body.Build.ToString("R", CultureInfo.InvariantCulture);
+
+            bool sent = SyncKernel.Send(
+                SyncCommands.AppearanceSet,
+                heroId,
+                writer =>
+                {
+                    writer.Add(heroId);
+                    writer.AddList(keyTexts);
+                    writer.Add(weightText);
+                    writer.Add(buildText);
+                },
+                (ok, reason) => Complete(heroId, ok, reason, onApplied));
+
+            if (!sent)
             {
-                Log.Warn("[appearance] 外观请求发不出去（IPC 没就绪 / 还没连上服务端），这次没有改");
+                Log.Warn("[appearance] 外观请求发不出去（同步通道没就绪 / 还没连上服务端），这次没有改");
                 AppearanceEditor.Notify("没连上服务端，外观没有改。");
                 return false;
             }
 
-            lock (Gate)
-            {
-                Pending[hero.StringId] = onApplied;
-                PendingAt[hero.StringId] = Environment.TickCount;
-            }
-            Log.Info("[appearance] 已提交外观修改，等服务端确认：" + hero.StringId);
+            Log.Info("[appearance] 已提交外观修改，等服务端回执：" + heroId);
             AppearanceEditor.Notify("已提交，等服务端确认外观…");
             return true;
         }
 
-        /// <summary>客户端每帧调用（游戏线程）。</summary>
-        public static void Tick()
+        /// <summary>服务端回执（游戏线程）。成功时 Coop 的受管属性同步会把新外观送到本机。</summary>
+        private static void Complete(string heroId, bool ok, string reason, Action onApplied)
         {
-            string[] applied = IpcBridge.DrainAppearanceApplied();
-            for (int i = 0; i < applied.Length; i++)
-            {
-                Complete(applied[i], true, null);
-            }
-
-            string[] failures = IpcBridge.DrainAppearanceFailures();
-            for (int i = 0; i < failures.Length; i++)
-            {
-                string item = failures[i] ?? string.Empty;
-                int split = item.IndexOf('|');
-                string heroId = split < 0 ? item : item.Substring(0, split);
-                string reason = split < 0 ? string.Empty : item.Substring(split + 1);
-                Complete(heroId, false, reason);
-            }
-
-            ExpireStale();
-        }
-
-        private static void Complete(string heroId, bool ok, string reason)
-        {
-            if (string.IsNullOrEmpty(heroId))
-            {
-                return;
-            }
-
-            Action callback = null;
-            lock (Gate)
-            {
-                if (Pending.TryGetValue(heroId, out callback))
-                {
-                    Pending.Remove(heroId);
-                }
-                PendingAt.Remove(heroId);
-            }
-
             if (ok)
             {
                 Log.Info("[appearance] 服务端已应用外观：" + heroId);
                 AppearanceEditor.Notify("外观已更新。");
-                if (callback != null)
+                if (onApplied != null)
                 {
                     try
                     {
-                        callback();
+                        onApplied();
                     }
                     catch (Exception e)
                     {
                         Log.Warn("[appearance] 应用后的刷新回调抛异常：" + e.Message);
                     }
                 }
-            }
-            else
-            {
-                Log.Warn("[appearance] 服务端拒绝外观修改：" + heroId + " | " + reason);
-                AppearanceEditor.Notify(string.IsNullOrEmpty(reason) ? "外观没有改成。" : "外观没有改成：" + reason);
-            }
-        }
-
-        /// <summary>服务端一直没回（掉线/没处理）：别把回调永远挂在表里。</summary>
-        private static void ExpireStale()
-        {
-            if (Pending.Count == 0)
-            {
                 return;
             }
 
-            List<string> expired = null;
-            int now = Environment.TickCount;
-            lock (Gate)
-            {
-                foreach (KeyValuePair<string, int> pair in PendingAt)
-                {
-                    if (unchecked(now - pair.Value) >= TimeoutMs)
-                    {
-                        if (expired == null)
-                        {
-                            expired = new List<string>();
-                        }
-                        expired.Add(pair.Key);
-                    }
-                }
-                if (expired == null)
-                {
-                    return;
-                }
-                for (int i = 0; i < expired.Count; i++)
-                {
-                    Pending.Remove(expired[i]);
-                    PendingAt.Remove(expired[i]);
-                }
-            }
-
-            for (int i = 0; i < expired.Count; i++)
-            {
-                Log.Warn("[appearance] 等不到服务端回包（" + (TimeoutMs / 1000) + " 秒）：" + expired[i]);
-            }
-            AppearanceEditor.Notify("服务端没有回应，外观可能没改成（看日志）。");
+            Log.Warn("[appearance] 服务端拒绝外观修改：" + heroId + " | " + reason);
+            AppearanceEditor.Notify(string.IsNullOrEmpty(reason)
+                ? "外观没有改成。"
+                : "外观没有改成：" + reason);
         }
     }
 }

@@ -189,8 +189,6 @@ namespace LivingCharacters.Ipc
         {
             Transport.Reset();
             Reset();
-            AppearanceBridge.Reset();
-            EquipmentBridge.Reset();
 
             Action<string> info = _info;
             if (info != null)

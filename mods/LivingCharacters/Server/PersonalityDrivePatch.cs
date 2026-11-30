@@ -150,6 +150,12 @@ namespace LivingCharacters
                 {
                     return;
                 }
+                // 真人玩家的部队不动。这条后置也会下移动令（TryMoveToParty），
+                // 后果与 OnHourlyTick 那条完全相同：服务端快照把坐标灌回客户端。
+                if (PlayerProbe.Of(mobileParty) != PlayerKind.NotPlayer)
+                {
+                    return;
+                }
                 // 只驱动「自己说了算」的部队：军团长或独立部队。
                 if (mobileParty.Army != null && mobileParty.Army.LeaderParty != mobileParty)
                 {
@@ -385,6 +391,14 @@ namespace LivingCharacters
         private static int DriveOne(MobileParty party, float now)
         {
             if (!party.IsActive || party.IsMainParty)
+            {
+                return 0;
+            }
+            // 真人玩家的部队一律不驱动。专用服务器上 IsMainParty 对连进来的玩家恒为 false，
+            // 只查它等于没查：我们一下 SetMoveGoToPoint，Coop 就把这次行为变更转成权威快照广播，
+            // 客户端按快照里那份服务端坐标 ApplyForcedPosition —— 玩家表现为"进事件出来瞬移"。
+            // Unknown（Coop 的 IsPlayerParty 没解析到）也按玩家处理：宁可不驱动，也不能搬走真人。
+            if (PlayerProbe.Of(party) != PlayerKind.NotPlayer)
             {
                 return 0;
             }

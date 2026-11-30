@@ -42,24 +42,6 @@ namespace LivingCharacters
         // 老版本 Ipc.dll 没有这个方法时只是退订不到，不算硬失败。
         private static MethodInfo _reset;
 
-        // 「改外观」通道（LivingCharacters.Ipc.AppearanceBridge）。老版本 Ipc.dll 没有这个类时
-        // 只是外观同步不可用，事件通道照旧——所以是可选解析，缺了只打 WARN。
-        private static MethodInfo _appStartServer;
-        private static MethodInfo _appStartClient;
-        private static MethodInfo _appApplyPending;
-        private static MethodInfo _appRequest;
-        private static MethodInfo _appDrainApplied;
-        private static MethodInfo _appDrainFailures;
-
-        // 「装备覆盖」通道（LivingCharacters.Ipc.EquipmentBridge）。同样是可选的。
-        private static MethodInfo _equipStartServer;
-        private static MethodInfo _equipStartClient;
-        private static MethodInfo _equipApplyPending;
-        private static MethodInfo _equipRequest;
-        private static MethodInfo _equipDrainApplied;
-        private static MethodInfo _equipDrainFailures;
-        private static MethodInfo _equipBroadcast;
-
         public static bool Available
         {
             get
@@ -180,8 +162,6 @@ namespace LivingCharacters
                 }
 
                 _bridge = bridge;
-                ResolveAppearance(ipc);
-                ResolveEquipment(ipc);
                 Log.Info("[ipc] 已加载 " + IpcAssemblyFile + "（Coop 的 Common 就绪后动态载入）");
                 return true;
             }
@@ -192,79 +172,6 @@ namespace LivingCharacters
                 Log.Warn("[ipc] 加载 IPC 程序集失败，" + (RetryBackoffMs / 1000) + " 秒后重试："
                     + e.GetType().Name + ": " + e.Message);
                 return false;
-            }
-        }
-
-        /// <summary>解析「改外观」通道的方法（可选：老 Ipc.dll 没有这类时只打 WARN）。</summary>
-        private static void ResolveAppearance(Assembly ipc)
-        {
-            try
-            {
-                Type appearance = ipc.GetType("LivingCharacters.Ipc.AppearanceBridge", false);
-                if (appearance == null)
-                {
-                    Log.Warn("[appearance] Ipc.dll 里没有 AppearanceBridge（旧版文件？），外观同步不可用");
-                    return;
-                }
-                _appStartServer = appearance.GetMethod("StartServer");
-                _appStartClient = appearance.GetMethod("StartClient");
-                _appApplyPending = appearance.GetMethod("ApplyPending");
-                _appRequest = appearance.GetMethod("Request");
-                _appDrainApplied = appearance.GetMethod("DrainApplied");
-                _appDrainFailures = appearance.GetMethod("DrainFailures");
-                if (_appStartServer == null || _appStartClient == null || _appApplyPending == null
-                    || _appRequest == null || _appDrainApplied == null || _appDrainFailures == null)
-                {
-                    Log.Warn("[appearance] AppearanceBridge 的方法形状对不上，外观同步不可用");
-                    _appStartServer = null;
-                    _appStartClient = null;
-                    _appApplyPending = null;
-                    _appRequest = null;
-                    _appDrainApplied = null;
-                    _appDrainFailures = null;
-                }
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[appearance] 解析外观通道失败：" + e.GetType().Name + ": " + e.Message);
-            }
-        }
-
-        /// <summary>解析「装备覆盖」通道的方法（可选：老 Ipc.dll 没有这类时只打 WARN）。</summary>
-        private static void ResolveEquipment(Assembly ipc)
-        {
-            try
-            {
-                Type equipment = ipc.GetType("LivingCharacters.Ipc.EquipmentBridge", false);
-                if (equipment == null)
-                {
-                    Log.Warn("[equip] Ipc.dll 里没有 EquipmentBridge（旧版文件？），装备覆盖不可用");
-                    return;
-                }
-                _equipStartServer = equipment.GetMethod("StartServer");
-                _equipStartClient = equipment.GetMethod("StartClient");
-                _equipApplyPending = equipment.GetMethod("ApplyPending");
-                _equipRequest = equipment.GetMethod("Request");
-                _equipDrainApplied = equipment.GetMethod("DrainApplied");
-                _equipDrainFailures = equipment.GetMethod("DrainFailures");
-                _equipBroadcast = equipment.GetMethod("Broadcast");
-                if (_equipStartServer == null || _equipStartClient == null || _equipApplyPending == null
-                    || _equipRequest == null || _equipDrainApplied == null || _equipDrainFailures == null
-                    || _equipBroadcast == null)
-                {
-                    Log.Warn("[equip] EquipmentBridge 的方法形状对不上，装备覆盖不可用");
-                    _equipStartServer = null;
-                    _equipStartClient = null;
-                    _equipApplyPending = null;
-                    _equipRequest = null;
-                    _equipDrainApplied = null;
-                    _equipDrainFailures = null;
-                    _equipBroadcast = null;
-                }
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[equip] 解析装备覆盖通道失败：" + e.GetType().Name + ": " + e.Message);
             }
         }
 
@@ -327,22 +234,6 @@ namespace LivingCharacters
                         new Action<string>(m => Log.Error(m, null))
                     });
                     bool ok = result is bool && (bool)result;
-                    if (ok && _appStartServer != null)
-                    {
-                        _appStartServer.Invoke(null, new object[]
-                        {
-                            new Action<string>(Log.Info),
-                            new Action<string>(m => Log.Error(m, null))
-                        });
-                    }
-                    if (ok && _equipStartServer != null)
-                    {
-                        _equipStartServer.Invoke(null, new object[]
-                        {
-                            new Action<string>(Log.Info),
-                            new Action<string>(m => Log.Error(m, null))
-                        });
-                    }
                     return ok;
                 }
                 catch (Exception e)
@@ -356,10 +247,6 @@ namespace LivingCharacters
         /// <summary>服务端每帧调用：把排队的请求在**游戏线程**上算好并回包。</summary>
         public static void TickServer()
         {
-            // 服务端权威对账**不依赖 IPC**（只有"还原后广播"那一句需要），所以放在 Available
-            // 判断之前：Ipc 卫星程序集没加载成功时，兜底那层不能跟着一起静默消失。
-            EquipmentServer.Audit();
-
             // 物品账本同样不依赖 IPC：只处理 `CoopData\LivingCharacters\` 下的文件标记
             // （导出清单 / 按清单补物品）。
             ItemLedger.Tick();
@@ -368,8 +255,6 @@ namespace LivingCharacters
                 return;
             }
             DrainEventRequests();
-            ApplyAppearanceRequests();
-            ApplyEquipmentRequests();
         }
 
         private static void DrainEventRequests()
@@ -403,67 +288,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>服务端游戏线程：把排队的「改外观」请求逐个应用，再回包给请求方。</summary>
-        private static void ApplyAppearanceRequests()
-        {
-            if (_appApplyPending == null)
-            {
-                return;
-            }
-            try
-            {
-                _appApplyPending.Invoke(null, new object[]
-                {
-                    new Func<string, ulong[], float, float, string>(AppearanceServer.Apply)
-                });
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[ipc] 处理外观请求失败：" + e.GetType().Name + ": " + e.Message);
-            }
-        }
-
-        /// <summary>服务端游戏线程：把排队的「装备覆盖」请求逐个应用、广播、再回包。</summary>
-        private static void ApplyEquipmentRequests()
-        {
-            if (_equipApplyPending == null)
-            {
-                return;
-            }
-            try
-            {
-                _equipApplyPending.Invoke(null, new object[]
-                {
-                    new Func<string, string, string>(EquipmentServer.Apply)
-                });
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[ipc] 处理装备覆盖请求失败：" + e.GetType().Name + ": " + e.Message);
-            }
-        }
-
         // ---- 客户端 ----
-
-        /// <summary>
-        /// 服务端：把一份装备作为权威状态广播给所有客户端（审计还原后调用）。
-        /// 客户端会走 `EquipmentApplied` → 本机套用。
-        /// </summary>
-        public static void BroadcastEquipment(string heroId, string spec)
-        {
-            if (_equipBroadcast == null || !Available)
-            {
-                return;
-            }
-            try
-            {
-                _equipBroadcast.Invoke(null, new object[] { heroId, spec });
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[ipc] 广播装备覆盖失败：" + e.GetType().Name + ": " + e.Message);
-            }
-        }
 
         /// <summary>客户端：订阅应答（可重复调用）。</summary>
         public static bool TryInstallClient()
@@ -482,22 +307,6 @@ namespace LivingCharacters
                         new Action<string>(m => Log.Error(m, null))
                     });
                     bool ok = result is bool && (bool)result;
-                    if (ok && _appStartClient != null)
-                    {
-                        _appStartClient.Invoke(null, new object[]
-                        {
-                            new Action<string>(Log.Info),
-                            new Action<string>(m => Log.Error(m, null))
-                        });
-                    }
-                    if (ok && _equipStartClient != null)
-                    {
-                        _equipStartClient.Invoke(null, new object[]
-                        {
-                            new Action<string>(Log.Info),
-                            new Action<string>(m => Log.Error(m, null))
-                        });
-                    }
                     return ok;
                 }
                 catch (Exception e)
@@ -528,116 +337,6 @@ namespace LivingCharacters
             catch (Exception e)
             {
                 Log.Warn("[ipc] 发事件请求失败：" + e.GetType().Name + ": " + e.Message);
-            }
-        }
-
-        /// <summary>客户端：把「改外观」的结果交给服务端应用（服务端权威，客户端不自己写）。</summary>
-        public static bool RequestAppearance(string heroId, ulong[] keys, float weight, float build)
-        {
-            if (_appRequest == null || !Available)
-            {
-                return false;
-            }
-            try
-            {
-                object result = _appRequest.Invoke(null, new object[] { heroId, keys, weight, build });
-                return result is bool && (bool)result;
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[appearance] 发外观请求失败：" + e.GetType().Name + ": " + e.Message);
-                return false;
-            }
-        }
-
-        /// <summary>客户端游戏线程：服务端已应用的英雄 id。</summary>
-        public static string[] DrainAppearanceApplied()
-        {
-            if (_appDrainApplied == null || !Available)
-            {
-                return new string[0];
-            }
-            try
-            {
-                return _appDrainApplied.Invoke(null, null) as string[] ?? new string[0];
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[appearance] 取已应用列表失败：" + e.GetType().Name + ": " + e.Message);
-                return new string[0];
-            }
-        }
-
-        /// <summary>客户端游戏线程：失败项，格式 `heroId|原因`。</summary>
-        public static string[] DrainAppearanceFailures()
-        {
-            if (_appDrainFailures == null || !Available)
-            {
-                return new string[0];
-            }
-            try
-            {
-                return _appDrainFailures.Invoke(null, null) as string[] ?? new string[0];
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[appearance] 取外观失败列表失败：" + e.GetType().Name + ": " + e.Message);
-                return new string[0];
-            }
-        }
-
-        /// <summary>客户端：把英雄的三套装备交给服务端覆盖（服务端权威）。</summary>
-        public static bool RequestEquipment(string heroId, string spec)
-        {
-            if (_equipRequest == null || !Available)
-            {
-                return false;
-            }
-            try
-            {
-                object result = _equipRequest.Invoke(null, new object[] { heroId, spec });
-                return result is bool && (bool)result;
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[equip] 发装备覆盖请求失败：" + e.GetType().Name + ": " + e.Message);
-                return false;
-            }
-        }
-
-        /// <summary>客户端游戏线程：服务端广播过来的装备覆盖，格式 `heroId|spec`。</summary>
-        public static string[] DrainEquipmentApplied()
-        {
-            if (_equipDrainApplied == null || !Available)
-            {
-                return new string[0];
-            }
-            try
-            {
-                return _equipDrainApplied.Invoke(null, null) as string[] ?? new string[0];
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[equip] 取装备覆盖广播失败：" + e.GetType().Name + ": " + e.Message);
-                return new string[0];
-            }
-        }
-
-        /// <summary>客户端游戏线程：失败项，格式 `heroId|原因`。</summary>
-        public static string[] DrainEquipmentFailures()
-        {
-            if (_equipDrainFailures == null || !Available)
-            {
-                return new string[0];
-            }
-            try
-            {
-                return _equipDrainFailures.Invoke(null, null) as string[] ?? new string[0];
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[equip] 取装备覆盖失败列表失败：" + e.GetType().Name + ": " + e.Message);
-                return new string[0];
             }
         }
 

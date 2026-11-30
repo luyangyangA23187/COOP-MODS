@@ -26,17 +26,19 @@ powershell -File mods\LivingCharacters\build.ps1
 
 单目标 `netstandard2.0`：**客户端与专用服务器是同一份 DLL**（两端装同一个文件即可），
 运行时用 `CoopBridge.Env.IsServer` 分流（服务端不建客户端安装表）。
-每个 `bin\Win64_Shipping_*` 里是**两个** DLL：
+每个 `bin\Win64_Shipping_*` 里是**三个** DLL：
 
 | 文件 | 作用 |
 |---|---|
 | `LivingCharacters.dll` | 主模块：性格/记忆/AI、百科区块、GameTexts 兜底。**不引用任何 Coop 类型** |
-| `LivingCharacters.Ipc.dll` | 消息契约（`IMessage` + protobuf）与收发；收发只转调 `CoopBridge.Msg`（订阅/广播/单播/退订都在中间层）。由主 DLL 在 Coop 的 `Common` 载入后 `Assembly.LoadFrom` |
+| `LivingCharacters.Ipc.dll` | **只剩英雄事件**一条消息（`Ipc\HeroEventsMessages.cs` / `Ipc\EventsBridge.cs` / `Ipc\Transport.cs`）；收发只转调 `CoopBridge.Msg`。由主 DLL 在 Coop 的 `Common` 载入后 `Assembly.LoadFrom` |
+| `CoopSync.dll` | 全仓共用的 `CoopSync.SyncEnvelope`（C 命令 / D 文档都走它，`libs\CoopSync`），六个模组双端装同一份文件 |
 
-> 为什么拆两个：专用服务器跑在 .NET 6，`TaleWorlds.Library.AssemblyLoader` 加载模块 DLL 后会按
+> 为什么还要拆 Ipc：专用服务器跑在 .NET 6，`TaleWorlds.Library.AssemblyLoader` 加载模块 DLL 后会按
 > 文件名预加载它的引用并立刻 `Assembly.GetTypes()`；只要主 DLL 里有 `: Common.Messaging.IMessage`
 > 这种类型，就会在 `Common` 还没载入时抛 `ReflectionTypeLoadException`，整个服务器起不来
-> （2026-11-26 11:09 实测，详见方案文档 §9.6）。所以两个 DLL 缺一不可。
+> （2026-11-26 11:09 实测，详见方案文档 §9.6）。`CoopSync.dll` 同理：主 DLL 不引用它，
+> `SyncKernel.Init` 在 `Common` 载入后才 `Assembly.LoadFrom`（`libs\CoopBridge\Sync\SyncKernel.cs`）。
 
 ## 配置
 
@@ -287,16 +289,17 @@ powershell -File tools\selftest-lcipc.ps1       # 事件消息的序列化 + 订
   只放出 `Face / Eyes / Nose / Mouth / Hair / Taint` 六个阶段，**不放出 `Body`**（性别/种族/年龄在里面）。
 - 写回不用 `CharacterObject.UpdatePlayerCharacterBodyProperties`：那个方法外层判 `IsPlayerCharacter`，
   对 NPC 是空操作（`CharacterObject.cs:474`）。
-- **联机（服务端权威）**：客户端**不自己写**——Coop 的 `Hero.StaticBodyProperties / Weight / Build`
-  三个 setter 上有自动同步前缀，服务端一改就广播，客户端一改只会在 Coop 客户端日志里留一条
-  `Client updated managed ...` 然后不广播。所以走 `AppearanceRequest`：
-  客户端（`Client\AppearanceSync.cs`）发 `HeroId + 8 个 face key + weight/build` →
-  `IpcBridge.TickServer` 在**游戏线程**上取队列 → `Server\AppearanceServer.Apply` 写三个属性
-  （顺带 `Party.SetVisualAsDirty()`）→ 回 `AppearanceResponse`；Coop 的自动同步把外观广播给所有客户端，
-  回包到达后客户端再刷家族成员列表（头像）。
-  单机（没装 Coop）直接本地写，行为和第一版一致。
-- 消息与通道在 `Ipc\AppearanceMessages.cs` / `Ipc\AppearanceBridge.cs`（8 个 key 拆成 8 个标量，
-  不用 protobuf repeated）。`selftest-lcipc.ps1` 覆盖往返、订阅、`ApplyPending` 调 applier 这三段。
+- **联机（服务端权威，C 命令 `appearance.set`）**：客户端**不自己写**——Coop 的
+  `Hero.StaticBodyProperties / Weight / Build` 三个 setter 上有自动同步前缀，服务端一改就广播，
+  客户端一改只会在 Coop 客户端日志里留一条 `Client updated managed ...` 然后不广播。
+  所以 `Client\AppearanceSync.cs` 经 `SyncKernel.Send(SyncCommands.AppearanceSet, …)` 把
+  `HeroId + 全部 8 段面部 key + weight/build`（`"R"` 格式串）发给服务端；回执直接挂在 `Send` 的回调上
+  （**没有 Pending 双缓冲，也没有 20 秒超时**，2026-12 改造时删掉了）。
+  `Server\AppearanceServer.cs` 在游戏线程校验归属（`Server\SyncRules.cs` 的 `AppearanceRules.CanEdit`：
+  本人或同家族）后写三个属性并 `Party.SetVisualAsDirty()`；Coop 的自动同步把外观广播给所有客户端，
+  回执到达后客户端再刷家族成员列表（头像）。
+  8 段 key 一段都不能少：老实现只传 `Key1..Key6`，每改一次外观就把第 7/8 段擦成 0。
+  单机（没装 Coop）直接本地写（`AppearanceEditor.ApplyLocal`），行为和第一版一致。
 
 排查：`CoopData\LivingCharacters.log` 里看 `[appearance]` 开头的行
 （接线成功、按钮注入位置、打开/写回、找不到锚点）。
@@ -313,34 +316,39 @@ powershell -File tools\selftest-lcipc.ps1       # 事件消息的序列化 + 订
 如果拼数据那一步丢了某个英雄（`AddHeroEquipmentData` 里 `if (!character.IsHero) return;` 是**静默**的，
 `Hero` 对象拿不到网络 id 也会 return），就会出现"穿上→回退→服务端永远没有"。
 
-**我们怎么做**（2026-11-29 第二轮评审后定稿）：
-- 客户端 `Client\EquipmentHook.cs`：`InventoryLogic.TransferItem` **前置只记英雄 id**，
-  **下一帧**（`FlushDirty`）再读三套装备当基准。不在后置读是因为 `TransferItem` 换装时会递归调用自己，
-  而且"卸下"真正的清空在随后的 UI 回调里——后置读到的永远是操作前。
-- 关界面：`InventoryLogic.Reset` 前置（回滚写下去之前）把现场抄成基准，后置按基准重套 + 提交；
-  `InventoryScreenHelper.CloseScreen(bool fromCancel)` 前置记「取消」，取消时接受回滚结果、不提交。
-- 通道：`Ipc\EquipmentMessages.cs` + `Ipc\EquipmentBridge.cs`（`EquipmentRequest` / `EquipmentResponse` /
-  `EquipmentApplied`），和「改外观」同一套路（独立 Ipc 程序集、反射调用、服务端排队后在游戏线程应用）。
-- 服务端 `Server\EquipmentServer.cs`：**只写装备槽，不碰物品栏**。Coop 处理交易时物品栏快照是
-  无条件套上去的，只有装备会按英雄静默跳过；我们再按差集扣/还一次就是双倍记账。
-  物品真正丢的形态是「背包扣了、槽位没写」，我们补写槽位正好补回来。
-- **服务端权威审计**：每次应用成功都记下"实际写进去的样子"，每 3 秒对一遍账，谁改了装备就按记录还原并广播。
-  原版自己重置装备（`Hero.ResetEquipments`，解雇漫游者同伴）会先作废这条基准；
-  英雄不在任何队伍/已成俘虏/已死亡时审计直接放弃记录（不还原，避免把装备变出来）。
-- **本机写入要开 Coop 的允许窗口**：Coop 会把客户端对 `Equipment._itemSlots` 的直接赋值整个丢掉
-  （transpiler 换成 `ArrayAssignIntercept`，客户端分支直接 return）。所以 `Client\CoopWriteGuard.cs`
-  反射调 `Common.Util.AllowedThread.AllowThisThread / RevokeThisThread` 包住写入，
-  否则「服务端广播套用」「回滚后重套」全是空写，日志里的 `slots=N` 也是假的。
-- 归一端：`EquipmentSpec.Parse(spec, out bool[] resolved)` 标出「写了 id 但本机查不到」的槽位
-  （运行时打造的单手剑、客户端造的 `Created_N` 词缀），**原样保留**这一槽，不当空槽擦掉。
-  词缀解析不到同样算未解析——否则等于把附魔洗掉，而且会被记成新基线。
+**我们怎么做**（2026-12 同步层改造后，只剩一条 C 命令）：
+- 客户端 `Client\EquipmentHook.cs` 全程只读、不做任何本地写入，只有两个补丁：
+  开界面（`InventoryLogic.InitializeRosters` 后置）在 `AtOpen` 为空时抄一份「开界面那一刻」队伍里
+  每个英雄三套装备的现场（`EquipmentSpec.Build` 编码）；关界面
+  （`InventoryScreenHelper.CloseScreen(bool)` 前置）在非取消时逐英雄重建 spec 与现场比对，
+  变了的交给 `Client\EquipmentCommands.cs` 发一条 `equip.set`，`finally` 里清现场。
+- **不做乐观写、不回滚重套、不做周期对账**：客户端对装备槽的本地写会被 Coop 整个丢掉
+  （transpiler 换成 `ArrayAssignIntercept`，客户端分支直接 return），所以界面显示的就是 Coop
+  同步下来的权威值。留「关界面对比提交」这一个点，是为了 Coop 那条路没生效时还能用一条命令
+  把现场补上去。
+- 服务端 `Server\EquipmentServer.cs`（`Install` / `Handle` / `Apply`）：先
+  `SyncKernel.ResolveHeroId(request.Peer)` 反查身份，再按 `Server\SyncRules.cs` 的
+  `EquipmentRules.CanEdit` 判归属（本人，或该英雄所在部队的队长），然后经原版入口
+  `Equipment.AddEquipmentToSlotWithoutAgent` 写槽——这是 Coop 有补丁的入口：
+  `EquipmentCollectionPatches` 拦数组赋值，再由 `ItemSlotHandler.SendAll(NetworkUpdateItemSlots)`
+  广播，客户端在游戏线程里写槽（`GameThread.RunSafe`）。**装备不需要 D 文档**，只有这一条 C 命令。
+- **只写装备槽，不碰物品栏**：Coop 处理交易时物品栏快照是无条件套上去的，只有装备会按英雄静默跳过；
+  我们再按差集扣/还一次就是双倍记账。物品真正丢的形态是「背包扣了、槽位没写」，补写槽位正好补回来。
+- **ItemInBag 守恒校验（保留的兜底）**：清空某个槽时，如果旧物品不在队伍 `ItemRoster` 里就直接拒绝
+  这一槽并 `Log.Warn`（「拒绝清空装备槽……这会让它凭空消失，先留着」）。它只防「清槽吞物」，不是对账。
+- 未解析的槽（`EquipmentSpec.Parse(spec, out bool[] resolved)` 里 `resolved=false`：运行时打造的单手剑、
+  客户端造的 `Created_N` 词缀）**原样保留**，不当空槽擦掉；词缀解析不到同样算未解析，
+  否则等于把附魔洗掉。
+- `Acknowledge(string)` / `Protect(string, int)` / `Clear()` 三个空垫片仍保留：
+  `Server\ItemLedger.cs` 与 `Server\LivingCharactersBehavior.cs` 还在调它们。
 
-> 这个通道是"补救"而不是"修 Coop"：Coop 自己的装备同步该丢还是丢，只是换了装备的英雄我们兜住。
-> 日志：`CoopData\LivingCharacters.log` 里的 `[equip]` 行（`slots=` 改了几个槽、`保留槽=`、服务端审计）。
+> 这个通道是补救而不是修 Coop：Coop 自己的装备同步该丢还是丢，只是换了装备的英雄我们兜住。
+> 日志：`CoopData\LivingCharacters.log` 里的 `[equip]` 行（关界面有几人变了、服务端拒绝原因）。
 >
 > **已知限制**：① 运行时打造物品在服务端没有对象，只能「保留原槽」，**重开后仍然会消失**
 > （根治要把打造改成服务端权威发放）；② 非本队英雄（俘虏、别的队伍）的界面换装不覆盖；
-> ③ 只要有一个客户端没装本模组，装备槽就退回到"靠我们自己广播 + 审计"。
+> ③ 服务端没装同一版本模组时没人处理 `equip.set`，客户端会在回执超时后看到提示、改动不落地
+> （以代码为准：`libs\CoopBridge\Sync\SyncKernel.cs` 的超时分支）。
 
 ## 读档崩溃兜底（guard_game_texts）
 
@@ -598,6 +606,7 @@ weight=1 就是 PM 原值，0 就是全关，不改变公式形状。
 | `tools\selftest-lcsection.ps1` | `LoadMovieAux` 后置已挂、原版分区控件可反射解析、两个分区已登记 |
 | `tools\selftest-lcipc.ps1` | 主 DLL 无 Coop 依赖、事件消息可序列化、订阅→缓存→Drain 链路可用 |
 | `tools\selftest-lcguard.ps1` | GameTexts 兜底补丁挂在预期方法上 |
+| `tools\selftest-sync.ps1 -Module LivingCharacters` | 双端 `CoopSync.dll` 同一份、`SyncEnvelope` 字段形状、`SyncWriter/SyncReader` 往返、`SyncKernel` 入口齐全、主 DLL 不引用 Common/protobuf/CoopSync/Harmony（见 `libs\CoopBridge\Sync\SyncKernel.cs`） |
 
 进游戏：
 

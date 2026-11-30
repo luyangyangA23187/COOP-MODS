@@ -125,83 +125,83 @@ foreach ($type in @($reqType, $respType)) {
     Write-Host ("wire id(" + $type.Name + ") -> " + $(if ($ok) { $idArgs[1] } else { '<未注册>' }))
 }
 
-# ---- 4) 改外观消息 + 通道（AppearanceRequest/Response、AppearanceBridge）----
-$appReqType = $ipcAsm.GetType('LivingCharacters.Ipc.AppearanceRequest', $true)
-$appRespType = $ipcAsm.GetType('LivingCharacters.Ipc.AppearanceResponse', $true)
-$appBridge = $ipcAsm.GetType('LivingCharacters.Ipc.AppearanceBridge', $true)
-
-$appReq = [Activator]::CreateInstance($appReqType)
-$appReq.HeroId = 'hero_face_1'
-$appReq.Key1 = [uint64]1
-$appReq.Key2 = [uint64]2
-$appReq.Key3 = [uint64]3
-$appReq.Key4 = [uint64]4
-$appReq.Key5 = [uint64]5
-$appReq.Key6 = [uint64]6
-$appReq.Key7 = [uint64]7
-$appReq.Key8 = [uint64]18446744073709551615
-$appReq.Weight = [single]0.25
-$appReq.Build = [single]0.75
-$appMs = New-Object System.IO.MemoryStream
-$model.Serialize($appMs, $appReq)
-$appReqBack = $model.Deserialize((New-Object System.IO.MemoryStream(,$appMs.ToArray())), $null, $appReqType)
-$appRoundTrip = ($appReqBack.HeroId -eq 'hero_face_1') `
-    -and ($appReqBack.Key1 -eq 1) -and ($appReqBack.Key8 -eq [uint64]18446744073709551615) `
-    -and ([math]::Abs($appReqBack.Weight - 0.25) -lt 0.0001) -and ([math]::Abs($appReqBack.Build - 0.75) -lt 0.0001)
-
-$appResp = [Activator]::CreateInstance($appRespType)
-$appResp.HeroId = 'hero_face_1'
-$appResp.Ok = $false
-$appResp.Reason = '这个人已经不在了'
-$appRespMs = New-Object System.IO.MemoryStream
-$model.Serialize($appRespMs, $appResp)
-$appRespBack = $model.Deserialize((New-Object System.IO.MemoryStream(,$appRespMs.ToArray())), $null, $appRespType)
-$appRoundTrip = $appRoundTrip -and ($appRespBack.HeroId -eq 'hero_face_1') -and (-not $appRespBack.Ok) -and ($appRespBack.Reason -eq '这个人已经不在了')
-
-# 客户端：订阅应答 → 成功/失败都进队列 → Drain 取得到
-$appStartClient = [bool]$appBridge.GetMethod('StartClient').Invoke($null, @($infoAction, $errorAction))
-$brokerType.GetMethod('Publish').MakeGenericMethod($appRespType).Invoke($broker, @($null, $appResp))
-$failures = [string[]]$appBridge.GetMethod('DrainFailures').Invoke($null, $null)
-$appResp2 = [Activator]::CreateInstance($appRespType)
-$appResp2.HeroId = 'hero_face_2'
-$appResp2.Ok = $true
-$appResp2.Reason = ''
-$brokerType.GetMethod('Publish').MakeGenericMethod($appRespType).Invoke($broker, @($null, $appResp2))
-$appliedIds = [string[]]$appBridge.GetMethod('DrainApplied').Invoke($null, $null)
-$clientOk = $appStartClient -and (@($failures).Count -eq 1) -and ($failures[0] -eq 'hero_face_1|这个人已经不在了') `
-    -and (@($appliedIds).Count -eq 1) -and ($appliedIds[0] -eq 'hero_face_2')
-
-# 服务端：订阅请求 → ApplyPending 在"游戏线程"里调 applier → 回包（这里没有网络，只要 applier 被调到）
-$appStartServer = [bool]$appBridge.GetMethod('StartServer').Invoke($null, @($infoAction, $errorAction))
-# `Publish(source, message)` 的 source 就是回包用的对端（MessagePayload.Who）。真实联机里是 NetPeer，
-# 这里没有网络，给个非 null 的占位对象即可（回包那一步 TrySendToPeer 会安全地返回 false）。
-$fakePeer = New-Object object
-$brokerType.GetMethod('Publish').MakeGenericMethod($appReqType).Invoke($broker, @($fakePeer, $appReq))
-$queueCount = @($appBridge.GetField('Queue', $flags).GetValue($null)).Count
-Write-Host ("  StartServer=" + $appStartServer + "  请求入队=" + $queueCount)
-$applied = New-Object System.Collections.ArrayList
-$applierType = [System.Func`5].MakeGenericType(@([string], [uint64[]], [single], [single], [string]))
-$applier = [System.Management.Automation.LanguagePrimitives]::ConvertTo(
-    {
-        param($id, $keys, $w, $b)
-        [void]$applied.Add(($id + ':' + $keys.Length + ':' + $w + ':' + $b))
-        return $null
-    }, $applierType)
-$handled = [int]$appBridge.GetMethod('ApplyPending').Invoke($null, @($applier))
-$serverOk = $appStartServer -and ($handled -eq 1) -and (@($applied).Count -eq 1) -and ($applied[0] -like 'hero_face_1:8:*')
-Write-Host ("  服务端诊断：StartServer=" + $appStartServer + "  ApplyPending 处理=" + $handled + "  applier 收到=" + (@($applied) -join ','))
-Write-Host ("改外观消息：protobuf 往返=" + $appRoundTrip + "  客户端订阅=" + $clientOk + "  服务端处理=" + $serverOk + "  回包=" + (@($failures) -join ','))
-foreach ($type in @($appReqType, $appRespType)) {
-    $idArgs = New-Object object[] 2
-    $idArgs[0] = $type
-    $ok = [bool]$tryGetId.Invoke($mapper, $idArgs)
-    Write-Host ("wire id(" + $type.Name + ") -> " + $(if ($ok) { $idArgs[1] } else { '<未注册>' }))
+# ---- 4) 装备/外观已改走 SyncKernel 命令（自定义消息与两个桥都已删除）----
+# 2026-12-01 改造：Coop 自己会对 Equipment._itemSlots 的每次写入逐槽广播
+# （EquipmentCollectionPatches → ItemSlotsArrayUpdated → NetworkUpdateItemSlots），
+# 所以自建的装备同步（EquipmentSync/EquipmentSnapshotSync/CoopWriteGuard/EquipmentBridge）与
+# 外观桥（AppearanceBridge/AppearanceMessages）全部删除，改成两条 C 命令：
+#   equip.set / appearance.set —— 客户端提交、服务端校验归属后在游戏线程应用并回执。
+# 这里断言的就是这两条命令的名字、归属规则（纯静态、无游戏类型）和服务端入口的形状。
+$legacyTypes = @('LivingCharacters.Ipc.AppearanceBridge', 'LivingCharacters.Ipc.AppearanceRequest',
+                 'LivingCharacters.Ipc.AppearanceResponse', 'LivingCharacters.Ipc.EquipmentBridge',
+                 'LivingCharacters.Ipc.EquipmentRequest', 'LivingCharacters.Ipc.EquipmentResponse',
+                 'LivingCharacters.Ipc.EquipmentApplied')
+$bridgeGone = $true
+foreach ($name in $legacyTypes) {
+    if ($null -ne $ipcAsm.GetType($name, $false)) { $bridgeGone = $false; Write-Host ('  仍然存在：' + $name) -ForegroundColor Red }
 }
 
+$rulesReport = New-Object System.Collections.ArrayList
+function Check-Rule([string]$label, [bool]$actual, [bool]$expected) {
+    if ($actual -ne $expected) {
+        Write-Host ('  FAIL ' + $label + ' -> ' + $actual + '（应为 ' + $expected + '）') -ForegroundColor Red
+        return $false
+    }
+    [void]$rulesReport.Add($label)
+    return $true
+}
+
+$syncCommands = $mainAsm.GetType('LivingCharacters.SyncCommands', $false)
+$equipKind = if ($null -ne $syncCommands) { [string]$syncCommands.GetField('EquipSet', $flags).GetValue($null) } else { '<缺失>' }
+$appearKind = if ($null -ne $syncCommands) { [string]$syncCommands.GetField('AppearanceSet', $flags).GetValue($null) } else { '<缺失>' }
+$equipRules = $mainAsm.GetType('LivingCharacters.EquipmentRules', $false)
+$equipCanEdit = if ($null -ne $equipRules) { $equipRules.GetMethod('CanEdit', $flags) } else { $null }
+$appearRules = $mainAsm.GetType('LivingCharacters.AppearanceRules', $false)
+$appearCanEdit = if ($null -ne $appearRules) { $appearRules.GetMethod('CanEdit', $flags) } else { $null }
+
+$rulesOk = ($null -ne $syncCommands) -and ($equipKind -eq 'equip.set') -and ($appearKind -eq 'appearance.set')
+if (-not $rulesOk) { Write-Host ('  FAIL 命令名：EquipSet=' + $equipKind + '  AppearanceSet=' + $appearKind) -ForegroundColor Red }
+if (($null -eq $equipCanEdit) -or ($null -eq $appearCanEdit)) {
+    $rulesOk = $false
+    Write-Host '  FAIL EquipmentRules.CanEdit / AppearanceRules.CanEdit 不存在' -ForegroundColor Red
+} else {
+    # 装备归属：本人、或自己当队长的队伍成员；别人队伍里的英雄不行。
+    $rulesOk = $rulesOk -and (Check-Rule 'equip.self' ([bool]$equipCanEdit.Invoke($null, @('hero_a', 'hero_a', $null))) $true)
+    $rulesOk = $rulesOk -and (Check-Rule 'equip.partyMember' ([bool]$equipCanEdit.Invoke($null, @('hero_a', 'hero_b', 'hero_a'))) $true)
+    $rulesOk = $rulesOk -and (Check-Rule 'equip.foreign' ([bool]$equipCanEdit.Invoke($null, @('hero_a', 'hero_b', 'hero_c'))) $false)
+    $rulesOk = $rulesOk -and (Check-Rule 'equip.noPlayer' ([bool]$equipCanEdit.Invoke($null, @($null, 'hero_b', 'hero_c'))) $false)
+    $rulesOk = $rulesOk -and (Check-Rule 'equip.noTarget' ([bool]$equipCanEdit.Invoke($null, @('hero_a', '', 'hero_a'))) $false)
+    # 外观归属：本人或同家族；别人的家族不行。
+    $rulesOk = $rulesOk -and (Check-Rule 'appear.self' ([bool]$appearCanEdit.Invoke($null, @('hero_a', 'hero_a', $false))) $true)
+    $rulesOk = $rulesOk -and (Check-Rule 'appear.sameClan' ([bool]$appearCanEdit.Invoke($null, @('hero_a', 'hero_b', $true))) $true)
+    $rulesOk = $rulesOk -and (Check-Rule 'appear.foreign' ([bool]$appearCanEdit.Invoke($null, @('hero_a', 'hero_b', $false))) $false)
+    $rulesOk = $rulesOk -and (Check-Rule 'appear.noPlayer' ([bool]$appearCanEdit.Invoke($null, @('', 'hero_b', $true))) $false)
+}
+
+$equipServer = $mainAsm.GetType('LivingCharacters.EquipmentServer', $false)
+$appearServer = $mainAsm.GetType('LivingCharacters.AppearanceServer', $false)
+$equipApply = if ($null -ne $equipServer) { $equipServer.GetMethod('Apply', $flags) } else { $null }
+$appearApply = if ($null -ne $appearServer) { $appearServer.GetMethod('Apply', $flags) } else { $null }
+$installOk = ($null -ne $equipServer) -and ($null -ne $equipServer.GetMethod('Install', $flags)) -and ($null -ne $appearServer) -and ($null -ne $appearServer.GetMethod('Install', $flags))
+$applyOk = ($null -ne $equipApply) -and ($null -ne $appearApply) -and $installOk
+if ($applyOk) {
+    $ep = @($equipApply.GetParameters())
+    $ap = @($appearApply.GetParameters())
+    $applyOk = ($ep.Count -eq 2) -and ($ep[0].ParameterType -eq [string]) -and ($ep[1].ParameterType -eq [string]) `
+        -and ($equipApply.ReturnType -eq [string]) `
+        -and ($ap.Count -eq 4) -and ($ap[0].ParameterType -eq [string]) `
+        -and ($ap[1].ParameterType -eq [uint64[]]) -and ($ap[2].ParameterType -eq [single]) `
+        -and ($ap[3].ParameterType -eq [single]) -and ($appearApply.ReturnType -eq [string])
+}
+Write-Host ('装备/外观命令：EquipSet=' + $equipKind + '  AppearanceSet=' + $appearKind)
+Write-Host ('  归属规则通过 ' + @($rulesReport).Count + ' 例：' + (@($rulesReport) -join '  '))
+Write-Host ('  旧桥与旧消息已删除=' + $bridgeGone + '   服务端 Apply/Install 形状对得上=' + $applyOk)
+if (-not $applyOk) { Write-Host '  FAIL EquipmentServer/AppearanceServer 的 Apply/Install 形状不对' -ForegroundColor Red }
+
 $pass = $roundTrip -and $mainClean -and ($null -ne $transport) -and $legacyGone -and $noBareNet -and $startOk -and $startServerEvents -and ($updated -contains 'hero_test_1') -and $gotOk -and ($lineCount -eq 2) `
-    -and $appRoundTrip -and $clientOk -and $serverOk
+    -and $rulesOk -and $bridgeGone -and $applyOk
 if ($pass) {
-    Write-Host "PASS: 主 DLL 无 Coop 依赖；卫星无 CoopIpc/LiteNetLib/GameInterface（收发只走 Transport→CoopBridge.Msg）；事件消息可序列化、MessageBroker 订阅→缓存→Drain 链路可用；改外观消息可序列化、服务端处理与客户端回包链路可用" -ForegroundColor Green
+    Write-Host "PASS: 主 DLL 无 Coop 依赖；卫星无 CoopIpc/LiteNetLib/GameInterface（收发只走 Transport→CoopBridge.Msg）；事件消息可序列化、MessageBroker 订阅→缓存→Drain 链路可用；装备/外观已改走 equip.set / appearance.set（旧桥与旧消息已删除，归属规则与两个服务端入口形状正确）" -ForegroundColor Green
     exit 0
 }
 Write-Host "FAIL: 事件通道自检未通过" -ForegroundColor Red

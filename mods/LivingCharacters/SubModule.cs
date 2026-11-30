@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using CoopBridge.Sync;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
@@ -73,6 +74,14 @@ namespace LivingCharacters
             // 会话重建（回主菜单换服 / Coop 重建容器）时统一退订再重订阅。
             // Msg.Reset 不在 Session 里自动调用，必须自己挂。
             Session.OnReset("livingCharacters", OnSessionReset);
+
+            // 同步内核（libs\CoopBridge\Sync 源码级编进本 DLL）：命令回执、文档、心跳全走它，
+            // 全仓库只有 CoopSync.SyncEnvelope 一种消息类型，不再有自定义 protobuf 消息。
+            // 单机（没装 Coop）时 Tick 空转，命令注册也不会有请求进来。
+            // 两个 Install 只注册命令（内部 Env.IsServer 判空返回），因此两端都调也安全。
+            SyncKernel.Init("livingCharacters");
+            EquipmentServer.Install();
+            AppearanceServer.Install();
 
             // 配置要在日志之后读：解析告警才能落盘。
             Config.Load();
@@ -149,9 +158,6 @@ namespace LivingCharacters
 
             try
             {
-                // 原版自己重置装备时要作废我们的服务端基准（不依赖任何配置开关）。
-                EquipmentServer.Install();
-
                 _bootstrap = new InstallStep("server-bootstrap", () =>
                 {
                     ServerBootstrap.TryInstall();
@@ -171,6 +177,10 @@ namespace LivingCharacters
 
             _clock += dt;
 
+            // 同步内核每帧一次：收件箱派发（业务回调都在游戏线程）、回执超时、心跳与补代。
+            // 双端都要 tick —— 客户端要派发回执，服务端要派发命令。
+            SyncKernel.Tick();
+
             if (Env.IsServer)
             {
                 TickServer();
@@ -184,7 +194,7 @@ namespace LivingCharacters
         private static void TickServer()
         {
             // 服务端每帧把排队的事件请求在游戏线程里算好并回包。
-            // （装备对账/物品账本在 TickServer 内部、Available 判断之前，不依赖 IPC。）
+            // （物品账本在 Available 判断之前，不依赖 IPC；装备/外观已改走 SyncKernel 命令。）
             IpcBridge.TickServer();
 
             if (_bootstrap == null || _bootstrap.Done)
@@ -242,8 +252,9 @@ namespace LivingCharacters
             // 捏脸补丁（BodyGeneratorView 前缀 + SaveCurrentCharacter 前缀）与收尾/提交。
             AddClientStep("appearance-editor", () => AppearanceEditor.TryInstall());
 
-            // 队伍界面换装：动过装备的英雄在**下一帧**抄现场（`TransferItem` 的后置读到的还是旧值），
-            // 关界面时按现场提交给服务端覆盖（绕开 Coop 那条会丢数据的路）。
+            // 队伍界面换装：开界面记现场，关界面把「与现场不同」的英雄用一条 equip.set 提交给服务端
+            // （服务端经原版入口写，Coop 自己逐槽广播回客户端）。常规联机里这里多是空操作 ——
+            // 客户端槽位写入被 Coop 丢掉，真正落地的是 Coop 那条路。
             AddClientStep("equipment-hook", () => EquipmentHook.TryInstall());
         }
 
@@ -279,12 +290,8 @@ namespace LivingCharacters
             SafeTick("encyclopedia-section", EncyclopediaSectionPatch.Tick);
             SafeTick("appearance-editor", AppearanceEditor.Tick);
 
-            // 「改外观」的联机回包（服务端应用完 → 这里刷新界面）。
-            SafeTick("appearance-sync", AppearanceSync.Tick);
-
-            // 装备：先抄现场（上一帧动过装备的英雄），再处理回包。
-            SafeTick("equipment-hook", EquipmentHook.FlushDirty);
-            SafeTick("equipment-sync", EquipmentSync.Tick);
+            // 外观 / 装备的联机回包由 SyncKernel 在游戏线程直接回调（见 AppearanceSync /
+            // EquipmentCommands），客户端不再有额外的状态机要 tick。
 
             // 工资 / 带兵上限 / 军团影响力这三个「界面会显示的数字」，
             // 客户端也要打同一份补丁，否则显示值和实际扣除对不上。
