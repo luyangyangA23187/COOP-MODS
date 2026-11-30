@@ -5,9 +5,9 @@
 #   1. $env:COOP_DOTNET
 #   2. PATH 里的 dotnet（会真跑一次 --list-sdks 验证；本机的 PATH dotnet 是坏的）
 #   3. 工作区里的便携 SDK：
-#        <repo>\_build\dotnet\dotnet.exe
-#        <repo 上一级>\_build\dotnet\dotnet.exe
-#        <repo 上一级>\coop-zh\_build\dotnet\dotnet.exe
+#        <workspace>\tools\dotnet\dotnet.exe   ← 现在放这里
+#        <repo>\_build\dotnet\dotnet.exe / <repo 上一级>\_build\dotnet\dotnet.exe
+#        <repo 上两级>\coop-zh\_build\dotnet\dotnet.exe（老工作区，已删除，仅兜底）
 #   4. C:\Program Files\dotnet\dotnet.exe
 #
 # 用法：
@@ -54,13 +54,19 @@ if ($cmd) {
     if ($hit) { Write-Output $hit; return }
 }
 
+# 目录约定（coop-mods-workspace）：
+#   <workspace>\coop-mods\         ← 本仓库
+#   <workspace>\tools\dotnet\      ← 便携 SDK（随工作区走，换机器整目录拷即可）
+#   <workspace>\reference\         ← BannerlordCoop 等参考源码
 $repo = Split-Path -Parent $PSScriptRoot
 $parent = Split-Path -Parent $repo
+$grandparent = Split-Path -Parent $parent
 
 $hit = First-Working @(
+    (Join-Path $parent 'tools\dotnet\dotnet.exe'),
     (Join-Path $repo '_build\dotnet\dotnet.exe'),
     (Join-Path $parent '_build\dotnet\dotnet.exe'),
-    (Join-Path $parent 'coop-zh\_build\dotnet\dotnet.exe'),
+    (Join-Path $grandparent 'coop-zh\_build\dotnet\dotnet.exe'),
     'C:\Program Files\dotnet\dotnet.exe'
 )
 if ($hit) { Write-Output $hit; return }

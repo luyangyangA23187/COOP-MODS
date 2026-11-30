@@ -2,7 +2,7 @@
 #
 # 用法：
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools\package.ps1 -Mod CoopFamily
-#   powershell ... -File tools\package.ps1 -Mod XpMultiplier -SkipBuild
+#   powershell ... -File tools\package.ps1 -Mod MultipleFix -SkipBuild
 #
 # 产物：dist\<Mod>-v<版本>-coop.zip（dist\ 已 gitignore）
 # 版本号来自 ModuleTemplate\SubModule.xml 的 <Version value="vX.Y.Z"/>。

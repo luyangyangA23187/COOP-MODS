@@ -50,6 +50,11 @@
       '.cm-field label{display:block;font-size:12.5px;color:#dfe3ea;}',
       '.cm-field small{display:block;margin-top:3px;font-size:11.5px;color:#7f889c;line-height:1.5;}',
       '.cm-field input[type=number],.cm-field input[type=text]{width:104px;height:30px;background:#080b10;color:#e6e9ef;border:1px solid rgba(255,255,255,.14);border-radius:3px;padding:0 8px;font-size:13px;}',
+      '.cm-field input[type=range]{width:150px;accent-color:#d4af37;}',
+      '.cm-range{display:flex;align-items:center;gap:8px;}',
+      '.cm-range .val{min-width:38px;text-align:right;font-size:12px;color:#d4af37;}',
+      '.cm-preview{display:flex;align-items:center;gap:10px;margin-top:10px;}',
+      '.cm-preview .status{font-size:12px;color:#7f889c;}',
       '.cm-field input[type=checkbox]{width:16px;height:16px;margin-top:2px;accent-color:#d4af37;}',
       '#coop-mods-panel footer{display:flex;gap:10px;align-items:center;padding:12px 18px;border-top:1px solid rgba(255,255,255,.08);}',
       '#coop-mods-panel footer .path{flex:1;min-width:0;font-size:11.5px;color:#7f889c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
@@ -98,7 +103,7 @@
     var h2 = el('h2', null, '模组配置');
     var sub = el('div', 'sub');
     sub.className = 'sub';
-    sub.textContent = 'CoopFamily / XpMultiplier 的自定义段（与 Coop 自己的配置互不影响）';
+    sub.textContent = 'CoopFamily / MultipleFix / AffixLoot / LivingCharacters / HOI 的自定义段（与 Coop 自己的配置互不影响）';
     var closeBtn = el('button', null, '关闭');
     closeBtn.addEventListener('click', close);
     header.appendChild(h2);
@@ -141,6 +146,42 @@
     return panel;
   }
 
+  function buildHoiPreview(sectionValues) {
+    var row = el('div');
+    row.className = 'cm-preview';
+    var btn = el('button', null, '▶ 试听当前音量');
+    var status = el('span', null, '试听文件：hoi-declare-war.wav');
+    status.className = 'status';
+    var audio = new Audio('./hoi-declare-war.wav');
+    audio.preload = 'auto';
+    audio.addEventListener('error', function () {
+      status.textContent = '试听文件缺失：重跑 tools\\manager\\apply.ps1 会从 HOI 模块拷入。';
+    });
+    btn.addEventListener('click', function () {
+      var v = Number(sectionValues && sectionValues.war_sound_volume);
+      if (!isFinite(v)) v = 70;
+      v = Math.max(0, Math.min(100, v));
+      audio.volume = v / 100;
+      try { audio.currentTime = 0; } catch (e) { /* ignore */ }
+      try {
+        if (v <= 0) {
+          status.textContent = '当前音量 0%，听不到';
+          return;
+        }
+        status.textContent = '正在试听：' + v + '%';
+        var p = audio.play();
+        if (p && p.catch) {
+          p.catch(function (e) { status.textContent = '播放失败：' + ((e && e.message) || e); });
+        }
+      } catch (e) {
+        status.textContent = '播放失败：' + e;
+      }
+    });
+    row.appendChild(btn);
+    row.appendChild(status);
+    return row;
+  }
+
   function renderSections(values) {
     var body = panel.body;
     body.textContent = '';
@@ -164,11 +205,37 @@
         txt.appendChild(hint);
 
         var input;
+        var control = null;
         if (field.type === 'bool') {
           input = el('input');
           input.type = 'checkbox';
           input.checked = !!values[sectionKey][field.key];
           input.addEventListener('change', function () { values[sectionKey][field.key] = input.checked; });
+          control = input;
+        } else if (field.type === 'range') {
+          var rangeWrap = el('div');
+          rangeWrap.className = 'cm-range';
+          input = el('input');
+          input.type = 'range';
+          if (field.min !== undefined) input.min = String(field.min);
+          if (field.max !== undefined) input.max = String(field.max);
+          input.step = String(field.step !== undefined ? field.step : 1);
+          input.value = values[sectionKey][field.key];
+          var rangeValue = el('span', null, String(input.value));
+          rangeValue.className = 'val';
+          input.addEventListener('input', function () {
+            var n = Number(input.value);
+            var v = isNaN(n) ? field.default : n;
+            values[sectionKey][field.key] = v;
+            rangeValue.textContent = String(v);
+          });
+          input.addEventListener('change', function () {
+            var n = Number(input.value);
+            values[sectionKey][field.key] = isNaN(n) ? field.default : n;
+          });
+          rangeWrap.appendChild(input);
+          rangeWrap.appendChild(rangeValue);
+          control = rangeWrap;
         } else if (field.type === 'number') {
           input = el('input');
           input.type = 'number';
@@ -180,21 +247,26 @@
             var n = Number(input.value);
             values[sectionKey][field.key] = isNaN(n) ? field.default : n;
           });
+          control = input;
         } else {
           input = el('input');
           input.type = 'text';
           input.value = values[sectionKey][field.key] == null ? '' : String(values[sectionKey][field.key]);
           input.addEventListener('change', function () { values[sectionKey][field.key] = input.value; });
+          control = input;
         }
         input.setAttribute('data-section', sectionKey);
         input.setAttribute('data-key', field.key);
 
         row.appendChild(txt);
-        row.appendChild(input);
+        row.appendChild(control || input);
         grid.appendChild(row);
       });
 
       container.appendChild(grid);
+      if (sectionKey === 'hoi') {
+        container.appendChild(buildHoiPreview(values[sectionKey]));
+      }
       body.appendChild(container);
     });
   }
@@ -207,7 +279,7 @@
         var input = panel.body.querySelector('[data-section="' + sectionKey + '"][data-key="' + field.key + '"]');
         if (!input) return;
         if (field.type === 'bool') result[sectionKey][field.key] = !!input.checked;
-        else if (field.type === 'number') {
+        else if (field.type === 'number' || field.type === 'range') {
           var n = Number(input.value);
           result[sectionKey][field.key] = isNaN(n) ? field.default : n;
         } else result[sectionKey][field.key] = input.value;
@@ -229,7 +301,11 @@
       panel.msg.textContent = '已读取 ' + new Date().toLocaleTimeString();
       renderSections({
         familyRules: mergedValues('familyRules', res.sections),
-        xpMultiplier: mergedValues('xpMultiplier', res.sections),
+        multipleFix: mergedValues('multipleFix', res.sections),
+      affixLoot: mergedValues('affixLoot', res.sections),
+        livingCharacters: mergedValues('livingCharacters', res.sections),
+        battleImmersion: mergedValues('battleImmersion', res.sections),
+        hoi: mergedValues('hoi', res.sections),
       });
     }).catch(function (e) {
       panel.msg.textContent = '读取失败：' + String(e && e.message || e);

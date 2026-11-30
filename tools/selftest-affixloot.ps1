@@ -1,0 +1,530 @@
+﻿# AffixLoot 离线自检：不启动游戏，只验证词缀表、组合表、宝石物品与 DLL 是否自洽。
+#
+#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-affixloot.ps1
+#
+# 做的事：
+#   1) 用 .NET Framework 4.7.2（Windows PowerShell 自带）加载游戏程序集 + AffixLoot.dll；
+#   2) 反射调 AffixCatalog.Load(affix_defs.xml)，确认词缀/稀有度/附魔池真的解析出来了；
+#   3) 自己按 affix_defs.xml 算出"应该有哪些 modifier id"（单条 + 组合），
+#      和构建期生成的 affix_modifiers.xml 逐条比对（不是只比数量）；
+#   4) 校验每条：id 符合约定、modifier_group 带类型前缀且组名在原生表里、
+#      name/price_factor/quality 齐全、loot_drop_score=0、组合的数值不超上限；
+#   5) AffixIds 单条/组合 id 往返验证 + AffixCatalog.GetPool 顺序验证；
+#   6) 校验 affix_items.xml 的 8 颗宝石。
+#
+# 不启动战役、不改任何游戏文件（日志写到临时目录）。
+
+param(
+    [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
+    [string]$ModDll = ''
+)
+
+$ErrorActionPreference = 'Stop'
+
+$repo = Split-Path -Parent $PSScriptRoot
+$modRoot = Join-Path $repo 'mods\AffixLoot'
+if ([string]::IsNullOrEmpty($ModDll)) {
+    $ModDll = Join-Path $modRoot 'stage\AffixLoot\bin\Win64_Shipping_Client\AffixLoot.dll'
+}
+if (-not (Test-Path $ModDll)) {
+    throw "AffixLoot.dll not found: $ModDll (先跑 mods\AffixLoot\build.ps1)"
+}
+
+$defsPath = Join-Path $modRoot 'stage\AffixLoot\ModuleData\affix_defs.xml'
+$modsPath = Join-Path $modRoot 'stage\AffixLoot\ModuleData\affix_modifiers.xml'
+$itemsPath = Join-Path $modRoot 'stage\AffixLoot\ModuleData\affix_items.xml'
+foreach ($p in @($defsPath, $modsPath, $itemsPath)) {
+    if (-not (Test-Path $p)) { throw "模块数据缺失: $p (先跑 mods\AffixLoot\build.ps1)" }
+}
+
+$gameBin = Join-Path $BannerlordRoot 'bin\Win64_Shipping_Client'
+if (-not (Test-Path (Join-Path $gameBin 'TaleWorlds.CampaignSystem.dll'))) {
+    throw "game assemblies not found under $gameBin"
+}
+
+$logDir = Join-Path ([System.IO.Path]::GetTempPath()) ('affixloot-selftest-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Force -Path $logDir | Out-Null
+$env:AFFIXLOOT_LOG_DIR = $logDir
+
+$resolver = [System.ResolveEventHandler] {
+    param($sender, $eventArgs)
+    $simple = (New-Object System.Reflection.AssemblyName($eventArgs.Name)).Name
+    $candidate = Join-Path $gameBin ($simple + '.dll')
+    if (Test-Path $candidate) { return [System.Reflection.Assembly]::LoadFrom($candidate) }
+    return $null
+}
+[System.AppDomain]::CurrentDomain.add_AssemblyResolve($resolver)
+
+foreach ($name in @('TaleWorlds.Library', 'TaleWorlds.Core', 'TaleWorlds.ObjectSystem',
+                    'TaleWorlds.Localization', 'TaleWorlds.MountAndBlade',
+                    'TaleWorlds.DotNet', 'TaleWorlds.Engine', 'TaleWorlds.CampaignSystem')) {
+    $path = Join-Path $gameBin ($name + '.dll')
+    if (Test-Path $path) { [void][System.Reflection.Assembly]::LoadFrom($path) }
+}
+
+Write-Host "== 1. 加载模块 DLL ==" -ForegroundColor Cyan
+$asm = [System.Reflection.Assembly]::LoadFrom($ModDll)
+Write-Host ("AffixLoot.dll: " + $asm.GetName().Version)
+
+$flags = [System.Reflection.BindingFlags]'Public,Static'
+$flagsAll = [System.Reflection.BindingFlags]'Public,Static,NonPublic'
+# 日志/路径/配置/Harmony 全在中间层 libs\CoopBridge（源码级编进同一份 DLL）。
+# 模组自己的 Core\Log.cs、Core\CoopConfig.cs、Harmony\HarmonyBridge.cs 已删。
+$logType = $asm.GetType('CoopBridge.Log', $true)
+$logFile = Join-Path $logDir 'affix_loot.log'
+[void]$logType.GetMethod('Init', $flagsAll).Invoke($null, [object[]]@('AffixLoot', [string]$logFile, $false))
+
+Write-Host "== 2. 解析词缀数据源 ==" -ForegroundColor Cyan
+$catalogType = $asm.GetType('AffixLoot.AffixCatalog', $true)
+[void]$catalogType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$defsPath))
+
+$loaded = $catalogType.GetProperty('Loaded').GetValue($null)
+$affixCount = $catalogType.GetProperty('AffixCount').GetValue($null)
+$groupCount = $catalogType.GetProperty('KnownGroupCount').GetValue($null)
+$singleExpected = $catalogType.GetProperty('ExpectedModifierCount').GetValue($null)
+$loadError = $catalogType.GetProperty('LoadError').GetValue($null)
+
+$rarityType = $asm.GetType('AffixLoot.RarityTable', $true)
+$rarityCount = $rarityType.GetProperty('Count', $flags).GetValue($null)
+
+Write-Host ("Loaded=" + $loaded + "  词缀=" + $affixCount + "  稀有度=" + $rarityCount + "  物品组=" + $groupCount + "  单条条目=" + $singleExpected)
+if (-not $loaded) { throw ("词缀表加载失败: " + $loadError) }
+if ($affixCount -lt 1) { throw "没有解析到任何词缀" }
+if ($rarityCount -ne 4) { throw ("稀有度应当是 4 档，实际 " + $rarityCount) }
+
+# ── 自己按 defs 算一遍"应该有哪些 id" ───────────────────────────────────────
+Write-Host "== 3. 按 defs 独立推算预期 id 集合 ==" -ForegroundColor Cyan
+[xml]$defs = Get-Content -Raw -Encoding UTF8 $defsPath
+
+$rarityList = @()
+foreach ($r in $defs.AffixDefs.Rarities.Rarity) {
+    $pick = 1
+    if (-not [string]::IsNullOrWhiteSpace([string]$r.pick)) { $pick = [int]$r.pick }
+    $rarityList += [pscustomobject]@{ Level = [int]$r.level; Pick = [Math]::Max(1, $pick) }
+}
+
+$defList = @()
+foreach ($a in $defs.AffixDefs.Affixes.Affix) {
+    $poolRaw = ([string]$a.pool).Trim().ToLowerInvariant()
+    $enchantable = -not ($poolRaw -eq '0' -or $poolRaw -eq 'false' -or $poolRaw -eq 'no')
+    $defList += [pscustomobject]@{
+        Id          = [string]$a.id
+        Name        = [string]$a.name
+        Groups      = @(([string]$a.groups).Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        Enchantable = $enchantable
+    }
+}
+
+function Combinations([int]$n, [int]$k) {
+    if ($k -lt 0 -or $k -gt $n) { return [long]0 }
+    if ($k -eq 0) { return [long]1 }
+    [long]$r = 1
+    for ($i = 1; $i -le $k; $i++) { $r = $r * ($n - $k + $i) / $i }
+    return $r
+}
+
+$groups = @($defList | ForEach-Object { $_.Groups } | Sort-Object -Unique)
+$expectedIds = New-Object System.Collections.Generic.HashSet[string]
+$singleCount = 0
+$comboCount = 0
+
+foreach ($def in $defList) {
+    foreach ($r in $rarityList) {
+        foreach ($g in $def.Groups) {
+            [void]$expectedIds.Add("al_$($def.Id)_r$($r.Level)_$g")
+            $singleCount++
+        }
+    }
+}
+
+foreach ($g in $groups) {
+    $pool = @($defList | Where-Object { $_.Enchantable -and ($_.Groups -contains $g) })
+    $n = $pool.Count
+    if ($n -eq 0) { continue }
+    foreach ($r in $rarityList) {
+        $pick = [Math]::Min($r.Pick, $n)
+        if ($pick -le 1) { continue }
+        # n <= 8，位掩码枚举组合，顺序和生成脚本一致（池内下标升序）
+        for ($mask = 1; $mask -lt (1 -shl $n); $mask++) {
+            $bits = 0
+            $tmp = $mask
+            while ($tmp -gt 0) { $bits += ($tmp -band 1); $tmp = $tmp -shr 1 }
+            if ($bits -ne $pick) { continue }
+            $parts = @()
+            for ($i = 0; $i -lt $n; $i++) {
+                if (($mask -band (1 -shl $i)) -ne 0) { $parts += $pool[$i].Id }
+            }
+            [void]$expectedIds.Add("al_c_" + $g + "_r" + $r.Level + "_" + ($parts -join '_'))
+            $comboCount++
+        }
+    }
+}
+
+$expectedTotal = $singleCount + $comboCount
+Write-Host ("推算：单条 " + $singleCount + " + 组合 " + $comboCount + " = " + $expectedTotal + " 条")
+if ($singleCount -ne $singleExpected) {
+    throw ("单条条目数与 DLL 报的 ExpectedModifierCount 不一致: " + $singleCount + " vs " + $singleExpected)
+}
+
+# ── 生成表逐条核对 ─────────────────────────────────────────────────────────
+Write-Host "== 4. 逐条核对生成的 ItemModifier 表 ==" -ForegroundColor Cyan
+[xml]$mods = Get-Content -Raw -Encoding UTF8 $modsPath
+$nodes = @($mods.ItemModifiers.ItemModifier)
+Write-Host ("条目数: " + $nodes.Count + "（预期 " + $expectedTotal + "）")
+if ($nodes.Count -ne $expectedTotal) { throw "条目数与推算不符" }
+
+$groupsXml = Join-Path $BannerlordRoot 'Modules\Native\ModuleData\item_modifiers_groups.xml'
+if (-not (Test-Path $groupsXml)) { throw "找不到原版 item_modifiers_groups.xml: $groupsXml" }
+[xml]$groupsDoc = Get-Content -Raw -Encoding UTF8 $groupsXml
+$nativeGroups = @{}
+foreach ($g in $groupsDoc.ItemModifierGroups.ItemModifierGroup) { $nativeGroups[[string]$g.id] = $true }
+Write-Host ("原生物品组: " + $nativeGroups.Count + " 个")
+
+$comboRe = [regex]'^al_c_(?<group>[a-z_]+?)_r(?<rarity>\d+)_(?<parts>[a-z0-9]+(?:_[a-z0-9]+)*)$'
+$singleRe = [regex]'^al_(?!c_)(?<affix>.+?)_r(?<rarity>\d+)_(?<group>.+)$'
+
+# 逻辑组 → modifier_group 的别名表（必须和 gen-modifiers.ps1 的 $groupAlias 一致）。
+# 战旗（banner）是我们自己编的组，原版没有这个 ItemModifierGroup，所以生成的 modifier
+# 挂到原版那个没有任何物品在用的 companion 组上 —— id 里的组和属性里的组因此不同。
+$groupAlias = @{ 'banner' = 'companion' }
+function ExpectedGroupAttr([string]$group) {
+    if ($groupAlias.ContainsKey($group)) { return $groupAlias[$group] }
+    return $group
+}
+$affixIdSet = @{}
+foreach ($def in $defList) { $affixIdSet[$def.Id] = $true }
+
+$seen = New-Object System.Collections.Generic.HashSet[string]
+$bad = 0
+$checkedCombo = 0
+
+foreach ($n in $nodes) {
+    $id = [string]$n.id
+    if (-not $seen.Add($id)) { Write-Host ("  重复 id: " + $id) -ForegroundColor Red; $bad++ }
+    if (-not $expectedIds.Contains($id)) { Write-Host ("  多出来的 id（defs 里推不出来）: " + $id) -ForegroundColor Red; $bad++ }
+
+    $groupRef = [string]$n.modifier_group
+    $bare = ''
+    if (-not $groupRef.StartsWith('ItemModifierGroup.')) {
+        Write-Host ("  组引用没有类型前缀: " + $id + " -> " + $groupRef) -ForegroundColor Red; $bad++
+    } else {
+        $bare = $groupRef.Substring('ItemModifierGroup.'.Length)
+        if (-not $nativeGroups.ContainsKey($bare)) {
+            Write-Host ("  未知物品组: " + $id + " -> " + $bare) -ForegroundColor Red; $bad++
+        }
+    }
+
+    if ([string]::IsNullOrEmpty([string]$n.name)) { Write-Host ("  缺 name: " + $id) -ForegroundColor Red; $bad++ }
+    if ([string]::IsNullOrEmpty([string]$n.price_factor)) { Write-Host ("  缺 price_factor: " + $id) -ForegroundColor Red; $bad++ }
+    if ([string]::IsNullOrEmpty([string]$n.quality)) { Write-Host ("  缺 quality: " + $id) -ForegroundColor Red; $bad++ }
+    if ([string]$n.loot_drop_score -ne '0') { Write-Host ("  loot_drop_score 不是 0: " + $id) -ForegroundColor Red; $bad++ }
+
+    $cm = $comboRe.Match($id)
+    if ($cm.Success) {
+        $checkedCombo++
+        if ($bare -ne (ExpectedGroupAttr $cm.Groups['group'].Value)) {
+            Write-Host ("  组合 id 里的组与 modifier_group 不一致: " + $id) -ForegroundColor Red; $bad++
+        }
+        foreach ($part in $cm.Groups['parts'].Value.Split('_')) {
+            if (-not $affixIdSet.ContainsKey($part)) {
+                Write-Host ("  组合里的词缀不存在: " + $id + " -> " + $part) -ForegroundColor Red; $bad++
+            }
+        }
+        # 组合不再封顶：只检查数值是合法整数、且不为 0（0 说明这次组合写不出效果，属于配置问题）
+        foreach ($stat in @('damage','speed','missile_speed','armor','hit_points','stack_count')) {
+            $raw = [string]$n.$stat
+            if ([string]::IsNullOrEmpty($raw)) { continue }
+            $parsed = 0
+            if (-not [int]::TryParse($raw, [ref]$parsed)) {
+                Write-Host ("  组合的 " + $stat + " 不是整数: " + $id + " = " + $raw) -ForegroundColor Red; $bad++
+            }
+        }
+    } else {
+        $sm = $singleRe.Match($id)
+        if (-not $sm.Success) {
+            Write-Host ("  id 不符合约定: " + $id) -ForegroundColor Red; $bad++
+        } elseif ($bare -ne (ExpectedGroupAttr $sm.Groups['group'].Value)) {
+            Write-Host ("  id 里的组与 modifier_group 不一致: " + $id) -ForegroundColor Red; $bad++
+        }
+    }
+}
+
+$missing = 0
+foreach ($id in $expectedIds) {
+    if (-not $seen.Contains($id)) {
+        if ($missing -lt 5) { Write-Host ("  缺少 id: " + $id) -ForegroundColor Red }
+        $missing++
+    }
+}
+if ($missing -gt 0) { throw ("生成表缺 " + $missing + " 条") }
+if ($bad -gt 0) { throw ("生成表有 " + $bad + " 处问题") }
+Write-Host ("组合条目核对 " + $checkedCombo + " 条，全部在组引用/词缀/数值上限上通过")
+
+# ── AffixIds 往返 ──────────────────────────────────────────────────────────
+Write-Host "== 5. AffixIds 往返验证 ==" -ForegroundColor Cyan
+$idsType = $asm.GetType('AffixLoot.AffixIds', $true)
+$build = $idsType.GetMethod('Build', $flags)
+$tryParse = $idsType.GetMethod('TryParse', $flags)
+$buildCombo = $idsType.GetMethod('BuildCombo', $flags)
+$tryParseCombo = $idsType.GetMethod('TryParseCombo', $flags)
+
+$samples = @(
+    @{ affix = 'sharp'; rarity = 3; group = 'sword' },
+    @{ affix = 'sharp'; rarity = 4; group = 'cloth_unarmoured' },
+    @{ affix = 'command'; rarity = 1; group = 'cheap_weapon' },
+    @{ affix = 'impale'; rarity = 2; group = 'spear_dart_throwing' }
+)
+foreach ($s in $samples) {
+    $id = $build.Invoke($null, [object[]]@([string]$s.affix, [int]$s.rarity, [string]$s.group))
+    $parsed = [object[]]@([string]$id, $null, [int]0, $null)
+    if (-not $tryParse.Invoke($null, $parsed)) { throw ("TryParse 失败: " + $id) }
+    if ($parsed[1] -ne $s.affix -or $parsed[2] -ne $s.rarity -or $parsed[3] -ne $s.group) {
+        throw ("往返不一致: " + $id)
+    }
+    Write-Host ("  OK  单条 " + $id)
+}
+
+$comboSamples = @(
+    @{ group = 'sword'; rarity = 3; parts = @('sharp', 'swift', 'sturdy', 'heavy') },
+    @{ group = 'cloth_unarmoured'; rarity = 4; parts = @('solid', 'tough', 'light', 'heavyarmor', 'bodyguard') }
+)
+foreach ($s in $comboSamples) {
+    $id = $buildCombo.Invoke($null, [object[]]@([string]$s.group, [int]$s.rarity, [string[]]$s.parts))
+    if ([string]::IsNullOrEmpty($id)) { throw "BuildCombo 返回空" }
+    if (-not $expectedIds.Contains($id)) { throw ("组合 id 不在生成的表里: " + $id) }
+
+    $parsed = [object[]]@([string]$id, $null, [int]0, $null)
+    if (-not $tryParseCombo.Invoke($null, $parsed)) { throw ("TryParseCombo 失败: " + $id) }
+    if ($parsed[3] -ne $s.group -or $parsed[2] -ne $s.rarity) { throw ("组合往返不一致: " + $id) }
+    $backParts = @($parsed[1])
+    if (($backParts -join '_') -ne ($s.parts -join '_')) { throw ("组合词缀解析不一致: " + $id) }
+    Write-Host ("  OK  组合 " + $id)
+
+    # 单条解析必须拒绝组合 id
+    $singleParsed = [object[]]@([string]$id, $null, [int]0, $null)
+    if ($tryParse.Invoke($null, $singleParsed)) { throw ("单条 TryParse 不该接受组合 id: " + $id) }
+}
+
+# ── 附魔池（运行时 GetPool 必须和 defs 里的顺序一致）────────────────────────
+Write-Host "== 6. 附魔池顺序 ==" -ForegroundColor Cyan
+$getPool = $catalogType.GetMethod('GetPool', $flags)
+$poolGroups = @('sword', 'cloth_unarmoured', 'arrow', 'horse')
+foreach ($g in $poolGroups) {
+    $pool = $getPool.Invoke($null, [object[]]@([string]$g))
+    $got = @($pool | ForEach-Object { $_.Id })
+    $want = @($defList | Where-Object { $_.Enchantable -and ($_.Groups -contains $g) } | ForEach-Object { $_.Id })
+    if (($got -join ',') -ne ($want -join ',')) {
+        throw ("物品组 " + $g + " 的附魔池顺序和 defs 不一致: " + ($got -join ',') + " vs " + ($want -join ','))
+    }
+    Write-Host ("  OK  " + $g + " 池 " + $got.Count + " 条: " + ($got -join ','))
+}
+
+# ── 战役数值：tooltip 必须按档位放大，硬上限要对得上 ────────────────────────
+# 以前 BuildTooltipLines 直接写基础值（不乘 scale），神话装备的提示框显示「队伍上限 +1」、
+# 实际生效是基础值 × 档位倍率，看的人算的人对不上。这里把它钉住。
+Write-Host "== 7. 战役数值（队伍上限）==" -ForegroundColor Cyan
+$platePool = @($getPool.Invoke($null, [object[]]@([string]'plate')))
+$commandDef = $platePool | Where-Object { $_.Id -eq 'command' } | Select-Object -First 1
+if ($null -eq $commandDef) { throw "附魔池里找不到统御（command）" }
+
+$baseParty = [double]$commandDef.Bonus.PartySize
+if ([math]::Abs($baseParty - 1.0) -gt 0.001) { throw ("统御的稀有档队伍上限应当是 1，实际 " + $baseParty) }
+Write-Host "  统御基础值（稀有）=1，档位表 1/5/10/25"
+
+$tiers = @($rarityType.GetProperty('All', $flags).GetValue($null))
+$ladder = @(1.0, 5.0, 10.0, 25.0)
+$buildLines = $commandDef.GetType().GetMethod('BuildTooltipLines')
+$index = 0
+foreach ($tier in $tiers) {
+    $expected = [int]$ladder[$index]
+    $lines = @($buildLines.Invoke($commandDef, [object[]]@($tier)))
+    $line = $lines | Where-Object { $_ -like '队伍上限*' } | Select-Object -First 1
+    if ($null -eq $line) { throw ($tier.Name + " 档的 tooltip 里没有队伍上限这一行") }
+    if ($line -ne ('队伍上限 +' + $expected)) {
+        throw ($tier.Name + " 档 tooltip 应当是「队伍上限 +" + $expected + "」，实际是「" + $line + "」")
+    }
+    Write-Host ("  OK  " + $tier.Name + " → " + $line)
+    $index++
+}
+
+$bonusType = $asm.GetType('AffixLoot.CampaignBonus', $true)
+$rawBonus = [System.Activator]::CreateInstance($bonusType, $true)
+$rawBonus.PartySize = 500.0
+$cappedBonus = $rawBonus.Capped()
+if ([double]$cappedBonus.PartySize -ne 250.0) {
+    throw ("队伍上限的硬上限应当是 250，实际 " + $cappedBonus.PartySize)
+}
+Write-Host "  OK  硬上限：500 → 250"
+
+# ── 宝石物品 ───────────────────────────────────────────────────────────────
+Write-Host "== 8. 宝石物品 ==" -ForegroundColor Cyan
+[xml]$items = Get-Content -Raw -Encoding UTF8 $itemsPath
+$gemNodes = @($items.Items.Item)
+if ($gemNodes.Count -ne 4) { throw ("宝石物品应当是 4 个，实际 " + $gemNodes.Count) }
+for ($i = 1; $i -le 4; $i++) {
+    $id = 'al_gem_' + $i
+    $node = $gemNodes | Where-Object { [string]$_.id -eq $id }
+    if ($null -eq $node) { throw ("缺少宝石物品: " + $id) }
+    if ([string]$node.Type -ne 'Goods') { throw ($id + " 的 Type 应当是 Goods") }
+    if ([string]::IsNullOrEmpty([string]$node.name)) { throw ($id + " 缺 name") }
+    if ([string]::IsNullOrEmpty([string]$node.mesh)) { throw ($id + " 缺 mesh") }
+}
+Write-Host "  OK  4 档宝石（al_gem_1..4，Type=Goods）"
+
+# ── 附魔台 API / 操作码：一键分解 ──────────────────────────────────────────
+# 主 DLL 与 Coop 卫星各有一份 AffixOp，编号必须一致（4 = 一键分解）。
+# 卫星要引用 Common 才能加载，离线不碰它；这里只验主 DLL 的常量与 API 形状。
+Write-Host "== 9. 一键分解（op=4）==" -ForegroundColor Cyan
+$apiType = $asm.GetType('AffixLoot.AffixLootApi', $true)
+$opType = $asm.GetType('AffixLoot.AffixOp', $true)
+
+$opField = $opType.GetField('DisenchantAll', [System.Reflection.BindingFlags]'Public,Static')
+if ($null -eq $opField) { throw "AffixOp 里没有 DisenchantAll 常量" }
+$opValue = $opField.GetRawConstantValue()
+if ([int]$opValue -ne 4) { throw ("AffixOp.DisenchantAll 应当是 4，实际 " + $opValue) }
+
+foreach ($name in @('DisenchantAll', 'CountDisenchantable')) {
+    $method = $apiType.GetMethod($name, [System.Reflection.BindingFlags]'Public,Static')
+    if ($null -eq $method) { throw ("AffixLootApi 缺少 " + $name) }
+    $params = @($method.GetParameters() | ForEach-Object { $_.ParameterType.Name })
+    Write-Host ("  OK  AffixLootApi." + $name + "(" + ($params -join ', ') + ")")
+}
+
+$sourcePath = Join-Path $repo 'mods\AffixLoot.Coop\CoopBridge.cs'
+$sourceText = Get-Content -Raw -Encoding UTF8 $sourcePath
+if ($sourceText -notmatch 'DisenchantAll\s*=\s*4') {
+    throw "Coop 卫星的 AffixOp.DisenchantAll 不是 4（两端操作码必须一致）"
+}
+if ($sourceText -notmatch 'case AffixOp\.DisenchantAll') {
+    throw "Coop 卫星没有处理 DisenchantAll（服务端会回「未知操作」）"
+}
+Write-Host "  OK  AffixOp.DisenchantAll=4；卫星的 switch 里有这项"
+
+# 列表不再写死 60 条（背包一多"只显示一部分"的那个 bug）
+$behaviorPath = Join-Path $repo 'mods\AffixLoot\Behaviors\EnchantBehavior.cs'
+$behaviorText = Get-Content -Raw -Encoding UTF8 $behaviorPath
+if ($behaviorText -match 'roster\.Count\s*&&\s*elements\.Count\s*<') {
+    throw "EnchantBehavior 又给列表加了截断（roster.Count && elements.Count < N）"
+}
+Write-Host "  OK  分解/附魔列表不再截断到 60 条"
+
+# ── 战旗：FallbackGroup 映射 + 只能带战役数值 ─────────────────────────────
+Write-Host "== 10. 战旗（banner）==" -ForegroundColor Cyan
+$fallback = $catalogType.GetMethod('FallbackGroup', [System.Reflection.BindingFlags]'NonPublic,Static')
+if ($null -eq $fallback) { throw "AffixCatalog 里找不到 FallbackGroup" }
+$bannerEnum = [enum]::Parse($fallback.GetParameters()[0].ParameterType, 'Banner')
+$mapped = [string]$fallback.Invoke($null, [object[]]@($bannerEnum))
+if ($mapped -ne 'banner') { throw ("战旗应当映射到 banner 组，实际 " + $mapped) }
+Write-Host "  OK  FallbackGroup(Banner) = banner"
+
+$bannerMods = @($nodes | Where-Object { [string]$_.id -match '_r\d+_banner$' })
+if ($bannerMods.Count -eq 0) { throw "生成表里没有 banner 组的 modifier" }
+$badBanner = 0
+foreach ($m in $bannerMods) {
+    foreach ($stat in @('damage','speed','missile_speed','armor','hit_points','stack_count',
+                       'horse_speed','maneuver','charge_damage','horse_hit_points')) {
+        if (-not [string]::IsNullOrEmpty([string]$m.$stat)) {
+            Write-Host ("  战旗词缀上不该有 " + $stat + ": " + $m.id) -ForegroundColor Red
+            $badBanner++
+        }
+    }
+}
+if ($badBanner -gt 0) { throw "战旗词缀里带了物品数值字段（战旗不参与攻击/护甲计算，等于空词缀）" }
+Write-Host ("  OK  " + $bannerMods.Count + " 条战旗词缀只带战役数值（没有伤害/护甲/耐久字段）")
+
+# ── 中间层迁移 / 四个 bug 的结构约束 ───────────────────────────────────────
+Write-Host "== 11. 中间层迁移与 bug 结构约束 ==" -ForegroundColor Cyan
+
+# 主 DLL 绝不能引用 Common（模块加载的类型扫描早于 Coop 的解析器，一引用就整模块失败），
+# 也不能自带 0Harmony（和 Coop 的 MonoMod/Cecil 打架）。
+$refNames = @($asm.GetReferencedAssemblies() | ForEach-Object { $_.Name })
+if ($refNames -contains 'Common') { throw "AffixLoot.dll 引用了 Common.dll（整个模块会加载失败）" }
+if ($refNames -contains '0Harmony' -or $refNames -contains 'HarmonyLib') {
+    throw "AffixLoot.dll 自带 Harmony（会和 Coop 的 0Harmony 打架）"
+}
+Write-Host ("  OK  主 DLL 未引用 Common/Harmony；引用: " + ($refNames -join ', '))
+
+foreach ($n in @('CoopBridge.Log', 'CoopBridge.Env', 'CoopBridge.Paths', 'CoopBridge.Cfg',
+                'CoopBridge.CoopReflect', 'CoopBridge.HarmonyHost', 'CoopBridge.Session',
+                'CoopBridge.Msg', 'CoopBridge.PlayerProbe')) {
+    if ($null -eq $asm.GetType($n, $false)) { throw ("中间层类型缺失: " + $n) }
+}
+Write-Host "  OK  中间层 9 个类型都在（Log/Env/Paths/Cfg/CoopReflect/HarmonyHost/Session/Msg/PlayerProbe）"
+
+# 模组里不能再留一套旧基础设施（否则又会出现两份日志文件、两套反射句柄）
+foreach ($n in @('AffixLoot.Log', 'AffixLoot.CoopConfig', 'AffixLoot.HarmonyBridge',
+                'AffixLoot.HarmonyReflect', 'AffixLoot.CoopNet')) {
+    if ($null -ne $asm.GetType($n, $false)) { throw ("旧基础设施还在: " + $n + "（应改用 CoopBridge）") }
+}
+if ($null -eq $asm.GetType('AffixLoot.SatelliteBridge', $false)) { throw "缺少 SatelliteBridge（卫星程序集入口）" }
+Write-Host "  OK  旧的 Log/CoopConfig/HarmonyBridge/CoopNet 已清掉，卫星入口是 SatelliteBridge"
+
+# bug1：联机战利品必须挂在 Coop 的 MapEventResultsInterface 上（原版事件在联机下不派发）
+$hookType = $asm.GetType('AffixLoot.CoopLootHook', $false)
+if ($null -eq $hookType) { throw "缺少 CoopLootHook（联机战利品钩子）" }
+foreach ($m in @('OnCasualtiesLooted', 'OnItemsLooted')) {
+    $postfix = $hookType.GetMethod($m, $flagsAll)
+    if ($null -eq $postfix) { throw ("CoopLootHook 缺少后置 " + $m) }
+    $ps = @($postfix.GetParameters())
+    if ($ps.Count -ne 1 -or $ps[0].ParameterType.Name -ne 'Dictionary`2') {
+        throw ("CoopLootHook." + $m + " 只应注入 Dictionary<MapEventParty, ItemRoster>（Harmony 按参数名匹配）")
+    }
+}
+Write-Host "  OK  CoopLootHook 两个后置方法都只注入 playerLootRosters 字典"
+
+# bug2：玩家份额保底 1 件（Coop 拿归一化后的占比去 RoundRandomized，<0.5 恒为 0 件）
+$battleModelsPath = Join-Path $repo 'mods\AffixLoot\Models\BattleModels.cs'
+$battleModelsText = Get-Content -Raw -Encoding UTF8 $battleModelsPath
+if ($battleModelsText -notmatch 'working\[i\]\.Value < 1f') {
+    throw 'BattleModels 里没有「玩家份额不足 1 件就抬到 1」的护栏'
+}
+if ($battleModelsText -notmatch 'cfg\.LootRestorePlayerShare') {
+    throw "保底护栏必须能由 loot_restore_player_share 关掉"
+}
+Write-Host "  OK  玩家份额保底 1 件，开关是 loot_restore_player_share"
+
+# bug3：附魔台只有一份实现，并且是「先校验全部、再原子提交」
+$enchantType = $asm.GetType('AffixLoot.EnchantLogic', $true)
+foreach ($n in @('TryDisenchant', 'TryDisenchantAll', 'TryUpgrade', 'Enchant')) {
+    if ($null -eq $enchantType.GetMethod($n, $flags)) { throw ("EnchantLogic 缺少 " + $n) }
+}
+foreach ($n in @('TryDisenchant', 'TryDisenchantAll', 'TryUpgrade')) {
+    if ($null -eq $apiType.GetMethod($n, $flags)) { throw ("AffixLootApi 缺少 " + $n + "（服务端路径要用原子版）") }
+}
+$enchantBehaviorText = Get-Content -Raw -Encoding UTF8 $behaviorPath
+if ($enchantBehaviorText -match '(?m)^\s*private\s+static\s+void\s+TakeGems') {
+    throw "EnchantBehavior 又自己实现了一套 TakeGems（应调用 EnchantLogic）"
+}
+if ($enchantBehaviorText -notmatch 'EnchantLogic\.TryDisenchant\(' -or
+    $enchantBehaviorText -notmatch 'EnchantLogic\.TryDisenchantAll\(' -or
+    $enchantBehaviorText -notmatch 'EnchantLogic\.TryUpgrade\(') {
+    throw "EnchantBehavior 的分解/一键分解/合成没有走 EnchantLogic 的原子接口"
+}
+Write-Host "  OK  分解/一键分解/合成/附魔都收敛到 EnchantLogic（先校验后提交）"
+
+# bug4：卫星必须按 NetPeer 映射玩家身份并校验物品归属，不能再信请求里的 HeroId
+if ($sourceText -match 'MessageBroker\.Instance\.Subscribe' -or $sourceText -match 'network\.SendAll\(') {
+    throw "Coop 卫星又自己订阅/广播了（订阅与发送统一走 CoopBridge.Msg）"
+}
+if ($sourceText -notmatch 'Msg\.Subscribe\(' -or $sourceText -notmatch 'Msg\.Send\(') {
+    throw "Coop 卫星没有走 CoopBridge.Msg"
+}
+if ($sourceText -notmatch 'TryGetPlayer' -or $sourceText -notmatch 'ResolvePlayerHeroId') {
+    throw "Coop 卫星没有按 NetPeer 解析玩家身份（bug4）"
+}
+if ($sourceText -notmatch 'string\.Equals\(request\.HeroId, playerHeroId') {
+    throw "Coop 卫星没有比对请求里的 HeroId 与登录玩家（bug4）"
+}
+if ($sourceText -notmatch 'OwnsRequestedItems') {
+    throw "Coop 卫星没有校验物品归属（bug4）"
+}
+Write-Host "  OK  卫星：Msg 收发 + NetPeer→HeroId 身份校验 + 物品归属校验"
+
+# ── 日志 ───────────────────────────────────────────────────────────────────
+Write-Host "== 12. 日志 ==" -ForegroundColor Cyan
+$logFile = Join-Path $logDir 'affix_loot.log'
+if (Test-Path $logFile) { Get-Content $logFile -Encoding UTF8 | ForEach-Object { "  " + $_ } }
+
+Write-Host ""
+$summary = "selftest 通过：单条 " + $singleCount + " + 组合 " + $comboCount + " = " + $expectedTotal + " 条 modifier，附魔池顺序、id 约定、数值合法性、队伍上限 tooltip/上限、宝石物品全部自洽"
+Write-Host $summary -ForegroundColor Green

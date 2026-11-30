@@ -8,8 +8,8 @@
       "fields": [
         {
           "key": "allowSameGenderMarriage",
-          "label": "允许同性结婚",
-          "description": "开启后同性英雄之间也能结婚。注意：两位女性配偶会各自照常怀孕，两位男性则永远不会有孩子。",
+          "label": "允许玩家同性结婚",
+          "description": "开启后只有玩家参与的同性配对能结婚（玩家↔同性 NPC、玩家↔玩家）；普通 NPC 之间永远不允许（避免 AI 每日通婚自己配出同性夫妻）。玩家判定走 Coop 玩家表，不是 MainHero。注意：两位女性配偶会各自照常怀孕，两位男性则永远不会有孩子。",
           "type": "bool",
           "default": false
         },
@@ -306,9 +306,9 @@
         }
       ]
     },
-    "xpMultiplier": {
-      "title": "经验倍率（XpMultiplier）",
-      "note": "服务端计算；保存后重启服务器生效。",
+    "multipleFix": {
+      "title": "经验倍率与部队修复（MultipleFix）",
+      "note": "服务端计算；保存后重启服务器生效。旧版 XpMultiplier 的 xpMultiplier 段等同于这里的经验倍率部分，仍能读取。",
       "fields": [
         {
           "key": "skill_xp",
@@ -346,8 +346,755 @@
           "description": "true 时 AI 领主保持原版速度；false 时全场所有领主一起加速。",
           "type": "bool",
           "default": false
+        },
+        {
+          "key": "clan_party_local_recruit",
+          "label": "家族部队就近征兵",
+          "description": "true：家族部队人数没满时，把附近任何非交战势力的村镇也算进征兵候选（原版加入王国/做雇佣兵后只会往本国聚落跑）。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "clan_recruit_radius_days",
+          "label": "就近征兵半径（天）",
+          "description": "按领主部队平均速度折算的行军天数。1.5 表示一天半能到的范围。",
+          "type": "number",
+          "default": 1.5,
+          "min": 0.2,
+          "max": 6,
+          "step": 0.1
+        },
+        {
+          "key": "clan_recruit_max_fill",
+          "label": "征兵填充门槛",
+          "description": "填充率（现有人数/上限）低于该值才算没满。0.95 = 差 5% 以上才去征兵。",
+          "type": "number",
+          "default": 0.95,
+          "min": 0.3,
+          "max": 1,
+          "step": 0.05
+        },
+        {
+          "key": "clan_recruit_verbose",
+          "label": "记录逐个聚落日志",
+          "description": "true：把每个追加的候选聚落都写进日志（调半径时用；加速测试时日志量很大）。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "player_clan_no_garrison_donate",
+          "label": "家族部队不捐兵",
+          "description": "true：玩家家族的 AI 部队进同势力要塞时不把士兵捐给驻军。原版会按驻军缺口从领主部队里抽兵捐出去，玩家家族的部队被抽几次就废了。只拦 AI 捐兵，玩家手动捐兵和「从驻军补兵」不受影响。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "npc_no_conscript_player_parties",
+          "label": "NPC 不能征召家族部队",
+          "description": "true：NPC 领主创建军团时不把玩家家族的部队拉进去。原版 AI 军团可以把同王国的领主部队直接征召；联机里等于玩家的部队被 NPC 扣住。玩家自己建军团、主动加入 NPC 军团不受影响。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "mercenary_can_create_army",
+          "label": "雇佣兵也能建军团",
+          "description": "true：做雇佣兵（IsUnderMercenaryService）时也能创建军团、征召自己的家族部队。原版提示「Mercenaries cannot create or manage armies.」。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "kingdom_decision_during_siege",
+          "label": "围城中也能投票",
+          "description": "true：围城期间也能打开王国决策界面投票。原版直接禁止（提示「You cannot participate in kingdom decisions right now.」），而围城常要几十个游戏小时、联机投票轮很短，等于每次都丢票。被俘、在战斗里、在地图战团里仍然照原版拦。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "battle_size_override",
+          "label": "覆盖战场人数",
+          "description": "true：用下面的值顶掉 Coop 的战场人数。Coop 自己把它硬钳在 200~1000（mod-config.json 的 modOptions.battleSize），本开关把范围放宽到 200~2000。服务器权威：改了服务器，所有客户端跟着变。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "battle_size",
+          "label": "战场人数（双方初始上场之和）",
+          "description": "两边初始上场兵力之和，引擎按两边兵力比例切分。上限 2000 是 Coop 认为的引擎渲染上限（坐骑也算一个 agent），骑兵多时建议 ≤1800，否则多出来的兵会被压成待补充、打不进场。",
+          "type": "number",
+          "default": 1000,
+          "min": 200,
+          "max": 2000,
+          "step": 50
+        },
+        {
+          "key": "debug_log",
+          "label": "记录调试日志",
+          "description": "true：把补丁安装结果、每支家族部队每小时的征兵扫描结果写进 multiple_fix.log。",
+          "type": "bool",
+          "default": false
+        }
+      ]
+    },
+    "affixLoot": {
+      "title": "词缀战利品（AffixLoot）",
+      "note": "服务端权威：商店补货、战利品上词缀、随机数都在服务端跑。改完重启服务器生效；客户端只做显示。",
+      "fields": [
+        { "key": "market_enabled", "label": "商店投放", "description": "关掉后城镇货架不再出现词缀物品。", "type": "bool", "default": true },
+        { "key": "market_affix_chance", "label": "货架单件概率", "description": "每件货架物品被换成词缀物品的概率（0~1）。", "type": "number", "default": 0.35, "min": 0, "max": 1, "step": 0.05 },
+        { "key": "market_target_low", "label": "低繁荣目标件数", "description": "繁荣度低于 2000 的城镇，货架上的目标词缀件数。", "type": "number", "default": 2, "min": 0, "max": 20, "step": 1 },
+        { "key": "market_target_mid", "label": "中繁荣目标件数", "description": "繁荣度 2000~5000。", "type": "number", "default": 4, "min": 0, "max": 20, "step": 1 },
+        { "key": "market_target_high", "label": "高繁荣目标件数", "description": "繁荣度 5000 以上。", "type": "number", "default": 6, "min": 0, "max": 20, "step": 1 },
+        { "key": "market_max", "label": "单城上限", "description": "单个城镇货架上词缀物品的硬上限。", "type": "number", "default": 8, "min": 0, "max": 40, "step": 1 },
+        { "key": "min_item_value", "label": "最低价值门槛", "description": "低于这个价值的物品不上词缀。", "type": "number", "default": 120, "min": 0, "max": 10000, "step": 20 },
+        { "key": "battle_enabled", "label": "战利品投放", "description": "关掉后战斗战利品不带词缀。", "type": "bool", "default": true },
+        { "key": "battle_affix_chance", "label": "战利品单件概率", "description": "每件战利品上词缀的概率（0~1）。", "type": "number", "default": 0.3, "min": 0, "max": 1, "step": 0.05 },
+        { "key": "battle_max", "label": "单场战利品上限", "description": "一场战斗最多几件词缀战利品。", "type": "number", "default": 6, "min": 0, "max": 30, "step": 1 },
+        { "key": "loot_per_body_max", "label": "每具尸体件数", "description": "1 = 原版口径；2 表示每具尸体期望掉 2 件（会明显增加战利品）。", "type": "number", "default": 1, "min": 1, "max": 5, "step": 1 },
+        { "key": "loot_restore_player_share", "label": "补回玩家战利品份额", "description": "联机下服务端常把玩家算成 0 贡献、赢了也没战利品；开启后按部队人数把玩家补回名单。", "type": "bool", "default": true },
+        { "key": "loot_value_cap", "label": "单件价值上限", "description": "超过这个价值的战利品直接不掉；0 = 不限。", "type": "number", "default": 0, "min": 0, "max": 100000, "step": 500 },
+        { "key": "defeat_gold_ratio", "label": "战败掉钱比例", "description": "原版是 5% 且上限 10000；这里可改比例。", "type": "number", "default": 0.05, "min": 0, "max": 1, "step": 0.01 },
+        { "key": "defeat_gold_cap", "label": "战败掉钱上限", "description": "0 = 不限（仅受比例限制）。", "type": "number", "default": 0, "min": 0, "max": 200000, "step": 1000 },
+        { "key": "arena_enabled", "label": "竞技场奖品", "description": "玩家夺冠时奖品换成词缀版。", "type": "bool", "default": true },
+        { "key": "craft_enabled", "label": "锻造出词缀", "description": "联机下只有本机生效（打造是客户端行为）。", "type": "bool", "default": true },
+        { "key": "craft_affix_chance", "label": "锻造概率", "description": "打造出的装备上词缀的概率。", "type": "number", "default": 0.25, "min": 0, "max": 1, "step": 0.05 },
+        { "key": "enemy_equipment_enabled", "label": "敌人装备", "description": "敌方小兵穿词缀装备（各客户端本地生成，观感可能不同）。", "type": "bool", "default": true },
+        { "key": "enemy_affix_chance", "label": "敌人装备概率", "description": "敌方小兵每件装备上词缀的概率。", "type": "number", "default": 0.25, "min": 0, "max": 1, "step": 0.05 },
+        { "key": "campaign_models_enabled", "label": "战役数值", "description": "队伍上限/移速/工资/士气等 19 项加成总开关。", "type": "bool", "default": true },
+        { "key": "player_only", "label": "只对玩家生效", "description": "true 时 AI 队伍不吃词缀的战役加成。", "type": "bool", "default": true },
+        { "key": "enchant_enabled", "label": "附魔台入口", "description": "城镇/城堡菜单里的「去附魔台」（拆解 → 合成宝石 → 附魔）。", "type": "bool", "default": true },
+        { "key": "enchant_cost_gems", "label": "附魔消耗宝石", "description": "附魔一次消耗几颗同档宝石。", "type": "number", "default": 2, "min": 1, "max": 20, "step": 1 },
+        { "key": "enchant_upgrade_ratio", "label": "宝石合成比例", "description": "几颗同档宝石合成 1 颗高一档（下限 2）。", "type": "number", "default": 3, "min": 2, "max": 10, "step": 1 },
+        { "key": "enchant_disenchant_yield", "label": "拆解产出宝石", "description": "拆一件词缀装备给几颗同档宝石。", "type": "number", "default": 1, "min": 1, "max": 10, "step": 1 },
+        { "key": "name_color_enabled", "label": "显示档位文字", "description": "物品名前的档位（如「紫色的」）由构建期写入，这里只影响 tooltip 里的档位标注。", "type": "bool", "default": true },
+        { "key": "tooltip_enabled", "label": "tooltip 补词缀信息", "description": "在物品描述里补出词缀的战役数值。", "type": "bool", "default": true },
+        { "key": "debug_log", "label": "诊断日志", "description": "把每件候选物品的判定过程写进 affix_loot.log。", "type": "bool", "default": false }
+      ]
+    },    "livingCharacters": {
+      "title": "更鲜活的角色（LivingCharacters）",
+      "note": "写的是 CoopData\\mod-config.json 里我们自己的 livingCharacters 段。绝大多数项是**服务端权威**：改完要重启专用服务器（部分要重新载入战役）才生效；标了「双端」的那几个，客户端也要改自己那份配置才显示一致。",
+      "fields": [
+        {
+          "key": "enable",
+          "label": "启用本模组",
+          "description": "总开关。关掉后：不显示百科分区、不注入事件、AI 决策一律不碰（数据仍在但不用）。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_enable",
+          "label": "性格影响 AI 决策",
+          "description": "性格系数参与宣战/议和/目标评分等决策的总开关。关掉后只保留记忆层与百科显示。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "personality_weight",
+          "label": "性格强度",
+          "description": "所有性格系数的缩放：1.0 = PM 原值，0 = 完全关掉性格影响。作用方式是等比缩小偏离量（1 + (PM系数-1)*weight），不改变公式形状。",
+          "type": "number",
+          "default": 1,
+          "min": 0,
+          "max": 2,
+          "step": 0.05
+        },
+        {
+          "key": "ai_weight",
+          "label": "好感影响强度",
+          "description": "记忆层的「好感/怨恨」对行军目标评分的影响。好感越高越不愿意动手；0 = 彻底断开记忆与 AI 的联系。",
+          "type": "number",
+          "default": 0.1,
+          "min": 0,
+          "max": 1,
+          "step": 0.05
+        },
+        {
+          "key": "ai_max_delta",
+          "label": "单次修正上限",
+          "description": "安全网：任何一处系数最终都收口在 1 ± 该值。PM 自己的 clamp 更紧（最宽的劫掠是 0.2~3.0），正常碰不到。",
+          "type": "number",
+          "default": 2.5,
+          "min": 0.5,
+          "max": 3,
+          "step": 0.1
+        },
+        {
+          "key": "ai_war_exhaustion_scale",
+          "label": "厌战累积倍率",
+          "description": "对应 PM 的 WarExhaustionScale（它的滑杆是 0.2~3.0，默认 1.0）。只改「厌战涨多快」，不改效果：宣战分 ×(1−厌战/100×0.5)、议和分 ×(1+厌战/100×0.8)。实测 1.0 时约 26 个游戏天到临界值 70；0.5 约 52 天；0.2（PM 下限）约 130 天。",
+          "type": "number",
+          "default": 0.5,
+          "min": 0.1,
+          "max": 3,
+          "step": 0.05
+        },
+        {
+          "key": "ai_war_exhaustion",
+          "label": "厌战系统",
+          "description": "按「受影响的国 → 对手」累积 0~100（战斗伤亡、掠村、领主被杀/被俘、丢城、商队被毁、围城，外加每日每对交战 +2.5），每次乘该国统治者的性格系数。关掉后连状态都不记。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_battle_stance",
+          "label": "战后设战场主动性",
+          "description": "战斗结束后按性格给双方统领设 Ai.SetInitiative（24 游戏小时后原版自动恢复），并顺手改士气（坚定+8 / 老兵+4 / 怯懦−6）。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_third_party",
+          "label": "第三方介入（混战）",
+          "description": "战斗开场时扫战场半径内的第三方部队，逐支按性格掷一次态度：观望 / 绕道而逃 / 增援恩人 / 侠义相助 / 复仇攻击 / 背刺倒戈 / 间谍渗透 / 趁火打劫。被选中的会当场开进战场，并改两边士气（增援 +8、侠义 +10、倒戈 −12、被辜负方 −15、打劫 −5）。原版站队规则仍然生效：与要加入的一方全都不交战、且与对面全都交战，才站得进去。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_third_party_radius",
+          "label": "第三方介入半径",
+          "description": "战场周围多大范围算「附近」。PM 就是 45；调大能看见更远的部队杀进来，也更热闹。",
+          "type": "number",
+          "default": 45,
+          "min": 20,
+          "max": 120,
+          "step": 5
+        },
+        {
+          "key": "ai_third_party_max",
+          "label": "每场最多几支介入",
+          "description": "一场战斗最多让几支第三方真的动起来（PM 也是 6）。只算真的站上队的，站不进去的不占名额。",
+          "type": "number",
+          "default": 6,
+          "min": 1,
+          "max": 12,
+          "step": 1
+        },
+        {
+          "key": "ai_drive",
+          "label": "替 AI 改行动（越线）",
+          "description": "开了之后会直接替 AI 下命令。两条路：追击宿敌 / 扑杀弱敌 改 AI 的决策结果；驰援友军 / 回防老家 在每小时事件里直接下移动令。这是本模组唯一「玩家能当场看见一支部队转向」的功能。默认**开**；关掉后 AI 只受算分影响，不会有硬转向。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_drive_per_hour",
+          "label": "每小时最多驱动几支部队",
+          "description": "限流（照抄 PM）：每**游戏**小时最多驱动几支，同一支部队 6 游戏小时内只驱动一次。PM 用 3。游戏时间加速时，对应的现实时间间隔会成比例缩短。",
+          "type": "number",
+          "default": 3,
+          "min": 1,
+          "max": 20,
+          "step": 1
+        },
+        {
+          "key": "ai_drive_move",
+          "label": "驱动时顺带下移动令",
+          "description": "true（默认）：驰援友军 / 回防老家 会真的下 SetMoveGoToPoint / SetMoveGoToSettlement，部队当场转向。false：这两档整档停跑（它们本来就靠移动令实现）；追击宿敌 / 扑杀弱敌 不受影响。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_drive_reinforce",
+          "label": "驱动含「驰援友军」",
+          "description": "true（默认）：pm_chivalrous 或 忠诚 ≥0.5 的领主会赶去救援 60 距离内正在挨打的同阵营部队（每小时巡一次，已经在去的路上不重下）。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_drive_revenge",
+          "label": "驱动含「追击宿敌」",
+          "description": "true（默认）：记过仇的领主（记忆层积怨 ≥0.15）且 pm_vengeful 或 好战 >0.45 时，会主动扑向 50 距离内的仇人。这是原版没有的行为——原版的恩怨只用在对话里。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "revenge_oath",
+          "label": "复仇誓言",
+          "description": "true（默认）：积怨够了（≥0.35，例如输一仗/丢一座城/亲属被处决）会在百科事件里立一条「X 发誓要报复 Y」，并让该领主对仇人更主动。每对只立一次。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_wage",
+          "label": "工资按性格修正（双端）",
+          "description": "带兵工资的系数。**客户端也要装同一份并保持同一配置**，否则界面显示的工资和服务端实际扣的不一致。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_size_limit",
+          "label": "带兵上限按性格修正（双端）",
+          "description": "部队人数上限的系数。同上：双端要一致。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_influence_cost",
+          "label": "军团影响力成本（双端）",
+          "description": "拉军团时征召部队的影响力成本。同上：双端要一致。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "memory_enable",
+          "label": "记忆系统",
+          "description": "是否记录「谁对谁做了什么」（战斗、掠村、处决、释放、易主、婚姻）。关掉后百科的近期事件也会是空的。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "show_numbers",
+          "label": "百科显示 10 维数值（客户端）",
+          "description": "关掉后百科「人格倾向」只留性情与决策倾向，不再列攻/守/掠/交/经/社/武/险/忠/仁十个数字。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "debug_log",
+          "label": "记录调试日志",
+          "description": "true：把每处决策命中的系数都写进 LivingCharacters.log（[ai] 宣战 x1.082 这类行）。量很大，只在调参时开。",
+          "type": "bool",
+          "default": false
+        }
+        ,
+        {
+          "key": "personality_enable",
+          "label": "性格影响目标评分",
+          "description": "只管「行军目标评分」里的性格项与百科性格分区。想关掉全部性格影响请用上面的 ai_enable —— 本键不控制外交/投票/战斗等其它域（2026-11-27 评审确认，原文案「性格系统总开关」与实现不符，已改）。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_war",
+          "label": "域：宣战",
+          "description": "PM DeclareWarScorePatch。宣战分 ×(1+(好战+冒险*0.5-外交*0.5-仁慈*0.3)*0.6 类)，再乘借刀杀人与厌战。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_peace",
+          "label": "域：议和",
+          "description": "PM DeclarePeaceScorePatch。议和分 ×(外交+仁慈*0.5+经营*0.3-好战*0.3 类)，再乘厌战加成。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_join",
+          "label": "域：投靠王国",
+          "description": "PM ClanJoinKingdomPatch。家族投靠某王国的意愿分。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_relation",
+          "label": "域：人际好感",
+          "description": "PM RelationIncreasePatch。两人好感涨落的速度（含性格相似度、原版仁慈/慷慨/荣誉乘子）。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_alliance",
+          "label": "域：结盟与叫战",
+          "description": "PM AlliancePersonalitySupportPatch / AllianceCallToWarPersonalityPatch。结盟支持分与盟友叫战支持分（±25 / ±18 的加法项）。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_trade",
+          "label": "域：贸易协定",
+          "description": "PM TradeAgreementPersonalityPatch。贸易协定意愿分（±20 的加法项）。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_vote",
+          "label": "域：王国投票",
+          "description": "PM IdeologyPolicyPatch。所有 KingdomDecision 子类的投票倾向（按决策类型反射挂载）。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_battle",
+          "label": "域：自动结算战斗优势",
+          "description": "PM BattleAdvantagePatch。NPC 对 NPC（以及玩家点「派兵自动打」）的每回合伤害倍率：攻方用伏击档、守方用攻城档，双方再乘伤亡减免，最后减背叛率、加空城计。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_troop_growth",
+          "label": "域：AI 每日补兵",
+          "description": "PM AiTroopGrowthPatch。NPC 领主每天按性格往兵种经验里加量。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_army_ban",
+          "label": "域：拉军团否决（越线）",
+          "description": "默认关。开了之后性格极端（创建军团意愿 < 0.7）的领主会被直接禁止建军团，属于行为硬翻转，不是评分修正。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "ai_third_party_waves",
+          "label": "第三方介入：第二波次数",
+          "description": "每场战斗在开场扫描之后，还能因为「又有部队进场」再扫几次。PM 是 0（只扫一次），我们默认 1。",
+          "type": "number",
+          "default": 1,
+          "min": 0,
+          "max": 5,
+          "step": 1
+        },
+        {
+          "key": "ai_third_party_events",
+          "label": "第三方介入：写记忆与事件",
+          "description": "介入成功后往记忆层写一条（tp_reinforce / tp_betray 等），会出现在百科「近期事件」里，也可能触发复仇誓言。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_third_party_morale",
+          "label": "第三方介入：改士气",
+          "description": "按动作改参战方的 RecentEventsMorale（增援 +8/+10、倒戈 −12/−15 等），会直接影响自动结算结果。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_third_party_skip_player_battle",
+          "label": "第三方介入：跳过玩家参战的战斗",
+          "description": "**应急开关**：发现第三方介入把东西改坏了，打开它就能让所有「玩家参与的战斗」不再被介入（不必整个关掉 ai_third_party）。注意判定依赖原版 IsPlayerMapEvent，专用服务器上可能恒为 false（已知限制）。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "max_records",
+          "label": "记忆条数上限",
+          "description": "服务端记忆表的总条数上限，超了按「最弱记录」淘汰。会写进存档的 LC_Memory。默认 10000。",
+          "type": "number",
+          "default": 10000,
+          "min": 500,
+          "max": 50000,
+          "step": 500
+        },
+        {
+          "key": "guard_game_texts",
+          "label": "读档文本表兜底（客户端）",
+          "description": "客户端专用。Coop 读档窗口里 GameTexts 可能还没建好，这个兜底会拦住清空并重建文本表。只在客户端生效，服务端忽略。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "encyclopedia_section",
+          "label": "百科分区：人格倾向（客户端）",
+          "description": "客户端专用。在英雄百科页加「人格倾向」分区。关掉会退回纯文本追加，并隐藏分区。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "encyclopedia_events",
+          "label": "百科：近期事件进原版记录（客户端）",
+          "description": "客户端专用。把「近期事件」并进原版右侧的事件记录列表（History）。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "appearance_enable",
+          "label": "家族界面：改外观（客户端）",
+          "description": "客户端专用。在家族界面的成员详情里加「改外观」按钮，点开原版捏脸界面。只在客户端生效。",
+          "type": "bool",
+          "default": true
+        }
+      ]
+    },
+    "battleImmersion":   {
+    "title": "战场沉浸（CoopBattleImmersion）",
+    "note": "只影响本机表现（号角/播报/呐喊都是本地音画，不写同步状态）。Coop 下敌方 AI 只在战场 host 上模拟，enemy_horns_host_only 默认只让 host 播。保存后重启游戏生效；这里没有 battleImmersion 段时模组退回 ModuleData\\immersion_config.txt。",
+    "fields": [
+      {
+        "key": "enabled",
+        "label": "开启战场沉浸",
+        "description": "总开关。关掉后号角、播报、呐喊、自动卸马全部不生效。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "player_horns",
+        "label": "我方号角",
+        "description": "玩家下达命令时按编队规模播放号角（小/大两档）。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "battle_start_horn",
+        "label": "开战号角",
+        "description": "部署阶段结束时对我方与友军各吹一次。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "formation_select_voice",
+        "label": "选中编队喊兵种名",
+        "description": "原版只有发令者喊；开启后选中的编队队长也喊一声。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "player_horn_small",
+        "label": "我方小号角人数阈值",
+        "description": "编队人数低于该值用「小」号角音效。",
+        "type": "number",
+        "default": 50,
+        "min": 0,
+        "max": 5000,
+        "step": 10
+      },
+      {
+        "key": "player_horn_large",
+        "label": "我方大号角人数阈值",
+        "description": "编队人数达到该值用「大」号角音效。",
+        "type": "number",
+        "default": 250,
+        "min": 0,
+        "max": 5000,
+        "step": 10
+      },
+      {
+        "key": "enemy_horns",
+        "label": "敌方号角",
+        "description": "敌方 AI 编队下达命令时也播号角。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "enemy_horns_host_only",
+        "label": "敌方号角只在战场 host 播",
+        "description": "敌方 AI 只在 host 上模拟，非 host 收不到事件。开启可避免「我听到你没听到」。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "enemy_horn_small",
+        "label": "敌方小号角人数阈值",
+        "description": "敌方编队人数低于该值用「小」号角。",
+        "type": "number",
+        "default": 30,
+        "min": 0,
+        "max": 5000,
+        "step": 10
+      },
+      {
+        "key": "enemy_horn_large",
+        "label": "敌方大号角人数阈值",
+        "description": "敌方编队人数达到该值用「大」号角。",
+        "type": "number",
+        "default": 150,
+        "min": 0,
+        "max": 5000,
+        "step": 10
+      },
+      {
+        "key": "enemy_horns_skip_ranged",
+        "label": "敌方远程不放号角",
+        "description": "敌方弓兵/弓骑兵不播号角（原 3.7.0 的「禁用敌方远程号角」）。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "horn_cooldown",
+        "label": "号角冷却（秒）",
+        "description": "同一编队两次号角的最小间隔，防止 AI 反复变阵刷屏。",
+        "type": "number",
+        "default": 3,
+        "min": 0,
+        "max": 60,
+        "step": 0.5
+      },
+      {
+        "key": "ai_teammate_horns",
+        "label": "AI 友军编队号角",
+        "description": "被委派给 AI 的己方编队也播号角。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "ai_horn_cooldown",
+        "label": "AI 编队号角冷却（秒）",
+        "description": "AI 会反复重下同一个命令，间隔太短会像节拍器。",
+        "type": "number",
+        "default": 15,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      },
+      {
+        "key": "captain_report",
+        "label": "小队长报告",
+        "description": "AI 编队冲锋/撤退时，以小队长名义弹一条战场报告。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "captain_report_interval",
+        "label": "报告最小间隔（秒）",
+        "description": "两条小队长报告之间的最短间隔。",
+        "type": "number",
+        "default": 2.5,
+        "min": 0.5,
+        "max": 60,
+        "step": 0.5
+      },
+      {
+        "key": "popup",
+        "label": "命令播报",
+        "description": "玩家下命令时在左侧弹一条播报。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "popup_only_hero",
+        "label": "播报只给玩家自己",
+        "description": "true：只有玩家亲自带的编队才播报；false：AI 友军编队也播报。",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "key": "popup_frequency",
+        "label": "播报频率上限（%）",
+        "description": "0-100，越低播报越少。",
+        "type": "number",
+        "default": 25,
+        "min": 0,
+        "max": 100,
+        "step": 5
+      },
+      {
+        "key": "charge_shout",
+        "label": "冲锋呐喊",
+        "description": "冲锋时让编队里一部分士兵喊杀。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "shout_delay_min",
+        "label": "呐喊最小时延（秒）",
+        "description": "第一声喊杀的最短延迟。",
+        "type": "number",
+        "default": 0.3,
+        "min": 0,
+        "max": 10,
+        "step": 0.1
+      },
+      {
+        "key": "shout_delay_max",
+        "label": "呐喊最大时延（秒）",
+        "description": "第一声喊杀的最长延迟。",
+        "type": "number",
+        "default": 4,
+        "min": 0,
+        "max": 10,
+        "step": 0.5
+      },
+      {
+        "key": "shout_max_agents",
+        "label": "呐喊人数上限",
+        "description": "一次最多让多少名士兵喊杀（和比例上限取小）。",
+        "type": "number",
+        "default": 20,
+        "min": 0,
+        "max": 200,
+        "step": 1
+      },
+      {
+        "key": "mounted_shout_yell",
+        "label": "骑马单位用 Yell",
+        "description": "骑马士兵喊杀时用 Yell 而非 HorseRally。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "shout_prefer_radius",
+        "label": "优先半径（米）",
+        "description": "优先挑离玩家这个半径内的士兵喊杀，不够再随机补。",
+        "type": "number",
+        "default": 60,
+        "min": 0,
+        "max": 500,
+        "step": 5
+      },
+      {
+        "key": "shout_start_delay",
+        "label": "首声最短等待（秒）",
+        "description": "玩家的口令语音在下令那一刻播，起喊太快会把它挤掉。",
+        "type": "number",
+        "default": 0.9,
+        "min": 0,
+        "max": 10,
+        "step": 0.1
+      },
+      {
+        "key": "shout_max_fraction",
+        "label": "呐喊比例上限",
+        "description": "一次最多让编队的百分之多少喊（0.25 = 四分之一）。",
+        "type": "number",
+        "default": 0.25,
+        "min": 0.05,
+        "max": 1,
+        "step": 0.05
+      },
+      {
+        "key": "shout_cooldown",
+        "label": "呐喊全局冷却（秒）",
+        "description": "连续点冲锋时不要一波未平一波又起。",
+        "type": "number",
+        "default": 4,
+        "min": 1,
+        "max": 60,
+        "step": 0.5
+      },
+      {
+        "key": "auto_dismount",
+        "label": "自动卸马",
+        "description": "冲锋时让玩家编队里的骑兵下马步战。唯一会改 agent 状态的逻辑，默认关，且只在战场 host 执行。",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "key": "force_host",
+        "label": "强制当作战场 host（仅测试）",
+        "description": "Coop 的真实 host 是服务器挑的一个玩家客户端，判不出来时 host-only 表现全部静音。离线/单机验证时打开；正式联机不要开，否则两台机器都会播敌方号角。",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "key": "debug_log",
+        "label": "记录调试日志",
+        "description": "把号角/播报/呐喊的每次判定写进 battle_immersion.log。",
+        "type": "bool",
+        "default": false
+      }
+    ]
+  },
+    "hoi": {
+      "title": "HOI 宣战音效（HOI）",
+      "note": "只影响本机客户端；保存后重启游戏/服务器生效。下面的「试听」按当前音量直接播放原始 wav（需要先重跑 apply.ps1 拷入试听文件）。",
+      "fields": [
+        {
+          "key": "war_sound_enabled",
+          "label": "开启宣战音效",
+          "description": "关闭后两个王国宣战不再播放音效（仍然写日志）。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "war_sound_volume",
+          "label": "宣战音效音量（%）",
+          "description": "0-100。模组启动时按这个百分比把 declare_war_source.wav 缩放成 declare_war.wav；保存后要重启游戏/服务器。",
+          "type": "range",
+          "default": 70,
+          "min": 0,
+          "max": 100,
+          "step": 5
         }
       ]
     }
+
   }
 }

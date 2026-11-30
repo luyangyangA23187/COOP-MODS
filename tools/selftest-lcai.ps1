@@ -1,0 +1,424 @@
+﻿# LivingCharacters「性格 → 决策」离线自检：不启动游戏、不建战役。
+#
+#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-lcai.ps1
+#
+# 做的事：
+#   1) 加载原版 CampaignSystem 程序集，反射确认服务端 PersonalityHooks 要挂的五个方法
+#      还在、返回类型没变（游戏更新改名 → 这里先红灯，别等服务器起不来）；
+#   2) 加载 netstandard2.0 那份 LivingCharacters.dll，直接调共享公式表
+#      PersonalityModifiers，验证它和 PersonalityMatters 的档位一致：
+#        - 每个域的乘数都落在 PM 自己的 clamp 区间里（宣战 0.3~2.5、议和 0.4~2.0、
+#          进攻/防守 0.4~2.5、劫掠 0.2~3.0）；
+#        - personality_weight = 0 时恒为 1.0（等于关掉）；
+#        - 极端向量能顶到 PM 的上下限，不会溢出；
+#   3) 打印几个典型向量的实际系数，方便和百科上显示的「激进 +80%」对照。
+#
+# 注意：这里验的是「公式」和「方法还在」，不验 Harmony 是否真挂上——
+# 后者要战役在跑，看服务端日志里的 `[ai] 已挂 <域> -> <类型>.<方法>`。
+
+param(
+    [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
+    [string]$ModDll = ''
+)
+
+$ErrorActionPreference = 'Stop'
+
+$repo = Split-Path -Parent $PSScriptRoot
+if ([string]::IsNullOrEmpty($ModDll)) {
+    $ModDll = Join-Path $repo 'mods\LivingCharacters\stage\LivingCharacters\bin\Win64_Shipping_Client\LivingCharacters.dll'
+}
+if (-not (Test-Path $ModDll)) {
+    throw "LivingCharacters.dll not found: $ModDll (run mods\LivingCharacters\build.ps1 first)"
+}
+
+$gameBin = Join-Path $BannerlordRoot 'bin\Win64_Shipping_Client'
+if (-not (Test-Path (Join-Path $gameBin 'TaleWorlds.CampaignSystem.dll'))) {
+    throw "game assemblies not found under $gameBin"
+}
+
+$resolver = [System.ResolveEventHandler] {
+    param($sender, $eventArgs)
+    $simple = (New-Object System.Reflection.AssemblyName($eventArgs.Name)).Name
+    $candidate = Join-Path $gameBin ($simple + '.dll')
+    if (Test-Path $candidate) {
+        return [System.Reflection.Assembly]::LoadFrom($candidate)
+    }
+    return $null
+}
+[System.AppDomain]::CurrentDomain.add_AssemblyResolve($resolver)
+
+foreach ($name in @('TaleWorlds.Library', 'TaleWorlds.Core', 'TaleWorlds.ObjectSystem',
+                    'TaleWorlds.Localization', 'TaleWorlds.CampaignSystem')) {
+    $path = Join-Path $gameBin ($name + '.dll')
+    if (Test-Path $path) {
+        try { [void][System.Reflection.Assembly]::LoadFrom($path) }
+        catch { Write-Host ("skip " + $name + ": " + $_.Exception.Message) -ForegroundColor DarkYellow }
+    }
+}
+
+$campAsm = [System.AppDomain]::CurrentDomain.GetAssemblies() |
+    Where-Object { $_.GetName().Name -eq 'TaleWorlds.CampaignSystem' } | Select-Object -First 1
+if ($null -eq $campAsm) { throw 'TaleWorlds.CampaignSystem not loaded' }
+
+$failures = New-Object System.Collections.Generic.List[string]
+
+Write-Host '== 1. 原版方法还在吗 ==' -ForegroundColor Cyan
+$targets = @(
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultDiplomacyModel', 'GetScoreOfDeclaringWar', 5, 'Single', '宣战'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultDiplomacyModel', 'GetScoreOfDeclaringPeaceForClan', 5, 'Single', '议和'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultDiplomacyModel', 'GetScoreOfClanToJoinKingdom', 2, 'Single', '投靠'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultDiplomacyModel', 'GetRelationIncreaseFactor', 3, 'Single', '好感'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultArmyManagementCalculationModel', 'CanLordCreateArmy', 2, 'Boolean', '军团否决'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultAllianceModel', 'GetSupportScoreOfStartingAllianceForClan', 5, 'Single', '结盟'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultAllianceModel', 'GetScoreOfJoiningWar', 5, 'Single', '参战'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultTradeAgreementModel', 'GetScoreOfStartingTradeAgreement', 5, 'Single', '贸易协定'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultTargetScoreCalculatingModel', 'CalculateOffensivePatrollingScoreForSettlement', 3, 'Single', '攻势巡逻'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultTargetScoreCalculatingModel', 'CalculateDefensivePatrollingScoreForSettlement', 3, 'Single', '守势巡逻'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultCombatSimulationModel', 'GetBattleAdvantage', 3, 'Void', '自动战斗'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultPartyWageModel', 'GetTotalWage', 3, 'ExplainedNumber', '工资'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultPartySizeLimitModel', 'GetPartyMemberSizeLimit', 2, 'ExplainedNumber', '带兵上限'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultArmyManagementCalculationModel', 'CalculatePartyInfluenceCost', 2, 'Int32', '军团影响力')
+)
+foreach ($t in $targets) {
+    $type = $campAsm.GetType($t[0])
+    if ($null -eq $type) {
+        Write-Host ("  MISS  " + $t[0] + "（类型不见了）") -ForegroundColor Red
+        $failures.Add('type ' + $t[0])
+        continue
+    }
+    $method = $type.GetMethod($t[1])
+    if ($null -eq $method) {
+        Write-Host ("  MISS  " + $type.Name + '.' + $t[1]) -ForegroundColor Red
+        $failures.Add('method ' + $type.Name + '.' + $t[1])
+        continue
+    }
+    $expectedReturn = $t[3]
+    $actualReturn = $method.ReturnType.Name
+    $paramCount = $method.GetParameters().Length
+    $ok = ($actualReturn -eq $expectedReturn) -and ($paramCount -eq $t[2])
+    $mark = 'DRIFT'
+    $color = 'Red'
+    if ($ok) { $mark = 'OK   '; $color = 'DarkGray' }
+    Write-Host ("  $mark " + $type.Name + '.' + $t[1] + " -> " + $actualReturn + '(' + $paramCount + ' 参)  [' + $t[4] + ']') -ForegroundColor $color
+    if (-not $ok) { $failures.Add('signature ' + $type.Name + '.' + $t[1]) }
+}
+
+Write-Host ''
+Write-Host '== 2. 公式表（PM 档位）==' -ForegroundColor Cyan
+$asm = [System.Reflection.Assembly]::LoadFrom($ModDll)
+$vecType = $asm.GetType('LivingCharacters.PersonalityVector', $true)
+$modType = $asm.GetType('LivingCharacters.PersonalityModifiers', $true)
+if ($null -eq $modType) {
+    $failures.Add('PersonalityModifiers missing')
+    Write-Host '  PersonalityModifiers 不在 DLL 里' -ForegroundColor Red
+}
+else {
+    function New-Vector([single]$agg, [single]$def, [single]$raid, [single]$dip,
+                        [single]$eco, [single]$soc, [single]$cmb, [single]$risk,
+                        [single]$loy, [single]$mer) {
+        $v = [Activator]::CreateInstance($vecType)
+        $vecType.GetField('Aggression').SetValue($v, $agg)
+        $vecType.GetField('Defensiveness').SetValue($v, $def)
+        $vecType.GetField('Raiding').SetValue($v, $raid)
+        $vecType.GetField('Diplomacy').SetValue($v, $dip)
+        $vecType.GetField('Economy').SetValue($v, $eco)
+        $vecType.GetField('Social').SetValue($v, $soc)
+        $vecType.GetField('Combat').SetValue($v, $cmb)
+        $vecType.GetField('RiskTaking').SetValue($v, $risk)
+        $vecType.GetField('Loyalty').SetValue($v, $loy)
+        $vecType.GetField('Mercy').SetValue($v, $mer)
+        return $v
+    }
+
+    function Invoke-Mod([string]$name, $arguments) {
+        return [single]$modType.GetMethod($name).Invoke($null, $arguments)
+    }
+
+    # 每个域的实参形状不一样：带 weight 的是乘数，RelationSide / CreateArmy 只吃一个向量。
+    function Get-Args([string]$name, $vector, [single]$weight) {
+        if ($name -eq 'JoinKingdom') { return @($vector, [single]0.0, [single]0.0, $weight) }
+        if ($name -eq 'RelationSide') { return @($vector) }
+        if ($name -eq 'CreateArmy') { return @($vector) }
+        return @($vector, $weight)
+    }
+
+    # 一人全高、一人全低，看能不能顶到 PM 的上下限。
+    $high = New-Vector 1 1 1 1 1 1 1 1 1 1
+    $low = New-Vector -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+    $aggressive = New-Vector 1 -1 1 -1 -1 -1 1 1 -1 -1
+
+    $cases = @(
+        @('War', 'War', 0.3, 2.5),
+        @('Peace', 'Peace', 0.4, 2.0),
+        @('JoinKingdom', 'Join', 0.92, 1.08),
+        @('RelationSide', 'RelationSide', 0.5, 1.8),
+        @('CreateArmy', 'CreateArmy', 0.3, 2.0)
+    )
+
+    foreach ($case in $cases) {
+        $methodName = $case[0]
+        $min = [single]$case[2]
+        $max = [single]$case[3]
+
+        $hi = Invoke-Mod $methodName (Get-Args $methodName $high 1.0)
+        $lo = Invoke-Mod $methodName (Get-Args $methodName $low 1.0)
+        $off = Invoke-Mod $methodName (Get-Args $methodName $high 0.0)
+
+        Write-Host ("  {0,-14} 全高={1:0.000}  全低={2:0.000}  weight=0 -> {3:0.000}" -f $case[1], $hi, $lo, $off)
+
+        foreach ($value in @($hi, $lo)) {
+            if ($value -lt ($min - 0.0005) -or $value -gt ($max + 0.0005)) {
+                Write-Host ("    越界：期望 [{0}, {1}]，实际 {2}" -f $min, $max, $value) -ForegroundColor Red
+                $failures.Add($methodName + ' range')
+            }
+        }
+
+        # 只有真正的「乘数」在 weight=0 时必须等于 1.0。
+        # RelationSide / CreateArmy 是单侧值，要过 Blend 才是乘数。
+        if ($methodName -eq 'RelationSide') {
+            $blended = Invoke-Mod 'Blend' @([single]$off, [single]0.0)
+            if ([math]::Abs($blended - 1.0) -gt 0.0005) {
+                Write-Host '    Blend(RelationSide, 0) 应该恒为 1.0' -ForegroundColor Red
+                $failures.Add('RelationSide blend0')
+            }
+        }
+        elseif ($methodName -ne 'CreateArmy') {
+            if ([math]::Abs($off - 1.0) -gt 0.0005) {
+                Write-Host '    weight=0 应该恒为 1.0' -ForegroundColor Red
+                $failures.Add($methodName + ' weight0')
+            }
+        }
+    }
+
+    # 第二批公式的区间
+    $extra = @(
+        @('TroopGrowth', 0.5, 1.5),
+        @('Wage', 0.7, 1.2),
+        @('Recruitment', 0.5, 2.0),
+        @('VoteSupport', 0.90, 1.10),
+        @('BattleAdvantage', 0.3, 2.5)
+    )
+    foreach ($e in $extra) {
+        if ($e[0] -eq 'BattleAdvantage') {
+            $hi = Invoke-Mod $e[0] @($high, $true, [single]1.0, [single]1.0)
+            $lo = Invoke-Mod $e[0] @($low, $true, [single]1.0, [single]1.0)
+        }
+        else {
+            $hi = Invoke-Mod $e[0] @($high, [single]1.0)
+            $lo = Invoke-Mod $e[0] @($low, [single]1.0)
+        }
+        Write-Host ("  {0,-14} 全高={1:0.000}  全低={2:0.000}  期望 [{3}, {4}]" -f $e[0], $hi, $lo, $e[1], $e[2])
+        foreach ($value in @($hi, $lo)) {
+            if ($value -lt ([single]$e[1] - 0.0005) -or $value -gt ([single]$e[2] + 0.0005)) {
+                Write-Host '    越界' -ForegroundColor Red
+                $failures.Add($e[0] + ' range')
+            }
+        }
+    }
+
+    # 结盟是「加分」不是乘数：全高应接近 +25，全低接近 -25。
+    $allianceHi = Invoke-Mod 'AllianceSupport' @($high, [single]1.0, [single]1.0, [single]1.0)
+    $allianceLow = Invoke-Mod 'AllianceSupport' @($low, [single]-1.0, [single]-1.0, [single]1.0)
+    Write-Host ("  AllianceSupport 全高={0:0.0}  全低={1:0.0}  期望 ±25 内" -f $allianceHi, $allianceLow)
+    if ($allianceHi -gt 25.0005 -or $allianceHi -lt -25.0005 -or $allianceLow -gt 25.0005 -or $allianceLow -lt -25.0005) {
+        $failures.Add('AllianceSupport range')
+    }
+
+    # 目标评分三档都要落在 PM 的区间里。
+    $targets2 = @(
+        @('Besieger', 0.4, 2.5),
+        @('Defender', 0.4, 2.5),
+        @('Raider', 0.2, 3.0)
+    )
+    foreach ($t2 in $targets2) {
+        $type = $campAsm.GetType('TaleWorlds.CampaignSystem.Army+ArmyTypes')
+        $value = [System.Enum]::Parse($type, $t2[0])
+        $result = Invoke-Mod 'Target' @($aggressive, $value, [single]1.0, [single]1.0, [single]1.0)
+        Write-Host ("  Target({0,-9}) 好战向量={1:0.000}  期望区间 [{2}, {3}]" -f $t2[0], $result, $t2[1], $t2[2])
+        if ($result -lt ([single]$t2[1] - 0.0005) -or $result -gt ([single]$t2[2] + 0.0005)) {
+            Write-Host '    越界' -ForegroundColor Red
+            $failures.Add('Target ' + $t2[0])
+        }
+    }
+
+    # 安全上限：SafetyClamp(5.0, 2.5) 必须收口到 3.5。
+    $clamped = Invoke-Mod 'SafetyClamp' @([single]5.0, [single]2.5)
+    Write-Host ("  SafetyClamp(5.0, 2.5) = {0:0.000}（期望 3.500）" -f $clamped)
+    if ([math]::Abs($clamped - 3.5) -gt 0.0005) {
+        $failures.Add('SafetyClamp')
+    }
+}
+
+Write-Host ''
+Write-Host '== 3. 第三方介入（PM 的 8 档动作）==' -ForegroundColor Cyan
+
+# 3a) 这一层靠的原版成员：改名/改签名就先在这里红灯。
+$tpShapes = @(
+    @('TaleWorlds.CampaignSystem.MapEvents.MapEvent', 'Position', 'P', '战场坐标（扫半径用）'),
+    @('TaleWorlds.CampaignSystem.MapEvents.MapEvent', 'AttackerSide', 'P', '攻方'),
+    @('TaleWorlds.CampaignSystem.MapEvents.MapEvent', 'DefenderSide', 'P', '守方'),
+    @('TaleWorlds.CampaignSystem.MapEvents.MapEvent', 'IsPlayerMapEvent', 'P', '玩家参战判定'),
+    @('TaleWorlds.CampaignSystem.MapEvents.MapEvent', 'CanPartyJoinBattle', 'M', '原版站队规则'),
+    @('TaleWorlds.CampaignSystem.MapEvents.MapEvent', 'GetMapEventSide', 'M', '取一边'),
+    @('TaleWorlds.CampaignSystem.MapEvents.MapEventSide', 'LeaderParty', 'P', '一边的队长'),
+    @('TaleWorlds.CampaignSystem.MapEvents.MapEventSide', 'Parties', 'P', '改士气要遍历它'),
+    @('TaleWorlds.CampaignSystem.Party.MobileParty', 'SetMoveEngageParty', 'M', '下移动令'),
+    @('TaleWorlds.CampaignSystem.Party.MobileParty', 'StartFindingLocatablesAroundPosition', 'M', '半径搜索'),
+    @('TaleWorlds.CampaignSystem.CampaignEvents', 'MapEventStarted', 'P', '开场事件'),
+    @('TaleWorlds.CampaignSystem.CampaignEvents', 'OnPartyAddedToMapEventEvent', 'P', '部队进场（中途加入 / 应验）'),
+    @('TaleWorlds.CampaignSystem.CampaignEvents', 'HourlyTickEvent', 'P', '每小时核在飞订单'),
+    @('TaleWorlds.CampaignSystem.Party.MobileParty', 'TargetParty', 'P', '核单：移动令还在不在'),
+    @('TaleWorlds.CampaignSystem.Party.MobileParty', 'DefaultBehavior', 'P', '核单：行为是不是 EngageParty')
+)
+foreach ($s in $tpShapes) {
+    $t = $campAsm.GetType($s[0])
+    if ($null -eq $t) {
+        Write-Host ("  MISS  " + $s[0] + "（类型不见了）") -ForegroundColor Red
+        $failures.Add('tp type ' + $s[0])
+        continue
+    }
+    $member = $null
+    if ($s[2] -eq 'P') { $member = $t.GetProperty($s[1]) } else { $member = $t.GetMethod($s[1]) }
+    if ($null -eq $member) {
+        Write-Host ("  MISS  " + $t.Name + '.' + $s[1] + "  [" + $s[3] + ']') -ForegroundColor Red
+        $failures.Add('tp member ' + $t.Name + '.' + $s[1])
+    }
+    else {
+        Write-Host ("  OK    " + $t.Name + '.' + $s[1] + "  [" + $s[3] + ']') -ForegroundColor DarkGray
+    }
+}
+
+# 3b) 决策函数：给定确定性的掷骰值，8 档动作都要能命中，且优先级顺序和 PM 一致。
+$inputsType = $asm.GetType('LivingCharacters.PersonalityModifiers+ThirdPartyInputs')
+$decisionType = $asm.GetType('LivingCharacters.PersonalityModifiers+ThirdPartyDecision')
+if ($null -eq $inputsType -or $null -eq $decisionType) {
+    Write-Host '  ThirdPartyInputs / ThirdPartyDecision 不在 DLL 里' -ForegroundColor Red
+    $failures.Add('tp types')
+}
+else {
+    # 用一个脚本作用域变量喂“恒定掷骰”，避免 PS 闭包语义踩坑。
+    $script:__tpRoll = 0.5
+    $constantRoll = [System.Func[single]]{ param() return [single]$script:__tpRoll }
+
+    function New-ThirdPartyInputs([hashtable]$values) {
+        $i = [Activator]::CreateInstance($inputsType)
+        foreach ($key in $values.Keys) {
+            $field = $inputsType.GetField($key)
+            if ($null -eq $field) { throw "ThirdPartyInputs 没有字段 $key" }
+            if ($key -eq 'Vector') { $field.SetValue($i, $values[$key]) }
+            elseif ($values[$key] -is [bool]) { $field.SetValue($i, [bool]$values[$key]) }
+            elseif ($values[$key] -is [single]) { $field.SetValue($i, [single]$values[$key]) }
+            else { $field.SetValue($i, [int]$values[$key]) }
+        }
+        return $i
+    }
+
+    function Invoke-Decide($inputs, [single]$roll) {
+        $script:__tpRoll = $roll
+        return $modType.GetMethod('DecideThirdParty').Invoke($null, @($inputs, $constantRoll))
+    }
+
+    $tpCases = @(
+        # 标签, 输入, 掷骰, 期望动作, 期望站队
+        @('什么都不是', @{}, 0.5, 'Watch', 'None'),
+        @('怯懦（掷中）', @{ Coward = $true }, 0.5, 'Flee', 'None'),
+        @('怯懦（掷不中）', @{ Coward = $true }, 0.9, 'Watch', 'None'),
+        @('倒戈·两边都帮过他', @{ Traitor = $true; HelpedByAttacker = $true; HelpedByDefender = $true }, 0.3, 'Betray', 'Attacker'),
+        @('倒戈·只有攻方帮过他', @{ Traitor = $true; HelpedByAttacker = $true }, 0.3, 'Betray', 'Defender'),
+        @('复仇·被攻方害过', @{ HarmedByAttacker = $true }, 0.1, 'Revenge', 'Defender'),
+        @('复仇·被守方害过', @{ HarmedByDefender = $true }, 0.1, 'Revenge', 'Attacker'),
+        @('报恩增援·守方帮过他', @{ Grateful = $true; HelpedByDefender = $true }, 0.9, 'Reinforce', 'Defender'),
+        @('侠义·荣誉', @{ Chivalrous = $true }, 0.1, 'Chivalry', 'Defender'),
+        @('侠义·豪爽', @{ Heroic = $true }, 0.1, 'Chivalry', 'Defender'),
+        @('间谍', @{ Spymaster = $true }, 0.1, 'Spy', 'Attacker'),
+        @('趁火打劫', @{ Ruthless = $true }, 0.1, 'Loot', 'Defender'),
+        @('优先级：怯懦 > 倒戈', @{ Coward = $true; Traitor = $true; HelpedByAttacker = $true; HelpedByDefender = $true }, 0.3, 'Flee', 'None'),
+        @('优先级：倒戈 > 复仇', @{ Traitor = $true; HelpedByAttacker = $true; HelpedByDefender = $true; HarmedByAttacker = $true }, 0.1, 'Betray', 'Attacker'),
+        @('优先级：复仇 > 增援', @{ HarmedByAttacker = $true; Grateful = $true; HelpedByDefender = $true }, 0.1, 'Revenge', 'Defender'),
+        @('优先级：增援 > 侠义', @{ Grateful = $true; HelpedByAttacker = $true; Chivalrous = $true }, 0.9, 'Reinforce', 'Attacker')
+    )
+
+    foreach ($c in $tpCases) {
+        $inputs = New-ThirdPartyInputs $c[1]
+        $d = Invoke-Decide $inputs ([single]$c[2])
+        $action = $decisionType.GetField('Action').GetValue($d).ToString()
+        $side = $decisionType.GetField('JoinSide').GetValue($d).ToString()
+        $ok = ($action -eq $c[3]) -and ($side -eq $c[4])
+        $mark = 'FAIL'
+        $color = 'Red'
+        if ($ok) { $mark = 'OK  '; $color = 'DarkGray' }
+        Write-Host ("  $mark {0,-22} 掷={1:0.00} -> {2}/{3}（期望 {4}/{5}）" -f $c[0], $c[2], $action, $side, $c[3], $c[4]) -ForegroundColor $color
+        if (-not $ok) { $failures.Add('tp decide ' + $c[0]) }
+    }
+
+    # 掷骰传 null 时必须安全返回「观望」，不能抛（战役没就绪时可能走到这条）。
+    $safe = $modType.GetMethod('DecideThirdParty').Invoke($null, @((New-ThirdPartyInputs @{ Traitor = $true }), $null))
+    $safeAction = $decisionType.GetField('Action').GetValue($safe).ToString()
+    Write-Host ("  null 掷骰 -> " + $safeAction + "（期望 Watch）")
+    if ($safeAction -ne 'Watch') { $failures.Add('tp null roll') }
+}
+
+Write-Host '== 3b. 组合人格（PM TraitCombinationSystem）=='
+
+$comboType = $asm.GetType('LivingCharacters.PersonalityCombos', $true)
+$comboEnum = $asm.GetType('LivingCharacters.PersonalityCombo', $true)
+$detect = $comboType.GetMethod('Detect', [type[]]@([int], [int], [int], [int], [int], [System.Func[string, bool]]))
+$combatBonus = $comboType.GetMethod('CombatBonus', [type[]]@($comboEnum))
+$defenseBonus = $comboType.GetMethod('DefenseBonus', [type[]]@($comboEnum, [bool]))
+$describe = $comboType.GetMethod('Describe', [type[]]@($comboEnum))
+
+$script:__tags = @()
+$tagLookup = [System.Func[string, bool]] { param($t) return ($script:__tags -contains $t) }
+
+# 名称/输入/期望战斗/期望守备
+$comboCases = @(
+    @('凡人',           @(0, 0, 0, 0, 0),                    @(),                        1.00, 1.00),
+    @('有勇有谋',        @(1, 0, 0, 0, 1),                    @(),                        1.20, 1.15),
+    @('铁血屠夫+有勇有谋', @(1, -1, 0, 0, 1),                  @(),                        1.35, 1.15),
+    @('仁义之师',        @(0, 1, 1, 0, 0),                    @(),                        1.10, 1.12),
+    @('战神+天选之人',    @(2, 0, 0, 0, 0),                    @('pm_legend','pm_ironwill'), 1.65, 1.00),
+    @('兵法大师',        @(0, 0, 0, 0, 1),                    @('pm_tactician','pm_strategist'), 1.30, 1.20),
+    @('明君+忠诚卫士',    @(0, 0, 1, 1, 1),                    @(),                        1.08, 1.25),
+    @('守财奴(无数值)',   @(0, 0, 0, -1, 1),                   @(),                        1.00, 1.00)
+)
+foreach ($case in $comboCases) {
+    $script:__tags = $case[2]
+    $inputs = $case[1]
+    $flags = $detect.Invoke($null, @($inputs[0], $inputs[1], $inputs[2], $inputs[3], $inputs[4], $tagLookup))
+    $c = [double]$combatBonus.Invoke($null, @($flags))
+    $d = [double]$defenseBonus.Invoke($null, @($flags, ($script:__tags -contains 'pm_defender')))
+    $name = $describe.Invoke($null, @($flags))
+    $ok = ([math]::Abs($c - $case[3]) -lt 0.001) -and ([math]::Abs($d - $case[4]) -lt 0.001)
+    $mark = 'FAIL'; $color = 'Red'
+    if ($ok) { $mark = 'OK  '; $color = 'DarkGray' }
+    Write-Host ("  $mark {0,-18} -> {1,-22} 战斗 x{2:0.00} 守备 x{3:0.00}（期望 {4:0.00}/{5:0.00}）" -f $case[0], $name, $c, $d, $case[3], $case[4]) -ForegroundColor $color
+    if (-not $ok) { $failures.Add('combo ' + $case[0]) }
+}
+
+# 上限：所有加项叠满也不能超过 2.0（PM 的 clamp）
+$script:__tags = @('pm_legend','pm_ironwill','pm_tactician','pm_strategist','pm_defender','pm_ambitious')
+$maxFlags = $detect.Invoke($null, @(2, -1, -1, -1, 1, $tagLookup))
+$maxCombat = [double]$combatBonus.Invoke($null, @($maxFlags))
+$maxDefense = [double]$defenseBonus.Invoke($null, @($maxFlags, $true))
+Write-Host ("  range 满配 -> 战斗 x{0:0.00}（clamp 到 2.00）守备 x{1:0.00}（pm_defender+有勇有谋+兵法大师）" -f $maxCombat, $maxDefense)
+if ([math]::Abs($maxCombat - 2.0) -gt 0.001) { $failures.Add('combo combat clamp') }
+if ([math]::Abs($maxDefense - 1.65) -gt 0.001) { $failures.Add('combo defense clamp') }
+
+# CombatCommand 必须「乘完再夹」（PM 顺序）：传 2.0 时应顶到 2.2 上限
+$cc = $modType.GetMethod('CombatCommand')
+$vType = $asm.GetType('LivingCharacters.PersonalityVector', $true)
+$hv = [System.Activator]::CreateInstance($vType)
+$hv.Combat = 1.0; $hv.Aggression = 1.0; $hv.RiskTaking = 1.0
+$plain = [double]$cc.Invoke($null, @($hv, [single]1.0))
+$boosted = [double]$cc.Invoke($null, @($hv, [single]2.0))
+Write-Host ("  CombatCommand 无组合 x{0:0.000} / 组合 x2 -> x{1:0.000}（应顶到 2.2）" -f $plain, $boosted)
+if ([math]::Abs($boosted - 2.2) -gt 0.001) { $failures.Add('combo combatcommand clamp') }
+if ($boosted -le $plain) { $failures.Add('combo combatcommand order') }
+
+Write-Host ''
+if ($failures.Count -eq 0) {
+    Write-Host 'PASS: 原版决策方法形状没变；公式全部落在 PM 的档位内，weight=0 恒为 1.0；第三方介入 8 档动作与优先级与 PM 一致；组合人格 8 组输入 + 上下限 + 乘完再夹的顺序' -ForegroundColor Green
+    exit 0
+}
+Write-Host ('FAIL: ' + ($failures -join '; ')) -ForegroundColor Red
+exit 1

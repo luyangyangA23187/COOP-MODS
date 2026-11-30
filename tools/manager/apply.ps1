@@ -64,6 +64,7 @@ $mainPath = Join-Path $appDir 'dist-electron\index.js'
 $preloadPath = Join-Path $appDir 'dist-electron\index.mjs'
 $ourJs = Join-Path $dist 'coop-mods.js'
 $ourSchema = Join-Path $dist 'coop-mods-schema.js'
+$hoiSound = Join-Path $dist 'hoi-declare-war.wav'
 
 foreach ($p in @($htmlPath, $mainPath, $preloadPath)) {
     if (-not (Test-Path $p)) { Fail "缺少文件：$p" }
@@ -102,7 +103,7 @@ function Remove-Injection {
         }
     }
 
-    foreach ($f in @($ourJs, $ourSchema)) {
+    foreach ($f in @($ourJs, $ourSchema, $hoiSound)) {
         if (Test-Path $f) { Remove-Item -LiteralPath $f -Force; Write-Host ("  - 删除 {0}" -f (Split-Path $f -Leaf)) }
     }
 }
@@ -156,6 +157,14 @@ Copy-Item -LiteralPath (Join-Path $here 'coop-mods.js') -Destination $ourJs -For
 $schemaText = Get-Content -LiteralPath (Join-Path $here 'schema.json') -Raw -Encoding UTF8
 Write-Text $ourSchema ("window.__COOP_MODS_SCHEMA__ = " + $schemaText.Trim() + ";") $false
 Write-Host "  + 拷入 coop-mods.js / coop-mods-schema.js" -ForegroundColor Green
+
+$hoiSrc = Join-Path $here '..\..\mods\HOI\ModuleTemplate\ModuleSounds\declare_war_source.wav'
+if (Test-Path -LiteralPath $hoiSrc) {
+    Copy-Item -LiteralPath $hoiSrc -Destination $hoiSound -Force
+    Write-Host "  + 拷入 HOI 试听音频 hoi-declare-war.wav" -ForegroundColor Green
+} else {
+    Write-Host "  ! 没找到 HOI 试听音频（跳过）：$hoiSrc" -ForegroundColor DarkYellow
+}
 
 # 2) index.html
 $html = Read-Text $htmlPath

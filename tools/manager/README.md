@@ -2,7 +2,7 @@
 
 目标：**Coop 更新后，我们的配置界面和汉化还能继续用，而且尽量不改人家的东西。**
 
-旧做法（`coop-zh\_可视化补丁` / `_汉化补丁`）是直接替换 `dist\assets\index-<哈希>.js` 等文件，
+早期做法（直接替换 `dist\assets\index-<哈希>.js` 等文件，已被本方案取代）
 并用 SHA256 精确校验版本——Coop 一更新，文件名变了、校验也必然失败，只能等新补丁。
 这套改成两个互相独立的部分：
 
@@ -28,11 +28,18 @@ resources\app\dist-electron\index.js   末尾追加主进程 IPC：coopmods:load
 ## 新 tab 做了什么
 
 - 左侧导航追加「模组」（找不到导航就退化成右下角浮动按钮；React 重渲染把它冲掉会自动补回）；
-- 面板字段来自 `schema.json`（34 项 `familyRules` + 4 项 `xpMultiplier`，文案从旧补丁里抽出来的）；
-- 读取/保存 `CoopData\mod-config.json` 的这两个段：
+- 面板字段来自 `schema.json`（`familyRules` / `multipleFix` / `affixLoot` / `livingCharacters` / `hoi`）；
+- 读取/保存 `CoopData\mod-config.json` 的这几个段：
   - 我们自己的 IPC 直接读写文件，**不经过** Coop 的 `mod-config:save`（它只认 difficulty/modOptions，会把我们的段丢掉）；
-  - 写入是 JSONC 安全的：注释保留、只替换/插入我们这两个段，写前自检 JSON 合法性；
-  - 保存前自动备份 `mod-config.json.bak-coopmods`（仅第一次）。
+  - 写入是 JSONC 安全的：注释保留、只替换/插入我们这三个段，写前自检 JSON 合法性；
+  - 保存前自动备份 `mod-config.json.bak-coopmods`（仅第一次）；
+  - 段清单是**写死**的：`main-append.js` 顶部的 `__CM_SECTIONS`（读/写）和 `coop-mods.js` 里 `loadInto()` 的
+    `mergedValues(...)`（初次渲染）两处都要加，只加 schema 字段不会生效。
+  - `hoi` 段额外有 `range` 滑块和「试听当前音量」按钮；`apply.ps1` 会把
+    `mods\HOI\ModuleTemplate\ModuleSounds\declare_war_source.wav` 拷成
+    `dist\hoi-declare-war.wav` 供页面直接播放。
+  - **改了 `main-append.js` 必须 `-Remove` 再 `apply`**：注入是幂等的（认 `coop-mods:begin` 标记），
+    已注入时不会重写主进程那段，只换 `dist\` 里的两个 js。
 
 ## 汉化重放
 

@@ -10,7 +10,7 @@
 #   dist\<Mod>-v<版本>-coop.zip          单模组包（只更新一个模组时用）
 #
 # zip 里没有多余的嵌套层：解压到
-#   ...\Mount & Blade II Bannerlord\Modules\        → Modules\CoopFamily\...、Modules\XpMultiplier\...
+#   ...\Mount & Blade II Bannerlord\Modules\        → Modules\CoopFamily\...、Modules\MultipleFix\...
 # 服务端同理解压到 ...\DedicatedServer\engine\Modules\。
 
 param([switch]$SkipBuild)
@@ -49,6 +49,7 @@ if (-not $SkipBuild) {
 
 # --- 组装 bundle -------------------------------------------------------------
 $manifest = New-Object System.Collections.Generic.List[string]
+$badModules = New-Object System.Collections.Generic.List[string]
 $manifest.Add("coop-mods 一体包")
 $manifest.Add("打包时间: " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
 $manifest.Add("")
@@ -60,54 +61,67 @@ foreach ($mod in $mods) {
     $target = Join-Path $bundle $mod.Name
     Copy-Item -Path $stage -Destination $target -Recurse -Force
 
-    # 每个模组自己的安装/卸载脚本也带上（可选使用）
-    foreach ($script in @('install.ps1', 'uninstall.ps1')) {
-        $p = Join-Path $mod.Dir $script
-        if (Test-Path $p) { Copy-Item $p $bundle }
-    }
-
     $dllClient = Join-Path $target "bin\Win64_Shipping_Client\$($mod.Name).dll"
     $dllServer = Join-Path $target "bin\Win64_Shipping_Server\$($mod.Name).dll"
     $hash = ''
-    if (Test-Path $dllClient) { $hash = (Get-FileHash $dllClient -Algorithm SHA256).Hash.Substring(0, 16) }
+    $hashServer = ''
+    if (Test-Path $dllClient) { $hash = (Get-FileHash $dllClient -Algorithm SHA256).Hash }
+    if (Test-Path $dllServer) { $hashServer = (Get-FileHash $dllServer -Algorithm SHA256).Hash }
 
     $clientState = if (Test-Path $dllClient) { 'yes' } else { 'MISSING' }
     $serverState = if (Test-Path $dllServer) { 'yes' } else { 'MISSING' }
+    # 单目标构建：双端必须是同一份 DLL。旧的双目标模组才会出现 mismatch。
+    $sameDll = if ($hash -and $hashServer) { if ($hash -eq $hashServer) { 'same' } else { 'MISMATCH' } } else { '-' }
+    if ($sameDll -eq 'MISMATCH') { $badModules += $mod.Name }
 
-    $manifest.Add(("{0,-14} v{1,-8} client={2} server={3} sha256[client]={4}" -f `
-        $mod.Name, $mod.Version, $clientState, $serverState, $hash))
+    $manifest.Add(("{0,-16} v{1,-8} client={2} server={3} dll={4} sha256={5}" -f `
+        $mod.Name, $mod.Version, $clientState, $serverState, $sameDll, $hash.Substring(0, [Math]::Min(16, $hash.Length))))
 }
 
-$readme = @'
+$modNames = ($mods | ForEach-Object { $_.Name }) -join '、'
+$modJson = '[' + (($mods | ForEach-Object { '"' + $_.Name + '"' }) -join ', ') + ']'
+$modList = ($mods | ForEach-Object { '  · ' + $_.Name + '  v' + $_.Version }) -join "`r`n"
+
+$readme = @"
 Bannerlord Coop 模组一体包
 ==========================
 
-这个压缩包里是本服务器用的全部模组，解压即用，不需要跑脚本。
+这个压缩包里是本服务器用的全部模组（$($mods.Count) 个），解压即用，不需要跑脚本。
+
+包含：
+$modList
 
 怎么装（客户端和服务器都要装同一份！双端版本必须完全一致，否则进不去）
 ------------------------------------------------------------------
 1. 完全退出游戏 / 关闭服务器。
-2. 把压缩包里的**文件夹**（CoopFamily、XpMultiplier）直接解压到：
+2. 把压缩包里的**文件夹**整个解压到：
 
      客户端： ...\steamapps\common\Mount & Blade II Bannerlord\Modules\
      服务器： ...\DedicatedServer\engine\Modules\
 
    解压完应该是：
      Modules\CoopFamily\SubModule.xml
-     Modules\CoopFamily\bin\Win64_Shipping_Client\CoopFamily.dll
-     Modules\CoopFamily\bin\Win64_Shipping_Server\CoopFamily.dll
-     Modules\XpMultiplier\SubModule.xml
+     Modules\LivingCharacters\SubModule.xml
      ...
-
    注意：不要多套一层（Modules\CoopFamily\CoopFamily\... 是错的），
    也不要解压到 Documents 里的存档目录。
 
-3. 客户端：启动器「模组」页勾选 CoopFamily、XpMultiplier（放在 Coop 之后）。
+3. 客户端：启动器「模组」页把下面这些全部勾选（顺序放在 Coop 之后）：
+   $modNames
 
-4. 服务器：确认 server-config.json 的 "modules" 里两个都有，例如
-     "modules": ["xxFemaleHead", "XpMultiplier", "CoopFamily"]
+4. 服务器：把下面这些加进 server-config.json 的 "modules"（保留原有的 xxFemaleHead 等）：
+   "modules": $modJson
+
+   注意：服务器引擎目录里也要有这些文件夹；少一个客户端就会报
+   "Server does not support module ..." 或 "Wrong version of module ..."。
 
 5. 启动，进档生效，不需要开新档。
+
+HOI 宣战音效的音量
+-------------------
+· 管理器「模组配置 → HOI 宣战音效」可调 0-100 并试听；保存后重启游戏/服务器生效。
+· 没装管理器补丁的客户端，改 Modules\HOI\ModuleData\hoi_config.txt 的 war_sound_volume。
+· 默认 70%。
 
 升级
 ----
@@ -122,10 +136,9 @@ Bannerlord Coop 模组一体包
 
 出问题先看
 ----------
-· CoopData\CoopFamily.log       角色标记 [S] 服务端 / [C] 客户端
-· Modules\XpMultiplier\xp_multiplier.log
 · 联机报 "Wrong version of module" = 两端版本不一致；"module ... is required" = 某端没装
-'@
+· 各模组自己的日志：Modules\<模组>\*.log 或 CoopData\*.log
+"@
 
 [System.IO.File]::WriteAllText((Join-Path $bundle '安装说明.txt'), $readme, $utf8)
 [System.IO.File]::WriteAllText((Join-Path $bundle '版本.txt'), ($manifest -join "`r`n") + "`r`n", $utf8)
@@ -136,9 +149,20 @@ $zip = Join-Path $dist "coop-mods-$stamp.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $bundle '*') -DestinationPath $zip -CompressionLevel Optimal
 
+# 清掉旧日期的一体包，避免客户端拿到过期版本
+Get-ChildItem $dist -Filter 'coop-mods-*.zip' -File |
+    Where-Object { $_.FullName -ne (Get-Item $zip).FullName } |
+    Remove-Item -Force
+
 # --- 单模组包（只更新一个模组时用），复用 package.ps1 ------------------------
 foreach ($mod in $mods) {
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'package.ps1') -Mod $mod.Name -SkipBuild | Out-Null
+}
+
+if ($badModules.Count -gt 0) {
+    # 双端 DLL 不一致时客户端和服务器跑的代码已经不同（Coop 只校验模块 id+版本，拦不住）
+    Write-Host ""
+    Write-Host ("[WARN] 双端 DLL 不一致: " + ($badModules -join "、")) -ForegroundColor Red
 }
 
 Write-Host ""

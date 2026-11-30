@@ -67,20 +67,20 @@ if (real) {
   const text = fs.readFileSync(real, 'utf8');
   const parsed = JSON.parse(api.strip(text));
   let found = 0;
-  for (const name of ['familyRules', 'xpMultiplier', 'modOptions']) {
+  for (const name of ['familyRules', 'multipleFix', 'modOptions']) {
     const r = api.find(text, name);
     if (!r) continue;
     found++;
     const value = JSON.parse(api.strip(text.slice(r[0], r[1] + 1)));
     assert.deepStrictEqual(value, parsed[name], name + ' 的定位结果与整体解析不一致');
   }
-  assert.ok(found >= 2, '真实配置里至少应能定位到 familyRules 和 xpMultiplier');
+  assert.ok(found >= 2, '真实配置里至少应能定位到 familyRules 和 multipleFix');
   console.log('真实配置演练通过: ' + real + '（定位到 ' + found + ' 个段）');
 } else {
   console.log('跳过真实配置演练（找不到 mod-config.json）');
 }
 
-// 6) 写入：已有段就替换，其它键和注释结构不受影响
+// 6) 写入：已有段 **按值合并**（面板没列出的键必须留下），其它键和注释结构不受影响
 const before = `{
   // 注释保留
   "difficulty": {
@@ -93,7 +93,9 @@ const before = `{
 }`;
 const after = api.apply(before, { familyRules: { a: 1, b: '二' } });
 const parsedAfter = JSON.parse(api.strip(after));
-assert.deepStrictEqual(parsedAfter.familyRules, { a: 1, b: '二' }, '已有段应被替换');
+// 合并语义：面板只覆盖 schema 里的字段，`old` 这种没进面板的键要原样保留 ——
+// 否则点一次保存就把 debug_log / ai_drive_move 之类的配置删掉、悄悄退回代码默认值。
+assert.deepStrictEqual(parsedAfter.familyRules, { old: true, a: 1, b: '二' }, '段应按已有值合并，未列出的键保留');
 assert.deepStrictEqual(parsedAfter.difficulty, { x: 1 }, '其它段不能变');
 assert.strictEqual(parsedAfter.keep, 'me', '其它键不能变');
 assert.ok(after.includes('// 注释保留'), '注释应保留');
@@ -104,10 +106,18 @@ const noSection = `{
     "x": 1
   }
 }`;
-const added = api.apply(noSection, { xpMultiplier: { skill_xp: 3 } });
+const added = api.apply(noSection, { multipleFix: { skill_xp: 3 } });
 const parsedAdded = JSON.parse(api.strip(added));
-assert.deepStrictEqual(parsedAdded.xpMultiplier, { skill_xp: 3 }, '缺段应被插入');
+assert.deepStrictEqual(parsedAdded.multipleFix, { skill_xp: 3 }, '缺段应被插入');
 assert.deepStrictEqual(parsedAdded.difficulty, { x: 1 }, '插入时其它段不能变');
+
+// 7b) HOI 段也能插入（__CM_SECTIONS 必须包含 hoi）
+const addedHoi = api.apply(noSection, { hoi: { war_sound_enabled: true, war_sound_volume: 55 } });
+assert.deepStrictEqual(JSON.parse(api.strip(addedHoi)).hoi, { war_sound_enabled: true, war_sound_volume: 55 }, 'hoi 段应被插入');
+
+// 7c) battleImmersion 段也能插入（__CM_SECTIONS 必须包含 battleImmersion）
+const addedBi = api.apply(noSection, { battleImmersion: { enabled: true, force_host: false, horn_cooldown: 3 } });
+assert.deepStrictEqual(JSON.parse(api.strip(addedBi)).battleImmersion, { enabled: true, force_host: false, horn_cooldown: 3 }, 'battleImmersion 段应被插入');
 
 // 8) 写入后再写一次（幂等）：第二次不应改动文本
 const again = api.apply(after, { familyRules: { a: 1, b: '二' } });

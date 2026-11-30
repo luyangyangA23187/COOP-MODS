@@ -14,7 +14,7 @@ try {
   const __cmIpc = __cmElectron.ipcMain;
   const __cmShell = __cmElectron.shell;
 
-  const __CM_SECTIONS = ['familyRules', 'xpMultiplier'];
+  const __CM_SECTIONS = ['familyRules', 'multipleFix', 'livingCharacters', 'affixLoot', 'battleImmersion', 'hoi'];
 
   function __cmDocuments() {
     // app.getPath 在 app ready 之前有时不可用，兜一层
@@ -146,10 +146,18 @@ try {
 
   // 纯函数：把若干段写进 JSONC 文本（已有就替换，没有就插到根对象末尾），返回新文本
   function __cmApplySections(text, sections) {
+    // ★ 面板只覆盖 schema 里列出的字段，而段里可能还有我们没放进面板的键
+    //   （debug_log / ai_drive_move / ai_war 之类）。所以这里**按已有值合并**，
+    //   不是整段覆盖——否则点一次保存就把那些键删掉、悄悄退回代码默认值。
+    let current = {};
+    try { current = JSON.parse(__cmStripJsonc(text)) || {}; } catch (e) { current = {}; }
+
     for (const name of __CM_SECTIONS) {
       if (!(name in sections)) continue;
-      const obj = sections[name];
-      if (obj === null || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('段 ' + name + ' 必须是对象');
+      const incoming = sections[name];
+      if (incoming === null || typeof incoming !== 'object' || Array.isArray(incoming)) throw new Error('段 ' + name + ' 必须是对象');
+      const existing = (current[name] && typeof current[name] === 'object' && !Array.isArray(current[name])) ? current[name] : {};
+      const obj = Object.assign({}, existing, incoming);
       const body = JSON.stringify(obj, null, 2).replace(/\n/g, '\n  ');
       const range = __cmFindSection(text, name);
       if (range) {
