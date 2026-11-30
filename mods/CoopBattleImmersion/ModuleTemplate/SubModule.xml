@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+	<Name value="Coop Battle Immersion"/>
+	<Id value="CoopBattleImmersion"/>
+	<Version value="v0.2.0" />
+	<DefaultModule value="false"/>
+	<ModuleCategory value="Singleplayer"/>
+	<Official value="false"/>
+	<DependedModules>
+		<DependedModule Id="Native"/>
+		<DependedModule Id="SandBoxCore"/>
+		<DependedModule Id="Sandbox"/>
+		<DependedModule Id="Coop"/>
+	</DependedModules>
+	<SubModules>
+		<SubModule>
+			<Name value="CoopBattleImmersion"/>
+			<DLLName value="CoopBattleImmersion.dll"/>
+			<SubModuleClassType value="CoopBattleImmersion.BattleImmersionSubModule"/>
+			<!-- 纯客户端表现层：专用服务器没有音频与渲染，不需要加载。
+			     模块本身仍要拷到服务器 Modules 目录，Coop 校验模块 id + 版本要两侧一致。 -->
+			<Tags>
+				<Tag key="DedicatedServerType" value="none"/>
+				<Tag key="IsNoRenderModeElement" value="false"/>
+			</Tags>
+		</SubModule>
+	</SubModules>
+	<Xmls>
+	</Xmls>
+</Module>

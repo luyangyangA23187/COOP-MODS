@@ -1,0 +1,11 @@
+# HOI 的音效配置（单机/没装管理器时用）
+#
+# 优先级低于 CoopData\mod-config.json 的 "hoi" 段：
+# 管理器「模组配置 → HOI 宣战音效」保存的值会覆盖这里。
+# 改完重启游戏生效。
+
+# 关闭后，两个王国宣战不再播放音效（仍然写日志）。
+war_sound_enabled = true
+
+# 0-100。启动时按这个百分比把 declare_war_source.wav 缩放成 declare_war.wav。
+war_sound_volume = 70

@@ -1,0 +1,69 @@
+# CoopBattleImmersion（战场沉浸）配置
+# 重新进战斗生效；改完不用重启游戏，下一场战斗读这里的值。
+# 所有音效都用原版音效库（event:/ui/mission/horns/*、event:/alerts/horns/*），不自带音频文件。
+
+# 总开关
+enabled = true
+
+# ── 我方号角 ─────────────────────────────────────────────────
+# 下令时按参与编队的总人数选大小号：>= player_horn_large 用大号，>= player_horn_small 用小号
+player_horns = true
+# 部署结束时的开战号角（我方 + 友军各一次）
+battle_start_horn = true
+# 选中编队时让该编队队长喊一声兵种名
+formation_select_voice = true
+player_horn_small = 50
+player_horn_large = 250
+
+# ── 敌方 / 友军 AI 号角 ──────────────────────────────────────
+# 联机注意：敌方 AI 只在战场 host 上模拟，非 host 收不到 AI 事件；
+# 默认只让 host 播，避免“我听到你没听到”。单人/单机可设 false 放开。
+enemy_horns = true
+enemy_horns_host_only = true
+enemy_horn_small = 30
+enemy_horn_large = 150
+# 敌方弓兵/弓骑兵不放号角（对应原 mod 的「禁用敌方远程号角」）
+enemy_horns_skip_ranged = true
+# 同一编队两次号角的最小间隔（秒）
+horn_cooldown = 3
+# AI 编队号角的最小间隔（秒）：AI 会反复重下同一条命令，太短会像节拍器
+ai_horn_cooldown = 15
+# AI 编队冲锋/撤退时，以小队长名义弹一条战场报告
+captain_report = true
+captain_report_interval = 2.5
+# 被委派给 AI 的己方编队是否也播号角
+ai_teammate_horns = true
+
+# ── 命令播报（屏幕左侧的小弹窗，带说话人头像）───────────────
+popup = true
+popup_only_hero = false
+popup_frequency = 25
+
+# ── 冲锋呐喊（士兵喊杀，纯本地音效）──────────────────────────
+charge_shout = true
+# 第一声喊杀至少等多久（秒）：给玩家自己的口令语音留出窗口，否则会把主天使的声音盖掉
+shout_start_delay = 0.9
+shout_delay_min = 0.3
+shout_delay_max = 4
+# 一次最多几个人喊（再乘 shout_max_fraction 取小）
+shout_max_agents = 20
+shout_max_fraction = 0.25
+# 优先挑离玩家这个半径内的士兵喊杀，不够再随机补（远处的声音听不清）
+shout_prefer_radius = 60
+# 两次喊杀的全局冷却（秒），连续点冲锋不会叠起来
+shout_cooldown = 4
+# 骑马单位喊杀用 Yell（原 mod 用 MakeVoice 补丁把 HorseRally 换成 Yell；我们不打补丁，直接换语音）
+mounted_shout_yell = true
+
+# ── 自动卸马 ─────────────────────────────────────────────────
+# 唯一会改 agent 状态的逻辑：步兵/弓兵编队指挥官骑马时自动下马。
+# 联机里非 host 执行别人看不到，所以默认关；要开请确认自己是 host。
+auto_dismount = false
+
+# 强制把本机当作战场 host（**只给测试用**）。
+# Coop 的 host 是服务器挑的一个玩家客户端，判定不出来时 host-only 的表现（敌方号角、自动卸马）会静音；
+# 单机/离线想验证就设 true。正式联机保持 false，否则每台机器都会播敌方号角。
+force_host = false
+
+# 诊断日志（写 battle_immersion.log）
+debug_log = false

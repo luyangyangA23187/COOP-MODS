@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+	<Name value="HOI"/>
+	<Id value="HOI"/>
+	<Version value="v0.2.0"/>
+	<DefaultModule value="false"/>
+	<ModuleCategory value="Singleplayer"/>
+	<Official value="false"/>
+	<DependedModules>
+		<DependedModule Id="Native"/>
+		<DependedModule Id="SandBoxCore"/>
+		<DependedModule Id="Sandbox"/>
+	</DependedModules>
+	<SubModules>
+		<SubModule>
+			<Name value="HOI"/>
+			<DLLName value="HOI.dll"/>
+			<SubModuleClassType value="HOI.HOISubModule"/>
+		</SubModule>
+	</SubModules>
+	<Xmls>
+	</Xmls>
+</Module>

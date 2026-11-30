@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 单目标 netstandard2.0（TargetFramework 等全仓统一属性在 ../../Directory.Build.props）。
+       客户端与服务端用同一份 DLL，运行时用 CoopBridge.Env.IsServer 分流。 -->
+  <PropertyGroup>
+    <AssemblyName>CoopBattleImmersion</AssemblyName>
+    <Version>0.2.0</Version>
+    <AssemblyVersion>0.2.0.0</AssemblyVersion>
+    <FileVersion>0.2.0.0</FileVersion>
+    <RootNamespace>CoopBattleImmersion</RootNamespace>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 只列本模组额外用到的游戏程序集；7 条基础引用由 Directory.Build.props 提供。 -->
+    <Reference Include="TaleWorlds.Engine">
+      <HintPath>$(BannerlordBin)\TaleWorlds.Engine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.DotNet">
+      <HintPath>$(BannerlordBin)\TaleWorlds.DotNet.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 中间层源码级编入：Log / Paths / Env / Session / Cfg / CoopReflect。 -->
+    <Compile Include="..\..\libs\CoopBridge\**\*.cs" LinkBase="CoopBridge" />
+  </ItemGroup>
+
+  <!-- 不引用 0Harmony：本模块刻意不装任何 Harmony 补丁，只用原版公开事件与公开 API。
+       好处是与 Coop 的 OrderVoiceContextPatch / AgentVoicePatch 永不冲突。 -->
+
+</Project>

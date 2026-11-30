@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	type="module_sound">
+	<module_sounds>
+		<!-- HOI4 宣战音效：player_declare_war_01.wav
+		     path 相对本模块的 ModuleSounds 目录；代码里用 SoundEvent.PlaySound2D("hoi/declare_war") 播放。 -->
+		<module_sound
+			name="hoi/declare_war"
+			is_2d="true"
+			sound_category="ui"
+			path="declare_war.wav" />
+	</module_sounds>
+</base>
