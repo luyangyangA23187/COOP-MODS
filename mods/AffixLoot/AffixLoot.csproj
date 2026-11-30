@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>AffixLoot</AssemblyName>
+    <Version>0.2.0</Version>
+    <AssemblyVersion>0.2.0.0</AssemblyVersion>
+    <FileVersion>0.2.0.0</FileVersion>
+    <RootNamespace>AffixLoot</RootNamespace>
+    <!-- TargetFramework / LangVersion / PlatformTarget / 7 条基础游戏引用统一在
+         ../../Directory.Build.props 里，本文件只写本模组额外需要的东西。 -->
+  </PropertyGroup>
+
+  <!-- 中间层以源码形式编进来（同一份 DLL 里 internal 可直接用）。 -->
+  <ItemGroup>
+    <Compile Include="..\..\libs\CoopBridge\**\*.cs" LinkBase="CoopBridge" />
+  </ItemGroup>
+
+  <!-- 额外需要的游戏程序集（7 条基础引用在 Directory.Build.props）。
+       TaleWorlds.DotNet：Patches\EnemyEquipmentPatch 的 Mission.SpawnAgent 用到；
+       TaleWorlds.Engine：Agent 侧类型。 -->
+  <ItemGroup>
+    <Reference Include="TaleWorlds.DotNet">
+      <HintPath>$(BannerlordBin)\TaleWorlds.DotNet.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.Engine">
+      <HintPath>$(BannerlordBin)\TaleWorlds.Engine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- 不引用 0Harmony：双端都是同一个 netstandard2.0 程序集，都靠
+       CoopBridge.HarmonyHost 反射 Coop 已经加载的那一份，避免自带副本和 Coop 打架。
+       也不引用 Common.dll：主 DLL 一引用，模块加载的类型扫描阶段就会整模块失败，
+       网络层在 AffixLoot.Coop.dll（卫星程序集）里。 -->
+
+</Project>

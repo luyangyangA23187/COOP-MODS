@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  词缀战利品 —— 词缀数据源（唯一手改的文件）
+
+  这份文件同时被两处读取：
+    1. 构建脚本 gen-modifiers.ps1：展开成 ModuleData\affix_modifiers.xml（游戏启动时加载的静态 ItemModifier 表）
+    2. 模块运行时：读稀有度曲线 + 战役数值（ItemModifier 里放不下队伍/工资/士气这些字段）
+
+  改完词缀必须重新构建（build.ps1），并且服务端与客户端用同一份模块包。
+  id 一旦发布就不能再改：存档里只记录 modifier id，改名等于让旧档的词缀变白板。
+
+  稀有度（Rarity）：4 档，颜色就是界面上物品名的颜色
+    level  1..4，0 表示"无词条"，不写进表里
+    name   物品名前缀用的档位词：「稀有的锋锐长剑」
+    color  物品名染色（#RRGGBB）；无词条不染色
+    scale  数值缩放系数（A 层物品数值与 B 层战役数值都乘它）
+    price  售价倍率（写进 ItemModifier 的 price_factor）
+    weight 摇到词缀之后再按权重选档位（相对值，不是百分比）
+    quality 原版品质标签：poor/inferior/common/fine/masterwork/legendary
+    pick   这一档的"组合词缀"由几条词缀组成（附魔台用）
+
+  词缀（Affix）：
+    groups        这条词缀能挂在哪些物品组上（用逗号分隔；组名见 5.2 节注释）
+                  例外：banner（战旗）是我们自己加的组，原版没有，见下面战旗那一段
+    pool          "0" 表示不进附魔台的可选池，只能靠掉落/升档拿到（默认 1）
+    damage/speed/missile_speed/armor/hit_points/stack_count   物品自身数值（整数，按 scale 放大）
+    horse_speed/maneuver/charge_damage/horse_hit_points        马的倍率（1.0 = 不变，按 scale 放大偏离 1 的部分）
+    其余字段是战役数值（B 层），运行时按"玩家队伍"汇总后交给 GameModel 包装类
+    战役数值默认是"基础值 × 档位 scale"，也可以写成「1,5,10,25」这种四档绝对值
+    （目前只有 party_size 这么用，见下面的统御）
+
+  组合词缀（构建期生成，不是手写的）：
+    id  al_c_<物品组>_r<档位>_<词缀1>_<词缀2>...（词缀按本文件里的先后顺序排列）
+    例  al_c_sword_r3_balanced_fine_sharp_sturdy = 传说的平衡·精良·锋锐·强韧
+    k = 该档位的 pick；数值 = 各词缀数值相加后按 scale 放大，再按硬上限裁剪
+    （5 条词缀叠起来再乘 4.5 倍神话是荒谬的，所以每个数值字段都有封顶）
+-->
+<AffixDefs>
+
+  <Rarities>
+    <Rarity level="1" key="rare"   name="稀有" color="#4A90FF" scale="1"   price="1.30" weight="200"  quality="fine"       pick="2" />
+    <Rarity level="2" key="epic"   name="史诗" color="#A855F7" scale="1.5" price="1.90" weight="45"   quality="masterwork" pick="3" />
+    <Rarity level="3" key="legend" name="传说" color="#F59E0B" scale="3"   price="3.10" weight="6"    quality="legendary"  pick="4" />
+    <Rarity level="4" key="mythic" name="神话" color="#EF4444" scale="5"   price="5.00" weight="0.5"  quality="legendary"  pick="5" />
+  </Rarities>
+
+  <Affixes>
+
+    <!-- ════════ 近战武器：sword / axe / mace / polearm / cheap_weapon ════════ -->
+    <Affix id="sharp"    name="锋锐" groups="sword,axe,mace,polearm,cheap_weapon" damage="3" speed="1" />
+    <Affix id="swift"    name="迅捷" groups="sword,axe,mace,polearm,cheap_weapon" speed="2" />
+    <Affix id="sturdy"   name="强韧" groups="sword,axe,mace,polearm,cheap_weapon" hit_points="10" />
+    <Affix id="heavy"    name="沉重" groups="sword,axe,mace,polearm,cheap_weapon" damage="5" />
+    <Affix id="balanced" name="平衡" groups="sword,axe,mace,polearm,cheap_weapon" damage="1" speed="2" hit_points="6" />
+    <Affix id="fine"     name="精良" groups="sword,axe,mace,polearm,cheap_weapon" damage="3" speed="1" hit_points="8" />
+    <Affix id="berserk"  name="狂暴" groups="sword,axe,mace,polearm,cheap_weapon" damage="7" />
+    <Affix id="nimble"   name="灵巧" groups="sword,axe,mace,polearm,cheap_weapon" speed="3" />
+
+    <!-- ════════ 弓弩：bow / crossbow ════════ -->
+    <Affix id="bowdraw"  name="弯弓" groups="bow,crossbow" damage="2" speed="1" />
+    <Affix id="longshot" name="远射" groups="bow,crossbow" missile_speed="3" />
+    <Affix id="steady"   name="稳弦" groups="bow,crossbow" speed="2" missile_speed="2" />
+    <Affix id="arbalest" name="强弩" groups="bow,crossbow" damage="3" />
+    <Affix id="sighting" name="瞄弦" groups="bow,crossbow" speed="1" missile_speed="3" />
+
+    <!-- ════════ 箭矢：arrow / bolt ════════ -->
+    <Affix id="ample"    name="充盈" groups="arrow,bolt" stack_count="3" />
+    <Affix id="keen"     name="锐矢" groups="arrow,bolt" missile_speed="2" />
+    <Affix id="pierce"   name="破空" groups="arrow,bolt" stack_count="5" missile_speed="1" />
+    <Affix id="barrage"  name="满囊" groups="arrow,bolt" stack_count="6" />
+    <Affix id="barbed"   name="利镞" groups="arrow,bolt" damage="2" missile_speed="2" />
+
+    <!-- ════════ 投掷：axe_throwing / knife_throwing / spear_dart_throwing ════════ -->
+    <Affix id="throwkill" name="掷杀" groups="axe_throwing,knife_throwing,spear_dart_throwing" damage="2" missile_speed="1" />
+    <Affix id="impale"    name="贯穿" groups="axe_throwing,knife_throwing,spear_dart_throwing" damage="3" />
+    <Affix id="quickthrow" name="疾投" groups="axe_throwing,knife_throwing,spear_dart_throwing" speed="2" missile_speed="2" />
+    <Affix id="heavythrow" name="重投" groups="axe_throwing,knife_throwing,spear_dart_throwing" damage="4" />
+    <Affix id="chainthrow" name="连环" groups="axe_throwing,knife_throwing,spear_dart_throwing" speed="3" stack_count="2" />
+
+    <!-- ════════ 盾：shield ════════ -->
+    <Affix id="bulwark"  name="坚壁" groups="shield" armor="2" />
+    <Affix id="thick"    name="厚盾" groups="shield" hit_points="25" />
+    <Affix id="arrowward" name="御矢" groups="shield" armor="1" hit_points="15" />
+    <Affix id="ironwall" name="铁壁" groups="shield" armor="3" />
+    <Affix id="recoil"   name="反震" groups="shield" armor="1" hit_points="20" />
+
+    <!-- ════════ 护甲：plate / chain / leather / cloth / cloth_unarmoured ════════
+         护甲身上**只有护甲值**这一个可改的数值（没有耐久、没有攻速），所以这 5 条全部用 armor。
+         以前 韧性/轻便/护体 写的是 hit_points —— 护甲根本没有耐久，那些词条在护甲上等于空词条，
+         构建脚本现在会直接拦住这种"写了但该组表达不出来"的字段。
+         这 5 个组各 24 条词缀，组合数是整张表里唯一会爆炸的地方（C(24,5)=42504）。
+         所以只有 pool 里的 12 条能被附魔台组合出来，其余 12 条只能靠掉落/升档拿到。 -->
+    <Affix id="solid"    name="坚固" groups="plate,chain,leather,cloth,cloth_unarmoured" armor="2" />
+    <Affix id="tough"    name="韧性" groups="plate,chain,leather,cloth,cloth_unarmoured" armor="3" />
+    <Affix id="light"    name="轻便" groups="plate,chain,leather,cloth,cloth_unarmoured" armor="1" />
+    <Affix id="heavyarmor" name="重甲" groups="plate,chain,leather,cloth,cloth_unarmoured" armor="4" />
+    <Affix id="bodyguard" name="护体" groups="plate,chain,leather,cloth,cloth_unarmoured" armor="5" />
+
+    <!-- ════════ 马：horse（倍率，1.0 = 不变）════════ -->
+    <Affix id="gallop"   name="疾驰" groups="horse" horse_speed="1.04" />
+    <Affix id="agile"    name="灵动" groups="horse" maneuver="1.05" />
+    <Affix id="charget"  name="冲阵" groups="horse" charge_damage="1.06" />
+    <Affix id="robust"   name="强健" groups="horse" horse_hit_points="1.05" />
+    <Affix id="divine"   name="神骏" groups="horse" horse_speed="1.03" maneuver="1.03" charge_damage="1.03" />
+
+    <!-- ════════ 战旗：banner ════════
+         原版战旗（banners.xml，Type="Banner"）**没有 modifier_group** —— 游戏本来就不给战旗掷词缀，
+         所以这一组完全是我们自己加的：战旗挂在武器的装备位上，正好吃"按装备位汇总"的 B 层数值。
+         这一组刻意**只写战役数值**（战旗不参与攻击/护甲计算，damage/armor 这类写了也是空词缀，
+         构建脚本会拦住）。id 不能带下划线，所以写成 bannermorale 这种连写。
+         战旗只能**手动附魔**（CanAffix 里仍然挡掉 Banner，掉落/商店/锻造不会往战旗上生词缀）。 -->
+    <Affix id="bannermorale"  name="号令" groups="banner" morale="3" />
+    <Affix id="bannerspeed"   name="疾风" groups="banner" party_speed="0.03" />
+    <Affix id="bannerloot"    name="劫掠" groups="banner" loot_quantity="0.06" />
+    <Affix id="bannerdrill"   name="操练" groups="banner" troop_xp="0.06" />
+    <Affix id="bannerrenown"  name="军威" groups="banner" renown="0.04" />
+    <Affix id="bannersurvive" name="死战" groups="banner" troop_survival="0.03" />
+
+    <!-- ════════ 战役词缀（挂在护甲上，B 层数值）════════ -->
+    <!-- 队伍上限按档位写死（1/5/10/25），不走 scale 曲线：档位倍率算不出这种阶梯。
+         每件装备最多 1 条统御；一个人最多 6 个位置（5 甲 + 马具），满配 6/30/60/150。
+         以前写的是 1，稀有只给 +1，穿一身也感觉不到。 -->
+    <Affix id="command"  name="统御" groups="plate,chain,leather,cloth,cloth_unarmoured" party_size="1,5,10,25" />
+    <Affix id="march"    name="疾行" groups="plate,chain,leather,cloth,cloth_unarmoured" party_speed="0.02" />
+    <Affix id="inspire"  name="鼓舞" groups="plate,chain,leather,cloth,cloth_unarmoured" morale="2" />
+    <Affix id="vigor"    name="体魄" groups="plate,chain,leather,cloth,cloth_unarmoured" max_health="6" />
+    <Affix id="porter"   name="负重" groups="plate,chain,leather,cloth,cloth_unarmoured" inventory_capacity="5" />
+    <Affix id="drill"    name="练兵" groups="plate,chain,leather,cloth,cloth_unarmoured" troop_xp="0.05" />
+    <Affix id="plunder"  name="掠夺" groups="plate,chain,leather,cloth,cloth_unarmoured" loot_quantity="0.05" />
+
+    <!-- 以下不进附魔池：只能靠掉落/升档拿到 -->
+    <Affix id="thrift"   name="节制" groups="plate,chain,leather,cloth,cloth_unarmoured" wage_reduction="0.01" pool="0" />
+    <Affix id="healer"   name="医者" groups="plate,chain,leather,cloth,cloth_unarmoured" healing_rate="0.05" pool="0" />
+    <Affix id="provision" name="补给" groups="plate,chain,leather,cloth,cloth_unarmoured" food_reduction="0.04" pool="0" />
+    <Affix id="scout"    name="远望" groups="plate,chain,leather,cloth,cloth_unarmoured" spotting="0.06" pool="0" />
+    <Affix id="warden"   name="牧场" groups="plate,chain,leather,cloth,cloth_unarmoured" prison_size="2" pool="0" />
+    <Affix id="spoils"   name="战利" groups="plate,chain,leather,cloth,cloth_unarmoured" loot_quality="0.05" pool="0" />
+    <Affix id="renown"   name="威望" groups="plate,chain,leather,cloth,cloth_unarmoured" renown="0.03" pool="0" />
+    <Affix id="influence" name="权势" groups="plate,chain,leather,cloth,cloth_unarmoured" influence="0.03" pool="0" />
+    <Affix id="siege"    name="攻具" groups="plate,chain,leather,cloth,cloth_unarmoured" siege_speed="0.05" pool="0" />
+    <Affix id="recruit"  name="招募" groups="plate,chain,leather,cloth,cloth_unarmoured" recruitment_cost="0.03" pool="0" />
+    <Affix id="convert"  name="招降" groups="plate,chain,leather,cloth,cloth_unarmoured" prisoner_recruit="0.05" pool="0" />
+    <Affix id="survive"  name="生还" groups="plate,chain,leather,cloth,cloth_unarmoured" troop_survival="0.02" pool="0" />
+
+  </Affixes>
+
+</AffixDefs>

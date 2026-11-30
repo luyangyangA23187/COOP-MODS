@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  附魔材料：宝石（4 档，和 affix_defs.xml 的稀有度一一对应）。
+
+  为什么材料是"真物品"而不是 CampaignBehavior 里的一个计数：
+    物品栏的增删 Coop 本来就会同步（ItemRoster delta），所以"拆装备给宝石、附魔扣宝石"
+    这条链路不需要任何自定义网络代码；换成 behavior 字段就得自己造同步通道，
+    而且两端数量会不一致。代价是背包里要占格子。
+
+  id 必须固定为 al_gem_<档位>：运行时按这个 id 去 MBObjectManager 反查。
+  mesh 借用原版货物模型（不新增资源包），只影响图标外观。
+-->
+<Items>
+	<Item id="al_gem_1" name="{=al_gem_1}稀有宝石" mesh="silver_ore" item_category="jewelry" value="400" weight="0" Type="Goods" is_merchandise="false">
+		<Flags Civilian="true" />
+	</Item>
+	<Item id="al_gem_2" name="{=al_gem_2}史诗宝石" mesh="spice_sack" item_category="jewelry" value="2500" weight="0" Type="Goods" is_merchandise="false">
+		<Flags Civilian="true" />
+	</Item>
+	<Item id="al_gem_3" name="{=al_gem_3}传说宝石" mesh="amphora_slim" item_category="jewelry" value="15000" weight="0" Type="Goods" is_merchandise="false">
+		<Flags Civilian="true" />
+	</Item>
+	<Item id="al_gem_4" name="{=al_gem_4}神话宝石" mesh="bd_sturgia_statue" item_category="jewelry" value="60000" weight="0" Type="Goods" is_merchandise="false">
+		<Flags Civilian="true" />
+	</Item>
+</Items>

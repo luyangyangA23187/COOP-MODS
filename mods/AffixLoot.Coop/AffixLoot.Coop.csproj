@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 卫星程序集：唯一引用 Coop Common.dll 的地方。
+       主 DLL 不引用它，运行时等 Coop 的 Common 加载好之后再用 Assembly.LoadFrom 加载本程序集，
+       这样类型绑定到的是 Coop 自己那一份 Common（不会出现两份 Common 类型不认的问题）。
+       TargetFramework / LangVersion / 7 条基础游戏引用统一在 ../../Directory.Build.props 里。 -->
+  <PropertyGroup>
+    <AssemblyName>AffixLoot.Coop</AssemblyName>
+    <Version>0.2.0</Version>
+    <AssemblyVersion>0.2.0.0</AssemblyVersion>
+    <FileVersion>0.2.0.0</FileVersion>
+    <RootNamespace>AffixLoot.Coop</RootNamespace>
+    <AffixLootStage Condition="'$(AffixLootStage)' == ''">$(MSBuildThisFileDirectory)..\AffixLoot\stage\AffixLoot\bin\Win64_Shipping_Client\AffixLoot.dll</AffixLootStage>
+  </PropertyGroup>
+
+  <!-- 中间层源码级编入：消息收发走 CoopBridge.Msg，不再自己维护弱引用保活。 -->
+  <ItemGroup>
+    <Compile Include="..\..\libs\CoopBridge\**\*.cs" LinkBase="CoopBridge" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Common">
+      <HintPath>$(CoopBin)\Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="protobuf-net">
+      <HintPath>$(CoopBin)\protobuf-net.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="protobuf-net.Core">
+      <HintPath>$(CoopBin)\protobuf-net.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="LiteNetLib">
+      <HintPath>$(CoopBin)\LiteNetLib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AffixLoot">
+      <HintPath>$(AffixLootStage)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

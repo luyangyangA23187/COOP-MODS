@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+	<Name value="AffixLoot"/>
+	<Id value="AffixLoot"/>
+	<Version value="v0.2.0"/>
+	<DefaultModule value="false"/>
+	<ModuleCategory value="Singleplayer"/>
+	<Official value="false"/>
+	<DependedModules>
+		<DependedModule Id="Native"/>
+		<DependedModule Id="SandBoxCore"/>
+		<DependedModule Id="Sandbox"/>
+	</DependedModules>
+	<SubModules>
+		<SubModule>
+			<Name value="AffixLoot"/>
+			<DLLName value="AffixLoot.dll"/>
+			<SubModuleClassType value="AffixLoot.AffixLootSubModule"/>
+		</SubModule>
+	</SubModules>
+	<Xmls>
+		<!-- 构建期生成的静态词缀表：每条 词缀×稀有度×物品组 一个 ItemModifier，
+		     外加构建期枚举的组合词缀表（al_c_*）。 -->
+		<XmlNode>
+			<XmlName id="ItemModifiers" path="affix_modifiers" />
+			<IncludedGameTypes>
+				<GameType value="Campaign" />
+				<GameType value="CampaignStoryMode" />
+			</IncludedGameTypes>
+		</XmlNode>
+		<!-- 附魔材料：8 档宝石（真物品，靠物品栏同步）。 -->
+		<XmlNode>
+			<XmlName id="Items" path="affix_items" />
+			<IncludedGameTypes>
+				<GameType value="Campaign" />
+				<GameType value="CampaignStoryMode" />
+			</IncludedGameTypes>
+		</XmlNode>
+	</Xmls>
+</Module>
