@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 单目标 netstandard2.0：客户端与服务端编同一份 DLL（运行时用 CoopBridge.Env.IsServer 分流）。
+       通用属性（TargetFramework / LangVersion / PlatformTarget / 路径属性 / 7 条基础游戏引用）
+       全部来自 ..\..\Directory.Build.props，这里只留本模组额外需要的东西。 -->
+  <PropertyGroup>
+    <AssemblyName>LivingCharacters</AssemblyName>
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <RootNamespace>LivingCharacters</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 中间层（源码级编译，不新增程序集、不影响 Coop 双端模块校验） -->
+    <Compile Include="..\..\libs\CoopBridge\**\*.cs" LinkBase="CoopBridge" />
+    <!-- 公共 UI 扩展层与对话层（源码级共享库，见 libs\CoopUiExtender\README.md）。
+         专用服务器不加载 Gauntlet，但这些代码只在客户端路径上被调用；
+         双端同一份 DLL 是硬要求，所以不再按端排除。 -->
+    <Compile Include="..\..\libs\CoopUiExtender\**\*.cs" LinkBase="CoopUiExtender" />
+    <Compile Include="..\..\libs\CoopDialogue\**\*.cs" LinkBase="CoopDialogue" />
+    <!-- 卫星程序集（Ipc\**）单独编成 LivingCharacters.Ipc.dll：它是全仓唯一允许引用
+         Coop 的 Common.dll / protobuf-net 的地方。主 DLL 一引用就会在模块类型扫描时
+         "Could not load file or assembly 'Common'" 直接加载失败（实测踩过）。 -->
+    <Compile Remove="Ipc\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 客户端 UI / 捏脸 / 百科用的额外游戏程序集（专用服务器运行时不会加载它们；
+         这些引用只在编译期用，Private=false 不拷文件）。 -->
+    <Reference Include="TaleWorlds.CampaignSystem.ViewModelCollection">
+      <HintPath>$(BannerlordBin)\TaleWorlds.CampaignSystem.ViewModelCollection.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.Core.ViewModelCollection">
+      <HintPath>$(BannerlordBin)\TaleWorlds.Core.ViewModelCollection.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.GauntletUI">
+      <HintPath>$(BannerlordBin)\TaleWorlds.GauntletUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.GauntletUI.Data">
+      <HintPath>$(BannerlordBin)\TaleWorlds.GauntletUI.Data.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.Engine.GauntletUI">
+      <HintPath>$(BannerlordBin)\TaleWorlds.Engine.GauntletUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.ScreenSystem">
+      <HintPath>$(BannerlordBin)\TaleWorlds.ScreenSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- 「改外观」的捏脸宿主：BodyGeneratorView 在 Modules\Native\bin。 -->
+    <Reference Include="TaleWorlds.Engine">
+      <HintPath>$(BannerlordBin)\TaleWorlds.Engine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.MountAndBlade.GauntletUI">
+      <HintPath>$(NativeBin)\TaleWorlds.MountAndBlade.GauntletUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.DotNet">
+      <HintPath>$(BannerlordBin)\TaleWorlds.DotNet.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Numerics.Vectors">
+      <HintPath>$(BannerlordBin)\System.Numerics.Vectors.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- 注意：原版可折叠分区控件（EncyclopediaDividerButtonWidget）由中间层反射创建，
+         所以这里不引用 TaleWorlds.MountAndBlade.GauntletUI.Widgets。也不引用 0Harmony：
+         Harmony 一律走 CoopBridge.HarmonyHost 反射 Coop 已加载的那一份。 -->
+  </ItemGroup>
+
+</Project>

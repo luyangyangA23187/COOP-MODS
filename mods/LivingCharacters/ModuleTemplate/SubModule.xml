@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+	<Name value="Living Characters"/>
+	<Id value="LivingCharacters"/>
+	<Version value="v0.1.0"/>
+	<DefaultModule value="false"/>
+	<ModuleCategory value="Singleplayer"/>
+	<Official value="false"/>
+	<DependedModules>
+		<DependedModule Id="Native"/>
+		<DependedModule Id="SandBoxCore"/>
+		<DependedModule Id="Sandbox"/>
+		<DependedModule Id="Coop"/>
+	</DependedModules>
+	<SubModules>
+		<SubModule>
+			<Name value="LivingCharacters"/>
+			<DLLName value="LivingCharacters.dll"/>
+			<SubModuleClassType value="LivingCharacters.LivingCharactersSubModule"/>
+		</SubModule>
+	</SubModules>
+	<Xmls>
+	</Xmls>
+</Module>

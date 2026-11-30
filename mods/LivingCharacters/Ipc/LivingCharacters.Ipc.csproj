@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 事件通道卫星程序集：唯一引用 Coop 的 Common.dll / protobuf-net 的地方。
+       主 DLL 不能引用它们（模块类型扫描早于 Coop 解析器，会整模块加载失败），
+       由 IpcBridge.cs 在 Common 就绪后 Assembly.LoadFrom。
+       单目标 netstandard2.0：客户端与服务端共用同一份。 -->
+  <PropertyGroup>
+    <AssemblyName>LivingCharacters.Ipc</AssemblyName>
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <RootNamespace>LivingCharacters.Ipc</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 中间层源码级编译进来一份（Msg / CoopNet / CoopReflect / Log / Paths）。
+         和主 DLL 各编一份是刻意的：两个程序集各自持有自己的订阅强引用与静态状态，
+         卫星由主 DLL 在会话重建时通过 ResetAll 统一退订，互不干扰。 -->
+    <Compile Include="..\..\..\libs\CoopBridge\**\*.cs" LinkBase="CoopBridge" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 只用 Coop 已加载的那一份：客户端在 Modules\Coop\bin，服务端在 engine\Modules\Coop\bin。
+         两端 Paths 都从 $(CoopBin)/$(CoopServerBin) 兜底，运行时按文件名解析。 -->
+    <Reference Include="Common">
+      <HintPath Condition="Exists('$(CoopBin)\Common.dll')">$(CoopBin)\Common.dll</HintPath>
+      <HintPath Condition="!Exists('$(CoopBin)\Common.dll')">$(CoopServerBin)\Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="protobuf-net">
+      <HintPath Condition="Exists('$(CoopBin)\protobuf-net.dll')">$(CoopBin)\protobuf-net.dll</HintPath>
+      <HintPath Condition="!Exists('$(CoopBin)\protobuf-net.dll')">$(CoopServerBin)\protobuf-net.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="protobuf-net.Core">
+      <HintPath Condition="Exists('$(CoopBin)\protobuf-net.Core.dll')">$(CoopBin)\protobuf-net.Core.dll</HintPath>
+      <HintPath Condition="!Exists('$(CoopBin)\protobuf-net.Core.dll')">$(CoopServerBin)\protobuf-net.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
