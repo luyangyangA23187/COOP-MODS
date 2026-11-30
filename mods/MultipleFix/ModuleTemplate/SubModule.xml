@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Module>
-	<Name value="Xp Multiplier"/>
-	<Id value="XpMultiplier"/>
-	<Version value="v1.0.0"/>
+	<Name value="Multiple Fix"/>
+	<Id value="MultipleFix"/>
+	<Version value="v2.0.0"/>
 	<DefaultModule value="false"/>
 	<ModuleCategory value="Singleplayer"/>
 	<Official value="false"/>
@@ -14,9 +14,9 @@
 	</DependedModules>
 	<SubModules>
 		<SubModule>
-			<Name value="XpMultiplier"/>
-			<DLLName value="XpMultiplier.dll"/>
-			<SubModuleClassType value="XpMultiplier.XpMultiplierSubModule"/>
+			<Name value="MultipleFix"/>
+			<DLLName value="MultipleFix.dll"/>
+			<SubModuleClassType value="MultipleFix.MultipleFixSubModule"/>
 		</SubModule>
 	</SubModules>
 	<Xmls>

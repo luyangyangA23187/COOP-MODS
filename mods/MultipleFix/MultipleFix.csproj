@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- TargetFramework / LangVersion / 7 条基础游戏引用 / 路径属性统一由
+       ..\..\Directory.Build.props 提供，这里只写本模组自己的东西。 -->
+  <PropertyGroup>
+    <AssemblyName>MultipleFix</AssemblyName>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <RootNamespace>MultipleFix</RootNamespace>
+  </PropertyGroup>
+
+  <!-- 中间层源码级编入：日志 / 路径 / 环境 / 反射 / Harmony 托管 / 玩家判定 / 配置 / 会话重置 -->
+  <ItemGroup>
+    <Compile Include="..\..\libs\CoopBridge\**\*.cs" LinkBase="CoopBridge" />
+  </ItemGroup>
+
+  <!-- 不引用 0Harmony：双端都是同一个 netstandard2.0 程序集，靠 CoopBridge.HarmonyHost
+       去用 Coop 已经加载的那一份，避免自带副本和 Coop 打架。 -->
+
+</Project>

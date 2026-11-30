@@ -4,7 +4,7 @@ using TaleWorlds.CampaignSystem.GameComponents;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Roster;
 
-namespace XpMultiplier
+namespace MultipleFix
 {
     internal static class XpScale
     {
@@ -34,13 +34,13 @@ namespace XpMultiplier
 
         public static float SkillMultiplier(Hero hero)
         {
-            float multiplier = XpMultiplierSubModule.Cfg.SkillXpMultiplier;
+            float multiplier = MultipleFixSubModule.Cfg.SkillXpMultiplier;
             if (multiplier <= 0f || multiplier == 1f)
             {
                 return 1f;
             }
 
-            if (XpMultiplierSubModule.Cfg.PlayerOnly && !IsPlayerSide(hero))
+            if (MultipleFixSubModule.Cfg.PlayerOnly && !IsPlayerSide(hero))
             {
                 return 1f;
             }
@@ -50,13 +50,13 @@ namespace XpMultiplier
 
         public static float TroopMultiplier(PartyBase party)
         {
-            float multiplier = XpMultiplierSubModule.Cfg.TroopXpMultiplier;
+            float multiplier = MultipleFixSubModule.Cfg.TroopXpMultiplier;
             if (multiplier <= 0f || multiplier == 1f)
             {
                 return 1f;
             }
 
-            if (XpMultiplierSubModule.Cfg.PlayerOnly)
+            if (MultipleFixSubModule.Cfg.PlayerOnly)
             {
                 Hero owner = party == null ? null : (party.LeaderHero ?? party.Owner);
                 if (!IsPlayerSide(owner))
@@ -70,13 +70,13 @@ namespace XpMultiplier
 
         public static float TroopMultiplier(MobileParty party)
         {
-            float multiplier = XpMultiplierSubModule.Cfg.TroopXpMultiplier;
+            float multiplier = MultipleFixSubModule.Cfg.TroopXpMultiplier;
             if (multiplier <= 0f || multiplier == 1f)
             {
                 return 1f;
             }
 
-            if (XpMultiplierSubModule.Cfg.PlayerOnly)
+            if (MultipleFixSubModule.Cfg.PlayerOnly)
             {
                 Hero owner = party == null ? null : (party.LeaderHero ?? party.Owner);
                 if (!IsPlayerSide(owner))
@@ -130,7 +130,7 @@ namespace XpMultiplier
     /// HeroDeveloper.AddSkillXp 内部会乘上 GenericXpModel.GetXpMultiplier(hero)，
     /// 而全游戏所有英雄技能经验最终都走这条路径。
     /// </summary>
-    public class XpGenericXpModel : DefaultGenericXpModel
+    public class FixGenericXpModel : DefaultGenericXpModel
     {
         public override float GetXpMultiplier(Hero hero)
         {
@@ -151,12 +151,12 @@ namespace XpMultiplier
     /// HeroDeveloper.CheckLevel 用 CharacterDevelopmentModel.SkillsRequiredForLevel 判断升到下一级所需经验，
     /// 把它按倍数下调即可加快升级；技能本身的等级曲线不受影响，不会重复加成。
     /// </summary>
-    public class XpCharacterDevelopmentModel : DefaultCharacterDevelopmentModel
+    public class FixCharacterDevelopmentModel : DefaultCharacterDevelopmentModel
     {
         public override int SkillsRequiredForLevel(int level)
         {
             int required = base.SkillsRequiredForLevel(level);
-            float multiplier = XpMultiplierSubModule.Cfg.LevelSpeedMultiplier;
+            float multiplier = MultipleFixSubModule.Cfg.LevelSpeedMultiplier;
 
             if (multiplier <= 1f || level < 0)
             {
@@ -180,7 +180,7 @@ namespace XpMultiplier
     /// 兵种经验倍率：战斗结算、每日训练、队长共享经验。
     /// Coop 重写过的 MapEventParty.CommitXpGain 内部同样调用这几个模型方法，所以对 Coop 有效。
     /// </summary>
-    public class XpPartyTrainingModel : DefaultPartyTrainingModel
+    public class FixPartyTrainingModel : DefaultPartyTrainingModel
     {
         public override ExplainedNumber CalculateXpGainFromBattles(
             FlattenedTroopRosterElement troopRosterElement,

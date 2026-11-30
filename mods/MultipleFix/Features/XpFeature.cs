@@ -1,82 +1,88 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using CoopBridge;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.Core;
-using TaleWorlds.MountAndBlade;
 
-namespace XpMultiplier
+namespace MultipleFix
 {
-    public class XpMultiplierSubModule : MBSubModuleBase
+    /// <summary>
+    /// 经验倍率：替换 GenericXpModel / CharacterDevelopmentModel / PartyTrainingModel。
+    ///
+    /// 这里走的是「替换模型」而不是 Harmony 补丁：模型替换在单机和 Coop 里都改过、
+    /// 且失败时游戏仍能正常跑（只是倍率不生效），比补丁安全。
+    /// </summary>
+    internal sealed class XpFeature : ModFeature
     {
-        internal static Config Cfg = new Config();
-
         // 注意：模型实例必须延迟到战役已经存在的时机再创建。
         // DefaultCharacterDevelopmentModel 的构造函数会读 Campaign.Current.Options，
         // 在模块加载阶段 Campaign.Current 还是 null，提前 new 会直接把服务器打崩。
-        private static XpGenericXpModel _genericModel;
-        private static XpCharacterDevelopmentModel _developmentModel;
-        private static XpPartyTrainingModel _trainingModel;
+        private static FixGenericXpModel _genericModel;
+        private static FixCharacterDevelopmentModel _developmentModel;
+        private static FixPartyTrainingModel _trainingModel;
 
-        protected override void OnSubModuleLoad()
+        public override string Id
         {
-            base.OnSubModuleLoad();
-
-            Log.Init(ModPaths.ModuleRoot);
-
-            bool created;
-            Cfg = Config.Load(ModPaths.ConfigFile, out created);
-
-            Log.Info("XpMultiplier " + VersionString() + " loaded from " + ModPaths.ModuleRoot
-                + " | config: " + Cfg.Describe()
-                + (created ? " (created default config)" : string.Empty));
+            get { return "xp"; }
         }
 
-        protected override void OnGameStart(Game game, IGameStarter starterObject)
+        public override bool IsEnabled(Config cfg)
         {
-            base.OnGameStart(game, starterObject);
+            if (cfg == null)
+            {
+                return false;
+            }
+
+            return cfg.SkillXpMultiplier != 1f
+                || cfg.TroopXpMultiplier != 1f
+                || cfg.LevelSpeedMultiplier != 1f;
+        }
+
+        public override bool TryEnable()
+        {
+            Log.Info("[xp] 经验倍率已启用（模型替换），模型实例将在战役启动时创建");
+            return true;
+        }
+
+        public override void OnGameStart(CampaignGameStarter starter)
+        {
+            if (starter == null)
+            {
+                return;
+            }
 
             try
             {
-                CampaignGameStarter campaignStarter = starterObject as CampaignGameStarter;
-                if (campaignStarter == null)
-                {
-                    return;
-                }
-
                 if (!EnsureModels())
                 {
                     return;
                 }
 
-                ReplaceInStarter(campaignStarter, typeof(GenericXpModel), _genericModel, "GenericXpModel");
-                ReplaceInStarter(campaignStarter, typeof(CharacterDevelopmentModel), _developmentModel, "CharacterDevelopmentModel");
-                ReplaceInStarter(campaignStarter, typeof(PartyTrainingModel), _trainingModel, "PartyTrainingModel");
+                ReplaceInStarter(starter, typeof(GenericXpModel), _genericModel, "GenericXpModel");
+                ReplaceInStarter(starter, typeof(CharacterDevelopmentModel), _developmentModel, "CharacterDevelopmentModel");
+                ReplaceInStarter(starter, typeof(PartyTrainingModel), _trainingModel, "PartyTrainingModel");
             }
             catch (Exception e)
             {
-                Log.Error("OnGameStart model injection failed: " + e);
+                Log.Error("[xp] OnGameStart 模型注入失败: " + e);
             }
         }
 
-        public override void OnGameInitializationFinished(Game game)
+        public override void OnGameInitializationFinished(Campaign campaign)
         {
-            base.OnGameInitializationFinished(game);
+            if (campaign == null)
+            {
+                return;
+            }
 
             try
             {
-                Campaign campaign = Campaign.Current;
-                if (campaign == null)
-                {
-                    Log.Warn("OnGameInitializationFinished: Campaign.Current is null, skipped.");
-                    return;
-                }
-
                 GameModels models = campaign.Models;
                 if (models == null)
                 {
-                    Log.Warn("OnGameInitializationFinished: Campaign.Current.Models is null, skipped.");
+                    Log.Warn("[xp] campaign.Models 为 null，跳过模型绑定");
                     return;
                 }
 
@@ -89,14 +95,13 @@ namespace XpMultiplier
                 bool development = SetModelProperty(models, "CharacterDevelopmentModel", _developmentModel);
                 bool training = SetModelProperty(models, "PartyTrainingModel", _trainingModel);
 
-                Log.Info("live models bound: GenericXpModel=" + generic
+                Log.Info("[xp] live models bound: GenericXpModel=" + generic
                     + ", CharacterDevelopmentModel=" + development
-                    + ", PartyTrainingModel=" + training
-                    + " | " + Cfg.Describe());
+                    + ", PartyTrainingModel=" + training);
             }
             catch (Exception e)
             {
-                Log.Error("OnGameInitializationFinished model binding failed: " + e);
+                Log.Error("[xp] 模型绑定失败: " + e);
             }
         }
 
@@ -111,28 +116,28 @@ namespace XpMultiplier
             {
                 if (Campaign.Current == null)
                 {
-                    Log.Warn("EnsureModels: Campaign.Current is null, deferring model creation.");
+                    Log.Warn("[xp] Campaign.Current 为 null，推迟创建模型");
                     return false;
                 }
 
                 if (_genericModel == null)
                 {
-                    _genericModel = new XpGenericXpModel();
+                    _genericModel = new FixGenericXpModel();
                 }
                 if (_developmentModel == null)
                 {
-                    _developmentModel = new XpCharacterDevelopmentModel();
+                    _developmentModel = new FixCharacterDevelopmentModel();
                 }
                 if (_trainingModel == null)
                 {
-                    _trainingModel = new XpPartyTrainingModel();
+                    _trainingModel = new FixPartyTrainingModel();
                 }
 
                 return true;
             }
             catch (Exception e)
             {
-                Log.Error("EnsureModels failed: " + e);
+                Log.Error("[xp] 创建模型失败: " + e);
                 return false;
             }
         }
@@ -147,7 +152,7 @@ namespace XpMultiplier
             if (models == null)
             {
                 starter.AddModel(replacement);
-                Log.Info(label + ": starter model list is not indexable, appended.");
+                Log.Info("[xp] " + label + ": 模型列表不可索引，已追加");
                 return;
             }
 
@@ -156,13 +161,13 @@ namespace XpMultiplier
                 if (targetModelType.IsInstanceOfType(models[i]))
                 {
                     models[i] = replacement;
-                    Log.Info(label + ": replaced in place.");
+                    Log.Info("[xp] " + label + ": 已原地替换");
                     return;
                 }
             }
 
             starter.AddModel(replacement);
-            Log.Info(label + ": original not found, appended.");
+            Log.Info("[xp] " + label + ": 没找到原模型，已追加");
         }
 
         private static bool SetModelProperty(GameModels models, string propertyName, GameModel value)
@@ -184,18 +189,6 @@ namespace XpMultiplier
 
             setter.Invoke(models, new object[] { value });
             return true;
-        }
-
-        private static string VersionString()
-        {
-            try
-            {
-                return typeof(XpMultiplierSubModule).Assembly.GetName().Version.ToString();
-            }
-            catch
-            {
-                return "?";
-            }
         }
     }
 }
