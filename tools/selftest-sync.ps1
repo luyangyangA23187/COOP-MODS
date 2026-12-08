@@ -359,10 +359,16 @@ if (Test-Path $modDll) {
                         [Linq.Expressions.Expression]::Constant($calls),
                         $calls.GetType().GetMethod('Add'),
                         [Linq.Expressions.Expression[]]@([Linq.Expressions.Expression]::Constant(1)))
+                    # Expression::New 会被 PS 5.1 当成构造函数 new 解析，只能走 MethodInfo
+                    $newMethod = [Linq.Expressions.Expression].GetMethods() | Where-Object {
+                        $_.Name -ceq 'New' -and $_.GetParameters().Count -eq 2 -and
+                        $_.GetParameters()[0].ParameterType -eq [System.Reflection.ConstructorInfo] -and
+                        $_.GetParameters()[1].ParameterType -eq [System.Linq.Expressions.Expression[]]
+                    } | Select-Object -First 1
                     $throw = [Linq.Expressions.Expression]::Throw(
-                        [Linq.Expressions.Expression]::New(
+                        $newMethod.Invoke($null, @(
                             [InvalidOperationException].GetConstructor([type[]]@([string])),
-                            [Linq.Expressions.Expression[]]@([Linq.Expressions.Expression]::Constant('selftest boom'))))
+                            [Linq.Expressions.Expression[]]@([Linq.Expressions.Expression]::Constant('selftest boom')))))
                     if ($replyFirst) {
                         $writerAction = [Action`1].MakeGenericType($writerType)
                         $reply = [Linq.Expressions.Expression]::Call(
@@ -479,7 +485,8 @@ if (Test-Path $modDll) {
                 }
                 $newResultQueue = {
                     $queueType = [Collections.Generic.Queue`1].MakeGenericType($docResultType)
-                    return [Activator]::CreateInstance($queueType)
+                    # 空队列会被管道展开成「无输出」，前置逗号才能原样返回队列对象。
+                    return ,[Activator]::CreateInstance($queueType)
                 }
                 $enqueueResult = {
                     param($results, $name)
@@ -567,10 +574,10 @@ if (Test-Path $modDll) {
             try {
                 $init = $logType.GetMethod('Init', $flags)
                 $info = $logType.GetMethod('Info', $flags)
-                $init.Invoke($null, @('selftest', $tempLog, $false)) | Out-Null
+                $init.Invoke($null, [object[]]@([string]'selftest', [string]$tempLog, [bool]$false)) | Out-Null
                 $big = [string]::new([char]'x', (4 * 1024 * 1024 + 128))
-                $info.Invoke($null, @($big)) | Out-Null
-                $info.Invoke($null, @('rotation-marker')) | Out-Null
+                $info.Invoke($null, [object[]]@([string]$big)) | Out-Null
+                $info.Invoke($null, [object[]]@([string]'rotation-marker')) | Out-Null
                 $rotated = $tempLog + '.1'
                 $rotationOk = (Test-Path $rotated) -and (Test-Path $tempLog) `
                     -and ((Get-Item $rotated).Length -gt (4 * 1024 * 1024)) `

@@ -104,15 +104,17 @@ namespace MultipleFix
             return (int)Math.Round(scaled, MidpointRounding.AwayFromZero);
         }
 
-        /// <summary>ExplainedNumber 的结果 = (基数 + 加法项) * (1 + 因子之和)，所以追加倍率因子即可保留原有基数、加法项与说明。</summary>
+        /// <summary>ExplainedNumber 只有 `BaseNumber * (1 + SumOfFactors)`，两个 setter 都私有；追加因子 (结果/基数)*(倍率-1) 才能让结果正好乘倍率。</summary>
         public static void ScaleExplained(ref ExplainedNumber number, float multiplier)
         {
-            if (multiplier <= 0f || multiplier == 1f || number.ResultNumber == 0f)
+            float result = number.ResultNumber;
+            float baseNumber = number.BaseNumber;
+            if (multiplier <= 0f || multiplier == 1f || result == 0f || baseNumber == 0f)
             {
                 return;
             }
 
-            number.AddFactor(multiplier - 1f, null);
+            number.AddFactor(result / baseNumber * (multiplier - 1f), null);
         }
     }
 

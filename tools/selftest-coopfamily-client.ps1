@@ -104,7 +104,8 @@ if ($null -eq $spouseSyncType) {
             return $doc
         }
         $applyDoc = $spouseSyncType.GetMethod('ApplyDoc', $flags)
-        $deferred = $applyDoc.Invoke($null, @((& $newDoc '0:')))
+        # 编码是「长度:值」，条数 0 要写成 1:0；'0:' 是空串，解码成 -1 会被当成损坏图。
+        $deferred = $applyDoc.Invoke($null, @((& $newDoc '1:0')))
         $rejected = $applyDoc.Invoke($null, @((& $newDoc '1:x')))
         $spouseSyncOk = $spouseSyncOk -and $deferred.ToString() -eq 'Deferred' -and $rejected.ToString() -eq 'Rejected'
         Write-Host ("  sync  空图无 Campaign=" + $deferred + "，损坏图=" + $rejected) -ForegroundColor DarkGray

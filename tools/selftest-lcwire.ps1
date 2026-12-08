@@ -58,7 +58,8 @@ foreach ($pair in @(
 }
 
 foreach ($pair in @(
-    @('Server\ThirdPartyIntervention.cs', 'InitializePostfix')
+    # 前置逗号：PS 5.1 会把单元素嵌套数组展开成两个字符串，$pair[0] 变成 'S'
+    , @('Server\ThirdPartyIntervention.cs', 'InitializePostfix')
 )) {
     $check++
     $raw = [System.IO.File]::ReadAllText((Join-Path $mod $pair[0]), [System.Text.Encoding]::UTF8)

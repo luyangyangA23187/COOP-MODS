@@ -733,14 +733,15 @@ try {
 
     $specText = [string]$equipSpec.GetMethod('Build', $flags).Invoke($null, @($liveBattle, $null, $null))
     $parseSpec = $equipSpec.GetMethod('Parse', $flags, $null,
-        [type[]]@([string], [bool].MakeByRefType()), $null)
+        [type[]]@([string], [bool[]].MakeByRefType()), $null)
     $roundTripArgs = @($specText, $null)
     $roundTrip = $parseSpec.Invoke($null, $roundTripArgs)
     $shortArgs = @($specText.Substring(0, $specText.Length - 2), $null)
     $duplicateParts = $specText.Split(';')
     $duplicateParts[1] = $duplicateParts[0]
     $duplicateArgs = @([string]::Join(';', $duplicateParts), $null)
-    $extraArgs = @($specText + ';0:0:-:', $null)
+    $extraSpec = $specText + ';0:0:-:'
+    $extraArgs = @($extraSpec, $null)
     $emptyParts = $specText.Split(';')
     $emptyParts[1] = ''
     $emptyArgs = @([string]::Join(';', $emptyParts), $null)
@@ -776,7 +777,8 @@ try {
     $packetRuleOk = $clearBlocked -and $replacementAllowed
 
     # 槽到槽移动不经过背包：总数不变时不得把源槽补回去形成双份。
-    $incomingSlots[0] = [TaleWorlds.Core.EquipmentElement]::new()
+    # EquipmentElement 是值类型，PS 5.1 的 ::new() 取不到默认构造器
+    $incomingSlots[0] = [System.Activator]::CreateInstance([TaleWorlds.Core.EquipmentElement])
     $incomingSlots[1] = $element
     $moveKept = [int]$conservePacket.Invoke($null, @($null, $live, $incoming))
     $moveWithoutDuplication = ($moveKept -eq 0) -and ($incomingSlots[0].Item -eq $null) `
@@ -997,6 +999,17 @@ try {
             -and $_.GetParameters().Count -eq 1
     })[0]
     if ($null -eq $registerObject) { throw 'MBObjectManager.RegisterObject<T> not found' }
+    # RegisterObject<T> 只入对象表；GetObject<T>(id) 要 RegisterType<T> 建好类型索引才查得到（原版在载入 XML 时做）。
+    $typeList = @($manager.GetType().GetMethods($flags) | Where-Object {
+        $_.Name -eq 'GetObjectTypeList' -and $_.IsGenericMethodDefinition })[0]
+    if ($null -ne $typeList -and $typeList.MakeGenericMethod([TaleWorlds.Core.ItemObject]).Invoke($manager, @()).Count -eq 0) {
+        $registerType = @($manager.GetType().GetMethods($flags) | Where-Object {
+            $_.Name -eq 'RegisterType' -and $_.IsGenericMethodDefinition `
+                -and $_.GetParameters().Count -eq 5 })[0]
+        if ($null -eq $registerType) { throw 'MBObjectManager.RegisterType<T> not found' }
+        [void]$registerType.MakeGenericMethod([TaleWorlds.Core.ItemObject]).Invoke(
+            $manager, @('ItemObject', 'Items', [uint32]0, $false, $false))
+    }
     [void]$registerObject.MakeGenericMethod([TaleWorlds.Core.ItemObject]).Invoke($manager, @($authItem))
 
     $decodedMissingModifier = & $decodeAuthority (& $makeAuthorityPayload 36 $authItem.StringId 'mf_missing_modifier' $false)
@@ -1089,7 +1102,7 @@ try {
         $maxHeroes = [int]$authorityType.GetField('MaxHeroes', $flags).GetRawConstantValue()
         $storeSnapshot = $authorityType.GetMethod('StoreSnapshot', $flags)
         for ($i = 0; $i -le $maxHeroes; $i++) {
-            $storeSnapshot.Invoke($null, @('overflow_' + $i, '0:')) | Out-Null
+            $storeSnapshot.Invoke($null, @(('overflow_' + $i), '0:')) | Out-Null
         }
         $boundedOk = $snapshots.Count -eq $maxHeroes -and $heroOrder.Count -eq $maxHeroes `
             -and (-not $snapshots.ContainsKey('overflow_0')) -and $snapshots.ContainsKey('overflow_' + $maxHeroes)
@@ -1116,6 +1129,10 @@ try {
         $campaignManagerType.GetMethod('InitializeManagerObjectLists', $flags).Invoke($campaignManager, @()) | Out-Null
         $aliveHeroes = $campaignManagerType.GetField('_aliveHeroes', $flags).GetValue($campaignManager)
         $heroType = [TaleWorlds.CampaignSystem.Hero]
+        # Hero 的装备是私有自动属性（_battleEquipment 等），字段名带 <>k__BackingField
+        $heroBattleEquip = $heroType.GetProperty('_battleEquipment', $flags)
+        $heroCivilianEquip = $heroType.GetProperty('_civilianEquipment', $flags)
+        $heroStealthEquip = $heroType.GetProperty('_stealthEquipment', $flags)
         $characterType = [TaleWorlds.CampaignSystem.CharacterObject]
         $newHero = {
             param($id)
@@ -1125,17 +1142,14 @@ try {
             $heroType.GetField('_name', $flags).SetValue($hero, [TaleWorlds.Localization.TextObject]::new($id))
             $heroType.GetField('_characterObject', $flags).SetValue($hero, $character)
             $characterType.GetField('_heroObject', $flags).SetValue($character, $hero)
-            $heroType.GetField('_battleEquipment', $flags).SetValue(
-                $hero, [TaleWorlds.Core.Equipment]::new($battleType))
-            $heroType.GetField('_civilianEquipment', $flags).SetValue(
-                $hero, [TaleWorlds.Core.Equipment]::new([TaleWorlds.Core.Equipment+EquipmentType]::Civilian))
-            $heroType.GetField('_stealthEquipment', $flags).SetValue(
-                $hero, [TaleWorlds.Core.Equipment]::new([TaleWorlds.Core.Equipment+EquipmentType]::Stealth))
+            $heroBattleEquip.SetValue($hero, [TaleWorlds.Core.Equipment]::new($battleType), $null)
+            $heroCivilianEquip.SetValue($hero, [TaleWorlds.Core.Equipment]::new([TaleWorlds.Core.Equipment+EquipmentType]::Civilian), $null)
+            $heroStealthEquip.SetValue($hero, [TaleWorlds.Core.Equipment]::new([TaleWorlds.Core.Equipment+EquipmentType]::Stealth), $null)
             return $hero
         }
         $heroA = & $newHero 'hero_a'
         [void]$aliveHeroes.Add($heroA)
-        $heroABattle = $heroType.GetField('_battleEquipment', $flags).GetValue($heroA)
+        $heroABattle = $heroBattleEquip.GetValue($heroA, $null)
         $heroASlots = $slotsField.GetValue($heroABattle)
         $heroASlots[1] = $headElement
         $doc.Body = $syncReaderType.GetMethod('Parse', $flags).Invoke($null, @($authorityPayload))
@@ -1148,7 +1162,7 @@ try {
         [void]$aliveHeroes.Add($heroB)
         $doc.Body = $syncReaderType.GetMethod('Parse', $flags).Invoke($null, @($authorityPayload))
         $appliedResult = $applyDoc.Invoke($null, @($doc))
-        $heroBBattle = $heroType.GetField('_battleEquipment', $flags).GetValue($heroB)
+        $heroBBattle = $heroBattleEquip.GetValue($heroB, $null)
         $heroBSlots = $slotsField.GetValue($heroBBattle)
         $delayedApplyOk = $appliedResult.ToString() -eq 'Applied' `
             -and [object]::ReferenceEquals($heroBSlots[0].Item, $weaponB) `
@@ -1209,7 +1223,7 @@ try {
         + ' 已知组禁止 Loose=' + $identityGroupOk + ' 会话索引清理=' + $identityResetOk)
 } catch {
     $equipOk = $false
-    Write-Host ('  FAIL 装备自检异常：' + $_.Exception.Message) -ForegroundColor Red
+    Write-Host ('  FAIL 装备自检异常：' + $_.Exception.Message + ' @line ' + $_.InvocationInfo.ScriptLineNumber) -ForegroundColor Red
 }
 
 Write-Host ""
@@ -1303,7 +1317,7 @@ try {
     $masterySync = $asm.GetType('MultipleFix.MasterySync', $true)
     $masteryApply = $masteryServer.GetMethod('Apply', $flags)
     $applyParams = @($masteryApply.GetParameters())
-    $masterySyncSource = Get-Content (Join-Path $repo 'mods\MultipleFix\Client\MasterySync.cs') -Raw
+    $masterySyncSource = Get-Content (Join-Path $repo 'mods\MultipleFix\Client\MasterySync.cs') -Raw -Encoding UTF8
     $masteryCompletionWired = [regex]::IsMatch($masterySyncSource,
         'Submitted\.Remove\(key\);\s+if \(!quiet\)\s+\{\s+Notify\("已精通')
     $masteryShapeOk = $masteryCompletionWired `

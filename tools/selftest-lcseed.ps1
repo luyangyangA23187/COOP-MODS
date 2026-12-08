@@ -140,7 +140,10 @@ $bootstrapText = [System.IO.File]::ReadAllText($bootstrapFile)
 $keysOk = ($behaviorText.Contains('LC_PersonalityMode') -and $behaviorText.Contains('LC_PersonalitySeed') -and $behaviorText.Contains('LC_PersonalityVersion'))
 Check '三个小字段进入 SyncData' $keysOk
 Check '只有新战役事件生成种子' ($behaviorText.Contains('PersonalityState.BeginNewCampaign()'))
-Check '双端每次 GameStart/ResetSession 清世界状态' ([regex]::Matches($subModuleText, 'PersonalityState\.ResetSession\(\)').Count -ge 2)
+# 会话重建统一走 Session.OnReset 注册的 OnSessionReset，GameStart 与 ResetSession 共用同一个回调。
+$resetWired = [regex]::Matches($subModuleText, 'Session\.OnReset\("livingCharacters", OnSessionReset\)').Count -ge 1 `
+    -and [regex]::Matches($subModuleText, 'PersonalityState\.ResetSession\(\)').Count -ge 1
+Check '双端每次 GameStart/ResetSession 清世界状态' $resetWired
 Check '服务端 AI 等世界状态就绪后再装' ($bootstrapText.Contains('if (!PersonalityState.Ready)'))
 Check '人格驱动和第三方介入都接入会话 Reset' ($subModuleText.Contains('PersonalityDrivePatch.ResetSession()') -and $subModuleText.Contains('ThirdPartyIntervention.ResetSession()'))
 Check '记忆引用与内存都绑定 campaignId' ($behaviorText.Contains('IsSameCampaign(_lastMemRefCampaignId, campaignId)') -and $behaviorText.Contains('else if (IsSameCampaign(_memoryCampaignId, campaignId))'))
