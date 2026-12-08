@@ -115,7 +115,7 @@ namespace LivingCharacters
         /// <summary>介入要不要进「近期事件」（百科 + 原版事件列表）。</summary>
         public bool AiThirdPartyEvents = true;
 
-        /// <summary>介入要不要同时改士气（PM 的 `ApplyMoraleEffect`：增援 +8 / 侠义 +10 / 复仇 +6 / 倒戈 −12、被辜负方 −15 / 间谍 +3 / 打劫 −5）。</summary>
+        /// <summary>介入要不要同时改士气（PM 原值：增援 +8 / 侠义 +10 / 复仇 +6 / 间谍 +3 / 打劫 −5 在下令时结算；倒戈 −12、被辜负方 −15 等实际到场后结算）。</summary>
         public bool AiThirdPartyMorale = true;
 
         /// <summary>
@@ -145,11 +145,8 @@ namespace LivingCharacters
         /// </summary>
         public bool EncyclopediaEvents = true;
 
-        /// <summary>
-        /// 家族界面「成员详情」里的「改外观」按钮（客户端捏脸）。关掉就不往家族界面插控件。
-        /// 见 <c>Client\ClanAppearanceButton.cs</c> 与 <c>Client\AppearanceEditor.cs</c>。
-        /// </summary>
-        public bool AppearanceEnable = true;
+        // 注：家族界面的「改外观」/「洗点」两个按钮连同 appearance_enable / perk_reset_enable
+        // 两个键，已经搬到 MultipleFix（2026-12-05），这里不再保留。
 
         /// <summary>
         /// 单条目进存档的集合上限（int16 上限 32767 字节，见 AGENTS.md 第 6 节第 11 条）。
@@ -163,7 +160,8 @@ namespace LivingCharacters
 
         /// <summary>
         /// 读配置：解析交给 CoopBridge.Cfg（JSONC 容错、按 mtime 缓存、段缺失退回 ModuleData\living_characters.txt）。
-        /// 本类只保留默认值与 Describe()；42 个键名与 tools\manager\schema.json 一一对应，改名会让管理器面板失效。
+        /// 本类只保留默认值与 Describe()；键名与 tools\manager\schema.json 一一对应，改名会让管理器面板失效。
+        /// 战术子配置由 Server\Tactics\TacticsConfig.cs 读取，同样纳入 selftest-lcwire 的键契约。
         /// </summary>
         public static void Load()
         {
@@ -192,6 +190,8 @@ namespace LivingCharacters
                 MaxWarExhaustionBytes = section.GetInt("max_war_exhaustion_bytes", MaxWarExhaustionBytes, 2000, 30000);
             }
             Current = cfg;
+            TacticsConfig.Load(section);
+            Log.Info("[tac] 战术建议已并入 LivingCharacters；旧 warCouncil 段仍可兼容读取");
         }
 
         /// <summary>
@@ -223,7 +223,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>42 个键逐条落到字段上（不认识的键忽略，缺键保留默认值）。</summary>
+        /// <summary>逐条落到字段上（不认识的键忽略，缺键保留默认值；战术键由 TacticsConfig 读取）。</summary>
         private static void ApplyValues(CfgSection s, Config cfg)
         {
             foreach (string key in s.Keys)
@@ -272,7 +272,6 @@ namespace LivingCharacters
                     case "guard_game_texts": cfg.GuardGameTexts = s.GetBool(key, cfg.GuardGameTexts); break;
                     case "encyclopedia_section": cfg.EncyclopediaSection = s.GetBool(key, cfg.EncyclopediaSection); break;
                     case "encyclopedia_events": cfg.EncyclopediaEvents = s.GetBool(key, cfg.EncyclopediaEvents); break;
-                    case "appearance_enable": cfg.AppearanceEnable = s.GetBool(key, cfg.AppearanceEnable); break;
                 }
             }
         }
@@ -300,8 +299,7 @@ namespace LivingCharacters
                 + " debug=" + DebugLog
                 + " guard=" + GuardGameTexts
                 + " uiSection=" + EncyclopediaSection
-                + " uiEvents=" + EncyclopediaEvents
-                + " appearance=" + B(AppearanceEnable);
+                + " uiEvents=" + EncyclopediaEvents;
         }
 
         /// <summary>配置摘要里用的 on/off。</summary>

@@ -277,7 +277,7 @@ namespace LivingCharacters
             // 自定义特质（PM 的 28 个 pm_*）：确定性抽取，一人 2~4 个，是性格范围的主来源。
             PersonalityTraits.AddTo(ref v, id);
 
-            float j = Jitter(id);
+            float j = Jitter(PersonalityState.Material(id));
             v.Aggression += j * 0.08f;
             v.Defensiveness -= j * 0.05f;
             v.RiskTaking += j * 0.06f;

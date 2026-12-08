@@ -2,7 +2,7 @@
 <Module>
 	<Name value="Coop Battle Immersion"/>
 	<Id value="CoopBattleImmersion"/>
-	<Version value="v0.2.0" />
+	<Version value="v0.4.0" />
 	<DefaultModule value="false"/>
 	<ModuleCategory value="Singleplayer"/>
 	<Official value="false"/>
@@ -17,14 +17,25 @@
 			<Name value="CoopBattleImmersion"/>
 			<DLLName value="CoopBattleImmersion.dll"/>
 			<SubModuleClassType value="CoopBattleImmersion.BattleImmersionSubModule"/>
-			<!-- 纯客户端表现层：专用服务器没有音频与渲染，不需要加载。
-			     模块本身仍要拷到服务器 Modules 目录，Coop 校验模块 id + 版本要两侧一致。 -->
+			<!-- 服务端也要加载：增量色板必须一致，颜色记录随服务端权威存档保存。
+			     战场音画与旗手行为仍在代码里按 Env.IsServer 早退。 -->
 			<Tags>
-				<Tag key="DedicatedServerType" value="none"/>
 				<Tag key="IsNoRenderModeElement" value="false"/>
 			</Tags>
 		</SubModule>
 	</SubModules>
 	<Xmls>
+		<!-- 不设 IncludedGameTypes：客户端与服务端都必须合并同一份颜色表。 -->
+		<XmlNode>
+			<XmlName id="BannerIcons" path="banner_icons"/>
+		</XmlNode>
+		<XmlNode>
+			<XmlName id="Items" path="banner_items"/>
+			<IncludedGameTypes>
+				<GameType value="Campaign"/>
+				<GameType value="CampaignStoryMode"/>
+				<GameType value="CustomGame"/>
+			</IncludedGameTypes>
+		</XmlNode>
 	</Xmls>
 </Module>

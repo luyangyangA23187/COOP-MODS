@@ -1,7 +1,7 @@
 # LivingCharacters (MVP)
 
-PM 核心模型的 Coop 移植 MVP：**服务端性格 + 成对记忆 + 目标评分补丁**，
-客户端带百科「更鲜活的角色」区块（以及读档 `GameTexts` 兜底）。
+PM 核心模型的 Coop 移植：**服务端性格 + 成对记忆 + 目标评分 + 战术建议**，
+客户端带百科「更鲜活的角色」区块（以及读档 `GameTexts` 兜底）。原 WarCouncil v0.1.0 已并入本模组，不再单独安装。
 **对话层也在这里**（2026-11-27 从 CoopFamily 搬来）：统一入口 + 「门槛不满足就置灰并悬停提示」，
 目前一条「提亲」，机制（婚姻规则 / barter）仍由 CoopFamily 提供。血仇留到 v2。
 
@@ -31,7 +31,7 @@ powershell -File mods\LivingCharacters\build.ps1
 | 文件 | 作用 |
 |---|---|
 | `LivingCharacters.dll` | 主模块：性格/记忆/AI、百科区块、GameTexts 兜底。**不引用任何 Coop 类型** |
-| `LivingCharacters.Ipc.dll` | **只剩英雄事件**一条消息（`Ipc\HeroEventsMessages.cs` / `Ipc\EventsBridge.cs` / `Ipc\Transport.cs`）；收发只转调 `CoopBridge.Msg`。由主 DLL 在 Coop 的 `Common` 载入后 `Assembly.LoadFrom` |
+| `LivingCharacters.Ipc.dll` | **英雄事件 + 性格世界状态 + 性格行为播报**三类消息（`Ipc\HeroEventsMessages.cs` / `Ipc\EventsBridge.cs` / `Ipc\Transport.cs`）；收发只转调 `CoopBridge.Msg`。由主 DLL 在 Coop 的 `Common` 载入后 `Assembly.LoadFrom` |
 | `CoopSync.dll` | 全仓共用的 `CoopSync.SyncEnvelope`（C 命令 / D 文档都走它，`libs\CoopSync`），六个模组双端装同一份文件 |
 
 > 为什么还要拆 Ipc：专用服务器跑在 .NET 6，`TaleWorlds.Library.AssemblyLoader` 加载模块 DLL 后会按
@@ -39,6 +39,54 @@ powershell -File mods\LivingCharacters\build.ps1
 > 这种类型，就会在 `Common` 还没载入时抛 `ReflectionTypeLoadException`，整个服务器起不来
 > （2026-11-26 11:09 实测，详见方案文档 §9.6）。`CoopSync.dll` 同理：主 DLL 不引用它，
 > `SyncKernel.Init` 在 `Common` 载入后才 `Assembly.LoadFrom`（`libs\CoopBridge\Sync\SyncKernel.cs`）。
+
+## 战术建议（原 WarCouncil，已合并）
+
+原独立 WarCouncil v0.1.0 的四条规则现在由 `Server\Tactics\` 提供，**不再需要安装或勾选 WarCouncil 模块**：
+
+- `ai_tactics_no_chase`：常规候选中降低追明显更快敌队的分；
+- `ai_tactics_caution`：按双方兵力比降低围城、劫掠、追击和强攻的分；
+- `ai_tactics_defend`：本阵营聚落被敌方围城或劫掠意图盯上时，提高守备巡逻分；
+- `ai_tactics_siege`：最近敌方要塞明显近于目标城时，降低远城围城分。
+
+战术层只是**参谋建议**。`PersonalityDrivePatch` 仍可因复仇、忠诚、侠义等动机改变最终行动；这不是补丁意外绕过，而是允许人物做出非最优选择。追击宿敌和扑杀弱敌现在与战术层共用 `Situation.StrengthOf` / `SpeedOf` 的事实口径，并在日志里写出 `战术建议=…（本次由性格越权）`。真人保护、可达性、每小时额度与同部队 6 游戏小时冷却仍然生效。
+
+配置已并入 `livingCharacters` 段，使用 `ai_tactics_*` 键。旧 `warCouncil` 段仍可读取；新段有对应键时优先。管理器首次打开会把旧值映射到新界面，保存后写入新段，旧段不删除。首页只保留核心开关与基础谨慎度，其余所有细则先收进唯一的“高级设置”总入口，再按类别折叠。
+
+## 性格战报（按玩家势力过滤、彩色、无新增配置项）
+
+性格驱动的关键行为会出现在原版大地图左下角消息区，与“谁被俘虏”使用同一类原生提示，不另做 UI。
+服务端通过 `CharacterActionBroadcast` 只发送 `Kind + ActorId + TargetId + ExtraId + PlaceId`；客户端在游戏线程查本地英雄/聚落名字、拼中文并整句着色，**不在专用服务器上拼死中文名字，也不从服务端直接调用 UI**。
+
+- **四档人格驱动**：追击宿敌、扑杀弱敌在最终 AI 行为被改写时播报；驰援友军、回防领地在移动令实际下达时播报。
+- **第三方介入**：报恩增援、侠义相助、复仇攻击、背刺倒戈、趁火打劫，统一等订单“应验”且实际站队等于预期后播报。赶路、补令、无法站队、走偏、站错、夭折和战斗结束后才赶到都不播。
+- **复仇立誓**：记忆达到门槛并真正写入 `revenge_oath` 时播报；同一对人物一生一次的记忆去重仍然生效。
+- **间谍不播**：当前只有随机站队、+3 士气和一条记忆，没有情报/破坏/揭露链，不用史诗文案把它包装成不存在的机制；数值保持不变。
+- **按本地玩家过滤**：发起者、目标、第三方或回防据点中，任意一方属于玩家本势力、交战势力或同盟势力就保留；纯中立势力之间的事件在去重与入队前丢弃。过滤在各客户端独立完成，联机玩家分属不同势力时互不影响。
+- **颜色与限频**：驰援绿色、侠义暖金、攻击红橙、背刺/打劫紫色、立誓深红。客户端相同五字段事件 12 秒内去重，相关战报每 1.8 秒至多显示一条，待播队列最多 32 条；队列溢出只丢表现层提示，不影响机制。
+- **开关**：跟随现有行为开关与 `enable`，没有新增管理器参数。旧 IPC 缺少新消息/方法时不会兼容混用，双端需一起更新本模组 DLL。
+
+### 背刺的到场结算
+
+背刺仍是“第三方背弃曾帮助自己的恩人、加入恩人的敌方”，不是已经参战后临阵换阵营。PM 原来的 −12（加入方）/ −15（被背刺方）士气数值不变，但现在与 `tp_betray` 记忆、复仇誓言、战报一起延迟到**确认实际到场且站队正确**后结算；没赶到就只保留订单诊断日志，不再提前扣士气或结仇。
+正常 `OnPartyAddedToMapEvent` 与每小时核单兜底共用 `CompleteArrival`，订单结案后只执行一次。
+
+## 性格世界种子（新档随机，旧档不变）
+
+性格世界状态由 `PersonalityState.cs` 管理，**服务端权威、每战役一份、双端本地复算**：
+
+| 场景 | 行为 |
+|---|---|
+| 新战役 | 服务端在 `OnNewGameCreated` 用 `RandomNumberGenerator` 生成一次非零 64 位种子，之后不再随机 |
+| 旧存档 | 缺少新字段时明确进入 Legacy，仍用原始 `heroId` 做键材料，自定义特质与抖动和接入前一致 |
+| 新档读档 / 重启 / 晚加入 | 恢复或接收同一个世界快照，双端各自算出相同结果 |
+| 换服 / 换档 / 会话重置 | 清空旧快照并进入 pending，避免把上一战役的性格带进新战役 |
+
+- **随机的范围**：原版五项特质、技能/persona 派生不变；只改原先由 `StringId` 决定的 2～4 个 `pm_*` 自定义特质及少量抖动。Legacy 键材料是原始 `heroId`，新档是 `LCPS1|<seed>|<heroId>`。
+- **存档**：只保存 `LC_PersonalityMode`、`LC_PersonalitySeed`（16 位十六进制）、`LC_PersonalityVersion` 三个小字段，不逐英雄保存性格。世界状态尚未恢复时保存会写无效标记，不伪装成 Legacy。
+- **同步**：客户端 pending 时每 2 秒限频发 `PersonalitySeedRequest`，服务端状态就绪后才按 peer 回答 `PersonalitySeedResponse`。网络回调只缓存，主 DLL 在游戏线程应用；换会话会清队列、缓存和请求冷却。
+- **失败行为**：无效种子、未知模式或算法版本会被明确拒绝并保持 pending，不静默回退到另一套性格。服务端未恢复时丢弃请求，由客户端下一次重试。
+- **表现与 AI**：等待期间百科和纯文本兜底显示「等待服务端同步…」，不先展示旧算法结果；服务端 AI 补丁也等状态就绪后再安装。无需逐英雄同步，管理器也不新增配置项。
 
 ## 配置
 
@@ -50,6 +98,8 @@ powershell -File mods\LivingCharacters\build.ps1
   "personality_enable": true,
   "memory_enable": true,
   "ai_enable": true,
+  "ai_tactics": true,
+  "ai_tactics_caution": 0.3,
   "ai_weight": 0.10,
   "personality_weight": 1.0,
   "ai_max_delta": 2.5,
@@ -92,6 +142,7 @@ powershell -File mods\LivingCharacters\build.ps1
   （`History`），日期 / 分隔线 / 名字跳转全用原版模板。数据优先用服务端分发的记忆（`IpcBridge`
   按需请求后缓存），没到之前用本机 `MemoryStore` 垫着；一条都没有时这一栏不显示。
   早期那个「自建可折叠分区」方案已于 2026-11-28 删除（和原版列表显示同一批数据，纯重复）。
+
 - `personality_enable`（默认 `true`）：**只管「行军目标评分」里的性格项与百科分区**，不是全局总开关。
   关掉后 AI 目标评分里不再叠加性格项（好感/记忆项照旧），百科也不再显示「人格倾向」分区，
   纯文本兜底只留「近期事件」。**想关掉全部性格影响用 `ai_enable`**——宣战/议和/投票/关系/
@@ -255,100 +306,38 @@ Dialogue.Define("marry")
 
 ```powershell
 powershell -File tools\selftest-lcsection.ps1   # 百科区块的两个钩子
-powershell -File tools\selftest-lcipc.ps1       # 事件消息的序列化 + 订阅/发布
+powershell -File tools\selftest-lcipc.ps1       # 事件与世界状态消息、订阅/缓存/请求链路
+powershell -File tools\selftest-lcseed.ps1      # 新旧档算法、双端同种子与读档恢复
 ```
 
 前者验证 `GauntletLayer.LoadMovieAux` 上确实挂了我们的后置（并打印实际签名，
 `dataSource` 是按名注入的）以及 `EncyclopediaHeroPageVM.Refresh` 上挂了后置；
-后者验证 `HeroEventsRequest/Response` 能 protobuf 往返、`MessageBroker.Instance`
-订阅后能被 `Publish` 调到，并打印双端一致的 wire id。
+`lcipc` 验证四类消息能 protobuf 往返、请求能排队、应答能进缓存，并打印双端一致的 wire id；
+`lcseed` 验证 Legacy 材料不变、同/异种子行为、坏数据拒绝和生命周期接线。
 
 如果出现 `分区两次探针都没渲染出来…，退回纯文本追加`，页面上会变成
 `【更鲜活的角色】/【性情】/【性格】` 的老式文本（兜底链生效）；
 如果出现「英雄页已打开 N 次，但区块一次都没注入」，说明钩子没命中或锚点变了。
 
-## 家族界面「改外观」（appearance_enable，客户端）
+## 家族界面「改外观 / 洗点」（已搬到 MultipleFix）
 
-家族界面右侧「成员详情」面板的按钮行末尾多一个「改外观」，点开是**原版捏脸界面**（`BodyGeneratorView`，
-理发师/创建角色同款），改完写回 `Hero.StaticBodyProperties / Weight / Build`。
+这两个按钮连同捏脸补丁、两条同步命令（`appearance.set` / `perk.reset`）在 **2026-12-05 整体搬到了
+MultipleFix**（成因：它们是「小修」，而 `appearance_enable` / `perk_reset_enable` 两个开关一并搬到了
+`mod-config.json` 的 `multipleFix` 段）。本模组不再拥有这两条命令，也不再插这两个按钮，
+所以 `LivingCharacters.log` 里不会再有 `[appearance]` / `[perkreset]` 行。
 
-- 入口 `Client\ClanAppearanceButton.cs`：钩 `GauntletLayer.LoadMovieAux` 后置，认到数据源是
-  `ClanManagementVM` 之后用 `CoopUiExtender.UiActionRow.Insert` 把按钮**追加到已有按钮行末尾**
-  （`RowWidgetIds = LastSeenLocationParent / TalkToHeroButton`，见 `libs\CoopUiExtender\ActionRow.cs`）；
-  行找不到时才退回在 `HeroNameParent` 之后新建一行（WARN），宽度按实测文字算并钳到面板可用宽度。
-  **不覆写** `SandBox\GUI\Prefabs\Clan\ClanMembers.xml`：新按钮要绑 `@IsVisible` / 新命令，
-  而 `ClanLordItemVM` 是原版类型，运行期加不了成员，prefab 绑定会找不到目标。
-  成员是点的时候才取（`ClanManagementVM.ClanMembers.CurrentSelectedMember.GetHero()`），
-  因为 `ClanMembersVM` 每次刷新都会重建列表项。
-- 界面 `Client\AppearanceEditor.cs`：**推原版 `BarberState`**，由原版 `GauntletBarberScreen` 负责
-  界面/场景/缩放（自己写 `ScreenBase` 试过，GauntletLayer 尺寸和取景整个塌了，2026-11-29）。
-  但 `GauntletBarberScreen` 的构造函数把角色写死成 `Hero.MainHero.CharacterObject`
-  （`BarberState.Character` 被忽略），所以补两条 Harmony：
-  `BodyGeneratorView` 构造函数前缀（换角色）、`BodyGenerator.SaveCurrentCharacter` 前缀（抓
-  `CurrentBodyProperties`，下一帧交给 `AppearanceSync`）。
-  只放出 `Face / Eyes / Nose / Mouth / Hair / Taint` 六个阶段，**不放出 `Body`**（性别/种族/年龄在里面）。
-- 写回不用 `CharacterObject.UpdatePlayerCharacterBodyProperties`：那个方法外层判 `IsPlayerCharacter`，
-  对 NPC 是空操作（`CharacterObject.cs:474`）。
-- **联机（服务端权威，C 命令 `appearance.set`）**：客户端**不自己写**——Coop 的
-  `Hero.StaticBodyProperties / Weight / Build` 三个 setter 上有自动同步前缀，服务端一改就广播，
-  客户端一改只会在 Coop 客户端日志里留一条 `Client updated managed ...` 然后不广播。
-  所以 `Client\AppearanceSync.cs` 经 `SyncKernel.Send(SyncCommands.AppearanceSet, …)` 把
-  `HeroId + 全部 8 段面部 key + weight/build`（`"R"` 格式串）发给服务端；回执直接挂在 `Send` 的回调上
-  （**没有 Pending 双缓冲，也没有 20 秒超时**，2026-12 改造时删掉了）。
-  `Server\AppearanceServer.cs` 在游戏线程校验归属（`Server\SyncRules.cs` 的 `AppearanceRules.CanEdit`：
-  本人或同家族）后写三个属性并 `Party.SetVisualAsDirty()`；Coop 的自动同步把外观广播给所有客户端，
-  回执到达后客户端再刷家族成员列表（头像）。
-  8 段 key 一段都不能少：老实现只传 `Key1..Key6`，每改一次外观就把第 7/8 段擦成 0。
-  单机（没装 Coop）直接本地写（`AppearanceEditor.ApplyLocal`），行为和第一版一致。
+- 现状与细节：`mods\MultipleFix\docs\家族界面.md`
+  （入口 `mods\MultipleFix\Client\ClanPanelButtons.cs`、`AppearanceEditor.cs`、`AppearanceSync.cs`、
+  `PerkResetSync.cs`、`Server\AppearanceServer.cs`、`Server\PerkResetServer.cs`）。
+- 迁移必须双端同时换：两个模组都会收到全部 `SyncEnvelope` 并按 kind 分派，
+  同一条命令在两边同时注册会各处理一次。
+- 队伍界面换装同步与装备防吞也已搬到 MultipleFix；本模组只保留百科分区、对话、AI、`GameTexts` 兜底。
 
-排查：`CoopData\LivingCharacters.log` 里看 `[appearance]` 开头的行
-（接线成功、按钮注入位置、打开/写回、找不到锚点）。
+## 装备功能（已搬到 MultipleFix）
 
-## 队伍界面换装同步（默认开，没有配置键）
-
-**症状**：某个英雄在队伍界面点开装备、拖上武器/护甲、点「完成」——界面里明明穿上了，关掉再打开又变回原样，
-背包里那件也没少。别的英雄正常。服务端 `coop.debug.inventory.hero_equipment <英雄>` 看得到他**没有**这件装备。
-
-**为什么会这样**：Coop 的装备同步走 `InventoryLogic.DoneLogic` 前置——它把 `CharacterIdEquipmentsData`
-（队伍里每个英雄三套装备的槽位）拼进 `CompleteTrade` 发给服务端，服务端按这份数据写英雄、再广播回来。
-点完成时 Coop 还会**先回滚本地**（`RestoreInventoryBackup` + `Reset(true)`，见
-`InventoryLogic.ResetLogic` → `PartyEquipment.ResetEquipment`），所以只有服务端回声能把改动带回来。
-如果拼数据那一步丢了某个英雄（`AddHeroEquipmentData` 里 `if (!character.IsHero) return;` 是**静默**的，
-`Hero` 对象拿不到网络 id 也会 return），就会出现"穿上→回退→服务端永远没有"。
-
-**我们怎么做**（2026-12 同步层改造后，只剩一条 C 命令）：
-- 客户端 `Client\EquipmentHook.cs` 全程只读、不做任何本地写入，只有两个补丁：
-  开界面（`InventoryLogic.InitializeRosters` 后置）在 `AtOpen` 为空时抄一份「开界面那一刻」队伍里
-  每个英雄三套装备的现场（`EquipmentSpec.Build` 编码）；关界面
-  （`InventoryScreenHelper.CloseScreen(bool)` 前置）在非取消时逐英雄重建 spec 与现场比对，
-  变了的交给 `Client\EquipmentCommands.cs` 发一条 `equip.set`，`finally` 里清现场。
-- **不做乐观写、不回滚重套、不做周期对账**：客户端对装备槽的本地写会被 Coop 整个丢掉
-  （transpiler 换成 `ArrayAssignIntercept`，客户端分支直接 return），所以界面显示的就是 Coop
-  同步下来的权威值。留「关界面对比提交」这一个点，是为了 Coop 那条路没生效时还能用一条命令
-  把现场补上去。
-- 服务端 `Server\EquipmentServer.cs`（`Install` / `Handle` / `Apply`）：先
-  `SyncKernel.ResolveHeroId(request.Peer)` 反查身份，再按 `Server\SyncRules.cs` 的
-  `EquipmentRules.CanEdit` 判归属（本人，或该英雄所在部队的队长），然后经原版入口
-  `Equipment.AddEquipmentToSlotWithoutAgent` 写槽——这是 Coop 有补丁的入口：
-  `EquipmentCollectionPatches` 拦数组赋值，再由 `ItemSlotHandler.SendAll(NetworkUpdateItemSlots)`
-  广播，客户端在游戏线程里写槽（`GameThread.RunSafe`）。**装备不需要 D 文档**，只有这一条 C 命令。
-- **只写装备槽，不碰物品栏**：Coop 处理交易时物品栏快照是无条件套上去的，只有装备会按英雄静默跳过；
-  我们再按差集扣/还一次就是双倍记账。物品真正丢的形态是「背包扣了、槽位没写」，补写槽位正好补回来。
-- **ItemInBag 守恒校验（保留的兜底）**：清空某个槽时，如果旧物品不在队伍 `ItemRoster` 里就直接拒绝
-  这一槽并 `Log.Warn`（「拒绝清空装备槽……这会让它凭空消失，先留着」）。它只防「清槽吞物」，不是对账。
-- 未解析的槽（`EquipmentSpec.Parse(spec, out bool[] resolved)` 里 `resolved=false`：运行时打造的单手剑、
-  客户端造的 `Created_N` 词缀）**原样保留**，不当空槽擦掉；词缀解析不到同样算未解析，
-  否则等于把附魔洗掉。
-- `Acknowledge(string)` / `Protect(string, int)` / `Clear()` 三个空垫片仍保留：
-  `Server\ItemLedger.cs` 与 `Server\LivingCharactersBehavior.cs` 还在调它们。
-
-> 这个通道是补救而不是修 Coop：Coop 自己的装备同步该丢还是丢，只是换了装备的英雄我们兜住。
-> 日志：`CoopData\LivingCharacters.log` 里的 `[equip]` 行（关界面有几人变了、服务端拒绝原因）。
->
-> **已知限制**：① 运行时打造物品在服务端没有对象，只能「保留原槽」，**重开后仍然会消失**
-> （根治要把打造改成服务端权威发放）；② 非本队英雄（俘虏、别的队伍）的界面换装不覆盖；
-> ③ 服务端没装同一版本模组时没人处理 `equip.set`，客户端会在回执超时后看到提示、改动不落地
-> （以代码为准：`libs\CoopBridge\Sync\SyncKernel.cs` 的超时分支）。
+`equip.set`、装备编码、客户端提交、服务端归属校验和装备防吞统一在 `mods\MultipleFix`。
+本模组不再注册装备命令，也不再安装装备补丁，避免双模组重复处理同一个 `SyncEnvelope`。
+实现和目录说明见 `mods\MultipleFix\docs\装备.md`。
 
 ## 读档崩溃兜底（guard_game_texts）
 
@@ -548,15 +537,16 @@ PM `GrudgeBattleBehavior.ProcessThirdPartyInterventions` 的移植。**「驰援
 | 7 | 趁火打劫 | `pm_schemer` / `pm_ruthless` / 荣誉≤−1 / 仁慈≤−1，掷 < 0.35~0.6 | 随机一边 |
 | 8 | 观望 | 都没中 | 不站队 |
 
-- 执行 = `SetMoveEngageParty(那一方的队长部队)` + `ApplyPersonalityStance` + 士气
-  （增援 +8 / 侠义 +10 / 复仇 +6 / 倒戈 −12、被辜负方再 −15 / 间谍 +3 / 打劫 −5，PM 原表）。
+- 执行 = `SetMoveEngageParty(对面队长部队)` + `ApplyPersonalityStance` + 士气
+  （增援 +8 / 侠义 +10 / 复仇 +6 / 间谍 +3 / 打劫 −5 在下令时结算；倒戈 −12、被辜负方 −15 **到场后结算**，PM 原表数值不变）。
   每场最多 6 支（`ai_third_party_max`）。
 - **和 PM 的两处工程差异（不改概率）**：掷骰换成「战斗 id + 部队 id」派生的确定性伪随机
   （不扰动 `MBRandom` 全局流，Coop 双端都在跑原版 AI）；下移动令前先问
   `MapEvent.CanPartyJoinBattle`（原版：与加入方所有人不交战、与对面所有人交战），
   站不上队的直接跳过并记 `[tp] 无法站队`，不让部队白跑一趟。
-- 每次介入写一条记忆（`tp_reinforce` / `tp_chivalry` / `tp_revenge` / `tp_betray` / `tp_spy` / `tp_loot`），
-  进百科「近期事件」和原版右侧事件列表；被背刺是重梁子，够分量会当场触发复仇誓言。
+- 非背刺介入在下令时写一条记忆（`tp_reinforce` / `tp_chivalry` / `tp_revenge` / `tp_spy` / `tp_loot`），
+  进百科「近期事件」和原版右侧事件列表；`tp_betray` 则等实际到场后写入，被背刺者够分量才会当场触发复仇誓言。
+  战报的触发时机与范围见上面「性格战报」。
 - **Coop 特有的一段（战斗期间时间照走）**：下完令到部队真的杀进战场隔着好几个游戏小时，
   这一段有「在飞订单」盯着——部队进场时打 `[tp] 应验`，移动令被 AI 换掉就打 `[tp] 补令`（最多 2 次），
   48 小时没到就记 `[tp] 夭折`，战斗结束时报「还有 N 支在赶路」。
@@ -601,10 +591,12 @@ weight=1 就是 PM 原值，0 就是全关，不改变公式形状。
 
 | 脚本 | 验什么 |
 |---|---|
-| `tools\selftest-lcai.ps1` | 原版五个决策方法还在、返回类型没变；`PersonalityModifiers` 的系数都落在 PM 的 clamp 区间内、`personality_weight=0` 恒为 1.0；第三方介入的 8 档动作与优先级顺序 |
-| `tools\selftest-lcwire.ps1` | 接线自检：`TryPatch` 点名的 14 个后置方法是否真的存在（按名反射，改名 = 静默失效）、tag 不重复、`Config` 的 43 个键 == 管理器 schema 的 43 个键、`ai_war_exhaustion` 是否真的拦住累积。**改任何 Harmony 目标名或配置键后跑一次** |
-| `tools\selftest-lcsection.ps1` | `LoadMovieAux` 后置已挂、原版分区控件可反射解析、两个分区已登记 |
-| `tools\selftest-lcipc.ps1` | 主 DLL 无 Coop 依赖、事件消息可序列化、订阅→缓存→Drain 链路可用 |
+| `tools\selftest-lctactics.ps1` | 原 WarCouncil 自检的合并版：真实 `PartyThinkParams` 改分、四条战术规则与边界、旧配置迁移界面、独立模块已移除、人格驱动仍可明确越权 |
+| `tools\selftest-lcai.ps1` | 原版五个决策方法还在、返回类型没变；`PersonalityModifiers` 的系数都落在 PM 的 clamp 区间内、`personality_weight=0` 恒为 1.0；第三方介入的 8 档动作与优先级顺序；背刺士气/记忆只在正常入场或小时核单的共同完成口结算，间谍无到站播报 |
+| `tools\selftest-lcwire.ps1` | 接线自检：`TryPatch` 点名的后置方法是否真的存在（按名反射，改名 = 静默失效）、tag 不重复、`Config` 的键集合 == 管理器 schema 的键集合（两侧逐键比对，见 `Config.cs`）、`ai_war_exhaustion` 是否真的拦住累积。**改任何 Harmony 目标名或配置键后跑一次** |
+| `tools\selftest-lcsection.ps1` | `LoadMovieAux` 后置已挂、原版分区控件可反射解析、两个分区已登记（家族界面两个按钮已搬到 MultipleFix，由 `selftest-multiplefix.ps1` 验） |
+| `tools\selftest-lcipc.ps1` | 主 DLL 无 Coop 依赖；英雄事件、性格世界状态与行为播报消息可序列化，订阅→缓存→Drain 链路可用，行为包只消费一次，十类战报文案齐全、玩家势力范围过滤完整且间谍不播；种子请求按 peer 排队且应答只消费一次；旧外观/装备桥已删除。三条角色状态写命令均由 `selftest-multiplefix.ps1` 验证 |
+| `tools\selftest-lcseed.ps1` | 旧档 StringId 结果不变、pending 不冒用旧算法、同种子双端复算一致、异种子隔离、读档恢复、真随机生成、坏数据拒绝与生命周期接线 |
 | `tools\selftest-lcguard.ps1` | GameTexts 兜底补丁挂在预期方法上 |
 | `tools\selftest-sync.ps1 -Module LivingCharacters` | 双端 `CoopSync.dll` 同一份、`SyncEnvelope` 字段形状、`SyncWriter/SyncReader` 往返、`SyncKernel` 入口齐全、主 DLL 不引用 Common/protobuf/CoopSync/Harmony（见 `libs\CoopBridge\Sync\SyncKernel.cs`） |
 
@@ -626,8 +618,7 @@ $env:LC_LOG_DIR  = "<repo>\_build\testserver\run"
 - 性格：10 维（vanilla 5 特质派生）、8 标签、6 组合人格；
 - 记忆：婚姻 / 处决亲属 / 战斗胜负 / 释放俘虏 / 掠夺村庄 / 封地易主；
 - AI：`TargetScoreForFaction` ±15%；
-- 客户端播报（仅确认用）：启动提示、对话「（打量）看看此人性情」、
-  本地玩家相关的处决/释放/战斗消息；
+- 客户端播报：启动提示、本地玩家相关的处决/释放/战斗消息，以及服务端实际发生的性格驱动、第三方到场与复仇立誓彩色战报（间谍除外）；
 - 百科页：人物页「信息」下面有「更鲜活的角色」区块（性情 + 10 维数值，可选近期观察），
   见「百科区块」一节；区块装不上时退回纯文本追加；
 - 不做：服务端权威对话、血仇、私仇、婚姻态度、Mission。

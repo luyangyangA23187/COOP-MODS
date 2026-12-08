@@ -14,7 +14,7 @@ try {
   const __cmIpc = __cmElectron.ipcMain;
   const __cmShell = __cmElectron.shell;
 
-  const __CM_SECTIONS = ['familyRules', 'multipleFix', 'livingCharacters', 'affixLoot', 'battleImmersion', 'hoi'];
+  const __CM_SECTIONS = ['familyRules', 'multipleFix', 'livingCharacters', 'affixLoot', 'warCouncil', 'battleImmersion', 'hoi'];
 
   function __cmDocuments() {
     // app.getPath 在 app ready 之前有时不可用，兜一层
@@ -37,6 +37,8 @@ try {
 
   // 去掉 JSONC 注释（字符串内的 // 和 /* 不能动）
   function __cmStripJsonc(text) {
+    // 文件可能被外部工具存成 UTF-8 with BOM；BOM 也不能进 JSON.parse
+    if (text && text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
     let out = '';
     let i = 0;
     const n = text.length;
@@ -146,6 +148,8 @@ try {
 
   // 纯函数：把若干段写进 JSONC 文本（已有就替换，没有就插到根对象末尾），返回新文本
   function __cmApplySections(text, sections) {
+    // 写出前也去掉 BOM，避免下一个读它的人（JSON.parse）再踩一次
+    if (text && text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
     // ★ 面板只覆盖 schema 里列出的字段，而段里可能还有我们没放进面板的键
     //   （debug_log / ai_drive_move / ai_war 之类）。所以这里**按已有值合并**，
     //   不是整段覆盖——否则点一次保存就把那些键删掉、悄悄退回代码默认值。

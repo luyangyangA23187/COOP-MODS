@@ -35,7 +35,7 @@ UIExtenderEx（UIEE）v3.0.3 是单机 mod 的标准做法，但在联机里有�
 
 | 层 | 文件 | 什么时候要动 |
 |---|---|---|
-| 业务 | `mods\LivingCharacters\Client\EncyclopediaSectionPatch.cs`、`ClanAppearanceButton.cs` | 游戏更新不用动 |
+| 业务 | 百科分区：`mods\LivingCharacters\Client\EncyclopediaSectionPatch.cs`；家族页按钮：`mods\MultipleFix\Client\ClanPanelButtons.cs` | 游戏更新不用动 |
 | 主题 | `Api.cs` + `UiTheme` | 笔刷名/控件类型名/属性名变了 |
 | 版面 | `Layout.cs`（`UiMetrics` 比例表 + `UiLayout` 自适应） | 原版字号或间距改了 |
 | 钩子 | `CoopUiExtender.cs` | 页面 VM 类型、`LoadMovieAux` 签名变了 |

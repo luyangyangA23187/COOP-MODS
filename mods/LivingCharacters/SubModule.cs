@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using CoopBridge.Sync;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
@@ -56,7 +55,7 @@ namespace LivingCharacters
         private static readonly List<InstallStep> ClientSteps = new List<InstallStep>();
         private static bool _clientTableBuilt;
 
-        /// <summary>服务端那一条：ServerBootstrap（每 5 秒重试的语义保留，但走统一退避）。</summary>
+        /// <summary>服务端安装表：ServerBootstrap 按统一退避重试。</summary>
         private static InstallStep _bootstrap;
 
         protected override void OnSubModuleLoad()
@@ -75,13 +74,8 @@ namespace LivingCharacters
             // Msg.Reset 不在 Session 里自动调用，必须自己挂。
             Session.OnReset("livingCharacters", OnSessionReset);
 
-            // 同步内核（libs\CoopBridge\Sync 源码级编进本 DLL）：命令回执、文档、心跳全走它，
-            // 全仓库只有 CoopSync.SyncEnvelope 一种消息类型，不再有自定义 protobuf 消息。
-            // 单机（没装 Coop）时 Tick 空转，命令注册也不会有请求进来。
-            // 两个 Install 只注册命令（内部 Env.IsServer 判空返回），因此两端都调也安全。
-            SyncKernel.Init("livingCharacters");
-            EquipmentServer.Install();
-            AppearanceServer.Install();
+            // 外观、洗点、换装三条角色状态写命令统一归 MultipleFix；
+            // 本模组只走自己的事件 IPC，不再启动空闲的 SyncKernel。
 
             // 配置要在日志之后读：解析告警才能落盘。
             Config.Load();
@@ -108,6 +102,8 @@ namespace LivingCharacters
         protected override void OnGameStart(Game game, IGameStarter starterObject)
         {
             base.OnGameStart(game, starterObject);
+            Situation.Reset();
+            PersonalityState.ResetSession();
 
             try
             {
@@ -151,13 +147,13 @@ namespace LivingCharacters
         {
             base.OnGameInitializationFinished(game);
 
-            if (!Env.IsServer)
-            {
-                return;
-            }
-
             try
             {
+                if (!Env.IsServer)
+                {
+                    return;
+                }
+
                 _bootstrap = new InstallStep("server-bootstrap", () =>
                 {
                     ServerBootstrap.TryInstall();
@@ -177,10 +173,6 @@ namespace LivingCharacters
 
             _clock += dt;
 
-            // 同步内核每帧一次：收件箱派发（业务回调都在游戏线程）、回执超时、心跳与补代。
-            // 双端都要 tick —— 客户端要派发回执，服务端要派发命令。
-            SyncKernel.Tick();
-
             if (Env.IsServer)
             {
                 TickServer();
@@ -194,21 +186,20 @@ namespace LivingCharacters
         private static void TickServer()
         {
             // 服务端每帧把排队的事件请求在游戏线程里算好并回包。
-            // （物品账本在 Available 判断之前，不依赖 IPC；装备/外观已改走 SyncKernel 命令。）
+            // 物品账本在 Available 判断之前，不依赖 IPC；角色状态写命令统一在 MultipleFix。
             IpcBridge.TickServer();
 
-            if (_bootstrap == null || _bootstrap.Done)
+            if (_bootstrap != null && !_bootstrap.Done)
             {
-                return;
+                RunInstallStep(_bootstrap, _clock);
             }
-            RunInstallStep(_bootstrap, _clock);
         }
 
         // ---- 客户端 ----
 
         /// <summary>
         /// 客户端安装表。顺序即依赖顺序：
-        /// 兜底（GameTexts）→ IPC → 百科分区/回落 → 事件列表 → 敌意对话 → 外观 → 装备 → 本地模型。
+        /// 兜底（GameTexts）→ IPC → 百科分区/回落 → 事件列表 → 敌意对话 → 本地模型。
         /// **服务端根本不建这张表**（Env.IsServer 直接不进本方法）。
         /// </summary>
         private static void BuildClientTable()
@@ -246,16 +237,9 @@ namespace LivingCharacters
             // 领主对话里那句「我为什么恨他」：原版只有被杀/被侮辱两类来源，我们用记忆层补第三条。
             AddClientStep("enmity-dialogue", () => EnmityDialoguePatch.TryInstall());
 
-            // 家族界面「成员详情」里的「改外观」（客户端捏脸，复用原版 BarberState）。
-            AddClientStep("clan-appearance-button", () => ClanAppearanceButton.TryInstall());
+            // 注：家族界面的「改外观」/「洗点」两个按钮（含捏脸补丁）已经搬到 MultipleFix
+            // （2026-12-05），那边的 ClanPanelFeature 负责在客户端 UI 程序集到位后安装。
 
-            // 捏脸补丁（BodyGeneratorView 前缀 + SaveCurrentCharacter 前缀）与收尾/提交。
-            AddClientStep("appearance-editor", () => AppearanceEditor.TryInstall());
-
-            // 队伍界面换装：开界面记现场，关界面把「与现场不同」的英雄用一条 equip.set 提交给服务端
-            // （服务端经原版入口写，Coop 自己逐槽广播回客户端）。常规联机里这里多是空操作 ——
-            // 客户端槽位写入被 Coop 丢掉，真正落地的是 Coop 那条路。
-            AddClientStep("equipment-hook", () => EquipmentHook.TryInstall());
         }
 
         private static void AddClientStep(string name, Func<bool> tryInstall)
@@ -285,13 +269,19 @@ namespace LivingCharacters
                 RunInstallStep(ClientSteps[i], _clock);
             }
 
+            // 世界种子到达后才显示随机性格；已打开的百科分区在这里重画。
+            bool personalityChanged = IpcBridge.TickClient();
+            ClientNotifierBehavior.TickServerActions();
+            if (personalityChanged)
+            {
+                SafeTick("personality-seed-refresh", EncyclopediaSectionPatch.RefreshPersonality);
+            }
+
             // 每帧的活（不进安装表、不参与退避）：这些 Tick 自己内部判「补丁在不在」。
             SafeTick("game-texts-guard", GameTextsGuard.Tick);
             SafeTick("encyclopedia-section", EncyclopediaSectionPatch.Tick);
-            SafeTick("appearance-editor", AppearanceEditor.Tick);
 
-            // 外观 / 装备的联机回包由 SyncKernel 在游戏线程直接回调（见 AppearanceSync /
-            // EquipmentCommands），客户端不再有额外的状态机要 tick。
+            // 外观与装备功能都归 MultipleFix；本模组客户端不再有对应状态机。
 
             // 工资 / 带兵上限 / 军团影响力这三个「界面会显示的数字」，
             // 客户端也要打同一份补丁，否则显示值和实际扣除对不上。
@@ -360,6 +350,9 @@ namespace LivingCharacters
         /// </summary>
         private static void OnSessionReset()
         {
+            Situation.Reset();
+            PersonalityState.ResetSession();
+
             try
             {
                 IpcBridge.ResetSession();

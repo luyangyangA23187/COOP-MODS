@@ -86,6 +86,11 @@ Write-Host "== 2. Config 的键与管理器 schema 是否一一对应 =="
 $cfgRaw = [System.IO.File]::ReadAllText((Join-Path $mod 'Config.cs'), [System.Text.Encoding]::UTF8)
 $cfgKeys = @([regex]::Matches($cfgRaw, 'case\s+"([a-z_0-9]+)"\s*:') |
     ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+# 战术子配置在独立类里读取，但键仍属于 livingCharacters 段；纳入同一份 schema 契约。
+$tacticsRaw = [System.IO.File]::ReadAllText((Join-Path $mod 'Server\Tactics\TacticsConfig.cs'), [System.Text.Encoding]::UTF8)
+$tacticsKeys = @([regex]::Matches($tacticsRaw, 'Get(?:Bool|Float)\("(ai_tactics[a-z_0-9]*)"') |
+    ForEach-Object { $_.Groups[1].Value })
+$cfgKeys = @($cfgKeys + $tacticsKeys | Sort-Object -Unique)
 
 $schemaPath = Join-Path $root 'tools\manager\schema.json'
 $schemaRaw = [System.IO.File]::ReadAllText($schemaPath, [System.Text.Encoding]::UTF8)

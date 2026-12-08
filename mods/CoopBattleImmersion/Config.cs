@@ -74,8 +74,41 @@ namespace CoopBattleImmersion
         /// <summary>两次喊杀的全局冷却（秒）：连续点冲锋时不要一波未平一波又起。</summary>
         public float ShoutCooldown = 4f;
 
-        // ── 自动卸马（唯一会改 agent 状态的逻辑，默认关）────────────
+        // ── 自动卸马（会改 agent 状态，默认关）────────────────────
         public bool AutoDismount = false;
+
+        // ── 战场旗帜（大旗克隆，小旗背挂现有士兵；默认开）──────────
+        public bool BannerEnabled = true;
+        public int BannerMinTier = 6;
+        /// <summary>每 N 名合格士兵生成 1 名大旗手；0 关闭大旗。</summary>
+        public int BannerLargeRatio = 100;
+        /// <summary>每 N 名合格士兵给 1 名现有士兵背挂小旗；0 关闭小旗。</summary>
+        public int BannerSmallRatio = 50;
+        /// <summary>每个编队的大旗手数量上限（大旗会克隆 Agent，所以要限）。小旗没有这个上限：
+        /// 小旗只给现有士兵背挂、不新增 Agent，数量只由 banner_small_ratio 决定。</summary>
+        public int BannerLargeMaxPerFormation = 1;
+        public bool BannerIncludeEnemies = true;
+        /// <summary>攻城部署场（`SiegeDeploymentMissionController`）也挂旗帜与沉浸逻辑。
+        /// 2026-12-06 之前一律跳过攻城，实机连着几场都是攻城 → 一面旗都没生成（RYB 原版攻城里同样举旗）。</summary>
+        public bool BannerAllowSiege = true;
+        /// <summary>大旗整体缩放倍数（宽高一起缩放）。引擎的 WeaponData.ScaleFactor 直接乘在网格上。</summary>
+        public float BannerLargeScale = 1.8f;
+        /// <summary>小旗整体缩放倍数。小旗背在背上，默认 0.6。</summary>
+        public float BannerSmallScale = 0.6f;
+
+        // ── 大战场预设与无主旗帜清理（2026-12-06 用户要求）──────
+        /// <summary>战场人数超过这个值就改用「大战场」那一套旗帜数量；0 表示始终用上面的常规配置。</summary>
+        public int BannerBigThreshold = 1500;
+        /// <summary>大战场预设的大旗比例（每 N 人一面）。</summary>
+        public int BannerBigLargeRatio = 300;
+        /// <summary>大战场预设的小旗比例（每 N 人一面）。</summary>
+        public int BannerBigSmallRatio = 150;
+        /// <summary>大战场预设的大旗每编队上限。</summary>
+        public int BannerBigLargeMaxPerFormation = 1;
+        /// <summary>掉在地上的无主旗帜多少秒后删掉（0 表示不删）。
+        /// 引擎自己不会删：Mission.SpawnWeaponAux 里 hasLifeTime2 = !flag && hasLifeTime，
+        /// 只要 weapon.IsBanner() 就一律拿 float.MaxValue 的删除计时。</summary>
+        public float BannerGroundCleanupSeconds = 5f;
 
         /// <summary>
         /// 强制把本机当作战场 host（键 force_host）。**只给测试用**：
@@ -167,6 +200,20 @@ namespace CoopBattleImmersion
                 case "shout_max_fraction": return TryFloat(value, ref ShoutMaxFraction);
                 case "shout_cooldown": return TryFloat(value, ref ShoutCooldown);
                 case "auto_dismount": return TryBool(value, ref AutoDismount);
+                case "banner_enabled": return TryBool(value, ref BannerEnabled);
+                case "banner_min_tier": return TryInt(value, ref BannerMinTier);
+                case "banner_large_ratio": return TryInt(value, ref BannerLargeRatio);
+                case "banner_small_ratio": return TryInt(value, ref BannerSmallRatio);
+                case "banner_large_max_per_formation": return TryInt(value, ref BannerLargeMaxPerFormation);
+                case "banner_include_enemies": return TryBool(value, ref BannerIncludeEnemies);
+                case "banner_allow_siege": return TryBool(value, ref BannerAllowSiege);
+                case "banner_large_scale": return TryFloat(value, ref BannerLargeScale);
+                case "banner_small_scale": return TryFloat(value, ref BannerSmallScale);
+                case "banner_big_threshold": return TryInt(value, ref BannerBigThreshold);
+                case "banner_big_large_ratio": return TryInt(value, ref BannerBigLargeRatio);
+                case "banner_big_small_ratio": return TryInt(value, ref BannerBigSmallRatio);
+                case "banner_big_large_max_per_formation": return TryInt(value, ref BannerBigLargeMaxPerFormation);
+                case "banner_ground_cleanup_seconds": return TryFloat(value, ref BannerGroundCleanupSeconds);
                 case "force_host": return TryBool(value, ref ForceHost);
                 case "debug_log": return TryBool(value, ref DebugLog);
                 default: return false;
@@ -194,6 +241,21 @@ namespace CoopBattleImmersion
             ShoutStartDelay = ClampFloat(ShoutStartDelay, 0f, 10f);
             ShoutMaxFraction = ClampFloat(ShoutMaxFraction, 0.05f, 1f);
             ShoutCooldown = ClampFloat(ShoutCooldown, 1f, 60f);
+            BannerMinTier = ClampInt(BannerMinTier, 0, 11);
+            BannerLargeRatio = ClampInt(BannerLargeRatio, 0, 10000);
+            BannerSmallRatio = ClampInt(BannerSmallRatio, 0, 10000);
+            // 每个编队最多一面大旗（2026-12-06 17:09 用户口径）：编队旗子光环只认扛大旗的那个人，
+            // 一面以上会让「这个编队到底吃哪面旗的词缀」说不清，也会让被换掉武器的士兵翻倍。
+            // 0 仍然表示关闭大旗。
+            BannerLargeMaxPerFormation = ClampInt(BannerLargeMaxPerFormation, 0, 1);
+            BannerLargeScale = ClampFloat(BannerLargeScale, 0.2f, 5f);
+            BannerSmallScale = ClampFloat(BannerSmallScale, 0.1f, 3f);
+            BannerBigThreshold = ClampInt(BannerBigThreshold, 0, 10000);
+            BannerBigLargeRatio = ClampInt(BannerBigLargeRatio, 0, 10000);
+            BannerBigSmallRatio = ClampInt(BannerBigSmallRatio, 0, 10000);
+            // 大战场预设同样一个编队最多一面大旗。
+            BannerBigLargeMaxPerFormation = ClampInt(BannerBigLargeMaxPerFormation, 0, 1);
+            BannerGroundCleanupSeconds = ClampFloat(BannerGroundCleanupSeconds, 0f, 120f);
         }
 
         /// <summary>模组自带的兜底配置（CoopData\mod-config.json 里没有 battleImmersion 段时读它）。</summary>
@@ -290,6 +352,21 @@ namespace CoopBattleImmersion
               .Append(ShoutDelayMax.ToString("0.0", CultureInfo.InvariantCulture)).Append("s x")
               .Append(ShoutMaxAgents).Append(')');
             sb.Append(", auto_dismount=").Append(AutoDismount ? "true" : "false");
+            sb.Append(", banners=").Append(BannerEnabled ? "true" : "false")
+              .Append("(tier>=").Append(BannerMinTier)
+              .Append(", large=1/").Append(BannerLargeRatio)
+              .Append(" max ").Append(BannerLargeMaxPerFormation)
+              .Append(", small=1/").Append(BannerSmallRatio)
+              .Append(", scale=").Append(BannerLargeScale.ToString("0.0", CultureInfo.InvariantCulture))
+              .Append('/').Append(BannerSmallScale.ToString("0.0", CultureInfo.InvariantCulture))
+              .Append(", enemies=").Append(BannerIncludeEnemies ? "true" : "false")
+              .Append(", siege=").Append(BannerAllowSiege ? "true" : "false")
+              .Append(", big=1/").Append(BannerBigLargeRatio)
+              .Append(" max ").Append(BannerBigLargeMaxPerFormation)
+              .Append(", big-small=1/").Append(BannerBigSmallRatio)
+              .Append(" over ").Append(BannerBigThreshold)
+              .Append(", ground=").Append(BannerGroundCleanupSeconds.ToString("0.0", CultureInfo.InvariantCulture)).Append("s")
+              .Append(')');
             sb.Append(", force_host=").Append(ForceHost ? "true" : "false");
             sb.Append(", debug=").Append(DebugLog ? "true" : "false");
             return sb.ToString();
@@ -361,6 +438,40 @@ mounted_shout_yell = true
 # 唯一会改 agent 状态的逻辑：步兵/弓兵编队指挥官骑马时自动下马。
 # 联机里非 host 执行别人看不到，所以默认关；要开请确认自己是 host。
 auto_dismount = false
+
+# ── 战场旗帜（大旗克隆，小旗背挂现有士兵；默认开）────────────────
+# 仅战场 host 在野战开始 3 秒后按当时编队处理一次；大旗克隆继承马匹，小旗不新增 Agent。
+# 旗帜没有增益；大旗克隆死亡/受伤不写回真实部队。跨端接收仍待真人验证。
+banner_enabled = true
+# 只有达到该兵种阶数的普通士兵可作为大旗母体或小旗背挂目标；0 表示不限阶。
+banner_min_tier = 6
+# 大旗：每个编队**固定一面**（不再按比例，2026-12-06 17:12 用户口径）；banner_large_ratio 已废弃，只留兼容。
+# 小旗每 N 名合格士兵背挂 1 面，向下取整，0 表示关闭小旗。
+banner_large_ratio = 100
+banner_small_ratio = 50
+# 大旗每个编队的数量上限，代码里硬夹在 0..1：0 表示关闭大旗，1 表示每编队最多一面。
+# 为什么只许一面：编队旗子光环只认扛大旗的那个人，多面会让「吃哪面旗的词缀」说不清。
+# 小旗没有每编队上限：只给现有士兵背挂、不新增 Agent，数量完全由 banner_small_ratio 决定。
+banner_large_max_per_formation = 1
+# false 时只给玩家方与友军生成，不给敌方生成。
+banner_include_enemies = true
+# 攻城部署场（SiegeDeploymentMissionController）也生成旗帜；false 则只在野战生成。
+# 攻城和野战共用 DeploymentMissionController 这条部署路径，RYB 原版攻城同样举旗。
+banner_allow_siege = true
+# 大旗/小旗的整体缩放倍数（宽高一起缩放）：大旗默认 1.8，小旗默认 0.6。
+# 想让大旗更高更大就调大 banner_large_scale（上限 5），小旗改 banner_small_scale（上限 3）。
+banner_large_scale = 1.8
+banner_small_scale = 0.6
+
+# ── 大战场预设（战场人数超过阈值时改用另一套旗帜数量）──────
+# banner_big_threshold = 0 表示关闭这套预设，永远用上面的常规配置。
+# 大战场预设里大旗同样是每编队固定一面，banner_big_large_ratio 已废弃。
+banner_big_threshold = 1500
+banner_big_large_ratio = 300
+banner_big_small_ratio = 150
+banner_big_large_max_per_formation = 1
+# 掉在地上的无主旗帜多少秒后删掉（引擎自己不会删旗帜）；0 表示不删。
+banner_ground_cleanup_seconds = 5
 
 # 强制把本机当作战场 host（**只给测试用**）。
 # Coop 的 host 是服务器挑的一个玩家客户端，判定不出来时 host-only 的表现（敌方号角、自动卸马）会静音；

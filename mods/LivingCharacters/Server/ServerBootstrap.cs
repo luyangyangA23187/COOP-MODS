@@ -20,8 +20,7 @@ namespace LivingCharacters
             {
                 // 百科「近期事件」的数据源：订阅客户端的请求（和 AI 开关无关，先装）。
                 // IPC 程序集要等 Coop 把 Common 载入后才能动态加载，没就绪时下次重试。
-                IpcBridge.TryInstallServer();
-                bool ipcOk = IpcBridge.Available;
+                bool ipcOk = IpcBridge.TryInstallServer();
 
                 if (!Config.Current.AiEnable)
                 {
@@ -36,7 +35,20 @@ namespace LivingCharacters
                     return;
                 }
 
+                if (!PersonalityState.Ready)
+                {
+                    const string waiting = "world=pending（等待新战役种子或读档恢复）";
+                    if (!string.Equals(_lastStatus, waiting, StringComparison.Ordinal))
+                    {
+                        _lastStatus = waiting;
+                        Log.Info("[bootstrap] " + waiting);
+                    }
+                    return;
+                }
+
                 bool targetOk = TargetScorePatch.Install();
+                // 战术常识只调整候选分；人格驱动仍可有理由地越过这层建议。
+                bool tacticsOk = !TacticsConfig.Current.Enable || ScoreGate.Install();
                 // 性格 → 各决策域的乘数（外交/巡逻/联盟/投票/战斗/补兵…）。
                 bool hooksOk = PersonalityHooks.Install();
                 // H：直接改写 AI 已选行动（默认关，配 ai_drive）。
@@ -52,8 +64,9 @@ namespace LivingCharacters
                 // 2026-11-27 评审修正（P1）：原来 `targetOk || hooksOk` 就算装完，
                 // 于是 drive/marriage/tp 一旦失败就永不重试。现在要求「所有启用项都装好」。
                 // 重复调用是安全的：每个 Install 内部都有自己的 `_installed`/`PatchedSet` 去重。
-                bool allOk = ipcOk && targetOk && hooksOk && driveSettled && marriageOk && tpSettled;
+                bool allOk = ipcOk && targetOk && tacticsOk && hooksOk && driveSettled && marriageOk && tpSettled;
                 string status = "ipc=" + ipcOk + " target=" + targetOk
+                    + " tactics=" + (TacticsConfig.Current.Enable ? tacticsOk.ToString() : "off")
                     + " personality=" + PersonalityHooks.PatchedCount + "/" + hooksOk
                     + " drive=" + (Config.Current.AiDrive ? driveOk.ToString() : "off")
                     + " marriage=" + marriageOk

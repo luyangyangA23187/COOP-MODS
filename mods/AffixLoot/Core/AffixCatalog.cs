@@ -240,6 +240,24 @@ namespace AffixLoot
             bonus.TroopSurvival = XmlUtil.ReadFloat(node, "troop_survival", 0f);
             bonus.RecruitmentCost = XmlUtil.ReadFloat(node, "recruitment_cost", 0f);
 
+            // C 层：战旗的编队光环。这些字段不进 ItemModifier（装备上表达不了），
+            // 运行时由 FormationBannerAffixes 按"编队里谁扛着附魔旗"现算。
+            FormationBonus formation = def.Formation;
+            formation.MoveSpeed = XmlUtil.ReadFloat(node, "formation_speed", 0f);
+            formation.ArrowAmount = XmlUtil.ReadFloat(node, "formation_arrows", 0f);
+            formation.ThrowingAmount = XmlUtil.ReadFloat(node, "formation_throwing", 0f);
+            formation.RangedDamage = XmlUtil.ReadFloat(node, "formation_ranged_damage", 0f);
+            formation.DamageTaken = XmlUtil.ReadFloat(node, "formation_damage_taken", 0f);
+            formation.Health = XmlUtil.ReadFloat(node, "formation_health", 0f);
+            formation.BowSkill = XmlUtil.ReadFloat(node, "formation_bow_skill", 0f);
+            formation.TwoHandedSkill = XmlUtil.ReadFloat(node, "formation_two_handed_skill", 0f);
+            formation.OneHandedSkill = XmlUtil.ReadFloat(node, "formation_one_handed_skill", 0f);
+            formation.CrossbowSkill = XmlUtil.ReadFloat(node, "formation_crossbow_skill", 0f);
+            formation.BoltAmount = XmlUtil.ReadFloat(node, "formation_bolts", 0f);
+            formation.PolearmSkill = XmlUtil.ReadFloat(node, "formation_polearm_skill", 0f);
+            formation.ThrowingSkill = XmlUtil.ReadFloat(node, "formation_throwing_skill", 0f);
+            formation.RidingSkill = XmlUtil.ReadFloat(node, "formation_riding_skill", 0f);
+
             return def;
         }
 

@@ -5,8 +5,8 @@
 # CoopBattleImmersion 构建脚本
 #   powershell -NoProfile -ExecutionPolicy Bypass -File mods\CoopBattleImmersion\build.ps1
 #
-# 单目标 netstandard2.0：客户端与专用服务器用同一份 DLL
-# （服务器上靠 SubModule.xml 的 DedicatedServerType=none 不加载它，但文件要在，供 Coop 校验模块版本）。
+# 单目标 netstandard2.0：客户端与专用服务器用同一份 DLL。
+# 服务端加载色板与颜色存档行为；战场音画/旗手仍由 Env.IsServer 分流，不在服务端挂载。
 
 $ErrorActionPreference = 'Stop'
 
@@ -50,10 +50,18 @@ if (-not (Test-Path $syncDll)) { throw "CoopSync.dll missing: $syncDll" }
 Copy-Item $syncDll (Join-Path (Join-Path $modOut 'bin\Win64_Shipping_Client') 'CoopSync.dll') -Force
 Copy-Item $syncDll (Join-Path (Join-Path $modOut 'bin\Win64_Shipping_Server') 'CoopSync.dll') -Force
 
-# 默认配置也打进包里：客户端解压后就有一份带中文注释的配置文件（不覆盖已有的）
-$templateCfg = Join-Path $src 'ModuleTemplate\ModuleData\immersion_config.txt'
-if (Test-Path $templateCfg) {
-    Copy-Item $templateCfg (Join-Path $modOut 'ModuleData\immersion_config.txt')
+# 默认配置与大小旗物品定义一起进包。
+$templateData = Join-Path $src 'ModuleTemplate\ModuleData'
+if (Test-Path $templateData) {
+    Copy-Item -Path (Join-Path $templateData '*') -Destination (Join-Path $modOut 'ModuleData') -Recurse -Force
+}
+# 2026-12-06 12:25：不再携带 RaiseYourBanner 的网格/贴图资源（88 个 TPAC 约 4MB + 65 个
+# RuntimeDataCache 约 510MB）。大旗小旗的物品 XML 已直接指向原版网格，模组只剩 DLL 与 XML。
+# 若模板里又出现这两个目录（说明有人把资源放回来），构建时明确报错，避免体积悄悄涨回 500MB。
+$templatePackages = Join-Path $src 'ModuleTemplate\AssetPackages'
+$templateCache = Join-Path $src 'ModuleTemplate\RuntimeDataCache'
+if ((Test-Path $templatePackages) -or (Test-Path $templateCache)) {
+    throw "unexpected banner assets under ModuleTemplate: $templatePackages / $templateCache"
 }
 Copy-Item (Join-Path $src 'README.md') (Join-Path $modOut '安装说明.txt')
 

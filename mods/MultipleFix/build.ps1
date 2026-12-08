@@ -6,7 +6,7 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File mods\MultipleFix\build.ps1
 #
 # 单目标 netstandard2.0：同一份 DLL 同时放到 Client / Server 两个 bin 目录
-# （本模块没有服务端专属代码，服务端和客户端跑的是同一份逻辑）。
+# （双端使用同一 DLL；客户端界面与服务端权威逻辑在运行时按 Env 分流）。
 
 $ErrorActionPreference = 'Stop'
 
@@ -51,6 +51,14 @@ if (-not (Test-Path $syncDll)) { throw "CoopSync.dll missing: $syncDll" }
 Copy-Item $syncDll (Join-Path (Join-Path $modOut 'bin\Win64_Shipping_Client') 'CoopSync.dll') -Force
 Copy-Item $syncDll (Join-Path (Join-Path $modOut 'bin\Win64_Shipping_Server') 'CoopSync.dll') -Force
 Copy-Item (Join-Path $src 'README.md') (Join-Path $modOut '安装说明.txt')
+
+# Limitless 的原生容量/性能组件随 MultipleFix 一起发布，不再要求安装独立 Limitless 模组。
+$nativeOut = Join-Path $modOut 'System'
+New-Item -ItemType Directory -Force -Path $nativeOut | Out-Null
+Copy-Item (Join-Path $src 'Native\*') $nativeOut -Recurse -Force
+foreach ($nativeFile in @('Limitless.Patcher.dll', 'Limitless.Injector.exe')) {
+    if (-not (Test-Path (Join-Path $nativeOut $nativeFile))) { throw "native component missing: $nativeFile" }
+}
 
 Write-Output "module assembled: $modOut"
 Get-ChildItem $modOut -Recurse -File | ForEach-Object { "{0}`t{1}" -f $_.FullName.Substring($modOut.Length + 1), $_.Length }

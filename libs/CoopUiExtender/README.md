@@ -295,18 +295,20 @@ $text.Contains('TaleWorlds.MountAndBlade.GauntletUI.Widgets')   # 应为 False
 
 ## 8. 自检
 
-不启动游戏，验证钩子挂上、原版分区控件可反射解析、业务分区已登记、家族页按钮已接线：
+不启动游戏，分别验证百科分区与家族页按钮的实际接线：
 
 ```powershell
+# LivingCharacters：钩子、原版分区控件与业务分区登记
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-lcsection.ps1
-```
 
-（这个脚本目前服务于 LivingCharacters；换模组时按同样模式另写一个。）
+# MultipleFix：家族页按钮、命令、归属规则与功能注册
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-multiplefix.ps1
+```
 
 ---
 
 ## 9. 参考
 
 - 机制与踩坑全过程：`docs\archive\联机UI扩展-百科性格-方案.md`
-- 首个使用者：`mods\LivingCharacters\Client\EncyclopediaSectionPatch.cs`（只描述分区内容）
-- 家族页按钮：`mods\LivingCharacters\Client\ClanAppearanceButton.cs`（只声明按钮 Id/文字/放到哪一行）
+- 百科分区：`mods\LivingCharacters\Client\EncyclopediaSectionPatch.cs`（只描述分区内容）
+- 家族页按钮：`mods\MultipleFix\Client\ClanPanelButtons.cs`（声明按钮 Id、文字与插入位置）

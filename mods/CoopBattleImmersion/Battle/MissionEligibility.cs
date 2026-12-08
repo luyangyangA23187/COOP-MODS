@@ -19,11 +19,20 @@ namespace CoopBattleImmersion
     ///   · CombatType 必须是 Combat（排除竞技场 ArenaCombat / 无战斗 NoCombat）；
     ///   · 不是海战；
     ///   · 有 DeploymentMissionController（或其子类）—— 野战才有部署阶段，藏身处/对话场景没有；
-    ///   · 没有 SallyOutMissionController（突围）、没有 SiegeDeploymentMissionController（攻城部署）。
+    ///   · 没有 SallyOutMissionController（突围）；攻城部署（SiegeDeploymentMissionController）默认也认，
+    ///     由 `Config.BannerAllowSiege`（`banner_allow_siege`，默认 true）开关 —— RYB 原版在攻城里同样举旗，
+    ///     而且 `SiegeDeploymentMissionController : DeploymentMissionController`，走同一条部署路径。
+    ///     2026-12-06 17:30 之前这里一律排除攻城，实机一连几场都是攻城 `battania_castle_a`，
+    ///     `[mission] 跳过（siege-deployment）` → 一整天一面旗都没生成过。
     /// </summary>
     internal static class MissionEligibility
     {
         public static bool IsFieldBattle(Mission mission, out string reason)
+        {
+            return IsEligible(mission, false, out reason);
+        }
+
+        public static bool IsEligible(Mission mission, bool allowSiege, out string reason)
         {
             reason = null;
 
@@ -69,7 +78,7 @@ namespace CoopBattleImmersion
                         return false;
                     }
 
-                    if (logic is SiegeDeploymentMissionController)
+                    if (logic is SiegeDeploymentMissionController && !allowSiege)
                     {
                         reason = "siege-deployment";
                         return false;

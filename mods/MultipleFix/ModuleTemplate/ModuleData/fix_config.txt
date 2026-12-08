@@ -17,7 +17,40 @@ level_speed = 3.0
 # 注意：设为 false 时敌方领主和 AI 队伍也会同步变强，等于抵消了优势。
 player_only = false
 
+# 所有英雄（包括玩家、同伴和 AI 领主）的最低学习效率。
+# 0 = 原版；默认 0.30；不受 player_only 限制。
+minimum_learning_rate = 0.30
+
+# 技能精通：已选二选一专长的一支后，达到更高技能等级可取得另一支。
+# 同伴与 AI 领主由服务端每日自动分配；主角默认也自动，关掉 mastery_auto_player 改为手动点击。
+mastery_enable = true
+mastery_companions = true
+mastery_ai_lords = true
+mastery_auto_companions = true
+mastery_auto_player = true
+
+# 精通要求 = 该技能最高原版专长等级 + 起始偏移 + 阶层 × 每阶跨度。
+# 默认开启 330 级保护：自动压缩跨度，使最后阶层不超过 330。
+mastery_start_offset = 0
+mastery_level_step = 20
+
+# true = 关掉 330 保护：跨度不再压缩，门槛可以超过 330。
+# 门槛超过软上限后，需要 minimum_learning_rate > 0（默认 0.30）才能继续练上去。
+mastery_disable_safeguards = false
+
+# 角色界面（客户端）：技能保底位置提示、英雄列表未分配点/待选专长提醒。
+skill_limit_display = true
+hero_list_markers = true
+
 # ── 家族部队 ────────────────────────────────────────────────
+
+# true = 玩家家族新建 AI 部队时，按 AI 领主同款家族模板生成初始士兵。
+# 只影响新建部队；玩家主队、已有部队与 AI 家族不变。服务端权威执行。
+clan_party_initial_troops = true
+
+# 玩家家族新建 AI 部队时额外加入的六阶精锐数量：随机挑一种主文化，
+# 从该文化的 Tier 6 兵里随机取一种，按这里的数量加进新部队。0 = 不加。
+clan_party_elite_troops = 20
 
 # true = 玩家家族的 AI 部队在人数没满时就近征兵，可以去任何非交战势力的村镇。
 # 原版：家族加入王国（或做雇佣兵）后，这些部队只会往本国聚落跑，附近明明有村镇也不去。
@@ -62,13 +95,40 @@ kingdom_decision_during_siege = true
 
 # ── 战场人数 ────────────────────────────────────────────────
 
-# Coop 自己把战场人数硬钳在 200~1000（mod-config.json 的 modOptions.battleSize）。
-# 打开下面这个开关就用本文件的值顶掉它（服务器权威：服务器改了所有客户端跟着变）。
-#   值是「两边初始上场兵力之和」，引擎按两边兵力比例切分；
-#   上限 2000 是 Coop 认为的引擎渲染上限（坐骑也算一个 agent），
-#   骑兵多时建议 ≤1800，否则多出来的兵会被压成待补充、打不进场。
+# Coop 原配置的上限是 1000；这里由服务端覆盖，范围 200~6750。
+# 值是期望的双方初始上场兵力之和，实际还受总兵力和坐骑槽位约束。
+# 双端都预留 6750 个 Agent 槽位（含坐骑），客户端无需读取服务端的人数配置。
 battle_size_override = false
 battle_size = 1000
+
+# Coop 自己的同屏 Agent 上限写死 2000，会把后落地的一侧压成 0；0 = 自动用本机原生容量（6750）。
+battle_max_live_agents = 0
+
+# 原生性能优化：远处动画采样、Agent 查询、导航网格与目标惩罚。
+# 不改变 AI 命令、不改网络状态；修改后重启游戏生效。
+battle_performance = true
+battle_animation_interval_ms = 350
+
+# 实验优化（默认关闭）：只在 Coop 战斗 host 生效，其它端与异常调用保持原版。
+# 空间网格不管按索引查找；编队缓存保留事件与查询失效，统计由原版周期刷新补算。
+battle_managed_query_cache = false
+battle_formation_casualty_cache = false
+
+# 无人马清理：只在 Coop 战斗的 host 客户端执行，其它客户端与服务器不删 Agent。
+# 活着、无骑手且闲置达到延迟的马才会淡出；附近有人或正在上马时跳过。
+# 注意：玩家长时间离开并弃置的马也可能被清理；不需要可独立关闭。
+battle_horse_cleanup = true
+battle_horse_cleanup_delay_seconds = 30
+
+# ── 家族界面角色工具（客户端） ───────────────────────────────
+
+appearance_enable = true
+
+# true = 在「改外观」旁边加「洗点」按钮：清空已选专长，属性归 1、专精归 0，
+# 未分配属性点和专精点按当前等级完整重建，技能等级与技能经验归零（角色等级不变）。
+# 洗完按 C 打开角色界面重新点。
+perk_reset_enable = true
+
 # ── 诊断 ────────────────────────────────────────────────────
 
 # true = 把补丁安装结果、每次注入的候选聚落写进 multiple_fix.log（排障用，平时关掉）。

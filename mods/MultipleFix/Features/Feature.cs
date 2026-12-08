@@ -27,6 +27,11 @@ namespace MultipleFix
             get { return false; }
         }
 
+        /// <summary>每帧回调；默认空实现，只有需要观察真实游戏状态的功能重写。</summary>
+        public virtual void OnApplicationTick()
+        {
+        }
+
         /// <summary>战役启动时回调（用于替换 GameModel）。</summary>
         public virtual void OnGameStart(CampaignGameStarter starter)
         {

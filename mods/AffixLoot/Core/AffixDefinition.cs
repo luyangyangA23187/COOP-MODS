@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Xml;
+using TaleWorlds.CampaignSystem;
 
 namespace AffixLoot
 {
@@ -167,6 +168,232 @@ namespace AffixLoot
         }
     }
 
+    /// <summary>
+    /// 词缀带来的战场内编队光环（C 层，2026-12-06 新增）。
+    /// 与 CampaignBonus 的区别：这些值只在 mission 里生效，作用于"旗手所在编队"。
+    /// 原版参照是 DefaultBannerEffects 的 BannerEffect（同样是编队级、靠旗手武器上的 BannerComponent 生效）；
+    /// 我们不改原版 BannerEffect，而是在 AgentStatCalculateModel / AgentApplyDamageModel 里叠加 ——
+    /// 这样旗子上写什么词缀就生效什么，两端按同一份装备算，结果天然一致。
+    /// </summary>
+    internal sealed class FormationBonus
+    {
+        /// <summary>编队移动速度加成（0.06 = +6%，乘进 MaxSpeedMultiplier）。</summary>
+        public float MoveSpeed;
+        /// <summary>编队箭矢补量（开局给每把远程武器的弹药加这么多发）。</summary>
+        public float ArrowAmount;
+        /// <summary>编队弩矢补量。</summary>
+        public float BoltAmount;
+        /// <summary>编队投掷物补量。</summary>
+        public float ThrowingAmount;
+        /// <summary>编队远程伤害加成（0.04 = +4%）。</summary>
+        public float RangedDamage;
+        /// <summary>编队受到伤害减免（0.04 = 少受 4%）。</summary>
+        public float DamageTaken;
+        /// <summary>编队士兵生命上限加成（+4 点）。</summary>
+        public float Health;
+        /// <summary>编队弓箭熟练度加成（+6 点）。</summary>
+        public float BowSkill;
+        /// <summary>编队弩熟练度加成。</summary>
+        public float CrossbowSkill;
+        /// <summary>编队双手熟练度加成。</summary>
+        public float TwoHandedSkill;
+        /// <summary>编队单手熟练度加成。</summary>
+        public float OneHandedSkill;
+        /// <summary>编队长杆熟练度加成。</summary>
+        public float PolearmSkill;
+        /// <summary>编队投掷熟练度加成。</summary>
+        public float ThrowingSkill;
+        /// <summary>编队骑术熟练度加成。</summary>
+        public float RidingSkill;
+
+        public bool IsEmpty
+        {
+            get
+            {
+                return MoveSpeed == 0f && ArrowAmount == 0f && BoltAmount == 0f && ThrowingAmount == 0f
+                    && RangedDamage == 0f && DamageTaken == 0f && Health == 0f
+                    && BowSkill == 0f && CrossbowSkill == 0f
+                    && TwoHandedSkill == 0f && OneHandedSkill == 0f && PolearmSkill == 0f
+                    && ThrowingSkill == 0f && RidingSkill == 0f;
+            }
+        }
+
+        public void Add(FormationBonus other)
+        {
+            AddScaled(other, 1f);
+        }
+
+        public void AddScaled(FormationBonus source, float scale)
+        {
+            if (source == null || scale == 0f)
+            {
+                return;
+            }
+
+            MoveSpeed += source.MoveSpeed * scale;
+            ArrowAmount += source.ArrowAmount * scale;
+            BoltAmount += source.BoltAmount * scale;
+            ThrowingAmount += source.ThrowingAmount * scale;
+            RangedDamage += source.RangedDamage * scale;
+            DamageTaken += source.DamageTaken * scale;
+            Health += source.Health * scale;
+            BowSkill += source.BowSkill * scale;
+            CrossbowSkill += source.CrossbowSkill * scale;
+            TwoHandedSkill += source.TwoHandedSkill * scale;
+            OneHandedSkill += source.OneHandedSkill * scale;
+            PolearmSkill += source.PolearmSkill * scale;
+            ThrowingSkill += source.ThrowingSkill * scale;
+            RidingSkill += source.RidingSkill * scale;
+        }
+
+        /// <summary>
+        /// 硬上限。一个编队里可能有多面附魔旗（理论上每个人都能带），
+        /// 不封顶会被叠成"无敌 + 瞬移"，这里按"最极端也还能打"的口径收口。
+        /// </summary>
+        public FormationBonus Capped()
+        {
+            FormationBonus c = new FormationBonus();
+            c.MoveSpeed = Clamp(MoveSpeed, 0f, 0.60f);
+            c.ArrowAmount = Clamp(ArrowAmount, 0f, 300f);
+            c.BoltAmount = Clamp(BoltAmount, 0f, 300f);
+            c.ThrowingAmount = Clamp(ThrowingAmount, 0f, 100f);
+            c.RangedDamage = Clamp(RangedDamage, 0f, 1.00f);
+            c.DamageTaken = Clamp(DamageTaken, 0f, 0.60f);
+            c.Health = Clamp(Health, 0f, 120f);
+            c.BowSkill = Clamp(BowSkill, 0f, 60f);
+            c.CrossbowSkill = Clamp(CrossbowSkill, 0f, 60f);
+            c.TwoHandedSkill = Clamp(TwoHandedSkill, 0f, 60f);
+            c.OneHandedSkill = Clamp(OneHandedSkill, 0f, 60f);
+            c.PolearmSkill = Clamp(PolearmSkill, 0f, 60f);
+            c.ThrowingSkill = Clamp(ThrowingSkill, 0f, 60f);
+            c.RidingSkill = Clamp(RidingSkill, 0f, 60f);
+            return c;
+        }
+
+        private static float Clamp(float value, float min, float max)
+        {
+            if (value < min) { return min; }
+            if (value > max) { return max; }
+            return value;
+        }
+
+        /// <summary>tooltip 用：把非零项写成"编队移速 +6%"这样的行。</summary>
+        public void AppendLines(List<string> lines)
+        {
+            AddPercent(lines, "编队移速", MoveSpeed);
+            AddInt(lines, "编队箭矢", ArrowAmount);
+            AddInt(lines, "编队弩矢", BoltAmount);
+            AddInt(lines, "编队投掷物", ThrowingAmount);
+            AddPercent(lines, "编队远程伤害", RangedDamage);
+            AddPercent(lines, "编队减伤", DamageTaken);
+            AddInt(lines, "编队士兵生命", Health);
+            AddInt(lines, "编队弓箭熟练度", BowSkill);
+            AddInt(lines, "编队弩熟练度", CrossbowSkill);
+            AddInt(lines, "编队双手熟练度", TwoHandedSkill);
+            AddInt(lines, "编队单手熟练度", OneHandedSkill);
+            AddInt(lines, "编队长杆熟练度", PolearmSkill);
+            AddInt(lines, "编队投掷熟练度", ThrowingSkill);
+            AddInt(lines, "编队骑术熟练度", RidingSkill);
+        }
+
+        private static void AddInt(List<string> lines, string name, float value)
+        {
+            int v = (int)Math.Round(value, MidpointRounding.AwayFromZero);
+            if (v != 0)
+            {
+                lines.Add(name + " " + (v > 0 ? "+" : string.Empty) + v);
+            }
+        }
+
+        private static void AddPercent(List<string> lines, string name, float value)
+        {
+            if (value == 0f)
+            {
+                return;
+            }
+            float percent = value * 100f;
+            lines.Add(name + " " + (percent > 0f ? "+" : string.Empty)
+                + percent.ToString("0.#", CultureInfo.InvariantCulture) + "%");
+        }
+
+        // ---- 生效：全部走原版 ExplainedNumber，加成语义与 BannerHelper.AddBannerEffectToStat 一致 ----
+        // 原版参考：SandboxAgentStatCalculateModel.cs:1590（IncreasedTroopMovementSpeed → MaxSpeedMultiplier.AddFactor）、
+        // SandboxAgentApplyDamageModel.cs:417（IncreasedRangedDamage → AddFactor）、:547/:562（Decreased*AttackDamage → 负 AddFactor）、
+        // SandboxAgentStatCalculateModel.cs:180-188（DeepQuivers/Fletcher → 弹药量 Add 后 SetAmountOfSlot）。
+
+        /// <summary>编队移速加成（AddFactor，和原版 IncreasedTroopMovementSpeed 一个口径）。</summary>
+        public void ApplyMoveSpeed(ref ExplainedNumber number)
+        {
+            if (MoveSpeed != 0f)
+            {
+                number.AddFactor(MoveSpeed, null);
+            }
+        }
+
+        /// <summary>编队远程伤害加成（AddFactor）。</summary>
+        public void ApplyRangedDamage(ref ExplainedNumber number)
+        {
+            if (RangedDamage != 0f)
+            {
+                number.AddFactor(RangedDamage, null);
+            }
+        }
+
+        /// <summary>编队减伤（负 AddFactor，和原版 DecreasedMeleeAttackDamage / DecreasedRangedAttackDamage 同向）。</summary>
+        public void ApplyDamageTaken(ref ExplainedNumber number)
+        {
+            if (DamageTaken != 0f)
+            {
+                number.AddFactor(-DamageTaken, null);
+            }
+        }
+
+        /// <summary>编队箭矢补量（Add 到弹药数）。</summary>
+        public void ApplyArrows(ref ExplainedNumber number)
+        {
+            if (ArrowAmount != 0f)
+            {
+                number.Add(ArrowAmount, null, null);
+            }
+        }
+
+        /// <summary>编队弩矢补量（Add 到弹药数）。</summary>
+        public void ApplyBolts(ref ExplainedNumber number)
+        {
+            if (BoltAmount != 0f)
+            {
+                number.Add(BoltAmount, null, null);
+            }
+        }
+
+        /// <summary>编队投掷物补量（Add 到弹药数）。</summary>
+        public void ApplyThrowing(ref ExplainedNumber number)
+        {
+            if (ThrowingAmount != 0f)
+            {
+                number.Add(ThrowingAmount, null, null);
+            }
+        }
+
+        /// <summary>编队士兵生命上限加成（Add 到上限值）。</summary>
+        public void ApplyHealth(ref ExplainedNumber number)
+        {
+            if (Health != 0f)
+            {
+                number.Add(Health, null, null);
+            }
+        }
+
+        /// <summary>熟练度加成（Add 到技能值）。原版熟练度就是这么直接进 GetEffectiveSkill 的。</summary>
+        public void ApplySkill(ref ExplainedNumber number, float amount)
+        {
+            if (amount != 0f)
+            {
+                number.Add(amount, null, null);
+            }
+        }
+    }
+
     /// <summary>一条词缀的静态定义（来自 affix_defs.xml）。</summary>
     internal sealed class AffixDefinition
     {
@@ -193,6 +420,9 @@ namespace AffixLoot
         // B 层：战役数值（基础值，按稀有度 scale 放大）
         public CampaignBonus Bonus = new CampaignBonus();
 
+        // C 层：战场内编队光环（基础值，按稀有度 scale 放大）
+        public FormationBonus Formation = new FormationBonus();
+
         /// <summary>
         /// 按档位写死的数值（例：`party_size="5,10,25,50"` = 稀有/史诗/传说/神话 各给多少）。
         /// null 表示"基础值 × 档位倍率"；写了就用表里的绝对值、不再乘倍率。
@@ -210,6 +440,15 @@ namespace AffixLoot
             {
                 result.PartySize = PartySizeAt(rarity);
             }
+            return result;
+        }
+
+        /// <summary>这条词缀在某个档位下给的编队光环（基础值 × 档位倍率）。</summary>
+        public FormationBonus FormationAt(RarityTier rarity)
+        {
+            float scale = rarity == null ? 1f : rarity.Scale;
+            FormationBonus result = new FormationBonus();
+            result.AddScaled(Formation, scale);
             return result;
         }
 
@@ -285,6 +524,7 @@ namespace AffixLoot
             // B 层数值按档位放大（有档位表就用表）。以前这里直接写基础值，
             // 于是神话装备的提示框里显示「队伍上限 +1」、实际生效是 1 × 4.5。
             BonusAt(rarity).AppendLines(lines);
+            FormationAt(rarity).AppendLines(lines);
             return lines;
         }
 

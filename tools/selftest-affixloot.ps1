@@ -585,11 +585,148 @@ if ($syncSourceText -notmatch 'req\.Reply\(') {
 }
 Write-Host "  OK  同步内核命令 + ResolveHeroId 归属校验 + 两段判定 + CommitGate 串行 + 回执"
 
+# ── OSA：独立模块、可选检测、清单解析 ──────────────────────────────────────
+# 不把 OSA 资产或 DLL 依赖带进 AffixLoot。用临时目录构造最小 SubModule/Items，
+# 验证真实运行时代码能读多个声明、去重物品 id，并把缺失文件留成可诊断状态。
+Write-Host "== 12. OSA 可选兼容 ==" -ForegroundColor Cyan
+$osaType = $asm.GetType('AffixLoot.OsaCompatibility', $true)
+$readOsaModule = $osaType.GetMethod('ReadModule', $flagsAll)
+if ($null -eq $readOsaModule) { throw "OsaCompatibility 缺少 ReadModule" }
+
+$osaFixture = Join-Path $logDir 'OpenSourceArmory'
+[void][System.IO.Directory]::CreateDirectory((Join-Path $osaFixture 'ModuleData\armor'))
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$osaSubModule = @'
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Id value="OpenSourceArmory" />
+  <Version value="v2.0.0.0" />
+  <Xmls>
+    <XmlNode><XmlName id="Items" path="armor/osa_items" /></XmlNode>
+    <XmlNode><XmlName id="Items" path="armor/missing_items" /></XmlNode>
+    <XmlNode><XmlName id="CraftingPieces" path="ignored" /></XmlNode>
+  </Xmls>
+</Module>
+'@
+$osaItems = @'
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item id="fixture_helmet" Type="HeadArmor" />
+  <Item id="fixture_helmet" Type="HeadArmor" />
+  <Item id="fixture_sword" Type="OneHandedWeapon" />
+</Items>
+'@
+[System.IO.File]::WriteAllText((Join-Path $osaFixture 'SubModule.xml'), $osaSubModule, $utf8NoBom)
+[System.IO.File]::WriteAllText((Join-Path $osaFixture 'ModuleData\armor\osa_items.xml'), $osaItems, $utf8NoBom)
+$osaManifest = $readOsaModule.Invoke($null, [object[]]@([string]$osaFixture))
+if ($osaManifest.ModuleId -ne 'OpenSourceArmory') { throw "OSA 模块 id 解析错误: $($osaManifest.ModuleId)" }
+if ($osaManifest.Version -ne 'v2.0.0.0') { throw "OSA 版本解析错误: $($osaManifest.Version)" }
+if ($osaManifest.ItemFiles -ne 1 -or $osaManifest.MissingItemFiles -ne 1) {
+    throw "OSA Items 文件统计错误: loaded=$($osaManifest.ItemFiles), missing=$($osaManifest.MissingItemFiles)"
+}
+if ($osaManifest.ItemIds.Count -ne 2 -or
+    -not $osaManifest.ItemIds.Contains('fixture_helmet') -or
+    -not $osaManifest.ItemIds.Contains('fixture_sword')) {
+    throw "OSA 物品 id 读取/去重错误"
+}
+$missingManifest = $readOsaModule.Invoke($null, [object[]]@([string](Join-Path $logDir 'NotInstalled')))
+if ($null -ne $missingManifest) { throw "不存在的 OSA 模块应当返回 null" }
+Write-Host "  OK  SubModule 版本、Items 路径、重复 id、缺失文件与未安装分支"
+
+foreach ($name in @('OpenSourceArmory', 'OpenSourceWeaponry', 'OpenSourceSaddlery')) {
+    if ($refNames -contains $name) { throw "AffixLoot.dll 不该引用独立模块 " + $name }
+}
+$affixSubModuleXml = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'ModuleTemplate\SubModule.xml')
+if ($affixSubModuleXml -match 'DependedModule[^>]+OpenSource') {
+    throw "AffixLoot 不该把 OSA 写成硬依赖（没装 OSA 时也必须可运行）"
+}
+$affixSubModuleSource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'SubModule.cs')
+if ($affixSubModuleSource -notmatch 'OsaCompatibility\.ProbeRuntime\(\)') {
+    throw "战役初始化完成后没有调用 OSA 审计"
+}
+Write-Host "  OK  无 OSA 程序集引用、无硬依赖；初始化审计已接线"
+
+# ── 编队光环：缓存必须线程安全，且日志失败不能把加成一起丢掉 ───────────────
+Write-Host "== 13. 编队光环 ==" -ForegroundColor Cyan
+$auraSource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'Models\FormationBannerAffixes.cs')
+if ($auraSource -match 'Dictionary<Formation' -or $auraSource -match 'HashSet<Formation') {
+    throw "编队光环又拿 Formation 当键了：Formation.GetHashCode 读 Team，实机会抛 IndexOutOfRange 把光环整条打死"
+}
+if ($auraSource -notmatch 'Dictionary<int, Entry> Cache' -or $auraSource -notmatch 'Dictionary<int, string> LastLog') {
+    throw "编队光环的缓存/日志集合不是 int 键"
+}
+if ($auraSource -notmatch 'lock \(Gate\)') {
+    throw "编队光环没有锁：Coop 会话线程重开 mission 时会和游戏线程抢 Dictionary/HashSet"
+}
+$cacheAt = $auraSource.IndexOf('Cache[key] = entry;')
+$logAt = $auraSource.IndexOf('LogComputed(formation, total, note)')
+if ($cacheAt -lt 0 -or $logAt -lt 0 -or $cacheAt -gt $logAt) {
+    throw "编队光环先打日志后写缓存：日志一抛异常，算好的加成也跟着丢"
+}
+if ($auraSource -notmatch 'LogWarmupSeconds') {
+    throw "编队光环缺少部署期日志预热：开局第一次查询会把「光环=空」写死"
+}
+# 2026-12-06 17:39 实机：编队在插旗之前就先算过一次「编队内没有大旗」，一记就再也不出声。
+# 现在只在「结果签名」变化时记，插旗后照样要能看到「编队光环」。
+if ($auraSource -notmatch 'Signature\(total, note\)' -or $auraSource -notmatch 'LastLog\[key\] = signature;') {
+    throw "编队光环改回「一局只记一次」了：部署期先算到空，插旗之后再也不会再记"
+}
+$sigAt = $auraSource.IndexOf('LastLog[key] = signature;')
+if ($sigAt -lt 0 -or $sigAt -gt $logAt) {
+    throw "编队光环先打日志后记签名：日志一抛异常就会每帧重记"
+}
+Write-Host "  OK  int 键 + Gate 锁 + 先缓存后日志 + 部署期不写空结果 + 结果变化才记"
+
+# 2026-12-06 18:18 用户口径：「光环挂到编队覆灭为止」——大旗手阵亡、旗子落地都不能掉。
+if ($auraSource -notmatch 'Dictionary<int, FormationBonus> Locked') {
+    throw "编队光环没有锁定表：大旗手一倒下光环就跟着没了"
+}
+if (([regex]::Matches($auraSource, 'ApplyLock\(key, total, ref note\)')).Count -ne 2) {
+    throw "ApplyLock 必须同时用在引擎查询和主动快照两条路径：只改一条会让日志和实际加成对不上"
+}
+if ($auraSource -notmatch 'Locked\.Remove\(KeyOf\(formation\)\)') {
+    throw "编队覆灭时没有解锁：编队被打光后光环会永远挂在这个坑位上"
+}
+if ($auraSource -notmatch 'Locked\.Clear\(\);') {
+    throw "换局时没有清锁定：上一局的编队光环会被带进下一局"
+}
+Write-Host "  OK  非空光环锁定到编队覆灭（阵亡不掉、覆灭解锁、换局清空）"
+
+# 2026-12-06 18:58 用户：「日志生效了但感觉没加」——必须有从引擎读回来的实测快照，且弹药要能后补。
+$modelSource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'Models\AffixAgentStatCalculateModel.cs')
+if ($modelSource -notmatch '实测快照') {
+    throw "少了「实测快照」：只有我们自己算的加成日志，无法分辨日志生效与真的生效"
+}
+if ($modelSource -notmatch 'SyncAmmoBonus' -or $modelSource -notmatch 'AppliedAmmo') {
+    throw "弹药只在 InitializeMissionEquipment 加一次：大旗插上时光环还是空的，箭矢/投掷物永远补不上"
+}
+if ($modelSource -notmatch 'AmmoRecord') {
+    throw "没有记录弹药「加之前 → 加之后」：实测快照看不出弹药到底加没加"
+}
+if ($modelSource -notmatch 'SkillCeiling' -or $modelSource -match 'value > 330f') {
+    throw "有效熟练度又被夹回 330：高熟练度兵（如 329 的费奥纳冠军）只能吃到 +1，光环等于被吃掉"
+}
+Write-Host "  OK  实测快照从引擎读回数值 + 弹药按差值后补 + 熟练度不夹 330"
+
+# ── 跨模组桥：源码级共享库的静态字段不跨 DLL ─────────────────────────────
+$bridgeSource = Get-Content -Raw -Encoding UTF8 (Join-Path $repo 'libs\CoopBridge\BannerAffixBridge.cs')
+if ($bridgeSource -notmatch 'AppDomain\.CurrentDomain\.GetAssemblies\(\)') {
+    throw "BannerAffixBridge 只在本地 Resolver 里找：CoopBridge 是源码级共享库，每个模组 DLL 各有一份静态字段，永远读不到对方那份"
+}
+if ($bridgeSource -notmatch 'CoopBridge\.BannerAffixBridge') {
+    throw "BannerAffixBridge 没有按类型全名去找别的模组那份 Resolver"
+}
+$injectSource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'Models\BannerAffixSource.cs')
+if ($injectSource -notmatch '旗子注入扫描') {
+    throw "BannerAffixSource 没有扫描统计日志：造旗一侧不注入时无法分清「没人带附魔旗」和「词缀认不出来」"
+}
+Write-Host "  OK  跨模组桥按程序集找 Resolver + 注入侧有扫描统计"
+
 # ── 日志 ───────────────────────────────────────────────────────────────────
-Write-Host "== 12. 日志 ==" -ForegroundColor Cyan
+Write-Host "== 14. 日志 ==" -ForegroundColor Cyan
 $logFile = Join-Path $logDir 'affix_loot.log'
 if (Test-Path $logFile) { Get-Content $logFile -Encoding UTF8 | ForEach-Object { "  " + $_ } }
 
 Write-Host ""
-$summary = "selftest 通过：单条 " + $singleCount + " + 组合 " + $comboCount + " = " + $expectedTotal + " 条 modifier，附魔池顺序、id 约定、数值合法性、队伍上限 tooltip/上限、宝石物品全部自洽"
+$summary = "selftest 通过：单条 " + $singleCount + " + 组合 " + $comboCount + " = " + $expectedTotal + " 条 modifier，附魔池顺序、id 约定、数值合法性、队伍上限 tooltip/上限、宝石物品与 OSA 可选清单解析全部自洽"
 Write-Host $summary -ForegroundColor Green

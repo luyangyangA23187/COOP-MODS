@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <BannerIconData>
+    <BannerColors>
+      <Color id="1000" hex="0xff211f1f" player_can_choose_for_background="true" player_can_choose_for_sigil="false" />
+      <Color id="1001" hex="0xffef9b9b" player_can_choose_for_background="false" player_can_choose_for_sigil="true" />
+      <Color id="1002" hex="0xff935858" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1003" hex="0xffc87676" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1004" hex="0xfff28787" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1005" hex="0xffb01717" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1006" hex="0xfff81e1e" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1007" hex="0xff760e0e" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1008" hex="0xff6c1512" player_can_choose_for_background="true" player_can_choose_for_sigil="false" />
+      <Color id="1009" hex="0xff8d5c44" player_can_choose_for_background="true" player_can_choose_for_sigil="false" />
+      <Color id="1010" hex="0xffccc4bf" player_can_choose_for_background="false" player_can_choose_for_sigil="true" />
+      <Color id="1011" hex="0xff65451d" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1012" hex="0xfff3a642" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1013" hex="0xffa7722d" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1014" hex="0xffe9a74d" player_can_choose_for_background="false" player_can_choose_for_sigil="true" />
+      <Color id="1015" hex="0xffb57a1e" player_can_choose_for_background="false" player_can_choose_for_sigil="true" />
+      <Color id="1016" hex="0xffb2ad28" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1017" hex="0xfff7ef0d" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1018" hex="0xfff4ef5e" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1019" hex="0xff284e19" player_can_choose_for_background="true" player_can_choose_for_sigil="false" />
+      <Color id="1020" hex="0xff0f340b" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1021" hex="0xff23a216" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1022" hex="0xff0c5005" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1023" hex="0xff54f344" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1024" hex="0xff16790c" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1025" hex="0xff1bcc09" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1026" hex="0xffa8ceab" player_can_choose_for_background="false" player_can_choose_for_sigil="true" />
+      <Color id="1027" hex="0xff0e4f4e" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1028" hex="0xff06b8b6" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1029" hex="0xff03f5f2" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1030" hex="0xff047b7a" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1031" hex="0xff0d5887" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1032" hex="0xff179bee" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1033" hex="0xff1075b5" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1034" hex="0xffb5d0fd" player_can_choose_for_background="false" player_can_choose_for_sigil="true" />
+      <Color id="1035" hex="0xff2c4d86" player_can_choose_for_background="true" player_can_choose_for_sigil="false" />
+      <Color id="1036" hex="0xff131aa2" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1037" hex="0xff0d1279" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1038" hex="0xff111bee" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1039" hex="0xff8763d0" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1040" hex="0xff9667f5" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1041" hex="0xff38034a" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1042" hex="0xff491f57" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1043" hex="0xff60117a" player_can_choose_for_background="true" player_can_choose_for_sigil="false" />
+      <Color id="1044" hex="0xff7e0aa4" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1045" hex="0xffc40fff" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1046" hex="0xffa10cd2" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1047" hex="0xff601172" player_can_choose_for_background="false" player_can_choose_for_sigil="true" />
+      <Color id="1048" hex="0xffff59de" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1049" hex="0xffa83992" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1050" hex="0xffd902ae" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1051" hex="0xffff00cc" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1052" hex="0xffd91b94" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1053" hex="0xffa20569" player_can_choose_for_background="true" player_can_choose_for_sigil="true" />
+      <Color id="1054" hex="0xff955066" player_can_choose_for_background="true" player_can_choose_for_sigil="false" />
+    </BannerColors>
+  </BannerIconData>
+</base>

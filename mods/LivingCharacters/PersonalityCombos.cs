@@ -24,7 +24,7 @@ namespace LivingCharacters
     ///   1) **全部命中项都要累加**，不是 if-else 取第一个（PM `DetectPersonalities` 是逐个 `if` + `Add`）；
     ///   2) 乘完**再** clamp（PM 是 `clamp(ToModifier(...) * bonus, …)`），顺序反了乘数会被提前吃掉；
     ///   3) 输入只有「原版特质等级 + pm_* 标签」这两样，都是 Coop 双端同步过的，
-    ///      所以客户端算出来的数和服端必然一致，不需要同步、不需要缓存。
+    ///      客户端从 PersonalityState 取得同一战役的世界种子后，算出来的数和服端一致，不需要逐英雄缓存。
     /// </summary>
     [Flags]
     internal enum PersonalityCombo : uint

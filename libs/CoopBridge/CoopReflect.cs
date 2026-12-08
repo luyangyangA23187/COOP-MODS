@@ -124,6 +124,29 @@ namespace CoopBridge
             return null;
         }
 
+        /// <summary>
+        /// 创建 Coop 的临时战场装备作用域。克隆/构建任务装备时，客户端不能把临时 Equipment
+        /// 当成新的战役托管对象；调用方必须用 using/finally 释放返回的作用域。
+        /// Coop 未加载、公开类型改名或构造失败时返回 null，调用方应跳过该临时构造。
+        /// </summary>
+        public static IDisposable CreateTransientEquipmentScope()
+        {
+            Type scopeType = FindType("GameInterface.Registry.Auto.TransientEquipmentSyncScope", "GameInterface");
+            if (scopeType == null || !typeof(IDisposable).IsAssignableFrom(scopeType))
+            {
+                return null;
+            }
+
+            try
+            {
+                return Activator.CreateInstance(scopeType) as IDisposable;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         public static Assembly FindAssembly(string simpleName)
         {
             try

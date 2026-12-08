@@ -32,10 +32,10 @@ function Fail($msg) {
 function Find-Install {
     $candidates = @()
     if ($Install) { $candidates += $Install }
-    $candidates += @(
-        'D:\Games\steam\steamapps\workshop\content\261550\3770450698\DedicatedServer',
-        (Join-Path $env:ProgramFiles 'Steam\steamapps\workshop\content\261550\3770450698\DedicatedServer')
-    )
+    $candidates += 'D:\Games\steam\steamapps\workshop\content\261550\3770450698\DedicatedServer'
+    if ($env:ProgramFiles) {
+        $candidates += (Join-Path $env:ProgramFiles 'Steam\steamapps\workshop\content\261550\3770450698\DedicatedServer')
+    }
     foreach ($c in $candidates) {
         if ($c -and (Test-Path (Join-Path $c 'resources\app\dist\index.html'))) { return $c }
     }

@@ -21,9 +21,9 @@ Coop 的 `SerializableTypeMapper` 按**类型全名**登记 id，并在收到未
 
 | 字段 | 类型 | 用途 |
 |---|---|---|
-| `Kind` | string | 命令/文档的种类，如 `equip.set`、`enchant.upgrade`、`spouse`、`sync.hello` |
+| `Kind` | string | 线上为 `模组标签|业务种类`，如 `multipleFix|equip.set`、`coopFamily|sync.hello` |
 | `RequestId` | string | 命令必填，服务端 10 分钟内去重；文档为空 |
-| `Epoch` | int | 服务端会话号，对不上的消息丢弃 |
+| `Epoch` | int | 各模组自己的服务端会话号；hello/doc 驱动本模组会话采用与 rev 重置 |
 | `Actor` | string | 发起者 heroId（服务端复核归属用，不信任客户端） |
 | `Target` | string | 目标对象 id |
 | `Rev` | int | 文档版本，命令为 0 |

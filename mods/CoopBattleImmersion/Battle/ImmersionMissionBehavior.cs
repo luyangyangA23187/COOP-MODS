@@ -40,7 +40,7 @@ namespace CoopBattleImmersion
         private Team _playerTeam;
         private OrderController _playerOrderController;
         private bool _attached;
-        /// <summary>服务器端：本机不了任何音画，挂载时直接短路（本模块 DedicatedServerType=none，正常不会走到）。</summary>
+        /// <summary>服务器端：不执行任何本机音画，挂载时直接短路；色板与颜色存档行为仍由服务端加载。</summary>
         private bool _server;
         private static bool _serverLogged;
         private float _lastStatsAt = -999f;
@@ -63,7 +63,7 @@ namespace CoopBattleImmersion
             try
             {
                 string reason;
-                if (!MissionEligibility.IsFieldBattle(Mission.Current, out reason))
+                if (!MissionEligibility.IsEligible(Mission.Current, _cfg.BannerAllowSiege, out reason))
                 {
                     Log.Info("[mission] 跳过（" + (reason ?? "?") + "）: "
                         + MissionEligibility.DescribeLogics(Mission.Current, 8));

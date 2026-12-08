@@ -267,6 +267,7 @@ namespace LivingCharacters
 
                 string summary = SafeName(observer) + "发誓要报复" + SafeName(actor) + "。";
                 MemoryStore.Instance.Record("revenge_oath", observer, actor, -0.8f, 0.9f, summary);
+                ActionBroadcast.Publish("revenge_oath", observer, actor);
                 Log.Info("[mem] 复仇誓言 " + SafeName(observer) + " → " + SafeName(actor)
                     + "（积怨=" + MemoryStore.Instance.GetHarm(observer, actor).ToString("0.00",
                         System.Globalization.CultureInfo.InvariantCulture) + "）");

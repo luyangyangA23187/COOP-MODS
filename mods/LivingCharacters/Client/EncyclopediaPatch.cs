@@ -97,15 +97,22 @@ namespace LivingCharacters
                 string extra = string.Empty;
                 if (Config.Current.PersonalityEnable)
                 {
-                    extra = "【性情】" + PersonalityCalculator.GetCombined(hero)
-                        + "（" + PersonalityFormat.TagText(PersonalityCalculator.GetTags(hero)) + "）";
-                    string traits = PersonalityTraits.Describe(hero.StringId);
-                    if (!string.IsNullOrEmpty(traits))
+                    if (!PersonalityState.Ready)
                     {
-                        extra += "\n【特质】" + traits;
+                        extra = "【性情】等待服务端同步…";
                     }
-                    extra += "\n【性格】" + PersonalityFormat.StatsLineOne(v)
-                        + "\n　　　　" + PersonalityFormat.StatsLineTwo(v);
+                    else
+                    {
+                        extra = "【性情】" + PersonalityCalculator.GetCombined(hero)
+                            + "（" + PersonalityFormat.TagText(PersonalityCalculator.GetTags(hero)) + "）";
+                        string traits = PersonalityTraits.Describe(hero.StringId);
+                        if (!string.IsNullOrEmpty(traits))
+                        {
+                            extra += "\n【特质】" + traits;
+                        }
+                        extra += "\n【性格】" + PersonalityFormat.StatsLineOne(v)
+                            + "\n　　　　" + PersonalityFormat.StatsLineTwo(v);
+                    }
                 }
 
                 List<MemoryRecord> recent = MemoryStore.Instance.GetRecent(hero, Hero.MainHero, 5);

@@ -63,7 +63,8 @@ namespace CoopBridge.Sync
     /// 同步内核：全仓唯一的自定义网络通道。
     ///
     /// 设计（见 docs\design\同步层重设计.md）：
-    ///   · 一条通道：所有模组的自定义同步都走 CoopSync.SyncEnvelope（反射构造，不引用 Common）；
+    ///   · 一条通道：所有模组的自定义同步都走 CoopSync.SyncEnvelope（反射构造，不引用 Common），
+    ///     线上 Kind 以模组标签隔离，hello / resync / doc / 命令与回执都不会跨模组派发；
     ///   · 三条车道：命令 C（带 RequestId + 归属校验 + 幂等去重 + 回执）、
     ///     文档 D（rev 单调、整份广播、加入时补发）、会话 S（epoch / resync）；
     ///   · 所有业务回调都在游戏线程（Tick）执行；网络线程只做拆包入队。
@@ -153,6 +154,8 @@ namespace CoopBridge.Sync
         private static MethodInfo _tryGetPlayer;
         private static bool _tryGetPlayerProbed;
         private static bool _resolveWarned;
+        private static bool _heroIdWarned;
+        private static bool _peerMissWarned;
 
         public static string LastError { get; private set; }
 
@@ -519,9 +522,17 @@ namespace CoopBridge.Sync
         {
             try
             {
+                // 所有模组都订阅同一个 SyncEnvelope。先在 Poller 线程按模组过滤，
+                // 其他模组的 hello / doc / 命令绝不能进入本实例的会话与业务队列。
+                string kind;
+                if (!TryUnwireKind(AsString(_fKind, message), out kind))
+                {
+                    return;
+                }
+
                 Incoming item = new Incoming
                 {
-                    Kind = AsString(_fKind, message),
+                    Kind = kind,
                     RequestId = AsString(_fRequestId, message),
                     Epoch = AsInt(_fEpoch, message),
                     Actor = AsString(_fActor, message),
@@ -1034,10 +1045,34 @@ namespace CoopBridge.Sync
                 object ok = CoopReflect.InvokeMethod(_tryGetPlayer, manager, args);
                 if (!(ok is bool) || !(bool)ok || args[1] == null)
                 {
+                    // 对端连"已注册的玩家"都不是：不是身份读取的问题，是 peer 对不上。
+                    Log.Once(ref _peerMissWarned, "warn",
+                        "[sync] TryGetPlayer 认不出对端 " + DescribePeer(peer) + "（" + _tag + "）");
                     return null;
                 }
 
-                return CoopReflect.Property(args[1], "HeroId") as string;
+                // 注意：Coop 的 `GameInterface.Services.Players.Data.Player.HeroId` 是
+                // `public readonly string` **字段**（Player.cs:13），不是属性。
+                // 只按属性读会永远拿到 null，表现就是"服务端认不出你是谁"。
+                object player = args[1];
+                string heroId = CoopReflect.Property(player, "HeroId") as string;
+                if (string.IsNullOrEmpty(heroId))
+                {
+                    heroId = CoopReflect.Field(player, "HeroId") as string;
+                }
+
+                if (string.IsNullOrEmpty(heroId))
+                {
+                    Log.Once(ref _heroIdWarned, "warn",
+                        "[sync] Player 上读不到 HeroId（属性/字段都没找到，Coop 改了字段名？）（" + _tag + "）");
+                    return null;
+                }
+
+                // 玩家表里存的是 "Hero_Player2863"，而 Hero.StringId 是 "Player2863"。
+                // 不归一化的话调用方后续 Hero.Find(id) 必然找不到。
+                return heroId.StartsWith("Hero_", StringComparison.OrdinalIgnoreCase)
+                    ? heroId.Substring(5)
+                    : heroId;
             }
             catch (Exception e)
             {
@@ -1146,6 +1181,28 @@ namespace CoopBridge.Sync
             return type.GetField(name, BindingFlags.Public | BindingFlags.Instance);
         }
 
+        /// <summary>线上 Kind 带模组命名空间；SyncEnvelope 的字段结构保持不变。</summary>
+        internal static string WireKind(string kind)
+        {
+            return _tag + "|" + (kind ?? string.Empty);
+        }
+
+        /// <summary>只接受本模组的新协议消息；旧版和其他模组消息都在入队前丢弃。</summary>
+        internal static bool TryUnwireKind(string wireKind, out string kind)
+        {
+            kind = null;
+            string prefix = _tag + "|";
+            if (string.IsNullOrEmpty(wireKind)
+                || !wireKind.StartsWith(prefix, StringComparison.Ordinal)
+                || wireKind.Length == prefix.Length)
+            {
+                return false;
+            }
+
+            kind = wireKind.Substring(prefix.Length);
+            return true;
+        }
+
         private static object NewEnvelope(string kind, string requestId, string actor, string target, int rev,
             string docKey, string payload, bool ok, string reason)
         {
@@ -1156,7 +1213,7 @@ namespace CoopBridge.Sync
             }
 
             object envelope = Activator.CreateInstance(type);
-            _fKind.SetValue(envelope, kind ?? string.Empty);
+            _fKind.SetValue(envelope, WireKind(kind));
             _fRequestId.SetValue(envelope, requestId ?? string.Empty);
             _fEpoch.SetValue(envelope, _epoch);
             _fActor.SetValue(envelope, actor ?? string.Empty);

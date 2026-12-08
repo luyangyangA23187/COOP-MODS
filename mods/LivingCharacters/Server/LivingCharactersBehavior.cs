@@ -202,6 +202,33 @@ namespace LivingCharacters
 
         public override void SyncData(IDataStore dataStore)
         {
+            // 性格世界状态只有三个小字段，直接进原版存档。旧档缺少这些键时保留初始值
+            // 0 / 空 / 0，LoadServer 因而精确沿用旧 StringId 算法；新档在 OnNewGameCreated 生成种子。
+            try
+            {
+                int mode = PersonalityState.LegacyMode;
+                string seed = string.Empty;
+                int version = PersonalityState.LegacyAlgorithmVersion;
+                if (dataStore.IsSaving && !PersonalityState.TrySnapshot(out mode, out seed, out version))
+                {
+                    // 不写成一个貌似合法的 Legacy 存档：那会在下次读档时悄悄改全套性格。
+                    mode = -1;
+                    version = -1;
+                    Log.Error("[personality] 世界状态尚未就绪，本次存档写入无效标记；不会冒充旧档", null);
+                }
+                dataStore.SyncData("LC_PersonalityMode", ref mode);
+                dataStore.SyncData("LC_PersonalitySeed", ref seed);
+                dataStore.SyncData("LC_PersonalityVersion", ref version);
+                if (dataStore.IsLoading)
+                {
+                    PersonalityState.LoadServer(mode, seed, version);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[personality] 世界状态存档同步失败", e);
+            }
+
             // 记忆库不再进存档（2026-11-28）：原版存档格式的条目长度是 int16，单个条目
             // 超过 32767 字节就会把长度写成负数 → 整份存档读不开。整份记忆库当一个大字符串
             // 存的就是这种条目（689 条 = 64,532 字节）。
@@ -308,6 +335,9 @@ namespace LivingCharacters
         {
             try
             {
+                // 只有原版的新战役事件能到这里；读档在 SyncData 中恢复，绝不重抽。
+                PersonalityState.BeginNewCampaign();
+
                 int before = MemoryStore.Instance.Count;
                 int buckets = WarExhaustion.Count;
                 if (before > 0 || buckets > 0)
@@ -318,8 +348,6 @@ namespace LivingCharacters
                         + " war-exhaustion=" + buckets + "）");
                 }
 
-                // 装备基准是内存态，跨战役用会拿上一档的装备去覆盖同名英雄。
-                EquipmentServer.Clear();
             }
             catch (Exception e)
             {
@@ -329,10 +357,8 @@ namespace LivingCharacters
 
         private static void OnSessionLaunched(CampaignGameStarter starter)
         {
-            Log.Info("[session] launched; records=" + MemoryStore.Instance.Count);
-
-            // 读档 / 换档：上一份装备基准对应的是另一个世界，留着会误还原。
-            EquipmentServer.Clear();
+            Log.Info("[session] launched; records=" + MemoryStore.Instance.Count
+                + " personality=" + PersonalityState.Describe());
 
             // 物品账本：进入战役就导出一份（丢东西以后要拿它和更早的存档做差）。
             ItemLedger.DumpOnSessionStart();

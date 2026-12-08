@@ -345,6 +345,12 @@ namespace CoopUiExtender
 
         /// <summary>关掉就不插（配合配置项）。</summary>
         public bool Enabled = true;
+
+        /// <summary>
+        /// 来源文件（ui_sections.json 的绝对路径）。null = 业务在 C# 里直接注册的分区。
+        /// 热更新只替换/删除"来自这个文件"的分区，C# 注册的永远不动。
+        /// </summary>
+        internal string SourceFile;
     }
 
     /// <summary>
@@ -367,5 +373,32 @@ namespace CoopUiExtender
 
         /// <summary>第一次探针不通过时再试一次的间隔（毫秒）。</summary>
         public int SecondProbeDelayMs = 2000;
+
+        // ---- 界面热更新（ui_sections.json） ----
+
+        /// <summary>
+        /// 分区描述文件（绝对路径）。设置后：
+        ///   * <see cref="CoopUiExtender.Install"/> 时会先读它，把里面的分区登记进来；
+        ///   * 游戏运行中文件被改写（含改一个标点保存）后，<see cref="CoopUiExtender.Tick"/> 会在
+        ///     <see cref="WatchIntervalMs"/> 内自动重载，并把已经打开的页面按新内容重画。
+        /// null / 空 = 不启用文件驱动（只用 C# 注册的分区）。
+        /// </summary>
+        public string SectionsFile;
+
+        /// <summary>多久检查一次 <see cref="SectionsFile"/> 的修改时间（毫秒）。默认 400。</summary>
+        public int WatchIntervalMs = 400;
+
+        /// <summary>
+        /// 占位符取值：JSON 里写 <c>"{traits}"</c>，这里收到 token="traits"。
+        /// 返回 null 表示"这个值现在没有" → 整行隐藏（不是显示空串）。
+        /// 业务在这里读游戏状态；JSON 里只放 token 名，计算永远在 C#。
+        /// </summary>
+        public Func<SectionPage, string, string> ResolveValue;
+
+        /// <summary>
+        /// 条件求值：JSON 里写 <c>"when": "aiEnabled"</c>，这里收到 name="aiEnabled"。
+        /// 未接线的名字按 false 处理（不显示），避免把不该露的东西露出来。
+        /// </summary>
+        public Func<SectionPage, string, bool> ResolveCondition;
     }
 }

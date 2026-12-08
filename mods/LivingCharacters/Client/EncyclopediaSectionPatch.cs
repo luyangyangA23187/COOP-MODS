@@ -142,6 +142,20 @@ namespace LivingCharacters
             }
         }
 
+        /// <summary>种子在页面已经打开后才到达时，重画现有分区；不需要玩家关掉再打开。</summary>
+        internal static void RefreshPersonality()
+        {
+            if (!Installed)
+            {
+                return;
+            }
+            int refreshed = UiExt.Rebuild(TraitsSectionId, null);
+            if (refreshed > 0)
+            {
+                Log.Info("[personality] 世界种子已到达，重画百科人格分区 " + refreshed + " 个");
+            }
+        }
+
         // ---- 内容 ----
 
         private static void BuildTraits(SectionContext ctx)
@@ -150,6 +164,13 @@ namespace LivingCharacters
             if (hero == null)
             {
                 ctx.Hint("· 无可用信息");
+                return;
+            }
+
+            if (!PersonalityState.Ready)
+            {
+                ctx.KeyValue("性情", "等待服务端同步…");
+                ctx.Hint("· 本战役的性格世界种子尚未到达，不先显示另一套临时性格。");
                 return;
             }
 

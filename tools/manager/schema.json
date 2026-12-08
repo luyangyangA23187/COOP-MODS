@@ -4,12 +4,55 @@
   "sections": {
     "familyRules": {
       "title": "家族 / 婚姻 / 生育（CoopFamily）",
-      "note": "服务端权威判定；保存后重启服务器生效。客户端读不到自己的配置时按宽松默认显示。",
+      "tabTitle": "家族与生育",
+      "note": "首页只保留 7 个核心玩法开关；年龄、概率、上限等细则收进高级设置。保存后重启服务器生效。",
+      "groups": [
+        {
+          "title": "婚姻与求婚",
+          "note": "常用关系规则和求婚方式。",
+          "fields": ["allowSameGenderMarriage", "allowRelatedMarriage", "enableDirectProposal", "enableNpcMarriage"]
+        },
+        {
+          "title": "家庭与成长",
+          "note": "多配偶、抢婚和孩子快速成长都按你的玩法需要开启。",
+          "fields": ["enableFastGrowth", "allowMultipleSpouses", "allowMarryMarriedTarget"]
+        },
+        {
+          "title": "求婚与婚后归属",
+          "advanced": true,
+          "fields": ["spouseAlwaysJoinPlayerClan", "minMarriageAgeMale", "minMarriageAgeFemale", "minRelationForMarriage", "instantMarriageFree", "applyRelationGateToNpc"]
+        },
+        {
+          "title": "NPC 自主结婚",
+          "advanced": true,
+          "fields": ["enableNpcAgeDifferenceLimit", "npcDailyMarriageChance", "npcMaxAgeDifference"]
+        },
+        {
+          "title": "生育概率与子女归属",
+          "advanced": true,
+          "fields": ["enableCustomPregnancy", "childJoinsMotherClan", "chanceMainHero", "chancePlayerClan", "chanceOthers", "playerMaxChildren", "lordMaxChildren"]
+        },
+        {
+          "title": "孕期与出生",
+          "advanced": true,
+          "fields": ["minPregnancyAge", "maxPregnancyAge", "pregnancyDays", "maternalMortality", "stillbirth", "femaleOffspring", "twins"]
+        },
+        {
+          "title": "快速成长细则",
+          "advanced": true,
+          "fields": ["growthDaysPerDay", "growthStopAge"]
+        },
+        {
+          "title": "多配偶与抢婚细则",
+          "advanced": true,
+          "fields": ["onlyPlayerPolygamy", "exHusbandRelationPenalty"]
+        }
+      ],
       "fields": [
         {
           "key": "allowSameGenderMarriage",
           "label": "允许玩家同性结婚",
-          "description": "开启后只有玩家参与的同性配对能结婚（玩家↔同性 NPC、玩家↔玩家）；普通 NPC 之间永远不允许（避免 AI 每日通婚自己配出同性夫妻）。玩家判定走 Coop 玩家表，不是 MainHero。注意：两位女性配偶会各自照常怀孕，两位男性则永远不会有孩子。",
+          "description": "允许玩家参与的同性配对结婚；普通 NPC 之间不自动通婚。",
           "type": "bool",
           "default": false
         },
@@ -60,7 +103,7 @@
         {
           "key": "enableDirectProposal",
           "label": "开启直接求婚对话",
-          "description": "好感度达标时，对话里出现「我想与你结为夫妻。」，对方立刻答应（不看恋爱等级、不用追求小游戏）。双端都要装 v1.1.x。",
+          "description": "好感度达标后可直接求婚，跳过原版追求流程。",
           "type": "bool",
           "default": true
         },
@@ -74,7 +117,7 @@
         {
           "key": "enableNpcMarriage",
           "label": "开启 NPC 自主结婚",
-          "description": "关闭时完全走原版逻辑（原版 AI 之间几乎不通婚）。开启后用下方的每日概率与年龄差。",
+          "description": "允许 NPC 之间自主结婚；概率和年龄差在高级设置。",
           "type": "bool",
           "default": false
         },
@@ -249,7 +292,7 @@
         {
           "key": "enableFastGrowth",
           "label": "开启孩子快速成长",
-          "description": "每个游戏日额外增加下方天数的年龄，出生当天不生效。",
+          "description": "让孩子每天额外成长；速度和停止年龄在高级设置。",
           "type": "bool",
           "default": false
         },
@@ -276,7 +319,7 @@
         {
           "key": "allowMultipleSpouses",
           "label": "允许多配偶",
-          "description": "开启后可在已婚状态下继续求爱、求婚、结婚。正妻仍占原版配偶栏位，其余妻子以单向指针挂在玩家身上，照常怀孕生子、加入玩家家族。双端都需 v1.1.x。",
+          "description": "允许已婚状态下继续求爱、求婚和结婚。",
           "type": "bool",
           "default": false
         },
@@ -290,7 +333,7 @@
         {
           "key": "allowMarryMarriedTarget",
           "label": "可娶已婚对象",
-          "description": "抢婚：可以娶已经结婚的女性。她会被搬进你的家族，原配降级为前夫并掉关系；族长不会被抢（避免无主家族）。",
+          "description": "允许向已婚对象求婚；关系惩罚在高级设置。",
           "type": "bool",
           "default": false
         },
@@ -307,8 +350,105 @@
       ]
     },
     "multipleFix": {
-      "title": "经验倍率与部队修复（MultipleFix）",
-      "note": "服务端计算；保存后重启服务器生效。旧版 XpMultiplier 的 xpMultiplier 段等同于这里的经验倍率部分，仍能读取。",
+      "title": "综合修复（MultipleFix）",
+      "tabTitle": "综合修复",
+      "note": "按功能分页，每页只显示常用项；细调和实验功能收进当前页的高级设置。服务端功能保存后重启服务器生效，角色工具还需重启客户端。",
+      "pages": [
+        { "id": "growth", "title": "成长", "note": "经验、学习保底与技能精通；经验倍率只改获得速度，不回溯已有经验。" },
+        { "id": "clan", "title": "家族", "note": "新建部队补兵、就近征兵和家族部队保护，均由服务端权威执行。" },
+        { "id": "kingdom", "title": "王国", "note": "雇佣兵军团与围城投票；只解除指定限制，其它原版规则不变。" },
+        { "id": "battle", "title": "战斗", "note": "战场人数、原生性能与无人马清理；实验性缓存默认关闭，收在高级设置。" },
+        { "id": "roles", "title": "角色", "note": "家族界面提供改外观和洗点，角色界面提供学习/待分配提醒与精通入口；状态修改由服务端校验同步。" },
+        { "id": "system", "title": "排障", "note": "物品身份归一与装备防吞始终开启，无需配置；这里只保留诊断开关。" }
+      ],
+      "groups": [
+        {
+          "page": "growth",
+          "title": "经验、升级与学习保底",
+          "note": "倍率 1 为原版；最低学习效率默认 0.30，对所有英雄（包括 AI 领主）生效。",
+          "fields": ["skill_xp", "troop_xp", "level_speed", "minimum_learning_rate"]
+        },
+        {
+          "page": "growth",
+          "title": "技能精通",
+          "note": "已选二选一专长的一支后，达到更高技能等级可取得另一支；服务端权威授予。",
+          "fields": ["mastery_enable", "mastery_companions", "mastery_ai_lords", "mastery_auto_companions", "mastery_auto_player"]
+        },
+        {
+          "page": "growth",
+          "title": "精通阈值细则",
+          "advanced": true,
+          "fields": ["mastery_start_offset", "mastery_level_step", "mastery_disable_safeguards"]
+        },
+        {
+          "page": "growth",
+          "title": "经验作用范围",
+          "advanced": true,
+          "fields": ["player_only"]
+        },
+        {
+          "page": "clan",
+          "title": "建队与征兵",
+          "fields": ["clan_party_initial_troops", "clan_party_elite_troops", "clan_party_local_recruit"]
+        },
+        {
+          "page": "clan",
+          "title": "部队保护",
+          "fields": ["player_clan_no_garrison_donate", "npc_no_conscript_player_parties"]
+        },
+        {
+          "page": "clan",
+          "title": "就近征兵细则",
+          "advanced": true,
+          "fields": ["clan_recruit_radius_days", "clan_recruit_max_fill", "clan_recruit_verbose"]
+        },
+        {
+          "page": "kingdom",
+          "title": "王国便利",
+          "fields": ["mercenary_can_create_army", "kingdom_decision_during_siege"]
+        },
+        {
+          "page": "battle",
+          "title": "人数与性能",
+          "fields": ["battle_size_override", "battle_size", "battle_max_live_agents", "battle_performance", "battle_horse_cleanup"]
+        },
+        {
+          "page": "battle",
+          "title": "原生性能细则",
+          "advanced": true,
+          "fields": ["battle_animation_interval_ms"]
+        },
+        {
+          "page": "battle",
+          "title": "实验性缓存",
+          "note": "默认关闭。会改变部分战场状态的刷新时机，需分别做实机结果与性能 A/B。",
+          "advanced": true,
+          "fields": ["battle_managed_query_cache", "battle_formation_casualty_cache"]
+        },
+        {
+          "page": "battle",
+          "title": "无人马清理细则",
+          "advanced": true,
+          "fields": ["battle_horse_cleanup_delay_seconds"]
+        },
+        {
+          "page": "roles",
+          "title": "家族界面角色工具",
+          "fields": ["appearance_enable", "perk_reset_enable"]
+        },
+        {
+          "page": "roles",
+          "title": "角色界面提醒",
+          "note": "客户端显示技能学习上限、保底效率位置，以及角色下拉里未分配点数和待选专长提醒。",
+          "fields": ["skill_limit_display", "hero_list_markers"]
+        },
+        {
+          "page": "system",
+          "title": "诊断日志",
+          "note": "物品身份归一与装备防吞为数据安全修复，始终开启。装备保护只包含 COOP 装备基线修正和服务端真实槽位守恒。",
+          "fields": ["debug_log"]
+        }
+      ],
       "fields": [
         {
           "key": "skill_xp",
@@ -341,11 +481,100 @@
           "step": 0.1
         },
         {
-          "key": "player_only",
-          "label": "只加速玩家家族",
-          "description": "true 时 AI 领主保持原版速度；false 时全场所有领主一起加速。",
+          "key": "minimum_learning_rate",
+          "label": "最低学习效率",
+          "description": "0.30 表示技能超过软上限后仍至少保留 30% 学习效率；0 为原版。对所有英雄生效，包括 AI 领主，不受 player_only 限制。",
+          "type": "number",
+          "default": 0.3,
+          "min": 0,
+          "max": 1,
+          "step": 0.05
+        },
+        {
+          "key": "mastery_enable",
+          "label": "开启技能精通",
+          "description": "已选二选一专长的一支后，达到更高技能等级可取得另一支。联机由服务端校验并授予，客户端不直接改写。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "mastery_companions",
+          "label": "玩家家族成员可精通",
+          "description": "允许玩家家族的非玩家成员取得精通专长；玩家主角不受此开关影响。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "mastery_ai_lords",
+          "label": "AI 领主可精通",
+          "description": "允许非玩家家族的 AI 领主在每日结算时自动取得已达标的精通专长。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "mastery_auto_companions",
+          "label": "家族成员每日自动精通",
+          "description": "开启后玩家家族的非玩家成员每日自动取得已达标的精通专长；关闭后可在角色界面手动提交。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "mastery_auto_player",
+          "label": "主角也每日自动精通",
+          "description": "开启后主角已达标的精通专长由服务端每日自动取得，角色界面刷新时也会立即取得；关闭则回到手动点击候选分支。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "mastery_start_offset",
+          "label": "精通起始等级偏移",
+          "description": "在该技能最高专长的原版要求等级上增加起始偏移；默认 0，范围 0~100。",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "key": "mastery_level_step",
+          "label": "精通每阶等级间隔",
+          "description": "每个专长层级相对起始等级增加的级数，默认 20；默认有 330 级保护，避免生成无法达到的要求。",
+          "type": "number",
+          "default": 20,
+          "min": 1,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "key": "mastery_disable_safeguards",
+          "label": "关掉 330 级保护",
+          "description": "开启后精通跨度不再自动压缩，门槛可以超过 330。超过软上限后要靠「最低学习效率」大于 0 才能继续练上去。",
           "type": "bool",
           "default": false
+        },
+        {
+          "key": "player_only",
+          "label": "只加速玩家家族",
+          "description": "true 时 AI 领主保持原版速度；false 时全场所有领主一起加速。只影响经验倍率，不限制最低学习效率。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "clan_party_initial_troops",
+          "label": "新建家族部队带初始士兵",
+          "description": "true：玩家家族新建 AI 部队时，使用和 AI 领主相同的家族模板与原版初始编队模型生成士兵，不再只有带队英雄一人。只影响以后新建的部队；玩家主队、已有部队与 AI 家族不变。服务端权威执行，重启后生效。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "clan_party_elite_troops",
+          "label": "新建家族部队附赠六阶精锐（人数）",
+          "description": "玩家家族新建 AI 部队时，从六种文化里等概率随机挑一种，取该文化的六阶兵（原版每种文化只有一种，如可汗亲卫、班纳骑士），按这里的数量加进新部队。0 = 不加。与玩家家族文化无关，只影响以后新建的部队；服务端权威执行，重启后生效。",
+          "type": "number",
+          "default": 20,
+          "min": 0,
+          "max": 100,
+          "step": 1
         },
         {
           "key": "clan_party_local_recruit",
@@ -412,19 +641,91 @@
         {
           "key": "battle_size_override",
           "label": "覆盖战场人数",
-          "description": "true：用下面的值顶掉 Coop 的战场人数。Coop 自己把它硬钳在 200~1000（mod-config.json 的 modOptions.battleSize），本开关把范围放宽到 200~2000。服务器权威：改了服务器，所有客户端跟着变。",
+          "description": "true：服务端用下面的值顶掉 Coop 的 1000 上限，范围 200~6750。双端均通过随包原生组件预留 6750 个 Agent 槽位（含坐骑），客户端不需要另行填写服务器人数。",
           "type": "bool",
           "default": false
         },
         {
           "key": "battle_size",
           "label": "战场人数（双方初始上场之和）",
-          "description": "两边初始上场兵力之和，引擎按两边兵力比例切分。上限 2000 是 Coop 认为的引擎渲染上限（坐骑也算一个 agent），骑兵多时建议 ≤1800，否则多出来的兵会被压成待补充、打不进场。",
+          "description": "期望的双方初始上场兵力之和，按双方兵力比例切分；实际数量还受双方总兵力及坐骑占用的 Agent 槽位约束。只在服务端调整，重启后生效。",
           "type": "number",
           "default": 1000,
           "min": 200,
-          "max": 2000,
+          "max": 6750,
           "step": 50
+        },
+        {
+          "key": "battle_max_live_agents",
+          "label": "同屏 Agent 上限（Coop 写死 2000）",
+          "description": "Coop 的 BattleAgentBudget 把同屏 Agent 写死 2000，会让后落地的一侧被压成 0（大军对大军时整侧不出兵）。0 = 自动用本机原生容量（6750）；填值则取 min(该值, 原生容量)。双端都要改。",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 20000,
+          "step": 50
+        },
+        {
+          "key": "battle_performance",
+          "label": "大战场原生性能优化",
+          "description": "客户端本地启用 Limitless 的远处动画采样、Agent 查询、导航网格与目标惩罚优化。独立于人数开关；不改 AI 命令、不清马、不写网络状态。重启游戏生效。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "battle_animation_interval_ms",
+          "label": "远处动画采样间隔（毫秒）",
+          "description": "仅开启大战场性能优化时生效，默认 350；数值越大，远处动画更新越少。范围 50~1000。",
+          "type": "number",
+          "default": 350,
+          "min": 50,
+          "max": 1000,
+          "step": 50
+        },
+        {
+          "key": "battle_managed_query_cache",
+          "label": "实验：托管空间查询缓存",
+          "description": "默认关闭。只在 Coop 战斗 host 用每时间片空间网格优化附近 Agent、数量和最近敌我查询；不接管按索引查找。同帧位置变化会在下一时间片刷新，须实战做结果与性能 A/B。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "battle_formation_casualty_cache",
+          "label": "实验：编队伤亡缓存优化",
+          "description": "默认关闭。只在 Coop 战斗 host 跳过重复的全编队立即统计，保留阵型命令、查询失效和单位事件，由原版周期刷新补算；位置、速度与完整性会有短暂延迟。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "battle_horse_cleanup",
+          "label": "清理闲置无人马",
+          "description": "只在 Coop 战斗的 host 客户端淡出活着、无骑手且达到闲置延迟的马；附近有人或正在上马时跳过。玩家长时间弃置的马也可能被清理。独立于原生性能开关。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "battle_horse_cleanup_delay_seconds",
+          "label": "无人马清理延迟（秒）",
+          "description": "马匹失去骑手后继续保留的秒数，默认 30，范围 5~300；仅在 host 客户端执行。",
+          "type": "number",
+          "default": 30,
+          "min": 5,
+          "max": 300,
+          "step": 5
+        },
+        {
+          "key": "skill_limit_display",
+          "label": "显示技能上限与保底位置",
+          "description": "客户端角色界面显示原版学习上限、保底效率起点和最低学习效率，并移动原版指示条标出保底位置。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "hero_list_markers",
+          "label": "角色列表显示待分配提醒",
+          "description": "客户端角色下拉列表用符号标出未分配属性/专精点和待选专长，不修改英雄数据。",
+          "type": "bool",
+          "default": true
         },
         {
           "key": "debug_log",
@@ -432,12 +733,64 @@
           "description": "true：把补丁安装结果、每支家族部队每小时的征兵扫描结果写进 multiple_fix.log。",
           "type": "bool",
           "default": false
+        },
+        {
+          "key": "appearance_enable",
+          "label": "家族界面：改外观（客户端）",
+          "description": "客户端专用。在家族界面的成员详情里加「改外观」按钮，点开原版捏脸界面。真正的改动提交给服务端执行并同步。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "perk_reset_enable",
+          "label": "家族界面：洗点（客户端）",
+          "description": "客户端专用。在「改外观」旁边加「洗点」按钮：清空该成员已选的全部专长，属性归 1、专精归 0，未分配属性点和专精点按当前等级完整重建，技能等级和技能经验归零（角色等级不变）。真正的改动在服务端执行并同步。",
+          "type": "bool",
+          "default": true
         }
       ]
     },
     "affixLoot": {
       "title": "词缀战利品（AffixLoot）",
-      "note": "服务端权威：商店补货、战利品上词缀、随机数都在服务端跑。改完重启服务器生效；客户端只做显示。",
+      "tabTitle": "词缀战利品",
+      "note": "首页只保留 7 类玩法入口；概率、数量和显示细则收进高级设置。保存后重启服务器生效。",
+      "groups": [
+        {
+          "title": "词缀来源",
+          "note": "选择哪些玩法会产出词缀装备。",
+          "fields": ["market_enabled", "battle_enabled", "arena_enabled", "craft_enabled", "enemy_equipment_enabled"]
+        },
+        {
+          "title": "战役与附魔",
+          "note": "控制词缀的战役加成和附魔台入口。",
+          "fields": ["campaign_models_enabled", "enchant_enabled"]
+        },
+        {
+          "title": "商店投放",
+          "advanced": true,
+          "fields": ["market_affix_chance", "market_target_low", "market_target_mid", "market_target_high", "market_max", "min_item_value"]
+        },
+        {
+          "title": "战利品与战败",
+          "advanced": true,
+          "fields": ["battle_affix_chance", "battle_max", "loot_per_body_max", "loot_restore_player_share", "loot_value_cap", "defeat_gold_ratio", "defeat_gold_cap"]
+        },
+        {
+          "title": "锻造与敌人装备",
+          "advanced": true,
+          "fields": ["craft_affix_chance", "enemy_affix_chance"]
+        },
+        {
+          "title": "战役数值与附魔细则",
+          "advanced": true,
+          "fields": ["player_only", "enchant_cost_gems", "enchant_upgrade_ratio", "enchant_disenchant_yield"]
+        },
+        {
+          "title": "显示与排障",
+          "advanced": true,
+          "fields": ["name_color_enabled", "tooltip_enabled", "debug_log"]
+        }
+      ],
       "fields": [
         { "key": "market_enabled", "label": "商店投放", "description": "关掉后城镇货架不再出现词缀物品。", "type": "bool", "default": true },
         { "key": "market_affix_chance", "label": "货架单件概率", "description": "每件货架物品被换成词缀物品的概率（0~1）。", "type": "number", "default": 0.35, "min": 0, "max": 1, "step": 0.05 },
@@ -469,21 +822,182 @@
         { "key": "tooltip_enabled", "label": "tooltip 补词缀信息", "description": "在物品描述里补出词缀的战役数值。", "type": "bool", "default": true },
         { "key": "debug_log", "label": "诊断日志", "description": "把每件候选物品的判定过程写进 affix_loot.log。", "type": "bool", "default": false }
       ]
-    },    "livingCharacters": {
+    },
+    "livingCharacters": {
       "title": "更鲜活的角色（LivingCharacters）",
-      "note": "写的是 CoopData\\mod-config.json 里我们自己的 livingCharacters 段。绝大多数项是**服务端权威**：改完要重启专用服务器（部分要重新载入战役）才生效；标了「双端」的那几个，客户端也要改自己那份配置才显示一致。",
+      "tabTitle": "鲜活角色",
+      "note": "首页只保留 7 个核心选项，其他参数统一收进下方“高级设置”。战术评分是参谋建议，性格与恩怨仍可能让领主做出非最优选择。修改后重启服务器生效。",
+      "groups": [
+        {
+          "title": "核心体验",
+          "note": "大多数存档只需要确认这些开关，其余保持默认。",
+          "fields": ["enable", "ai_enable", "memory_enable", "encyclopedia_section"]
+        },
+        {
+          "title": "战术与个性",
+          "note": "默认即可；谨慎度是唯一推荐偶尔调整的数值。",
+          "fields": ["ai_tactics", "ai_tactics_caution", "ai_drive"]
+        },
+        {
+          "title": "战术规则与调参",
+          "note": "默认值已经过服务端冒烟验证；只有明确要调 AI 手感时才需要展开。",
+          "advanced": true,
+          "fields": ["ai_tactics_no_chase", "ai_tactics_chase_margin", "ai_tactics_chase_penalty", "ai_tactics_caution_min", "ai_tactics_defend", "ai_tactics_defend_boost", "ai_tactics_siege", "ai_tactics_bypass_ratio", "ai_tactics_bypass_penalty", "ai_tactics_verbose_log"]
+        },
+        {
+          "title": "性格驱动细则",
+          "note": "控制哪些人物动机可以直接改变行动，以及驱动频率。",
+          "advanced": true,
+          "fields": ["ai_drive_per_hour", "ai_drive_move", "ai_drive_reinforce", "ai_drive_revenge", "ai_battle_stance", "ai_army_ban"]
+        },
+        {
+          "title": "性格与记忆调参",
+          "note": "局部开关和系数钳制；不清楚用途时保持默认。",
+          "advanced": true,
+          "fields": ["personality_enable", "personality_weight", "ai_weight", "ai_max_delta"]
+        },
+        {
+          "title": "外交与王国",
+          "note": "逐项关闭某类战略决策的性格影响。",
+          "advanced": true,
+          "fields": ["ai_war", "ai_peace", "ai_join", "ai_relation", "ai_alliance", "ai_trade", "ai_vote", "ai_war_exhaustion_scale"]
+        },
+        {
+          "title": "战斗、补兵与经济",
+          "note": "第三方混战、厌战、自动结算和双端显示数值。",
+          "advanced": true,
+          "fields": ["ai_third_party", "ai_war_exhaustion", "ai_third_party_radius", "ai_third_party_max", "ai_third_party_waves", "ai_third_party_events", "ai_third_party_morale", "ai_third_party_skip_player_battle", "ai_battle", "ai_troop_growth", "ai_wage", "ai_size_limit", "ai_influence_cost"]
+        },
+        {
+          "title": "人物页与事件",
+          "note": "控制复仇誓言和人物页附加信息；不影响服务端核心 AI。",
+          "advanced": true,
+          "fields": ["revenge_oath", "show_numbers", "encyclopedia_events"]
+        },
+        {
+          "title": "存储、兼容与排障",
+          "note": "客户端兼容兜底和日志；正常游玩不需要修改。",
+          "advanced": true,
+          "fields": ["max_records", "guard_game_texts", "debug_log"]
+        }
+      ],
       "fields": [
+        {
+          "key": "ai_tactics",
+          "label": "启用战术建议",
+          "description": "减少明显白追、送死和舍近求远；只提供评分建议。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_tactics_caution",
+          "label": "基础谨慎度",
+          "description": "越高越谨慎。默认 0.3；0 表示不按兵力差修正。",
+          "type": "range",
+          "default": 0.3,
+          "min": 0,
+          "max": 1.5,
+          "step": 0.1
+        },
+        {
+          "key": "ai_tactics_no_chase",
+          "label": "降低无意义追击",
+          "description": "常规评分中降低追击速度相近或更快敌队的分数。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_tactics_chase_margin",
+          "label": "追击速度容差",
+          "description": "0.05 表示对方快 5% 以内也视为难以追上。",
+          "type": "number",
+          "default": 0.05,
+          "min": 0,
+          "max": 0.5,
+          "step": 0.01
+        },
+        {
+          "key": "ai_tactics_chase_penalty",
+          "label": "难追候选分倍率",
+          "description": "0 = 常规候选完全放弃，1 = 不惩罚；默认 0.25。",
+          "type": "number",
+          "default": 0.25,
+          "min": 0,
+          "max": 1,
+          "step": 0.05
+        },
+        {
+          "key": "ai_tactics_caution_min",
+          "label": "兵力不足最低倍率",
+          "description": "兵力明显不足时仍保留的最低候选分比例，避免候选被直接删除。",
+          "type": "number",
+          "default": 0.1,
+          "min": 0,
+          "max": 1,
+          "step": 0.05
+        },
+        {
+          "key": "ai_tactics_defend",
+          "label": "优先保卫受威胁领地",
+          "description": "本阵营聚落被敌方围城或劫掠意图盯上时，提高守备巡逻分。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_tactics_defend_boost",
+          "label": "守备加权强度",
+          "description": "0.6 表示满威胁时最多乘 1.6。",
+          "type": "number",
+          "default": 0.6,
+          "min": 0,
+          "max": 3,
+          "step": 0.1
+        },
+        {
+          "key": "ai_tactics_siege",
+          "label": "避免越过近处要塞",
+          "description": "存在明显更近的敌方要塞时，降低远城围城分；当前为距离启发式，不判断完整路径。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_tactics_bypass_ratio",
+          "label": "近处要塞距离比例",
+          "description": "最近要塞距离小于目标距离乘此值时触发；0.75 表示近 25% 以上。",
+          "type": "number",
+          "default": 0.75,
+          "min": 0.1,
+          "max": 1.5,
+          "step": 0.05
+        },
+        {
+          "key": "ai_tactics_bypass_penalty",
+          "label": "远城围城候选分倍率",
+          "description": "触发越过要塞判断时使用的倍率；0 = 完全放弃，1 = 不惩罚。",
+          "type": "number",
+          "default": 0.3,
+          "min": 0,
+          "max": 1,
+          "step": 0.05
+        },
+        {
+          "key": "ai_tactics_verbose_log",
+          "label": "记录战术改分明细",
+          "description": "把抽样候选原分、改后分和命中规则写入 LivingCharacters.log；仅在调参时开启。",
+          "type": "bool",
+          "default": false
+        },
         {
           "key": "enable",
           "label": "启用本模组",
-          "description": "总开关。关掉后：不显示百科分区、不注入事件、AI 决策一律不碰（数据仍在但不用）。",
+          "description": "总开关。关闭后不再修改 AI 或人物页，已有记忆保留。",
           "type": "bool",
           "default": true
         },
         {
           "key": "ai_enable",
           "label": "性格影响 AI 决策",
-          "description": "性格系数参与宣战/议和/目标评分等决策的总开关。关掉后只保留记忆层与百科显示。",
+          "description": "让人物性格影响宣战、目标选择等 AI 决策。",
           "type": "bool",
           "default": true
         },
@@ -570,8 +1084,8 @@
         },
         {
           "key": "ai_drive",
-          "label": "替 AI 改行动（越线）",
-          "description": "开了之后会直接替 AI 下命令。两条路：追击宿敌 / 扑杀弱敌 改 AI 的决策结果；驰援友军 / 回防老家 在每小时事件里直接下移动令。这是本模组唯一「玩家能当场看见一支部队转向」的功能。默认**开**；关掉后 AI 只受算分影响，不会有硬转向。",
+          "label": "允许性格压过战术建议",
+          "description": "允许复仇、忠诚等动机改变最终行动，而不是永远选择战术最优解。",
           "type": "bool",
           "default": true
         },
@@ -637,7 +1151,7 @@
         {
           "key": "memory_enable",
           "label": "记忆系统",
-          "description": "是否记录「谁对谁做了什么」（战斗、掠村、处决、释放、易主、婚姻）。关掉后百科的近期事件也会是空的。",
+          "description": "记录战斗、处决、婚姻等人物恩怨与关系事件。",
           "type": "bool",
           "default": true
         },
@@ -783,8 +1297,8 @@
         },
         {
           "key": "encyclopedia_section",
-          "label": "百科分区：人格倾向（客户端）",
-          "description": "客户端专用。在英雄百科页加「人格倾向」分区。关掉会退回纯文本追加，并隐藏分区。",
+          "label": "人物百科展示",
+          "description": "在人物百科显示性格信息；近期事件等附加项在高级设置中。",
           "type": "bool",
           "default": true
         },
@@ -794,19 +1308,62 @@
           "description": "客户端专用。把「近期事件」并进原版右侧的事件记录列表（History）。",
           "type": "bool",
           "default": true
-        },
-        {
-          "key": "appearance_enable",
-          "label": "家族界面：改外观（客户端）",
-          "description": "客户端专用。在家族界面的成员详情里加「改外观」按钮，点开原版捏脸界面。只在客户端生效。",
-          "type": "bool",
-          "default": true
         }
       ]
     },
     "battleImmersion":   {
     "title": "战场沉浸（CoopBattleImmersion）",
-    "note": "只影响本机表现（号角/播报/呐喊都是本地音画，不写同步状态）。Coop 下敌方 AI 只在战场 host 上模拟，enemy_horns_host_only 默认只让 host 播。保存后重启游戏生效；这里没有 battleImmersion 段时模组退回 ModuleData\\immersion_config.txt。",
+    "tabTitle": "战场沉浸",
+    "note": "号角与呐喊只影响本机表现；大旗由战场 host 克隆生成，小旗背挂现有士兵并按 Agent GUID 同步。跨端接收仍待真人验证。保存后重启游戏生效。",
+    "groups": [
+      {
+        "title": "常用音画",
+        "note": "控制号角、命令播报和冲锋呐喊。",
+        "fields": ["enabled", "player_horns", "enemy_horns", "popup", "charge_shout"]
+      },
+      {
+        "title": "战场表现",
+        "note": "开战与编队反馈的常用开关。",
+        "fields": ["battle_start_horn", "formation_select_voice", "captain_report"]
+      },
+      {
+        "title": "战场旗帜",
+        "note": "大旗、小旗分别按每个编队的合格士兵数计算；大旗挑现成士兵并把武器换成单手剑+大旗，小旗背挂现有士兵。比例 0 表示关闭该类型。",
+        "fields": ["banner_enabled", "banner_large_ratio", "banner_small_ratio", "banner_min_tier", "banner_large_scale", "banner_small_scale"]
+      },
+      {
+        "title": "旗帜编队上限与范围",
+        "note": "小旗只背挂现有士兵、不新增 Agent，所以没有每编队上限，数量完全由比例决定。",
+        "advanced": true,
+        "fields": ["banner_large_max_per_formation", "banner_include_enemies", "banner_allow_siege"]
+      },
+      {
+        "title": "大战场预设与落地旗帜清理",
+        "note": "战场人数超过阈值时改用另一套旗帜数量；落在地上的无主旗帜超过设定秒数会被删掉（引擎自己永远不删旗帜）。",
+        "advanced": true,
+        "fields": ["banner_big_threshold", "banner_big_large_ratio", "banner_big_small_ratio", "banner_big_large_max_per_formation", "banner_ground_cleanup_seconds"]
+      },
+      {
+        "title": "号角阈值与冷却",
+        "advanced": true,
+        "fields": ["player_horn_small", "player_horn_large", "enemy_horn_small", "enemy_horn_large", "enemy_horns_skip_ranged", "horn_cooldown", "ai_teammate_horns", "ai_horn_cooldown"]
+      },
+      {
+        "title": "播报与小队长",
+        "advanced": true,
+        "fields": ["captain_report_interval", "popup_only_hero", "popup_frequency"]
+      },
+      {
+        "title": "呐喊细则",
+        "advanced": true,
+        "fields": ["shout_delay_min", "shout_delay_max", "shout_max_agents", "mounted_shout_yell", "shout_prefer_radius", "shout_start_delay", "shout_max_fraction", "shout_cooldown"]
+      },
+      {
+        "title": "联机与特殊行为",
+        "advanced": true,
+        "fields": ["enemy_horns_host_only", "auto_dismount", "force_host", "debug_log"]
+      }
+    ],
     "fields": [
       {
         "key": "enabled",
@@ -1050,6 +1607,137 @@
         "step": 0.5
       },
       {
+        "key": "banner_enabled",
+        "label": "启用战场旗帜",
+        "description": "默认开。仅战场 host 在野战开始后按初始编队处理一次；大旗克隆继承马匹，小旗背挂现有士兵且不新增 Agent。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "banner_large_ratio",
+        "label": "大旗：每 N 人一面（已废弃）",
+        "description": "已不参与计算：大旗现在每个编队固定一面（不足百人的小编队也有）。这个值只留在配置里兼容旧文件。",
+        "type": "number",
+        "default": 100,
+        "min": 0,
+        "max": 10000,
+        "step": 10
+      },
+      {
+        "key": "banner_small_ratio",
+        "label": "小旗：每 N 人一面",
+        "description": "给现有士兵背挂短杆小旗，不新增士兵；计算方式与大旗相同，0 关闭小旗。",
+        "type": "number",
+        "default": 50,
+        "min": 0,
+        "max": 10000,
+        "step": 10
+      },
+      {
+        "key": "banner_min_tier",
+        "label": "旗帜适用士兵最低阶数",
+        "description": "只有达到该阶数的普通士兵可作为大旗克隆母体或小旗背挂目标；0 不限阶，默认 6。",
+        "type": "number",
+        "default": 6,
+        "min": 0,
+        "max": 11,
+        "step": 1
+      },
+      {
+        "key": "banner_large_max_per_formation",
+        "label": "大旗：每编队上限",
+        "description": "每个编队最多生成多少名大旗手；0 关闭大旗。每名大旗手都是一名克隆士兵，调大要自己承担性能。",
+        "type": "number",
+        "default": 1,
+        "min": 0,
+        "max": 200,
+        "step": 1
+      },
+      {
+        "key": "banner_large_scale",
+        "label": "大旗：尺寸倍数",
+        "description": "大旗整体缩放倍数（宽高一起放大）。默认 1.8；原版第三档横杆吊旗高约 5.1 米，1.8 倍约 9.2 米。",
+        "type": "number",
+        "default": 1.8,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.1
+      },
+      {
+        "key": "banner_small_scale",
+        "label": "小旗：尺寸倍数",
+        "description": "小旗整体缩放倍数（宽高一起放大）。默认 0.6（背在背上的短杆小旗）。",
+        "type": "number",
+        "default": 0.6,
+        "min": 0.1,
+        "max": 3,
+        "step": 0.05
+      },
+      {
+        "key": "banner_include_enemies",
+        "label": "敌方也启用旗帜",
+        "description": "关闭后只给玩家方与友军处理。无论是否开启，都只由战场 host 决定一次。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "banner_allow_siege",
+        "label": "攻城战也生成旗帜",
+        "description": "攻城和野战共用同一条部署路径。关闭后只在野战生成旗帜（2026-12-06 之前代码里一律跳过攻城，实机连着几场都是攻城所以一面旗都没生成）。",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "banner_big_threshold",
+        "label": "大战场：人数阈值",
+        "description": "战场 agent 数超过这个值就改用下面那套更稀的旗帜数量。默认 1500；0 表示关闭这套预设。",
+        "type": "number",
+        "default": 1500,
+        "min": 0,
+        "max": 10000,
+        "step": 50
+      },
+      {
+        "key": "banner_big_large_ratio",
+        "label": "大战场：大旗比例（已废弃）",
+        "description": "已不参与计算：大战场预设下大旗同样每个编队固定一面。这个值只留在配置里兼容旧文件。",
+        "type": "number",
+        "default": 300,
+        "min": 0,
+        "max": 10000,
+        "step": 10
+      },
+      {
+        "key": "banner_big_small_ratio",
+        "label": "大战场：小旗比例",
+        "description": "大战场预设下每 N 人一面小旗，默认 150；0 表示大战场不生成小旗。",
+        "type": "number",
+        "default": 150,
+        "min": 0,
+        "max": 10000,
+        "step": 10
+      },
+      {
+        "key": "banner_big_large_max_per_formation",
+        "label": "大战场：大旗每编队上限",
+        "description": "大战场预设下每个编队最多多少面大旗，默认 1。",
+        "type": "number",
+        "default": 1,
+        "min": 0,
+        "max": 200,
+        "step": 1
+      },
+      {
+        "key": "banner_ground_cleanup_seconds",
+        "label": "落地无主旗帜：删除延迟（秒）",
+        "description": "旗帜脱手落地后多少秒被删掉；引擎自己永远不删旗帜，默认 5；0 表示不删。",
+        "type": "number",
+        "default": 5,
+        "min": 0,
+        "max": 120,
+        "step": 1
+      },
+      {
         "key": "auto_dismount",
         "label": "自动卸马",
         "description": "冲锋时让玩家编队里的骑兵下马步战。唯一会改 agent 状态的逻辑，默认关，且只在战场 host 执行。",
@@ -1074,7 +1762,15 @@
   },
     "hoi": {
       "title": "HOI 宣战音效（HOI）",
-      "note": "只影响本机客户端；保存后重启游戏/服务器生效。下面的「试听」按当前音量直接播放原始 wav（需要先重跑 apply.ps1 拷入试听文件）。",
+      "tabTitle": "宣战音效",
+      "note": "只影响本机客户端；调整后可先试听，保存后重启游戏生效。",
+      "groups": [
+        {
+          "title": "宣战音效",
+          "note": "只有开关和音量两项，无需高级设置。",
+          "fields": ["war_sound_enabled", "war_sound_volume"]
+        }
+      ],
       "fields": [
         {
           "key": "war_sound_enabled",

@@ -24,7 +24,8 @@ Coop 或游戏更新时，**只改这里**，模组代码不动。
 | `Env.cs` | 单/双端判定与时序（`Side` / `IsServer` / `IsClient` / `Mark` / `Refresh` / `IsCoopLoaded`） |
 | `Log.cs` | 统一日志：`[S]/[C]` 角色标记、4MB 轮转、`Once` 降噪、目录不存在自动建 |
 | `Paths.cs` | `ModuleDir` / `ModuleRoot` / `DataRoot`(CoopData，可 `COOPDATA_DIR` 覆盖) / `ConfigFile` / `LogFile`(可 `<PREFIX>_LOG_DIR` 覆盖) |
-| `CoopReflect.cs` | 带缓存的反射入口（命中永久缓存、未命中 5 秒 TTL、`Invalidate()` 清空） |
+| `CoopReflect.cs` | 带缓存的反射入口（命中永久缓存、未命中 5 秒 TTL、`Invalidate()` 清空）；`CreateTransientEquipmentScope()` 隔离临时战场装备 |
+| `CoopMissionAccess.cs` | 只读访问 Coop 战场实例与 Agent GUID 注册表：`InstanceId` / `TryGetAgentId` / `TryGetAgent` |
 | `HarmonyHost.cs` | 反射 Coop 已加载的 0Harmony（**绝不自带**），统一记录补丁成败 |
 | `CoopNet.cs` | 从 `GameInterface.ContainerProvider` 解析服务、广播 `IMessage` |
 | `Msg.cs` | 订阅 / 广播 / 单播 + 强引用保活 + `Reset()` 退订 |

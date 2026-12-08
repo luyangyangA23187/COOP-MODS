@@ -4,6 +4,9 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.MountAndBlade;
 
 namespace KeepPlaying
@@ -29,6 +32,8 @@ namespace KeepPlaying
         private static int _forcedCount;
         private static long _tickCount;
         private static FieldInfo _modeField;
+        private static FieldInfo _coopModeField;
+        private static bool _coopModeLogged;
         private static FieldInfo _dtField;
         private static PropertyInfo _trackerProperty;
         private static MethodInfo _trackerTick;
@@ -75,6 +80,8 @@ namespace KeepPlaying
 
             _tickCount++;
             RecruitProbe.Tick(campaign);
+            KingdomProbe.Tick(campaign);
+            FoodProbe.Tick(campaign);
 
             if (_logPath == null)
             {
@@ -99,6 +106,12 @@ namespace KeepPlaying
                         forced = true;
                     }
                 }
+
+                // Coop 把 Campaign.TimeControlMode 的 getter 整个改写成自己的 TimePatches.CurrentMode，
+                // 服务器 0 玩家时它一直是 Stop(=0)；而 EncounterManager.HandleEncounters 正是用
+                // TimeControlMode != 0 当闸门 → 不强制它，AI 永远“遇到”不了定居点（进不了城、买不了粮、
+                // 打不了攻城），只会停在城门口。这里只改测试用的静态字段，不碰 Coop 程序集。
+                ForceCoopTimeMode();
 
                 if (campaign.TimeControlModeLock)
                 {
@@ -126,6 +139,7 @@ namespace KeepPlaying
                 Log("heartbeat ticks=" + _tickCount
                     + " mode=" + campaign.TimeControlMode
                     + " lock=" + campaign.TimeControlModeLock
+                    + " coop=" + CoopModeText()
                     + " dt=" + campaign.CampaignDt.ToString("0.00000")
                     + " time=" + CampaignTime.Now.ToString()
                     + " advanced=" + _advancedTicks);
@@ -133,6 +147,78 @@ namespace KeepPlaying
         }
 
         /// <summary>给原版 Campaign.TimeControlMode 的 getter 挂 postfix，强制返回 Play。</summary>
+        /// <summary>
+        /// 把 Coop 自己那份 TimePatches.CurrentMode（private static）从 Stop 改成 UnstoppablePlay。
+        /// 只用于测试服务器：0 玩家时 Coop 不会把它设成 Play，导致 EncounterManager 整段不跑。
+        /// </summary>
+        private static void ForceCoopTimeMode()
+        {
+            try
+            {
+                if (_coopModeField == null)
+                {
+                    Assembly gameInterface = null;
+                    foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        if (a != null && string.Equals(a.GetName().Name, "GameInterface", StringComparison.OrdinalIgnoreCase))
+                        {
+                            gameInterface = a;
+                            break;
+                        }
+                    }
+
+                    Type timePatches = gameInterface == null
+                        ? null
+                        : gameInterface.GetType("GameInterface.Services.Heroes.Patches.TimePatches", false);
+                    if (timePatches == null)
+                    {
+                        return;
+                    }
+
+                    _coopModeField = timePatches.GetField("CurrentMode", BindingFlags.Static | BindingFlags.NonPublic);
+                    if (_coopModeField == null)
+                    {
+                        return;
+                    }
+                }
+
+                CampaignTimeControlMode coopMode = (CampaignTimeControlMode)_coopModeField.GetValue(null);
+                if (coopMode == CampaignTimeControlMode.Stop || coopMode == CampaignTimeControlMode.FastForwardStop)
+                {
+                    _coopModeField.SetValue(null, CampaignTimeControlMode.UnstoppablePlay);
+                    if (!_coopModeLogged)
+                    {
+                        _coopModeLogged = true;
+                        Log("forced Coop TimePatches.CurrentMode: "
+                            + coopMode + " -> " + CampaignTimeControlMode.UnstoppablePlay
+                            + " (encounter manager gate re-opened)");
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log("force coop time mode failed: " + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
+        private static string CoopModeText()
+        {
+            try
+            {
+                if (_coopModeField == null)
+                {
+                    return "?";
+                }
+
+                object value = _coopModeField.GetValue(null);
+                return value == null ? "null" : value.ToString();
+            }
+            catch
+            {
+                return "!";
+            }
+        }
+
         private static void TryPatchGetter()
         {
             if (_patchAttempted)
@@ -189,10 +275,57 @@ namespace KeepPlaying
                 {
                     Log("TickMapTime patch skipped (method=" + (tickMapTime != null) + ", prefix=" + (prefix != null) + ")");
                 }
+
+                // 统计「AI 到底进不进城」：ApplyForParty 调用次数 vs 真正把 CurrentSettlement 置非空的次数
+                try
+                {
+                    MethodInfo applyForParty = typeof(EnterSettlementAction).GetMethod(
+                        "ApplyForParty", BindingFlags.Public | BindingFlags.Static, null,
+                        new[] { typeof(MobileParty), typeof(Settlement) }, null);
+                    MethodInfo attemptPrefix = typeof(KeepPlayingSubModule).GetMethod(
+                        "EntryAttemptPrefix", BindingFlags.Static | BindingFlags.NonPublic);
+                    if (applyForParty != null && attemptPrefix != null)
+                    {
+                        object hmAttempt = Activator.CreateInstance(hmType, new object[] { attemptPrefix });
+                        patch.Invoke(_harmony, new object[] { applyForParty, hmAttempt, null, null, null });
+                        Log("patched EnterSettlementAction.ApplyForParty (entry attempt counter)");
+                    }
+
+                    MethodInfo setter = typeof(MobileParty)
+                        .GetProperty("CurrentSettlement", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                        .GetSetMethod(true);
+                    MethodInfo entryPostfix = typeof(KeepPlayingSubModule).GetMethod(
+                        "CurrentSettlementPostfix", BindingFlags.Static | BindingFlags.NonPublic);
+                    if (setter != null && entryPostfix != null)
+                    {
+                        object hmEntry = Activator.CreateInstance(hmType, new object[] { entryPostfix });
+                        patch.Invoke(_harmony, new object[] { setter, null, hmEntry, null, null });
+                        Log("patched MobileParty.set_CurrentSettlement (entry counter)");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Log("entry counter patch failed: " + e.GetType().Name + ": " + e.Message);
+                }
             }
             catch (Exception e)
             {
                 Log("patch failed: " + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
+        /// <summary>进城尝试计数（Harmony prefix，不拦原逻辑）。</summary>
+        private static void EntryAttemptPrefix()
+        {
+            FoodProbe.NoteAttempt();
+        }
+
+        /// <summary>CurrentSettlement 置非空时计数（真正进入了定居点）。</summary>
+        private static void CurrentSettlementPostfix(MobileParty __instance, Settlement value)
+        {
+            if (value != null)
+            {
+                FoodProbe.NoteEntry(__instance);
             }
         }
 

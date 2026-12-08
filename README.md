@@ -11,10 +11,10 @@
 | 模组 | 一句话 | 装服务器 | 文档 |
 |---|---|---|---|
 | [CoopFamily](mods/CoopFamily) | 联机用的家族/婚姻/生育规则：同性近亲、快捷求婚、多配偶、抢婚、子女上限、生育概率、NPC 通婚。只管机制，**不管对话** | 是 | [README](mods/CoopFamily/README.md) · [安装说明](mods/CoopFamily/release-docs/安装说明.txt) |
-| [LivingCharacters](mods/LivingCharacters) | 服务端性格 + 成对记忆 → 大地图 AI（含第三方介入）；客户端百科分区、近期事件、「改外观」按钮；对话宿主 | 是 | [README](mods/LivingCharacters/README.md) |
-| [MultipleFix](mods/MultipleFix) | 经验/升级倍率 + 一组各带开关的战役修补（就近征兵、部队不捐兵、雇佣兵建军团、围城投票、战场人数等） | 是 | [README](mods/MultipleFix/README.md) |
+| [LivingCharacters](mods/LivingCharacters) | 服务端性格 + 成对记忆 → 大地图 AI（含第三方介入）；内置原 WarCouncil 的战术建议评分层，人格驱动可有理由地越权；客户端百科分区、近期事件与对话 | 是 | [README](mods/LivingCharacters/README.md) |
+| [MultipleFix](mods/MultipleFix) | 经验/升级倍率、战役修补、家族页改外观/洗点，以及队伍界面换装同步与装备防吞；功能源码按用途分类 | 是 | [README](mods/MultipleFix/README.md) |
 | [AffixLoot](mods/AffixLoot) | 词缀战利品：商店/战利品/竞技场/锻造/敌人装备挂词缀，附魔台 | 是 | [README](mods/AffixLoot/README.md) |
-| [CoopBattleImmersion](mods/CoopBattleImmersion) | 战场沉浸：开战号角、命令播报、冲锋呐喊；零 Harmony 补丁，与 Coop 的口令语音同步共存 | 只放文件（`DedicatedServerType=none`） | [README](mods/CoopBattleImmersion/README.md) |
+| [CoopBattleImmersion](mods/CoopBattleImmersion) | 战场氛围、大小旗、增量旗帜色板与玩家颜色跨存档恢复；战场氛围不打 Harmony，与 Coop 的口令语音同步共存 | 是（色板与存档修复；战场音画不挂服务端） | [README](mods/CoopBattleImmersion/README.md) |
 | [HOI](mods/HOI) | 任意两个王国开战时在玩家大地图客户端播 HOI4 宣战音效（战场里不播），音量与试听在管理器里 | 是（只记日志，不播音） | [README](mods/HOI/README.md) |
 
 各模组版本号以 `mods\<Mod>\ModuleTemplate\SubModule.xml` 为准。
@@ -65,6 +65,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\package.ps1 -Mod Multi
 
 分发流程：把一体包发给每个人 → 解压到 `Modules\`（服务器是 `…\DedicatedServer\engine\Modules\`）
 → 启动器勾选 → 进服。**双端必须是同一个包**。
+
+### 本地部署与磁盘（2026-12-08）
+
+`_scratch\install-dist-bundle.ps1` 把 `dist\bundle` 装到客户端 + 专用服务器，装之前把目标模块目录整份
+备份到 `_scratch\deploy-backup-<时间>`。客户端模块目录按 `BANNERLORD_DIR` → 本机 1.4.8 那份 → 旧路径的顺序取。
+
+- 备份**不再收** `*.log` / `*.rdc` / `RuntimeDataCache\`：早期这几类让每个备份涨到约 1 GB，
+  攒了 104 个占掉 38 GB（2026-12-08 已清理，只留最近 3 个）。
+- 加 `-KeepBackups N` 可让脚本装完自动只留最近 N 个备份。
+- `tools\clean-scratch.ps1` 单独清理：默认只打印计划，`-Apply` 才删；`-Build` 一并清测试服 / 诊断产物
+  （只删固定清单，`testserver\data` 与 `saves` 不动）。
 
 ## 测试
 

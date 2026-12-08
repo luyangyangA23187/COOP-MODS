@@ -415,9 +415,31 @@ Write-Host ("  CombatCommand 无组合 x{0:0.000} / 组合 x2 -> x{1:0.000}（�
 if ([math]::Abs($boosted - 2.2) -gt 0.001) { $failures.Add('combo combatcommand clamp') }
 if ($boosted -le $plain) { $failures.Add('combo combatcommand order') }
 
+Write-Host '== 3c. 背刺到场结算接线 =='
+# 这里验的是时序契约：Execute 不再提前结算背刺；正常入场和小时核单都必须走同一完成口。
+# 不伪造 MapEvent / PartyBase，也不拿“方法存在”冒充行为验证，直接锁定实际调用点。
+$tpSourcePath = Join-Path $repo 'mods\LivingCharacters\Server\ThirdPartyIntervention.cs'
+$tpSource = Get-Content -LiteralPath $tpSourcePath -Raw
+$arrivalContracts = @(
+    @('正常入场走完成口', 'CompleteArrival(order, party, battle, false);'),
+    @('小时核单走完成口', 'CompleteArrival(order, party, battle, true);'),
+    @('背刺士气不在下单时结算', '&& decision.Action != PersonalityModifiers.ThirdPartyAction.Betray'),
+    @('背刺记忆不在下单时结算', 'if (decision.Action != PersonalityModifiers.ThirdPartyAction.Betray)'),
+    @('到场后才结算士气', 'ApplyBetrayMorale(order, battle);'),
+    @('到场后才写记忆', 'RecordMemory(order.Third, decision, order.ExpectedSide,')
+)
+foreach ($contract in $arrivalContracts) {
+    $ok = $tpSource.Contains($contract[1])
+    Write-Host ('  ' + $(if ($ok) { 'OK  ' } else { 'FAIL' }) + ' ' + $contract[0]) -ForegroundColor $(if ($ok) { 'DarkGray' } else { 'Red' })
+    if (-not $ok) { $failures.Add('arrival ' + $contract[0]) }
+}
+$spySilent = $tpSource -match 'case PersonalityModifiers\.ThirdPartyAction\.Spy:\s*break;'
+Write-Host ('  ' + $(if ($spySilent) { 'OK  ' } else { 'FAIL' }) + ' 间谍不发送到站播报') -ForegroundColor $(if ($spySilent) { 'DarkGray' } else { 'Red' })
+if (-not $spySilent) { $failures.Add('arrival spy silent') }
+
 Write-Host ''
 if ($failures.Count -eq 0) {
-    Write-Host 'PASS: 原版决策方法形状没变；公式全部落在 PM 的档位内，weight=0 恒为 1.0；第三方介入 8 档动作与优先级与 PM 一致；组合人格 8 组输入 + 上下限 + 乘完再夹的顺序' -ForegroundColor Green
+    Write-Host 'PASS: 原版决策方法形状没变；公式全部落在 PM 的档位内，weight=0 恒为 1.0；第三方介入 8 档动作与优先级与 PM 一致；背刺士气/记忆由正常入场与小时核单共同延迟到实际到场；间谍不播；组合人格边界与顺序' -ForegroundColor Green
     exit 0
 }
 Write-Host ('FAIL: ' + ($failures -join '; ')) -ForegroundColor Red

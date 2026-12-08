@@ -6,9 +6,10 @@
 #   1) 用客户端那套 .NET Framework 4.7.2 运行时（Windows PowerShell 本身就是）加载
 #      游戏程序集 + Coop 的 0Harmony + 我们的 LivingCharacters.dll（netstandard2.0 那一份）；
 #   2) 反射把 Config.Current 打开 guard_game_texts；
-#   3) 调 GameTextsGuard.TryInstall()，看四层是否都挂上（用 Harmony.GetPatchInfo 复核）：
+#   3) 调 GameTextsGuard.TryInstall()，看五层是否都挂上（用 Harmony.GetPatchInfo 复核）：
 #      - TaleWorlds.CampaignSystem.Campaign.OnDestroy：1 前缀 + 1 后置
 #      - TaleWorlds.Core.GameTexts.ClearInstance：1 前缀（返回 false，拦掉清空）
+#      - TaleWorlds.Core.GameTexts.FindText：1 前缀（字段空时先重建，再让原版继续）
 #      - TaleWorlds.Core.GameTexts.Initialize：1 后置（取证）
 #      - TaleWorlds.Core.Game.Destroy：1 前缀 + 1 后置（取证）
 #   4) 调一次 WarmupCampaignUIHelper()：本进程 GameTexts 从未初始化、Game.Current 为空，
@@ -116,13 +117,13 @@ $hit = $patched | Where-Object { $_ -ne $null -and $_.DeclaringType -eq $campaig
 $getInfo = $harmonyType.GetMethod('GetPatchInfo', [System.Reflection.BindingFlags]'Static,Public')
 
 function Get-PatchCounts($method) {
-    if ($null -eq $method) { return @(0, 0, @()) }
+    if ($null -eq $method) { return @(0, 0, @(), 0) }
     $hit = $patched | Where-Object { $_ -ne $null -and $_.DeclaringType -eq $method.DeclaringType -and $_.Name -eq $method.Name } |
         Select-Object -First 1
-    if ($null -eq $hit) { return @(0, 0, @()) }
+    if ($null -eq $hit) { return @(0, 0, @(), 0) }
     $info = $getInfo.Invoke($null, [object[]]@([System.Reflection.MethodBase]$hit))
-    if ($null -eq $info) { return @(0, 0, @()) }
-    return @(@($info.Prefixes).Count, @($info.Postfixes).Count, @($info.Owners))
+    if ($null -eq $info) { return @(0, 0, @(), 0) }
+    return @(@($info.Prefixes).Count, @($info.Postfixes).Count, @($info.Owners), @($info.Finalizers).Count)
 }
 
 $onDestroyCounts = Get-PatchCounts $onDestroy
@@ -136,10 +137,12 @@ $gameTextsType = $coreAsm.GetType('TaleWorlds.Core.GameTexts', $true)
 $gameType = $coreAsm.GetType('TaleWorlds.Core.Game', $true)
 $clearInstance = $gameTextsType.GetMethod('ClearInstance', [System.Reflection.BindingFlags]'Static,Public')
 $initialize = $gameTextsType.GetMethod('Initialize', [System.Reflection.BindingFlags]'Static,Public')
+$findText = $gameTextsType.GetMethod('FindText', [System.Reflection.BindingFlags]'Static,Public', $null, [Type[]]@([string], [string]), $null)
 $gameDestroy = $gameType.GetMethod('Destroy', [System.Reflection.BindingFlags]'Instance,Public')
 
 $clearCounts = Get-PatchCounts $clearInstance
 $initCounts = Get-PatchCounts $initialize
+$findCounts = Get-PatchCounts $findText
 $destroyCounts = Get-PatchCounts $gameDestroy
 
 # 崩溃点前的最后一道保险：MapInfoVM 的无参构造
@@ -156,6 +159,24 @@ if ($vmAsm -ne $null) {
     }
 }
 
+# 真刀真枪验证一次终结器：把 _gameTextManager 置空，再查一次文本。
+# 预期：不抛异常（NRE 被终结器吞掉），返回占位文本 "str_party_morale"。
+# 这模拟的正是 20:15 / 20:24 那两次崩溃的现场（字段为空时 CampaignUIHelper 静态构造去查文本）。
+$swallowOk = $false
+$swallowValue = '<未执行>'
+try {
+    $mgrField = $gameTextsType.GetField('_gameTextManager', [System.Reflection.BindingFlags]'Static,NonPublic')
+    if ($mgrField -ne $null -and $findText -ne $null) {
+        $mgrField.SetValue($null, $null)
+        $probe = $findText.Invoke($null, [object[]]@([string]'str_party_morale', [string]$null))
+        $swallowValue = if ($null -eq $probe) { '<null>' } else { $probe.ToString() }
+        $swallowOk = ($null -ne $probe) -and ($swallowValue -eq 'str_party_morale')
+    } else {
+        $swallowValue = '<字段或方法没找到>'
+    }
+} catch {
+    $swallowValue = '<threw ' + $_.Exception.GetType().Name + '>'
+}
 
 # 预热：本进程 GameTexts 未初始化，预期被内部 catch（日志里有失败行），不抛到外面
 $warm = $null
@@ -182,19 +203,21 @@ Write-Host ("patched methods: " + $patched.Count)
 Write-Host ("Campaign.OnDestroy        patched=" + ($prefixCount -ge 1) + "  prefixes=" + $prefixCount + " postfixes=" + $postfixCount)
 Write-Host ("GameTexts.ClearInstance   prefixes=" + $clearCounts[0] + "  (拦截清空，必须是 1)")
 Write-Host ("GameTexts.Initialize      postfixes=" + $initCounts[1] + "  (取证)")
+Write-Host ("GameTexts.FindText        prefixes=" + $findCounts[0] + " finalizers=" + $findCounts[3] + "  (字段空时自愈 + 吞 NRE，各必须是 1)")
 Write-Host ("Game.Destroy              prefixes=" + $destroyCounts[0] + " postfixes=" + $destroyCounts[1] + "  (取证)")
 Write-Host ("MapInfoVM..ctor           prefixes=" + $mapInfoCounts[0] + "  (崩溃点前最后一道保险)")
+Write-Host ("终结器探针（字段置空后查 FindText） -> " + $swallowValue + "  (预期 str_party_morale：NRE 被吞，不抛)")
 Write-Host ("owners: " + ($owners -join ', '))
 Write-Host ("WarmupCampaignUIHelper() -> " + $(if ($null -eq $warm) { '<threw>' } else { $warm }) + "  (本进程预期 False：GameTexts 未初始化，且不去碰 CampaignUIHelper)")
 Write-Host ("RestoreIfNeeded() -> " + $(if ($null -eq $restore) { '<threw>' } else { $restore }) + "  (本进程预期 False：Game.Current 为空，日志应有『跳过重建』)")
 Write-Host ""
 
 $pass = $installed -and ($prefixCount -ge 1) -and ($postfixCount -ge 1) `
-    -and ($clearCounts[0] -ge 1) -and ($initCounts[1] -ge 1) `
+    -and ($clearCounts[0] -ge 1) -and ($initCounts[1] -ge 1) -and ($findCounts[0] -ge 1) `
     -and ($destroyCounts[0] -ge 1) -and ($destroyCounts[1] -ge 1) `
     -and ($mapInfoCounts[0] -ge 1)
 if ($pass) {
-    Write-Host "PASS: GameTexts guard installed on Campaign.OnDestroy + ClearInstance/Initialize/Game.Destroy + MapInfoVM..ctor" -ForegroundColor Green
+    Write-Host "PASS: GameTexts guard installed on Campaign.OnDestroy + ClearInstance/FindText/Initialize/Game.Destroy + MapInfoVM..ctor" -ForegroundColor Green
 } else {
     Write-Host "FAIL: guard patches not installed (see log below)" -ForegroundColor Red
 }

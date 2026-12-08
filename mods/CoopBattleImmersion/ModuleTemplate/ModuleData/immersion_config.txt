@@ -60,6 +60,39 @@ mounted_shout_yell = true
 # 联机里非 host 执行别人看不到，所以默认关；要开请确认自己是 host。
 auto_dismount = false
 
+# ── 战场旗帜（大旗挑现成士兵，小旗背挂现有士兵；默认开）────────────
+# 仅战场 host 在野战开始 3 秒后按当时编队处理一次；两者都不新增 Agent。
+# 被挑中的士兵武器会被换成「单手剑 + 旗」，伤亡不写回真实部队。跨端接收仍待真人验证。
+banner_enabled = true
+# 只有达到该兵种阶数的普通士兵可作为大旗母体或小旗背挂目标；0 表示不限阶。
+banner_min_tier = 6
+# 大旗：每个编队**固定一面**，与人数无关（不足百人的小编队也有）。
+# banner_large_ratio 已废弃，只留在文件里兼容旧配置，不再参与计算。
+banner_large_ratio = 100
+banner_small_ratio = 50
+# 大旗开关：1 = 每编队一面，0 = 关闭大旗。
+# 小旗没有每编队上限：只给现有士兵背挂、不新增 Agent，数量完全由 banner_small_ratio 决定。
+banner_large_max_per_formation = 1
+# false 时只给玩家方与友军生成，不给敌方生成。
+banner_include_enemies = true
+# 攻城部署场（SiegeDeploymentMissionController）也生成旗帜；false 则只在野战生成。
+banner_allow_siege = true
+# 大旗/小旗的整体缩放倍数（宽高一起缩放）：大旗默认 1.8，小旗默认 0.6。
+# 想让大旗更高更大就调大 banner_large_scale（上限 5），小旗改 banner_small_scale（上限 3）。
+banner_large_scale = 1.8
+banner_small_scale = 0.6
+
+# ── 大战场预设（战场人数超过阈值时改用另一套旗帜数量）──────
+# host 在战斗开始 3 秒后结算一次，用当时的 mission.Agents.Count 跟阈值比；
+# banner_big_threshold = 0 表示关闭这套预设，永远用上面的常规配置。
+banner_big_threshold = 1500
+# 大战场预设：大旗同样每编队固定一面（banner_big_large_ratio 已废弃），小旗按比例。
+banner_big_large_ratio = 300
+banner_big_small_ratio = 150
+banner_big_large_max_per_formation = 1
+# 掉在地上的无主旗帜多少秒后删掉（引擎自己不会删旗帜）；0 表示不删。
+banner_ground_cleanup_seconds = 5
+
 # 强制把本机当作战场 host（**只给测试用**）。
 # Coop 的 host 是服务器挑的一个玩家客户端，判定不出来时 host-only 的表现（敌方号角、自动卸马）会静音；
 # 单机/离线想验证就设 true。正式联机保持 false，否则每台机器都会播敌方号角。

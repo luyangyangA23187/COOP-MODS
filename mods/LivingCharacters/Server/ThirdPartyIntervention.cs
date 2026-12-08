@@ -93,6 +93,11 @@ namespace LivingCharacters
 
             public string HeroName;
             public string Action;
+            public PersonalityModifiers.ThirdPartyAction ActionKind;
+            public Hero Third;
+            public Hero JoinedLeader;
+            public Hero Attacker;
+            public Hero Defender;
             public float IssuedHour;
             public float DeadlineHour;
             public int Retries;
@@ -380,7 +385,8 @@ namespace LivingCharacters
 
         /// <summary>下单：记下「谁、去哪、打谁、什么时候到期」。</summary>
         private static void Remember(MobileParty party, MobileParty target, string battleId,
-            Hero third, PersonalityModifiers.ThirdPartyAction action, BattleSideEnum side)
+            Hero third, PersonalityModifiers.ThirdPartyDecision decision, BattleSideEnum side,
+            Hero joinedLeader, Hero attacker, Hero defender)
         {
             try
             {
@@ -392,7 +398,12 @@ namespace LivingCharacters
                     BattleId = battleId,
                     ExpectedSide = side,
                     HeroName = Name(third),
-                    Action = PersonalityModifiers.ActionName(action),
+                    Action = PersonalityModifiers.ActionName(decision.Action),
+                    ActionKind = decision.Action,
+                    Third = third,
+                    JoinedLeader = joinedLeader,
+                    Attacker = attacker,
+                    Defender = defender,
                     IssuedHour = now,
                     DeadlineHour = now + OrderLifetimeHours
                 };
@@ -434,33 +445,7 @@ namespace LivingCharacters
                     Pending.Remove(PartyId(party));
                     if (string.Equals(order.BattleId, battleId, StringComparison.Ordinal))
                     {
-                        _arrived++;
-                        float now = (float)CampaignTime.Now.ToHours;
-                        // 2026-11-27 评审修正：把**实际**站到哪一边打出来。
-                        // P0-1（跨阵营追错目标）在日志里原本完全不可见——「应验」只说「杀进战场」。
-                        BattleSideEnum actualSide;
-                        bool wrong = false;
-                        try
-                        {
-                            actualSide = party.Party.Side;
-                            wrong = actualSide != order.ExpectedSide;
-                        }
-                        catch
-                        {
-                            actualSide = BattleSideEnum.None;
-                        }
-                        string actual = SideName(actualSide);
-                        Log.Info("[tp] 应验 " + order.HeroName + " 已杀进战场 " + battleId
-                            + "（" + order.Action + "，期望站 " + SideName(order.ExpectedSide)
-                            + "，实际 " + actual + (wrong ? " ← 站错了！" : string.Empty)
-                            + "，路上 " + F(Math.Max(0f, now - order.IssuedHour))
-                            + " 游戏小时，补令 " + order.Retries + " 次）");
-                        if (wrong)
-                        {
-                            Log.Warn("[tp] 站队不符 " + order.HeroName + " 期望="
-                                + SideName(order.ExpectedSide) + " 实际=" + actual
-                                + "（检查第三人目标是否该取对面队长，或原版加入规则是否变了）");
-                        }
+                        CompleteArrival(order, party, battle, false);
                     }
                     else
                     {
@@ -475,6 +460,114 @@ namespace LivingCharacters
             catch (Exception e)
             {
                 Log.Error("[tp] 应验判定失败", e);
+            }
+        }
+
+        /// <summary>
+        /// 正常入场事件与每小时核单共用的唯一完成口：先验证实际站队，再结算背刺并播报。
+        /// 走偏、站错、超时或战斗已结束都不会到这里，因此不会把“下令”吹成“已经参战”。
+        /// </summary>
+        private static void CompleteArrival(PendingOrder order, MobileParty party,
+            MapEvent battle, bool viaProbe)
+        {
+            _arrived++;
+            float now = (float)CampaignTime.Now.ToHours;
+            BattleSideEnum actualSide;
+            bool wrong;
+            try
+            {
+                actualSide = party.Party.Side;
+                wrong = actualSide != order.ExpectedSide;
+            }
+            catch
+            {
+                actualSide = BattleSideEnum.None;
+                wrong = true;
+            }
+
+            string actual = SideName(actualSide);
+            Log.Info("[tp] 应验" + (viaProbe ? "(核单) " : " ") + order.HeroName
+                + " 已杀进战场 " + order.BattleId
+                + "（" + order.Action + "，期望站 " + SideName(order.ExpectedSide)
+                + "，实际 " + actual + (wrong ? " ← 站错了！" : string.Empty)
+                + "，路上 " + F(Math.Max(0f, now - order.IssuedHour))
+                + " 游戏小时，补令 " + order.Retries + " 次）");
+            if (wrong)
+            {
+                Log.Warn("[tp] 站队不符 " + order.HeroName + " 期望="
+                    + SideName(order.ExpectedSide) + " 实际=" + actual
+                    + "；不结算背刺、不播报（检查追击目标或原版加入规则）");
+                return;
+            }
+
+            if (order.ActionKind == PersonalityModifiers.ThirdPartyAction.Betray)
+            {
+                ApplyBetrayMorale(order, battle);
+            }
+            AnnounceArrival(order);
+            if (order.ActionKind == PersonalityModifiers.ThirdPartyAction.Betray)
+            {
+                // 背刺的仇恨与复仇誓言同样等到实际到场；RecordMemory 内部仍受事件/记忆开关控制。
+                PersonalityModifiers.ThirdPartyDecision decision = new PersonalityModifiers.ThirdPartyDecision
+                {
+                    Action = PersonalityModifiers.ThirdPartyAction.Betray,
+                    Reason = "背刺倒戈"
+                };
+                RecordMemory(order.Third, decision, order.ExpectedSide,
+                    order.JoinedLeader, order.Attacker, order.Defender);
+            }
+        }
+
+        /// <summary>PM 的 −12 / −15 保留原值，但改为确认背刺者实际站入预期阵营后才生效。</summary>
+        private static void ApplyBetrayMorale(PendingOrder order, MapEvent battle)
+        {
+            if (!Config.Current.AiThirdPartyMorale || battle == null)
+            {
+                return;
+            }
+            try
+            {
+                MapEventSide joined = battle.GetMapEventSide(order.ExpectedSide);
+                BattleSideEnum betrayedSide = order.ExpectedSide == BattleSideEnum.Attacker
+                    ? BattleSideEnum.Defender : BattleSideEnum.Attacker;
+                MapEventSide betrayed = battle.GetMapEventSide(betrayedSide);
+                ApplyMorale(joined, MoraleDelta(PersonalityModifiers.ThirdPartyAction.Betray));
+                ApplyMorale(betrayed, -15f);
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[tp] 背刺到场士气结算失败：" + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
+        /// <summary>只有实际到场且站队正确才播报；间谍没有完整渗透机制，明确不播。</summary>
+        private static void AnnounceArrival(PendingOrder order)
+        {
+            string thirdId = Id(order.Third);
+            if (string.IsNullOrEmpty(thirdId))
+            {
+                return;
+            }
+            Hero other = order.ExpectedSide == BattleSideEnum.Attacker ? order.Defender : order.Attacker;
+            switch (order.ActionKind)
+            {
+                case PersonalityModifiers.ThirdPartyAction.Reinforce:
+                    ActionBroadcast.PublishIds("tp_reinforce", thirdId, Id(order.JoinedLeader));
+                    break;
+                case PersonalityModifiers.ThirdPartyAction.Chivalry:
+                    ActionBroadcast.PublishIds("tp_chivalry", thirdId, Id(order.JoinedLeader));
+                    break;
+                case PersonalityModifiers.ThirdPartyAction.Revenge:
+                    ActionBroadcast.PublishIds("tp_revenge", thirdId, Id(other));
+                    break;
+                case PersonalityModifiers.ThirdPartyAction.Betray:
+                    ActionBroadcast.PublishIds("tp_betray", thirdId, Id(other), Id(order.JoinedLeader));
+                    break;
+                case PersonalityModifiers.ThirdPartyAction.Loot:
+                    ActionBroadcast.PublishIds("tp_loot", thirdId, Id(order.JoinedLeader));
+                    break;
+                case PersonalityModifiers.ThirdPartyAction.Spy:
+                    break;
             }
         }
 
@@ -570,8 +663,7 @@ namespace LivingCharacters
                         {
                             if (string.Equals(BattleId(battle), order.BattleId, StringComparison.Ordinal))
                             {
-                                _arrived++;
-                                Log.Info("[tp] 应验(核单) " + order.HeroName + " 已在战场 " + order.BattleId);
+                                CompleteArrival(order, party, battle, true);
                             }
                             else
                             {
@@ -1077,41 +1169,21 @@ namespace LivingCharacters
                 Log.Warn("[tp] SetMoveEngageParty 失败：" + e.GetType().Name + ": " + e.Message);
                 return false;
             }
+            Hero joinedLeader = LeaderOf(joinedSide);
             // 记进「在飞订单」：Coop 里战斗期间时间照走，这支部队要几个游戏小时才走到，
             // 那一路上什么都可能发生（AI 自己换令、被拉去打别的仗），所以要盯着它到没到。
-            Remember(party, target, battleId, third, decision.Action, side);
+            Remember(party, target, battleId, third, decision, side, joinedLeader, attacker, defender);
 
-            // PM `ExecuteIntervention` 里顺手做的两件事：给介入者设战场主动性、给两边改士气。
+            // 非背刺仍沿用 PM 的下令时结算；背刺的士气与记忆统一等 CompleteArrival 确认到场。
             PersonalityHooks.ApplyPersonalityStance(party, third);
 
-            Hero joinedLeader = LeaderOf(joinedSide);
-            if (Config.Current.AiThirdPartyMorale)
+            if (Config.Current.AiThirdPartyMorale
+                && decision.Action != PersonalityModifiers.ThirdPartyAction.Betray)
             {
                 float delta = MoraleDelta(decision.Action);
                 if (Math.Abs(delta) > 0.001f)
                 {
                     ApplyMorale(joinedSide, delta);
-                }
-                if (decision.Action == PersonalityModifiers.ThirdPartyAction.Betray)
-                {
-                    // 「假意增援的那一方」额外掉 15（PM 原样）。注意 PM 只改了士气和旁白，
-                    // 部队最后仍然是站到 JoinSide 那边 —— 它没有真的「转向」。
-                    // 另外 PM 还让「倒戈方」自己那一侧吃 −12，所以这里两边都掉士气，这是 PM 的行为，不是笔误。
-                    BattleSideEnum betrayedSide = side == BattleSideEnum.Attacker
-                        ? BattleSideEnum.Defender : BattleSideEnum.Attacker;
-                    MapEventSide betrayed = null;
-                    try
-                    {
-                        betrayed = battle.GetMapEventSide(betrayedSide);
-                    }
-                    catch
-                    {
-                        betrayed = null;
-                    }
-                    if (betrayed != null)
-                    {
-                        ApplyMorale(betrayed, -15f);
-                    }
                 }
             }
 
@@ -1123,7 +1195,10 @@ namespace LivingCharacters
                 + "  vs  " + Name(side == BattleSideEnum.Attacker ? defender : attacker)
                 + " 距离=" + F(Distance(party, battle.Position.ToVec2())));
 
-            RecordMemory(third, decision, side, joinedLeader, attacker, defender);
+            if (decision.Action != PersonalityModifiers.ThirdPartyAction.Betray)
+            {
+                RecordMemory(third, decision, side, joinedLeader, attacker, defender);
+            }
             return true;
         }
 

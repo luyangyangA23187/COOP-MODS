@@ -1,0 +1,238 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Items>
+  <Item id="RYB_malfoy_banner_a1" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_b1" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_c1" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_d1" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_e1" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_f1" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_g1" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_h1" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_i1" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_j1" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_k1" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_l" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_u" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_v" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_w" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_x" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_y" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_malfoy_banner_z" name="战场大旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="empire_tier_3_banner" culture="Culture.neutral_culture" weight="0.2" Type="Banner" using_tableau="true" item_holsters="throwing_stone_2" holster_position_shift="-0.17,0.19, -0.4">
+    <ItemComponent>
+      <Banner banner_level="1" weapon_class="Banner" effect="CoopVisualOnly" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -1.2">
+			</Banner>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_0" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back:polearm_back_2" holster_position_shift="0,0,-0.3">
+    <ItemComponent>
+      <Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2">
+        <WeaponFlags MeleeWeapon="true" />
+      </Weapon>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_1" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back:polearm_back_2" holster_position_shift="0,0,-0.3">
+    <ItemComponent>
+      <Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2">
+        <WeaponFlags MeleeWeapon="true" />
+      </Weapon>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_2" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back:polearm_back_2" holster_position_shift="0,0,-0.3">
+    <ItemComponent>
+      <Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2">
+        <WeaponFlags MeleeWeapon="true" />
+      </Weapon>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_3" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back:polearm_back_2" holster_position_shift="0,0,-0.3">
+    <ItemComponent>
+      <Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2">
+        <WeaponFlags MeleeWeapon="true" />
+      </Weapon>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_4" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back:polearm_back_2" holster_position_shift="0,0,-0.3">
+    <ItemComponent>
+      <Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2">
+        <WeaponFlags MeleeWeapon="true" />
+      </Weapon>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_5" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back:polearm_back_2" holster_position_shift="0,0,-0.3">
+    <ItemComponent>
+      <Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2">
+        <WeaponFlags MeleeWeapon="true" />
+      </Weapon>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_6" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back:polearm_back_2" holster_position_shift="0,0,-0.3">
+    <ItemComponent>
+      <Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2">
+        <WeaponFlags MeleeWeapon="true" />
+      </Weapon>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_7" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back:polearm_back_2" holster_position_shift="0,0,-0.3">
+    <ItemComponent>
+      <Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2">
+        <WeaponFlags MeleeWeapon="true" />
+      </Weapon>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_8" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back:polearm_back_2" holster_position_shift="0,0,-0.3">
+    <ItemComponent>
+      <Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2">
+        <WeaponFlags MeleeWeapon="true" />
+      </Weapon>
+    </ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <!-- 带长杆武器的母体使用 r 变体；除 id 与背挂槽顺序外，与对应基础小旗一致。 -->
+  <Item id="RYB_small_0r" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back_2:polearm_back" holster_position_shift="0,0,-0.3">
+    <ItemComponent><Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2"><WeaponFlags MeleeWeapon="true" /></Weapon></ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_1r" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back_2:polearm_back" holster_position_shift="0,0,-0.3">
+    <ItemComponent><Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2"><WeaponFlags MeleeWeapon="true" /></Weapon></ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_2r" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back_2:polearm_back" holster_position_shift="0,0,-0.3">
+    <ItemComponent><Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2"><WeaponFlags MeleeWeapon="true" /></Weapon></ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_3r" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back_2:polearm_back" holster_position_shift="0,0,-0.3">
+    <ItemComponent><Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2"><WeaponFlags MeleeWeapon="true" /></Weapon></ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_4r" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back_2:polearm_back" holster_position_shift="0,0,-0.3">
+    <ItemComponent><Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2"><WeaponFlags MeleeWeapon="true" /></Weapon></ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_5r" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back_2:polearm_back" holster_position_shift="0,0,-0.3">
+    <ItemComponent><Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2"><WeaponFlags MeleeWeapon="true" /></Weapon></ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_6r" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back_2:polearm_back" holster_position_shift="0,0,-0.3">
+    <ItemComponent><Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2"><WeaponFlags MeleeWeapon="true" /></Weapon></ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_7r" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back_2:polearm_back" holster_position_shift="0,0,-0.3">
+    <ItemComponent><Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2"><WeaponFlags MeleeWeapon="true" /></Weapon></ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+  <Item id="RYB_small_8r" name="战场小旗" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="battania_tier_1_banner" culture="Culture.neutral_culture" weight="0.2" Type="Polearm" using_tableau="true" item_holsters="polearm_back_2:polearm_back" holster_position_shift="0,0,-0.3">
+    <ItemComponent><Weapon weapon_class="TwoHandedPolearm" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="65" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.2"><WeaponFlags MeleeWeapon="true" /></Weapon></ItemComponent>
+    <Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="false" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+  </Item>
+</Items>

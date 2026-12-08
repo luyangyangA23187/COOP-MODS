@@ -31,6 +31,12 @@
       <HintPath>$(BannerlordBin)\TaleWorlds.CampaignSystem.ViewModelCollection.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- 中间层 CoopMissionAccess.cs 用到 Mission / Agent，两者都继承 TaleWorlds.DotNet.DotNetObject，
+         源码级编入 CoopBridge 的项目必须带上这份引用才能编过（与 CoopBattleImmersion 一致）。 -->
+    <Reference Include="TaleWorlds.DotNet">
+      <HintPath>$(BannerlordBin)\TaleWorlds.DotNet.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>

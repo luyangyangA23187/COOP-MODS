@@ -1,3 +1,4 @@
+using CoopBridge;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -27,7 +28,7 @@ namespace LivingCharacters
     /// 触发方式全走文件，不需要控制台命令，服务器跑着也能用：
     ///   · 每次进入战役（读档 / 新局）自动导出 `item-dump-<yyyyMMdd-HHmmss>.txt`（只保留最近 6 份）；
     ///   · `item-dump.request` 存在 → 立刻再导一份（运行中也能用，处理完删标记）；
-    ///   · `item-restore.txt` 存在 → 按里面的 `ITEM` 行把物品加到对应部队，处理完改名 `.done-<时长>`。
+    ///   · `item-restore.txt` 存在 → 按 `ITEM` 行补背包、按 `EQUIP` 行写装备槽，处理完改名 `.done-<时长>`。
     ///
     /// 目录：`CoopData\LivingCharacters\`（可用环境变量 `LC_LEDGER_DIR` 改，测试服分流用）。
     ///
@@ -38,7 +39,7 @@ namespace LivingCharacters
     /// HERO    heroId    name
     /// SLOT    heroId    kind  slot  itemId  modifierId
     /// </code>
-    /// `modifierId` 为空表示没有词缀；`count` 是件数。恢复只认 `ITEM` 行，其余是给人看的。
+    /// `modifierId` 为空表示没有词缀；`count` 是件数。恢复认 `ITEM` 与 `EQUIP` 行，其余是给人看的。
     /// </summary>
     internal static class ItemLedger
     {
@@ -143,7 +144,9 @@ namespace LivingCharacters
         {
             try
             {
-                Dump("进入战役");
+                // 读档时玩家连接尚未建立，IsPlayerParty 会漏掉双方部队；全量快照才能证明
+                // 装备是在存档里已经丢了，还是本次联机运行后才丢的。
+                Dump("进入战役（全部部队）", true);
             }
             catch (Exception e)
             {
@@ -316,7 +319,6 @@ namespace LivingCharacters
             int ok = 0;
             int skip = 0;
             int added = 0;
-            List<string> touchedHeroes = new List<string>();
 
             for (int i = 0; i < lines.Length; i++)
             {
@@ -392,10 +394,6 @@ namespace LivingCharacters
                     {
                         sets[kind].AddEquipmentToSlotWithoutAgent((EquipmentIndex)slot, new EquipmentElement(equipItem, equipModifier));
                         ok++;
-                        if (!touchedHeroes.Contains(heroId))
-                        {
-                            touchedHeroes.Add(heroId);
-                        }
                     }
                     catch (Exception e)
                     {
@@ -466,16 +464,6 @@ namespace LivingCharacters
             }
 
             Log.Info("[ledger] 物品已恢复：行=" + ok + " 件数=" + added + " 跳过=" + skip);
-
-            // 刚补过装备的英雄要重新建档：不然服务端审计（`EquipmentServer.Remembered`）会在 3 秒内
-            // 把它当成"外部改动"，把我们刚补的东西又按旧记录还原回去。
-            // 同时上保护期：客户端手里可能还是旧的空装备，它一关界面就会把"空"推上来擦掉，
-            // 保护期内这种"变少"的请求直接拒绝（等客户端重连/刷新后自动解除）。
-            for (int i = 0; i < touchedHeroes.Count; i++)
-            {
-                EquipmentServer.Acknowledge(touchedHeroes[i]);
-                EquipmentServer.Protect(touchedHeroes[i], 1800);
-            }
 
             try
             {

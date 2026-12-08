@@ -58,6 +58,10 @@ namespace LivingCharacters
         /// <summary>「性情：仁义之师（仁厚、忠诚）」。</summary>
         public static string Summary(Hero hero)
         {
+            if (!PersonalityState.Ready)
+            {
+                return "性情：等待服务端同步…";
+            }
             return "性情：" + PersonalityCalculator.GetCombined(hero)
                 + "（" + TagText(PersonalityCalculator.GetTags(hero)) + "）";
         }

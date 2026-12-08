@@ -226,79 +226,13 @@ try {
 }
 Write-Host ("恩怨对话注入 -> " + $enmityOk + "   " + $enmityDetail)
 
-# 家族界面「改外观」：入口挂在同一个 LoadMovieAux 上（自己的 Harmony id），
-# 认到 ClanManagementVM 之后运行时插按钮。这里只验钩子真挂上、owner 对得上。
-$appearanceOk = $false
-$appearanceDetail = '<no ClanAppearanceButton>'
-try {
-    $appType = $asm.GetType('LivingCharacters.ClanAppearanceButton', $false)
-    if ($null -ne $appType) {
-        $cfgType.GetField('AppearanceEnable', $flags).SetValue($cfg, $true)
-        $appearanceOk = [bool]$appType.GetMethod('TryInstall', $flags).Invoke($null, @())
-        $appearanceDetail = "TryInstall=" + $appearanceOk
-        if ($null -ne $loadMovieAux) {
-            $patched = @($getAll.Invoke($null, @()))
-            $counts = Get-PatchCounts $loadMovieAux
-            $owners = @($counts[2])
-            $appearanceOk = ($counts[1] -ge 2) -and ($owners -contains 'LivingCharacters.ClanAppearance')
-            $appearanceDetail = $appearanceDetail + "  postfixes=" + $counts[1] + " owners=" + ($owners -join ',')
-        }
-    }
-} catch {
-    $appearanceOk = $false
-    $appearanceDetail = $_.Exception.Message
-}
-Write-Host ("家族界面改外观接线 -> " + $appearanceOk + "   " + $appearanceDetail)
-
-# 捏脸编辑器：走原版 BarberState，靠两条补丁（BodyGeneratorView 构造函数 / SaveCurrentCharacter）。
-$barberOk = $false
-$barberDetail = '<no AppearanceEditor>'
-try {
-    $editorType = $asm.GetType('LivingCharacters.AppearanceEditor', $false)
-    if ($null -ne $editorType) {
-        $cfgType.GetField('AppearanceEnable', $flags).SetValue($cfg, $true)
-        $barberOk = [bool]$editorType.GetMethod('TryInstall', $flags).Invoke($null, @())
-        $barberDetail = "TryInstall=" + $barberOk
-        $gAsm = [System.AppDomain]::CurrentDomain.GetAssemblies() |
-            Where-Object { $_.GetName().Name -eq 'TaleWorlds.MountAndBlade.GauntletUI' } | Select-Object -First 1
-        $mAsm = [System.AppDomain]::CurrentDomain.GetAssemblies() |
-            Where-Object { $_.GetName().Name -eq 'TaleWorlds.MountAndBlade' } | Select-Object -First 1
-        if ($null -ne $gAsm -and $null -ne $mAsm) {
-            $viewType = $gAsm.GetType('TaleWorlds.MountAndBlade.GauntletUI.BodyGenerator.BodyGeneratorView', $false)
-            $genType = $mAsm.GetType('TaleWorlds.MountAndBlade.BodyGenerator', $false)
-            $ctor = $null
-            if ($null -ne $viewType) {
-                foreach ($c in $viewType.GetConstructors()) {
-                    $ps = @($c.GetParameters())
-                    if ($ps.Count -ge 7 -and $ps[4].ParameterType.Name -eq 'BasicCharacterObject') { $ctor = $c; break }
-                }
-            }
-            $save = if ($null -ne $genType) { $genType.GetMethod('SaveCurrentCharacter', [System.Reflection.BindingFlags]'Instance,Public') } else { $null }
-            $patched = @($getAll.Invoke($null, @()))
-            $owners = @()
-            foreach ($target in @($ctor, $save)) {
-                if ($null -ne $target) {
-                    $hit = $patched | Where-Object { $_ -ne $null -and $_.DeclaringType -eq $target.DeclaringType -and $_.Name -eq $target.Name } | Select-Object -First 1
-                    if ($null -ne $hit) {
-                        $info = $getInfo.Invoke($null, [object[]]@([System.Reflection.MethodBase]$hit))
-                        if ($null -ne $info) { $owners += @($info.Owners) }
-                    }
-                }
-            }
-            $barberOk = $barberOk -and (@($owners) -contains 'LivingCharacters.AppearanceBarber')
-            $barberDetail = $barberDetail + "  owners=" + (@($owners) -join ',')
-        }
-    }
-} catch {
-    $barberOk = $false
-    $barberDetail = $_.Exception.Message
-}
-Write-Host ("捏脸编辑器补丁 -> " + $barberOk + "   " + $barberDetail)
+# 2026-12-05：家族界面的「改外观 / 洗点」两个按钮连同捏脸补丁整体搬到了 MultipleFix，
+# 那部分接线改由 selftest-multiplefix.ps1 验；这里只留百科侧的东西。
 Write-Host ""
 
-$pass = $installed -and ($loadCounts[1] -ge 1) -and $themeOk -and ($sectionCount -ge 1) -and $eventTextOk -and $historyInstalled -and $enmityOk -and $appearanceOk -and $barberOk
+$pass = $installed -and ($loadCounts[1] -ge 1) -and $themeOk -and ($sectionCount -ge 1) -and $eventTextOk -and $historyInstalled -and $enmityOk
 if ($pass) {
-    Write-Host "PASS: UI 扩展层已装到 LoadMovieAux，原版分区控件可解析，人格倾向分区已登记，事件文本解析/兜底正常，原版 History 注入已挂，恩怨对话已挂，家族界面改外观已接线，捏脸补丁已挂" -ForegroundColor Green
+    Write-Host "PASS: UI 扩展层已装到 LoadMovieAux，原版分区控件可解析，人格倾向分区已登记，事件文本解析/兜底正常，原版 History 注入已挂，恩怨对话已挂（改外观/洗点在 MultipleFix，见 selftest-multiplefix.ps1）" -ForegroundColor Green
 } else {
     Write-Host "FAIL: UI 扩展层没装好（看下面的日志）" -ForegroundColor Red
 }

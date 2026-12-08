@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using CoopBridge;
+using CoopBridge.Sync;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
@@ -12,7 +13,7 @@ namespace MultipleFix
     /// Multiple Fix —— 一组彼此独立、各有开关的修 bug / 改行为小功能。
     ///
     /// 设计原则：
-    ///   · 每个功能一个开关，改配置就能单独关闭，关掉的代码路径不执行；
+    ///   · 可选功能各有开关；物品归一和装备防吞属于数据安全修复，恒开；
     ///   · 功能内部失败只写日志，绝不让游戏或服务器起不来；
     ///   · 不碰 Coop 的代码与程序集，只挂游戏自己的 API / Harmony 点。
     ///
@@ -27,13 +28,21 @@ namespace MultipleFix
         {
             new ItemIdentityFeature(),
             new XpFeature(),
+            new MasteryFeature(),
+            new CharacterScreenFeature(),
+            new ClanPartyInitialTroopsFeature(),
             new ClanRecruitFeature(),
             new PlayerClanNoGarrisonDonateFeature(),
             new NpcNoConscriptPlayerPartiesFeature(),
             new MercenaryArmyFeature(),
             new SiegeDecisionFeature(),
             new BattleSizeFeature(),
-            new EquipTraceFeature()
+            new BattleAgentBudgetFeature(),
+            new BattleAgentQueryCacheFeature(),
+            new BattleFormationCacheFeature(),
+            new EquipmentProtectionFeature(),
+            new EquipmentSyncFeature(),
+            new ClanPanelFeature()
         };
 
         private static readonly List<ModFeature> EnabledFeatures = new List<ModFeature>();
@@ -56,6 +65,13 @@ namespace MultipleFix
                 // 2) 端判定 + 会话生命周期。静态状态一律挂在 Session 上，新存档 / 断线时自动清。
                 Env.Refresh();
                 HookSession();
+
+                // 2.5) 同步内核（改外观 / 洗点 / 换装三条 C 命令）。客户端发、服务端在游戏线程应用，
+                //      归属校验与真正的写入都在 Server 下对应的服务端入口里。
+                SyncKernel.Init("multipleFix");
+                AppearanceServer.Install();
+                PerkResetServer.Install();
+                EquipmentServer.Install();
 
                 // 3) 配置：mod-config.json 的 multipleFix 段优先，缺失时退回 ModuleData\fix_config.txt。
                 bool created;
@@ -129,6 +145,11 @@ namespace MultipleFix
                 PlayerProbe.Invalidate();
                 CoopPlayerClan.Refresh();
                 MercenaryArmyFeature.RestorePending();
+                EquipmentProtectionFeature.ResetSession();
+                EquipmentHook.ResetSession();
+                MasterySync.ResetSession();
+                MasteryRules.ResetCache();
+                CharacterScreenPatches.ResetSession();
             });
         }
 
@@ -140,6 +161,31 @@ namespace MultipleFix
         protected override void OnApplicationTick(float dt)
         {
             base.OnApplicationTick(dt);
+
+            // 同步内核每帧派发一次（必须在下面的「没有待装功能就 return」之前）。
+            try
+            {
+                SyncKernel.Tick();
+            }
+            catch (Exception e)
+            {
+                Log.Error("SyncKernel.Tick 失败: " + e);
+            }
+
+            // 已启用功能的轻量每帧回调。必须早于 pending 的提前返回与 500ms 限流，
+            // 装备真实槽位守恒不依赖是否还有其他功能正在等待安装。
+            for (int i = 0; i < EnabledFeatures.Count; i++)
+            {
+                ModFeature feature = EnabledFeatures[i];
+                try
+                {
+                    feature.OnApplicationTick();
+                }
+                catch (Exception e)
+                {
+                    Log.Error("功能 " + feature.Id + " 的 OnApplicationTick 失败: " + e);
+                }
+            }
 
             if (PendingFeatures.Count == 0)
             {
@@ -183,6 +229,42 @@ namespace MultipleFix
             catch (Exception e)
             {
                 Log.Error("OnApplicationTick 延迟启用失败: " + e);
+            }
+        }
+
+        /// <summary>原生容量只能在初始主菜单设置；客户端不看 GameNetwork.IsMultiplayer（Coop 不是原生多人会话）。</summary>
+        protected override void OnBeforeInitialModuleScreenSetAsRoot()
+        {
+            base.OnBeforeInitialModuleScreenSetAsRoot();
+            try
+            {
+                BattleNative.InitializeFromMenu();
+            }
+            catch (Exception e)
+            {
+                Log.Error("[battle-native] 初始主菜单扩容异常: " + e);
+            }
+        }
+
+        /// <summary>无人马清理是客户端 Mission 行为；真正淡出前还会逐秒确认本机是本场 host。</summary>
+        public override void OnMissionBehaviorInitialize(Mission mission)
+        {
+            base.OnMissionBehaviorInitialize(mission);
+            try
+            {
+                if (Env.IsServer || Cfg == null || !Cfg.BattleHorseCleanup || mission == null
+                    || mission.CombatType != Mission.MissionCombatType.Combat || mission.IsNavalBattle)
+                {
+                    return;
+                }
+
+                mission.AddMissionBehavior(new BattleHorseCleanupLogic(Cfg.BattleHorseCleanupDelaySeconds));
+                Log.Info("[battle-horses] 已挂载无人马清理候选行为：闲置延迟="
+                    + Cfg.BattleHorseCleanupDelaySeconds.ToString("0.#") + " 秒；等待 host 判定");
+            }
+            catch (Exception e)
+            {
+                Log.Error("[battle-horses] 战场行为挂载失败: " + e);
             }
         }
 

@@ -120,6 +120,25 @@ if (Test-Path $modDll) {
         foreach ($m in @('Init', 'Tick', 'ResetSession', 'On', 'OnDoc', 'Send', 'Publish', 'Hold', 'Release', 'LastRev', 'ResolveHeroId')) {
             Check ("SyncKernel.{0}()" -f $m) ($null -ne $kernel.GetMethod($m, $flags)) ''
         }
+
+        # 所有模组共享 SyncEnvelope，线上 Kind 必须带模组命名空间；否则 hello 会互相清 rev，
+        # 命令也会派发到错误模组。这里直接验证过滤规则，不启动网络或游戏。
+        $wireKind = $kernel.GetMethod('WireKind', $flags)
+        $tryUnwireKind = $kernel.GetMethod('TryUnwireKind', $flags)
+        Check '同步 Kind 命名空间入口齐全' ($null -ne $wireKind -and $null -ne $tryUnwireKind) ''
+        if ($wireKind -and $tryUnwireKind) {
+            $kernel.GetField('_tag', $flags).SetValue($null, 'multipleFix')
+            $wired = [string]$wireKind.Invoke($null, @('sync.hello'))
+            $ownArgs = @($wired, '')
+            $own = [bool]$tryUnwireKind.Invoke($null, $ownArgs)
+            $otherArgs = @('battleImmersion|sync.hello', '')
+            $other = [bool]$tryUnwireKind.Invoke($null, $otherArgs)
+            $legacyArgs = @('sync.hello', '')
+            $legacy = [bool]$tryUnwireKind.Invoke($null, $legacyArgs)
+            Check '本模组 hello 只还原业务 Kind' ($wired -eq 'multipleFix|sync.hello' -and $own -and $ownArgs[1] -eq 'sync.hello') ($wired + ' -> ' + $ownArgs[1])
+            Check '其他模组 hello 被过滤' (-not $other) ''
+            Check '未命名空间的旧消息被过滤' (-not $legacy) ''
+        }
     }
 
     $writerType = $asm.GetType('CoopBridge.Sync.SyncWriter')

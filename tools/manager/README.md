@@ -28,10 +28,11 @@ resources\app\dist-electron\index.js   末尾追加主进程 IPC：coopmods:load
 ## 新 tab 做了什么
 
 - 左侧导航追加「模组」（找不到导航就退化成右下角浮动按钮；React 重渲染把它冲掉会自动补回）；
-- 面板字段来自 `schema.json`（`familyRules` / `multipleFix` / `affixLoot` / `livingCharacters` / `battleImmersion` / `hoi` 六段）；
+- 面板按模组页签切换，页签使用短名称；字段来自 `schema.json`（`familyRules` / `multipleFix` / `affixLoot` / `livingCharacters` / `battleImmersion` / `hoi`）。原 `warCouncil` 已并入 `livingCharacters`，旧段只做兼容读取与首次值映射；
+  MultipleFix 使用 `pages` 配置 6 个内部功能页签（成长 / 家族 / 王国 / 战斗 / 角色 / 排障），每组用 `page` 归属当前页；常用项直接展示，`advanced: true` 的组收进当前页独立的“高级设置（一般不用动）”，不再一页堆放全部配置。CoopFamily、AffixLoot、LivingCharacters 与 BattleImmersion 首页只显示核心玩法，高级项同样按类别折叠；HOI 只有开关和音量两项，直接展示；
 - 读取/保存 `CoopData\mod-config.json` 的这几个段：
   - 我们自己的 IPC 直接读写文件，**不经过** Coop 的 `mod-config:save`（它只认 difficulty/modOptions，会把我们的段丢掉）；
-  - 写入是 JSONC 安全的：注释保留、只替换/插入我们这三个段，写前自检 JSON 合法性；
+  - 写入是 JSONC 安全的：注释保留、只替换/插入上面列出的模组配置段，写前自检 JSON 合法性；
   - 保存前自动备份 `mod-config.json.bak-coopmods`（仅第一次）；
   - 段清单是**写死**的：`main-append.js` 顶部的 `__CM_SECTIONS`（读/写）和 `coop-mods.js` 里 `loadInto()` 的
     `mergedValues(...)`（初次渲染）两处都要加，只加 schema 字段不会生效。
@@ -85,7 +86,7 @@ node tools\manager\selftest-jsonc.js   # JSONC 定位与写入（含对真实 mo
 已验证：
 
 - 注入 → 语法检查（main/preload/页面脚本）→ `-Remove` → 三个文件与注入前**逐字节一致**；
-- `replaceLiterals` 8 组断言：枚举值、键盘映射、属性名不动，UI 文案替换，重复执行幂等；
+- `replaceLiterals` 与配置分组共 11 组断言：枚举值、键盘映射、属性名不动，UI 文案替换，重复执行幂等；所有模组分组无遗漏、无重复，首页核心项数量受控，高级项默认折叠；MultipleFix 的 6 个功能页签、24 个字段归属、各页核心项数量与高级项归属均有断言，独立 WarCouncil 页已移除；
 - JSONC 写入：已有段替换、缺段插入、注释保留、写后 JSON 合法、重复写幂等；
 - 对当前已汉化的管理器副本跑一遍 safe 模式：**0 处改动**（不会把已汉化的内容再改坏）。
 

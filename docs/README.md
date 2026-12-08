@@ -14,8 +14,17 @@
 | [同步层重设计](design/同步层重设计.md) | 唯一消息 `SyncEnvelope`、命令/变更/文档三条车道、`SyncKernel` 契约、各模组现状与未迁移项 | **现行** |
 | [联机UI扩展 v2](design/联机UI扩展-v2.md) | CoopUiExtender 的分层、比例版面与自适应、家族页按钮、为什么不用 UIExtenderEx | **现行** |
 | [词缀战利品](design/词缀战利品.md) | AffixLoot 的数据模型、投放面、附魔台、服务端权威与附魔命令通道 | **现行** |
-| [更鲜活的角色](design/更鲜活的角色.md) | LivingCharacters 的性格两层、记忆外置存储、第三方介入、客户端 UI | **现行** |
+| [更鲜活的角色](design/更鲜活的角色.md) | LivingCharacters 的性格两层、记忆外置存储、战术建议与人格越权、第三方介入、客户端 UI | **现行** |
 | [家族婚姻](design/家族婚姻-CoopFamily.md) | CoopFamily 的 Coop 约束、正妻/妾室模型、锚点与丧偶、配偶文档与求婚命令 | **现行** |
+| [测试服长跑回归](design/测试服长跑回归.md) | 用测试服快进一年做「基线 / 候选」对照，判断模组有没有改动原版世界；指标、判读、坑与加探针的方法 | **现行** |
+
+## 模组功能文档
+
+模组内与源码目录对应的详细说明不重复塞进全局设计文档，入口放在各模组目录：
+
+| 模组 | 内容 | 入口 |
+|---|---|---|
+| MultipleFix | 按 `Features` 分类的成长（含技能精通与角色界面提醒）、物品、家族部队、王国、战斗、装备与家族界面说明 | [功能文档](../mods/MultipleFix/docs/README.md) |
 
 ## 调研与评估（`research\`）
 
@@ -25,6 +34,10 @@
 | [联机经济与征兵系统](research/联机经济与征兵系统.md) | AI 的钱和兵从哪来、哪些点能改、怎么验证 | **参考** |
 | [词缀战利品-需求与取舍](research/词缀战利品-需求与取舍.md) | CalradicAffixes / TrueBattleLoot / Spoils of War 的取舍与硬约束 | **参考** |
 | [战场沉浸-移植评估](research/战场沉浸-移植评估.md) | 为什么不能装 Immersive Battlefields（与 Coop 口令语音冲突） | **参考** |
+| [孙子兵法-移植评估](research/孙子兵法-移植评估.md) | 为什么不能装 Art of War，以及四条战术评分规则的联机适配。**原 WarCouncil 已并入 LivingCharacters，实现见 `mods\LivingCharacters\README.md`** | **参考** |
+| [旗帜颜色扩展-联机兼容](research/旗帜颜色扩展-联机兼容.md) | 为什么原覆盖包在联机里必错（只同步 id、改原版 hex、旧 prefab），以及用「模块 + 增量 XML 合并」新增颜色的可行路径 | **参考** |
+| [战场旗帜不可见-排查记录](research/战场旗帜不可见-排查记录.md) | 原生旗面恢复、自定义大小旗仍不可见的最新对照，以及旧实验的适用边界 | **排查中** |
+| [若叶睦装备异常-排查记录](research/若叶睦装备异常-排查记录.md) | 服务端三套装备完整但客户端仍为空的证据、完整装备 id / 词缀快照与恢复时间线 | **排查中** |
 
 ## 归档（`archive\`）
 

@@ -7,6 +7,7 @@
 //   业务模组   —— 只有"标题 + 行内容"的 Build 回调
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
 using TaleWorlds.Engine.GauntletUI;
 using TaleWorlds.GauntletUI;
@@ -56,6 +57,21 @@ namespace CoopUiExtender
 
         /// <summary>成功注入过的次数（诊断用）。</summary>
         public static int InjectedCount { get; private set; }
+
+        /// <summary>最近一次读分区文件的修改时间（热更新的去抖点）。</summary>
+        private static DateTime _sectionsStamp;
+
+        /// <summary>最近一次读分区文件时的长度（有的编辑器保存不改时间粒度，用长度兜底）。</summary>
+        private static long _sectionsLength = -1;
+
+        /// <summary>下一次检查分区文件的最早时刻（Environment.TickCount）。</summary>
+        private static int _nextWatchTick;
+
+        /// <summary>分区文件最近一次成功加载的分区数（诊断用）。</summary>
+        public static int FileSectionCount { get; private set; }
+
+        /// <summary>分区文件最近一次加载失败的原因（成功时为空）。</summary>
+        public static string FileLastError = string.Empty;
 
         /// <summary>当前挂着分区的页面数。</summary>
         public static int LiveCount
@@ -130,6 +146,12 @@ namespace CoopUiExtender
                 Installed = true;
                 LastError = string.Empty;
                 Info("[ui] CoopUiExtender 已安装（钩子=GauntletLayer." + HookName + "）");
+
+                // 分区文件先读一遍：里面的分区和 C# 注册的一样参与注入。
+                if (!string.IsNullOrEmpty(Options.SectionsFile))
+                {
+                    LoadSectionsFile(true);
+                }
                 return true;
             }
             catch (Exception e)
@@ -161,6 +183,208 @@ namespace CoopUiExtender
             Info("[ui] 登记分区 " + spec.Id + "（" + spec.Title + "，order=" + spec.Order
                 + "，page=" + ShortType(spec.PageTypeName) + "）");
             return spec;
+        }
+
+        // ---- 界面热更新（ui_sections.json） ----
+
+        /// <summary>
+        /// 立即重读 <see cref="ExtenderOptions.SectionsFile"/>，把已经挂在页面上的同 id 分区按新内容重画。
+        /// 返回重画的分区数；没配文件 / 文件解析失败返回 0（失败会保留上一份并用 Warn 说明原因）。
+        ///
+        /// 注意：JSON 里**新增**的 id 要等对应页面下次打开才注入 —— 已经渲染好的控件树里没法凭空插
+        /// 一个分区而不打乱原版布局。改文案/顺序/显隐/行内容立即生效，加新分区需要重开页面。
+        /// </summary>
+        public static int Reload()
+        {
+            return LoadSectionsFile(false);
+        }
+
+        private static int LoadSectionsFile(bool initial)
+        {
+            string path = Options == null ? null : Options.SectionsFile;
+            if (string.IsNullOrEmpty(path))
+            {
+                return 0;
+            }
+
+            UiSectionFile file = UiSections.ParseFile(path, Options);
+            RememberStamp(path);
+            if (!file.Ok)
+            {
+                FileLastError = file.Error;
+                Warn("[ui] 分区文件解析失败（保留上一份）：" + file.Error);
+                return 0;
+            }
+
+            for (int i = 0; i < file.Warnings.Count; i++)
+            {
+                Warn("[ui] 分区文件：" + file.Warnings[i]);
+            }
+
+            FileLastError = string.Empty;
+            FileSectionCount = file.Count;
+
+            // 1) 更新 / 新增：同 id 的原地改（live 分区持有同一个 SectionSpec 对象，改完 Fill 就生效）。
+            HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < file.Sections.Count; i++)
+            {
+                SectionSpec fresh = file.Sections[i];
+                fresh.SourceFile = path;
+                seen.Add(fresh.Id);
+
+                SectionSpec existing = FindFileSpec(path, fresh.Id);
+                if (existing == null)
+                {
+                    Specs.Add(fresh);
+                    if (!initial)
+                    {
+                        Info("[ui] 分区文件新增 " + fresh.Id + "（" + fresh.Title + "），下次打开该页面时注入");
+                    }
+                    continue;
+                }
+
+                existing.Title = fresh.Title;
+                existing.Order = fresh.Order;
+                existing.PageTypeName = fresh.PageTypeName;
+                existing.Anchor = fresh.Anchor;
+                existing.Enabled = fresh.Enabled;
+                existing.Build = fresh.Build;
+            }
+
+            // 2) 删掉文件里已经没有的分区（只动"来自这个文件"的，C# 注册的不碰）。
+            for (int i = Specs.Count - 1; i >= 0; i--)
+            {
+                SectionSpec spec = Specs[i];
+                if (spec == null || spec.SourceFile != path || seen.Contains(spec.Id))
+                {
+                    continue;
+                }
+                DetachSpec(spec.Id);
+                Specs.RemoveAt(i);
+                if (!initial)
+                {
+                    Info("[ui] 分区文件移除了 " + spec.Id);
+                }
+            }
+
+            Specs.Sort((a, b) => a.Order.CompareTo(b.Order));
+
+            Info(initial
+                ? "[ui] 分区文件已加载：" + path + "（" + file.Count + " 个分区）"
+                : "[ui] 分区文件已重新加载：" + path + "（" + file.Count + " 个分区）");
+
+            // 3) 已打开、且来自这个文件的分区按新内容重画。
+            int refilled = 0;
+            for (int i = 0; i < Live.Count; i++)
+            {
+                LiveSection live = Live[i];
+                if (live == null || live.Spec == null || live.Spec.SourceFile != path
+                    || !live.Attached || live.Divider == null || live.Divider.ParentWidget == null)
+                {
+                    continue;
+                }
+                Fill(live);
+                refilled++;
+            }
+            if (refilled > 0)
+            {
+                Info("[ui] 已按新布局重画 " + refilled + " 个分区");
+            }
+            return refilled;
+        }
+
+        /// <summary>把某个分区从所有已打开的页面上摘掉（文件里删掉一个 id 时用）。</summary>
+        private static void DetachSpec(string specId)
+        {
+            for (int i = Live.Count - 1; i >= 0; i--)
+            {
+                LiveSection live = Live[i];
+                if (live == null || live.Spec == null
+                    || !string.Equals(live.Spec.Id, specId, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+                if (live.Divider != null)
+                {
+                    live.Divider.ParentWidget = null;
+                }
+                DropLive(i);
+            }
+        }
+
+        private static SectionSpec FindFileSpec(string path, string id)
+        {
+            for (int i = 0; i < Specs.Count; i++)
+            {
+                SectionSpec spec = Specs[i];
+                if (spec != null && spec.SourceFile == path
+                    && string.Equals(spec.Id, id, StringComparison.Ordinal))
+                {
+                    return spec;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>记下文件当前的版本，避免刚读完又被 Watch 判成"变了"。</summary>
+        private static void RememberStamp(string path)
+        {
+            try
+            {
+                FileInfo info = new FileInfo(path);
+                if (!info.Exists)
+                {
+                    _sectionsStamp = DateTime.MinValue;
+                    _sectionsLength = -1;
+                    return;
+                }
+                _sectionsStamp = info.LastWriteTimeUtc;
+                _sectionsLength = info.Length;
+            }
+            catch
+            {
+                _sectionsStamp = DateTime.MinValue;
+                _sectionsLength = -1;
+            }
+        }
+
+        /// <summary>每 <see cref="ExtenderOptions.WatchIntervalMs"/> 看一次文件是否被改过。</summary>
+        private static void WatchSectionsFile(int now)
+        {
+            if (Options == null || string.IsNullOrEmpty(Options.SectionsFile))
+            {
+                return;
+            }
+            if (unchecked(now - _nextWatchTick) < 0)
+            {
+                return;
+            }
+            _nextWatchTick = unchecked(now + Math.Max(100, Options.WatchIntervalMs));
+
+            DateTime stamp;
+            long length;
+            try
+            {
+                FileInfo info = new FileInfo(Options.SectionsFile);
+                if (!info.Exists)
+                {
+                    return;
+                }
+                stamp = info.LastWriteTimeUtc;
+                length = info.Length;
+            }
+            catch
+            {
+                return;
+            }
+
+            if (stamp == _sectionsStamp && length == _sectionsLength)
+            {
+                return;
+            }
+            _sectionsStamp = stamp;
+            _sectionsLength = length;
+            LoadSectionsFile(false);
         }
 
         /// <summary>

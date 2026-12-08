@@ -1,5 +1,8 @@
 using System;
 using CoopBridge;
+using CoopBridge.Sync;
+using TaleWorlds.CampaignSystem;
+using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
 
 namespace CoopBattleImmersion
@@ -9,9 +12,10 @@ namespace CoopBattleImmersion
     ///
     /// 把 Immersive Battlefields 那套“战场氛围”按 Coop 的约束重写了一遍：
     ///   · 不装原 mod（它的唯一 Harmony 补丁会踩掉 Coop 的口令语音同步）；
-    ///   · 本模块**零 Harmony 补丁**，只听原版公开事件；
+    ///   · 氛围不打 Harmony；旗帜持久化仅在 Clan.UpdateBannerColor 加一个只读 postfix；
     ///   · 所有音效都用原版音效库，不自带音频资源；
-    ///   · 只做表现层（号角 / 播报 / 呐喊），唯一改状态的自动卸马默认关闭且只在 host 生效。
+    ///   · 号角 / 播报 / 呐喊只做本机表现；自动卸马与大旗克隆只在 host 生效，小旗按服务端计划背挂；
+    ///   · 增量色板与玩家颜色记录双端始终启用，不受战场氛围总开关影响。
     ///
     /// 基础设施（Log / Paths / Env / Session / Cfg / CoopReflect）全部来自 CoopBridge（源码级编入）。
     /// 配置：CoopData\mod-config.json 的 battleImmersion 段 → ModuleData\immersion_config.txt。
@@ -31,10 +35,23 @@ namespace CoopBattleImmersion
             {
                 // 1) 日志最先就位（后面所有东西都要写日志），日志目录可用 BATTLEIMMERSION_LOG_DIR 分流。
                 Log.Init("CoopBattleImmersion", Paths.LogFile("battle_immersion.log", "BATTLEIMMERSION"), false);
+                // 崩溃守卫：0xe0434352 这类"只有 WER 没有栈"的退出，靠它把异常原文落盘。
+                CrashGuard.Install("CoopBattleImmersion");
 
                 // 2) 端判定 + 会话生命周期：Coop 重连/换存档时把 host 判定缓存清掉。
                 Env.Refresh();
                 HookSession();
+
+                // 小旗只由 host 选一次目标；服务端保存完整计划，客户端按 Coop Agent GUID 背挂。
+                SyncKernel.Init("battleImmersion");
+                if (!BannerKillSwitch.Disabled)
+                {
+                    SmallBannerSync.Install();
+                }
+                else
+                {
+                    Log.Info("[banner] 战场旗帜功能已按总闸关闭：不安装小旗同步");
+                }
 
                 // 3) 配置：mod-config.json 的 battleImmersion 段优先，缺失时退回 ModuleData 模板。
                 bool created;
@@ -67,7 +84,102 @@ namespace CoopBattleImmersion
             Session.OnReset("coopbattleimmersion", delegate
             {
                 BattleHostProbe.Reset();
+                PlayerProbe.Invalidate();
             });
+        }
+
+        protected override void OnGameStart(Game game, IGameStarter gameStarterObject)
+        {
+            base.OnGameStart(game, gameStarterObject);
+            try
+            {
+                // 旗帜物品随后才由 XML 加载；这里先注册真实存在的零增益效果。
+                if (!BannerKillSwitch.Disabled && BannerVisualEffect.EnsureRegistered())
+                {
+                    Log.Info("[banner] 已注册纯视觉旗帜效果: " + BannerVisualEffect.Id);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[banner] 注册纯视觉旗帜效果失败", e);
+            }
+
+            try
+            {
+                CampaignGameStarter starter = gameStarterObject as CampaignGameStarter;
+                if (starter == null)
+                {
+                    return;
+                }
+
+                if (!BannerKillSwitch.Disabled && !Env.IsServer && Cfg.BannerEnabled)
+                {
+                    BannerWeaponVisuals.Install(Cfg);
+                }
+
+                BannerColorStore.Reset();
+                starter.AddBehavior(new BannerColorBehavior());
+                BannerColorPersistence.Install();
+                HarmonyHost.Report();
+                Log.Info("[banner-color] 战役行为已注册（即时同步仍由 Coop 负责）");
+            }
+            catch (Exception e)
+            {
+                Log.Error("[banner-color] OnGameStart 失败", e);
+            }
+        }
+
+        public override void OnGameInitializationFinished(Game game)
+        {
+            base.OnGameInitializationFinished(game);
+            try
+            {
+                PaletteCheck.Tick();
+            }
+            catch (Exception e)
+            {
+                Log.Error("调色板校验失败", e);
+            }
+        }
+
+        protected override void OnApplicationTick(float dt)
+        {
+            base.OnApplicationTick(dt);
+            try
+            {
+                SyncKernel.Tick();
+            }
+            catch (Exception e)
+            {
+                Log.Error("[banner-sync] SyncKernel.Tick 失败", e);
+            }
+
+            try
+            {
+                if (!PaletteCheck.Done)
+                {
+                    PaletteCheck.Tick();
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("OnApplicationTick 调色板校验失败", e);
+                PaletteCheck.GiveUp();
+            }
+        }
+
+        public override void OnGameEnd(Game game)
+        {
+            base.OnGameEnd(game);
+            try
+            {
+                PaletteCheck.Reset();
+                BannerColorStore.Reset();
+            }
+            catch (Exception e)
+            {
+                Log.Error("[banner-color] OnGameEnd 清理失败", e);
+            }
         }
 
         public override void OnMissionBehaviorInitialize(Mission mission)
@@ -76,8 +188,7 @@ namespace CoopBattleImmersion
 
             try
             {
-                // 本模块 DedicatedServerType=none，正常不会在专用服务器上加载；这里再兜一层：
-                // 服务器上没有本机音画，挂上去只会白跑 tick。
+                // 服务端仍加载色板和颜色存档行为，但绝不挂本机音画或战场生成行为。
                 if (Env.IsServer)
                 {
                     Log.Once(ref _serverLogged, "WARN", "服务器端不挂战场沉浸行为（本机音画只在客户端播）");
@@ -106,6 +217,15 @@ namespace CoopBattleImmersion
                 }
 
                 mission.AddMissionBehavior(new ImmersionMissionBehavior(Cfg));
+                if (BannerKillSwitch.Disabled)
+                {
+                    Log.Info("[banner] 战场旗帜功能已按总闸关闭：本次不挂旗手行为与渲染探针");
+                }
+                else if (Cfg.BannerEnabled)
+                {
+                    mission.AddMissionBehavior(new BannerBearerBehavior(Cfg));
+                    Log.Info("[banner] 旗手功能已开启：大旗挑现成士兵，小旗按 GUID 同步背挂");
+                }
                 Log.Info("[mission] 挂上战场沉浸候选行为: scene=" + mission.SceneName
                     + " | combat=" + mission.CombatType);
             }

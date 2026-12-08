@@ -70,8 +70,35 @@ id 形如 `al_c_<物品组>_r<档>_<词缀1>_<词缀2>…`，词缀顺序固定�
 原版战旗在 `banners.xml` 里**没有 `modifier_group`**，游戏本来就不给战旗掷词缀，
 所以我们自己加了一个逻辑组 `banner`（`FallbackGroup(Banner)` 返回它）：
 
-- **词缀全部是战役数值**（号令/疾风/劫掠/操练/军威/死战），因为战旗不参与攻击、护甲、耐久任何计算，
+- **战旗词缀是战场内「编队光环」**（2026-12-06 起，C 层），**只认扛大旗的那个士兵、不叠加**：
+  `Models\FormationBannerAffixes.cs` 扫编队里扛大旗（`RYB_malfoy_banner_*`，与 CoopBattleImmersion 的
+  `IsLargeBanner` 同一判据）的那一个兵，只扫他的 5 个武器槽（`MissionEquipment` 只有 5 槽，`MissionEquipment.cs:147`），
+  把大旗上的 `ItemModifier` 汇成一组加成（0.5 秒缓存），再由 `Models\AffixAgentStatCalculateModel.cs` /
+  `Models\AffixAgentApplyDamageModel.cs` 两个追加模型叠加给**该编队**。一个编队只会命中一个大旗手（第一个命中的胜出），
+  小旗（`RYB_small_*`）不参与，所以大战场上百面小旗也不会把加成叠到封顶。
+- **缓存用 int 键 + 一把锁**（2026-12-06 17:35）：`Formation` 的 `GetHashCode()` 是 `Team.TeamIndex * 10 + FormationIndex`
+  且没有 `Equals` 覆盖（引用相等），编队在部署/合并期间会被重建、`Team` 也可能已析构——`HashSet<Formation>` 曾在
+  `AddIfNotPresent` 里抛 `IndexOutOfRangeException`，被 `ModelErrors` 兜住，光环每次白算。现在键是
+  `team.TeamIndex * 64 + (int)FormationIndex`，`Dictionary<int, Entry>` + `HashSet<int>`，`Get` 全程 `lock (Gate)`，
+  `Invalidate()` 只置标志、由 `Get` 在锁内应用。**先写缓存再打日志**；部署期（`LogWarmupSeconds = 8` 之前）的空结果不落日志，
+  免得开局第一次查询就把「光环=空」写死。
+- **词缀跟着旗进战场**：`Models\BannerAffixSource.cs` 在**这个编队的成员**身上找第一面带得起光环的旗
+  （先 `Agent.SpawnEquipment` 的 5 个武器槽，再 `Agent.Equipment`），把它的 `ItemModifier.StringId`
+  挂到 `CoopBridge.BannerAffixBridge.Resolver` 上，CoopBattleImmersion 造旗时取用
+  （`BannerBearerBehavior` 的 `BannerAffixBridge.Resolve(formation)`），并随小旗计划（`SmallBannerEntry.ModifierId`）
+  同步到各端，接收端用 `MBObjectManager.GetObject<ItemModifier>` 还原。取的是该编队士兵自己的旗，
+  所以玩家身上那面旗不会顶替给别人；一个编队只取第一面命中的，不会叠加。两个模组之间只走 CoopBridge 的委托，互不引用程序集。
+  离场即失效，双端按同一份装备各算各的，结果天然一致。战旗不参与攻击/护甲/耐久任何计算，
   `damage`/`armor` 这类字段写在战旗上就是空词缀——构建脚本的 `allowedStats['banner'] = @()` 会直接拦下。
+- 实机确认看客户端 `affix_loot.log` 的 `[banner-affix]`：有光环时打 `编队光环 编队=N 来源=大旗手#索引(名字) speed=… 1h=…`，
+  没有时打 `编队 N 光环=空 编队内没有大旗` / `大旗手#N 旗无词缀(N面)`，一眼能分清是「这个编队没插大旗」还是「大旗没词缀」。
+- 七条光环：齐射（编队远程伤害 + 弓箭/弩熟练度）、疾行（编队移速 + 骑术熟练度）、补给（编队箭矢/弩矢）、
+  投矛（编队投掷物 + 投掷熟练度）、军威（编队减伤）、死战（编队生命）、破阵（编队单手/双手/长杆熟练度）。
+  基础值写在 `ModuleData\affix_defs.xml` 的 `formation_*` 属性上，实得 = 基础值 × 档位倍率 1/1.5/3/5
+  （神话档 = 基础值 ×5）；这些属性不进 `ItemModifier`，装备上表达不了。
+- 数值全部走原版 `ExplainedNumber`，加成语义与 `BannerHelper.AddBannerEffectToStat` 一致；熟练度加在
+  `GetEffectiveSkill`（游戏里所有问「他多少熟练度」的地方都看得到），另外在 `GetWeaponDamageMultiplier`
+  里按原版 `DefaultSkillEffects` 补一次「熟练度→伤害」的差值（原版内部对技能用的是 base 调用，光环穿不进去）。
 - 战旗挂在**武器的装备位上**（`EquipmentIndex.Weapon0..ExtraWeaponSlot`），所以正好吃
   `AffixTotals` 那套"按装备位汇总"的 B 层数值，附完魔装回身上就生效。
 - **只能手动附魔**：`CanAffix` 里仍然挡掉 `Banner`，商店/战利品/锻造/敌人装备都不会往战旗上生词缀
@@ -81,7 +108,7 @@ id 形如 `al_c_<物品组>_r<档>_<词缀1>_<词缀2>…`，词缀顺序固定�
   那个**没有任何物品在用**的 `ItemModifierGroup.companion` 上（只有 3 条原版 modifier 引用它）。
   `ItemModifier` 的组只影响"原版随机掷词缀"，战旗永远不会被随机掷，所以这层映射是安全的。
   `gen-modifiers.ps1` 的 `$groupAlias` 与 `selftest-affixloot.ps1` 里的同名表**必须一致**。
-- 池子 6 条 → 每档组合 56 条（`C(6,2..5)`），全表 **10049** 条（63 条词缀 / 20 个物品组；单条 844 + 组合 9205）。
+- 池子 7 条 → 每档组合 `C(7,2..5)`；条目总数与文件大小由生成脚本每次重算，别在文档里写死（看 `selftest-affixloot.ps1` 的输出）。
 
 为什么组合要构建期枚举、而不是像卡拉狄亚那样在附魔时现拼：见 §2。
 组合数取决于每个组的可选池宽度——护甲 5 个组各有 24 条词缀，`C(24,5)=42504`，
@@ -348,3 +375,48 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-affixloot.ps1
    `RarityOf` 私有副本与第二套 `ApplyEnchant` 全部删掉，统一走 `Core\EnchantLogic.cs` 的
    `TryDisenchant` / `TryDisenchantAll` / `TryUpgrade` / `Enchant`：**先只读校验全部，再一次性提交**，
    中途任何一件不合法都返回错误文本且 roster 不动。
+
+---
+
+## 9. Open Source Armory（OSA）可选兼容
+
+OSA 是独立前置内容包，**不进 AffixLoot 的源码、stage 或 dist，也不复制它的模型/材质**。
+`Core\OsaCompatibility.cs` 只读取 OSA 自己的 `SubModule.xml` 和它声明的 `Items` XML；
+AffixLoot 不引用 OSA 程序集，`SubModule.xml` 也没有 OSA 硬依赖，没装 OSA 时原功能照常运行。
+
+移植源包使用本地的 **OSA 2.1.0 三主包**，运行目标仍是 **Bannerlord 1.4.8 + Coop 0.1.7**。
+作者只支持 1.5.x 是风险说明，不是回退移植的否决条件。三模块在客户端与服务器保持同版本、同数据，
+加载顺序放在原版模块之后、AffixLoot 之前；首次接入使用新档，不要在线上存档上边玩边换 OSA 版本。
+
+当前离线核查结果：实际存在的 Items / CraftingPieces XML 均通过 1.4.8 原版 XSD；物品类型、
+武器类别、物品使用集等引用未发现旧版缺项，三主包 DLL 只有初始化提示逻辑。当前 Weaponry 包仍缺
+它声明的物品合并、锻造模板与武器描述三个 XSLT，作者也说明 2.1.0 使用 1.5.0 原生资源。因此，
+适配层只补这些实际缺失项并按加载结果处理资源依赖，**不重打 OSA 整包**；双端冒烟完成前不宣称已经可运行。
+
+### 为什么不用逐件做适配表
+
+`AffixCatalog.ResolveGroup` 先读物品自己的 `ItemModifierGroup`，没有已识别的组再按原生
+`ItemObject.ItemTypeEnum` 回退。因此 OSA 的护甲、武器、盾牌、投掷物、马与马具都走现有词缀池，
+**不需要把 OSA 物品 id 抄进 AffixLoot，也不需要新增同步消息**。
+
+随机投放仍服从现有规则：`NotMerchandise` 与低于 `min_item_value` 的物品不会随机上词缀；
+附魔台走 `TryGetPool`，不经过这两个随机投放门槛。OSA 默认只把物品投放到商店，不负责给 NPC 配装，
+所以「兼容战斗战利品」是指 OSA 物品一旦进入战利品 roster 就能上词缀，**不是装上 OSA 后敌人就会掉它**。
+要让敌人穿 OSA，另用兵种/装备投放模组；现有敌人装备补丁只给原装备加词缀。
+
+### 启动审计
+
+每次战役初始化完成后自动运行，无配置开关。日志按模块给出：版本、声明物品数、已加载数、
+可随机上词缀数、非商品数、低于价值门槛数、无词缀组数，最后汇总词缀组分布：
+
+```
+[osa] OpenSourceArmory 版本=v2.1.0，Items 文件=…，声明物品=…，已加载=…，可随机上词缀=…，非商品=…，低于价值门槛=…，无词缀组=…
+[osa] 已加载物品的词缀组分布: plate=…, sword=…, …
+```
+
+声明物品没进入 `MBObjectManager` 时会另写 warn 和最多 3 个示例 id，优先检查模块是否启用、
+双端版本是否一致。缺物品 XML、XML 解析失败或审计自身异常只记日志，**不阻止战役启动**。
+未安装 OSA 时只写一条 debug，不刷 warn。
+
+`tools\selftest-affixloot.ps1` 会用临时虚拟模块验证 Items 路径、版本、重复 id 去重、缺文件与未安装分支，
+并静态检查无 OSA 程序集引用、无硬依赖、初始化审计已接线。它不能替代真实 OSA 包的双端冒烟。

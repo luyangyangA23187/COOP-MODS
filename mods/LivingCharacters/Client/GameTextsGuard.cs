@@ -25,11 +25,14 @@ namespace LivingCharacters
     ///
     /// v3（本版）把健康判据换成**真实查询**：`GameTexts.FindText("str_party_morale")`
     /// 既不抛异常、也不返回 "ERROR: Text with id … doesn't exist!"，才算健康。
-    /// 四层：
+    /// 五层：
     ///  1) `GameTexts.ClearInstance` 前缀返回 false：不让文本表被清空（可能被内联，故有第 3 层）；
-    ///  2) `Campaign.OnDestroy` 前缀探针 + 后置修复；
-    ///  3) 看门狗（0.5 秒）：按"查询健康度"判断，坏了就重建，并把状态快照写进日志；
-    ///  4) 预热只有在**查询健康**时才碰 `CampaignUIHelper`，否则跳过（避免把类型永久打成失败）。
+    ///  2) `GameTexts.FindText` 前缀自愈：**每次调用都直接读字段**，真的为空就先重建
+    ///     （2026-12-04 20:24 那轮：`Initialize(2333)` 之后 99 毫秒，缓存标志还说"有"，
+    ///     `CampaignUIHelper` 的静态构造照样 NRE，所以判据不能是缓存标志）；
+    ///  3) `Campaign.OnDestroy` 前缀探针 + 后置修复；
+    ///  4) 看门狗（0.5 秒）：按"查询健康度"判断，坏了就重建，并把状态快照写进日志；
+    ///  5) 预热只有在**查询健康且战役已经起来**时才碰 `CampaignUIHelper`，失败一次就不再重试。
     /// 另有 `GameTexts.Initialize` / `Game.Destroy` 两条只写日志的补丁做取证。
     /// </summary>
     internal static class GameTextsGuard
@@ -41,19 +44,36 @@ namespace LivingCharacters
 
         private const int MaxWatchdogRepairs = 6;
 
+        /// <summary>FindText 前缀自愈的次数上限，防止"重建→又空→再重建"死循环刷爆日志。</summary>
+        private const int MaxFindTextHeals = 40;
+
         private static bool _installed;
         private static bool _failed;
         private static bool _busy;
         private static bool _warm;
+        private static bool _warmFailed;
+        private static bool _loggedNoCampaign;
         private static int _destroyLogged;
         private static int _clearCalls;
         private static int _initCalls;
         private static int _gameDestroyCalls;
         private static int _watchdogRepairs;
+        private static int _findTextHeals;
+        private static int _findTextSwallowed;
         private static int _lastTick;
         private static int _nextWatchdogRetry;
         private static bool _loggedBrokenState;
         private static bool _loggedWiring;
+
+        /// <summary>
+        /// 看门狗最近一次看到的"文本表字段是不是空的"，只用来写日志取证。
+        /// **不能**当成 `FindText` 自愈的判据：它有 0.5 秒的节流窗口，20:24 那轮就是
+        /// 标志说"有"、字段其实已经空了（见 `FindTextPrefix`）。
+        /// </summary>
+        private static volatile bool _managerNull = true;
+
+        /// <summary>正在重建文本表：自愈前缀要跳过，否则重建过程里自己的 `FindText` 会递归进来。</summary>
+        private static volatile bool _restoring;
         private static FieldInfo _managerField;
         private static FieldInfo _textsField;
         private static FieldInfo _helperFlagsField;
@@ -126,6 +146,7 @@ namespace LivingCharacters
 
                 // 下面四条都是"多一层保险 + 取证"，装不上不影响主兜底。
                 PatchClearInstance(harmony);
+                PatchFindText(harmony);
                 PatchInitialize(harmony);
                 PatchGameDestroy(harmony);
                 PatchMapInfoCtor(harmony);
@@ -170,6 +191,76 @@ namespace LivingCharacters
             {
                 Log.Warn("[guard] 拦截 ClearInstance 失败：" + e.GetType().Name + ": " + e.Message);
             }
+        }
+
+        /// <summary>
+        /// `GameTexts.FindText` 的两道保险：
+        ///  1) 前缀自愈：字段真的是空就先补好（见 `FindTextPrefix`）；
+        ///  2) 终结器：万一还是抛了 `NullReferenceException`，就吞掉并给一个占位文本。
+        ///
+        /// 为什么必须在 FindText 上拦：`CampaignUIHelper` 的静态构造第一句就是 `GameTexts.FindText(...)`，
+        /// 那一刻出错就是 NRE → **类型永久失败**（CLR 不会重跑静态构造）→ 进地图建地图栏时整进程崩溃。
+        /// 而谁先碰这个类型是控制不了的（原版 UI、Coop、其它模组都可能），所以只在共用的必经入口兜底。
+        /// </summary>
+        private static void PatchFindText(HarmonyHandle harmony)
+        {
+            try
+            {
+                MethodInfo findText = typeof(GameTexts).GetMethod(
+                    "FindText",
+                    BindingFlags.Static | BindingFlags.Public,
+                    null,
+                    new[] { typeof(string), typeof(string) },
+                    null);
+                MethodInfo findTextPrefix = typeof(GameTextsGuard).GetMethod(
+                    nameof(FindTextPrefix), BindingFlags.Static | BindingFlags.NonPublic);
+                MethodInfo findTextFinalizer = typeof(GameTextsGuard).GetMethod(
+                    nameof(FindTextFinalizer), BindingFlags.Static | BindingFlags.NonPublic);
+                if (findText == null || findTextPrefix == null || findTextFinalizer == null
+                    || !harmony.Patch(findText, findTextPrefix, null, findTextFinalizer))
+                {
+                    Log.Warn("[guard] GameTexts.FindText 自愈前缀装不上（只能靠看门狗重建）");
+                    return;
+                }
+                Log.Info("[guard] GameTexts.FindText 自愈前缀 + 异常终结器已安装"
+                    + "（字段为空时先重建；再出错就换成占位文本，不让 CampaignUIHelper 静态构造失败）");
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[guard] 给 GameTexts.FindText 装前缀失败：" + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// `GameTexts.FindText` 的终结器：查询过程中抛 `NullReferenceException` 就吞掉，
+        /// 改成"把 id 当文本"返回。这是防止 `CampaignUIHelper` 静态构造失败的最后一道闸：
+        /// 那个类型一旦失败就永久失败，之后一建地图栏就整进程崩（20:15 / 20:24 两次都是这条链）。
+        /// 代价是那一处界面显示的是 id（例如 `str_party_morale`），而不是整个游戏崩掉。
+        /// 只吞 NRE，别的异常照常往上抛，免得把真正的 bug 藏起来。
+        /// </summary>
+        private static Exception FindTextFinalizer(
+            string id, string variation, ref TextObject __result, Exception __exception)
+        {
+            if (__exception == null || !(__exception is NullReferenceException))
+            {
+                return __exception;
+            }
+            try
+            {
+                _findTextSwallowed++;
+                if (_findTextSwallowed <= 20)
+                {
+                    Log.Warn("[guard] FindText(\"" + id + "\") 抛 NRE 已吞掉，返回占位文本（第 "
+                        + _findTextSwallowed + " 次）\n" + __exception.StackTrace);
+                }
+                __result = new TextObject(string.IsNullOrEmpty(id) ? string.Empty : id);
+            }
+            catch
+            {
+                // 连占位文本都造不出来也只能让原异常走掉
+                return __exception;
+            }
+            return null;
         }
 
         private static void PatchInitialize(HarmonyHandle harmony)
@@ -465,13 +556,12 @@ namespace LivingCharacters
             try
             {
                 string detail;
+                // 给 FindText 自愈前缀刷新标志：这里读一次字段，换前面每帧几百次查询都只读一个 bool。
+                _managerNull = ManagerTextCount() < 0;
                 if (TextHealthy(out detail))
                 {
                     _loggedBrokenState = false;
-                    if (!_warm)
-                    {
-                        _warm = WarmupCampaignUIHelper();
-                    }
+                    TryWarmIfSafe();
                     return;
                 }
 
@@ -521,10 +611,7 @@ namespace LivingCharacters
                 if (TextHealthy(out after))
                 {
                     _loggedBrokenState = false;
-                    if (!_warm)
-                    {
-                        _warm = WarmupCampaignUIHelper();
-                    }
+                    TryWarmIfSafe();
                 }
             }
             catch (Exception e)
@@ -606,10 +693,56 @@ namespace LivingCharacters
             return false;
         }
 
+        /// <summary>
+        /// `GameTexts.FindText` 的自愈前缀：**直接读 `_gameTextManager` 字段**（不信缓存标志），
+        /// 真的为空才重建，然后原版照常往下查。
+        ///
+        /// 20:24 那轮证明了缓存标志不可靠：看门狗 0.5 秒才刷新一次 `_managerNull`，
+        /// 日志里 `Initialize(2333)` 之后 99 毫秒、标志还是"有"，而 `FindText` 里照样 NRE
+        /// （栈是 `GameTexts.FindText_Patch1` ← `CampaignUIHelper..cctor`）。
+        /// 所以这里以字段本身为准：一次静态字段读取（几十纳秒）比一次游戏重启便宜。
+        /// </summary>
+        private static void FindTextPrefix()
+        {
+            if (_restoring || _findTextHeals >= MaxFindTextHeals)
+            {
+                return;
+            }
+            try
+            {
+                if (!Config.Current.Enable || !Config.Current.GuardGameTexts)
+                {
+                    return;
+                }
+                if (_managerField == null || _managerField.GetValue(null) != null)
+                {
+                    return;
+                }
+                // 启动最早期（还没 Game.Current）别自己造文本表，交给原版 Game.Initialize。
+                if (Game.Current == null)
+                {
+                    return;
+                }
+                _findTextHeals++;
+                Log.Warn("[guard] FindText 之前 `_gameTextManager` 确实是 null（第 " + _findTextHeals
+                    + " 次）：先重建，否则 CampaignUIHelper 的静态构造会永久失败\n" + Environment.StackTrace);
+                if (!RestoreNow("FindText"))
+                {
+                    Log.Error("[guard] FindText 自愈失败：重建后字段仍然是 null");
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[guard] FindText 自愈失败", e);
+            }
+        }
+
         private static void InitializePostfix(GameTextManager gameTextManager)
         {
             try
             {
+                // 这是唯一会写这个字段的地方（ClearInstance 已被拦掉），顺手把标志同步过来。
+                _managerNull = gameTextManager == null;
                 _initCalls++;
                 if (_initCalls <= 5)
                 {
@@ -702,6 +835,9 @@ namespace LivingCharacters
             string before;
             TextHealthy(out before);
 
+            // 重建过程里自己也会查文本（`LoadGameTexts` / `InitializeGlobalTags`），
+            // 置上标志让 FindText 自愈前缀让路，不然会自己递归自己。
+            _restoring = true;
             try
             {
                 GameTextManager manager = new GameTextManager();
@@ -712,6 +848,10 @@ namespace LivingCharacters
             {
                 Log.Error("[guard] 重建文本表抛异常（" + reason + "，重建前：" + before + "）", e);
                 return false;
+            }
+            finally
+            {
+                _restoring = false;
             }
 
             string after;
@@ -751,12 +891,49 @@ namespace LivingCharacters
         // ---- 预热 CampaignUIHelper ----
 
         /// <summary>
-        /// 提前触发 CampaignUIHelper 的静态构造。**只在文字真的查得出来时才碰它**——
-        /// 这个类型一旦静态构造失败就永久失败，主动去踩等于自己制造崩溃。
+        /// 看门狗用：只在"战役已经起来"之后才去碰 `CampaignUIHelper`。
         ///
-        /// 时机不重要：看门狗在**每一次健康检查通过**时都会调用这里，所以只要文本表
-        /// 有过一个健康的瞬间（例如 `Game.Initialize()` 刚跑完），这个类型就已经建好了；
-        /// 之后文本表再坏，地图界面也不会再触发它的静态构造。
+        /// 2026-12-04 的崩溃（客户端 pid 20816，0xE0434352）就是这里踩的：
+        /// 主菜单阶段文本表被看门狗重建（2037 条，`FindText("str_party_morale")` 测得健康），
+        /// 紧接着预热触发静态构造 → NRE → `TypeInitializationException`，类型永久失败；
+        /// 19:21:5x 读档进地图、`MapBarVM` 建 `MapInfoVM` 时 `GetDenarTooltip()` 一碰就崩。
+        /// 所以：没有战役就绝不预热，让它由原版在地图栏出现时自己建；失败过也不许重试。
+        /// </summary>
+        private static void TryWarmIfSafe()
+        {
+            if (_warm || _warmFailed)
+            {
+                return;
+            }
+            if (!CampaignStarted())
+            {
+                if (!_loggedNoCampaign)
+                {
+                    _loggedNoCampaign = true;
+                    Log.Info("[guard] 战役还没开始，暂不预热 CampaignUIHelper（等地图栏自己建）");
+                }
+                return;
+            }
+            _warm = WarmupCampaignUIHelper();
+        }
+
+        /// <summary>`Campaign.Current` 存在且已经开始运行：此时原版 UI 才真正要用 CampaignUIHelper。</summary>
+        private static bool CampaignStarted()
+        {
+            try
+            {
+                Campaign campaign = Campaign.Current;
+                return campaign != null && campaign.CampaignObjectManager != null;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 提前触发 CampaignUIHelper 的静态构造。**只在文字真的查得出来、且战役已经起来时才碰它**——
+        /// 这个类型一旦静态构造失败就永久失败，主动去踩等于自己制造崩溃。
         /// </summary>
         public static bool WarmupCampaignUIHelper()
         {
@@ -767,6 +944,14 @@ namespace LivingCharacters
             if (_warm)
             {
                 return true;
+            }
+            if (_warmFailed)
+            {
+                return false;
+            }
+            if (!CampaignStarted())
+            {
+                return false;
             }
 
             string detail;
@@ -816,7 +1001,9 @@ namespace LivingCharacters
             }
             catch (TypeInitializationException e)
             {
-                Log.Error("[guard] CampaignUIHelper 预热失败：静态构造抛异常", e);
+                _warmFailed = true;
+                Log.Error("[guard] CampaignUIHelper 预热失败：静态构造抛异常，类型已永久失败，不再重试"
+                    + "（进地图时若原版再碰它就会崩，只能重启；" + Snapshot("静态构造失败") + "）", e);
                 return false;
             }
             catch (Exception e)
@@ -824,7 +1011,9 @@ namespace LivingCharacters
                 // 反射取静态字段时，静态构造的异常会被包成 TargetInvocationException。
                 if (e.InnerException is TypeInitializationException)
                 {
-                    Log.Error("[guard] CampaignUIHelper 预热失败：静态构造抛异常", e);
+                    _warmFailed = true;
+                    Log.Error("[guard] CampaignUIHelper 预热失败：静态构造抛异常，类型已永久失败，不再重试"
+                        + "（进地图时若原版再碰它就会崩，只能重启；" + Snapshot("静态构造失败") + "）", e);
                 }
                 else
                 {

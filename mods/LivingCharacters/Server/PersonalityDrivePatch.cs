@@ -210,7 +210,8 @@ namespace LivingCharacters
                         _drivenInBucket++;
                         Log.Info("[ai] 驱动 " + Name(leader) + " → 追击宿敌 " + Name(rival.LeaderHero)
                             + "（积怨=" + F(MemoryStore.Instance.GetHarm(leader, rival.LeaderHero))
-                            + " 好战=" + F(v.Aggression) + "）");
+                            + " 好战=" + F(v.Aggression) + Advisory(mobileParty, rival) + "）");
+                        ActionBroadcast.Publish("drive_revenge", leader, rival.LeaderHero);
                         if (Config.Current.AiDriveMove)
                         {
                             TryMoveToParty(mobileParty, rival);
@@ -238,7 +239,8 @@ namespace LivingCharacters
                         _drivenInBucket++;
                         Log.Info("[ai] 驱动 " + Name(leader) + " → 扑向 "
                             + Name(victim.LeaderHero) + "（好战=" + F(v.Aggression)
-                            + " 劫掠=" + F(v.Raiding) + "）");
+                            + " 劫掠=" + F(v.Raiding) + Advisory(mobileParty, victim) + "）");
+                        ActionBroadcast.Publish("drive_hunt", leader, victim.LeaderHero);
                         if (Config.Current.AiDriveMove)
                         {
                             TryMoveToParty(mobileParty, victim);
@@ -458,6 +460,7 @@ namespace LivingCharacters
                         Log.Info("[ai] 驱动 " + Name(leader) + " → 驰援 " + Name(ally.LeaderHero)
                             + "（忠诚=" + F(v.Loyalty)
                             + (PersonalityTraits.HasTag(tag, "pm_chivalrous") ? " 侠义" : string.Empty) + "）");
+                        ActionBroadcast.Publish("drive_reinforce", leader, ally.LeaderHero);
                         return 1;
                     }
                 }
@@ -485,6 +488,7 @@ namespace LivingCharacters
                         MarkDriven(id, now);
                         Log.Info("[ai] 驱动 " + Name(leader) + " → 回防 " + SafeName(home)
                             + "（守成=" + F(v.Defensiveness) + "）");
+                        ActionBroadcast.Publish("drive_defend", leader, place: home);
                         return 2;
                     }
                 }
@@ -649,7 +653,8 @@ namespace LivingCharacters
                 for (MobileParty other = MobileParty.FindNextLocatable(ref data); other != null;
                      other = MobileParty.FindNextLocatable(ref data))
                 {
-                    if (other == self || !other.IsActive || other.IsMainParty || other.IsBandit)
+                    if (other == self || !other.IsActive || other.IsMainParty || other.IsBandit
+                        || !SameMedium(self, other))
                     {
                         continue;
                     }
@@ -681,7 +686,7 @@ namespace LivingCharacters
         {
             try
             {
-                float mine = party.Party.EstimatedStrength;
+                float mine = Situation.StrengthOf(party);
                 MobileParty best = null;
                 float bestDistance = HuntRadius;
 
@@ -690,7 +695,7 @@ namespace LivingCharacters
                 for (MobileParty other = MobileParty.FindNextLocatable(ref data); other != null;
                      other = MobileParty.FindNextLocatable(ref data))
                 {
-                    if (other == party || other.LeaderHero == null)
+                    if (other == party || other.LeaderHero == null || !SameMedium(party, other))
                     {
                         continue;
                     }
@@ -703,7 +708,7 @@ namespace LivingCharacters
                     {
                         continue;
                     }
-                    if (other.Party.EstimatedStrength > mine * WeakEnough)
+                    if (Situation.StrengthOf(other) > mine * WeakEnough)
                     {
                         continue;
                     }
@@ -719,6 +724,28 @@ namespace LivingCharacters
             catch
             {
                 return null;
+            }
+        }
+
+        /// <summary>
+        /// 把战术层的意见写进人格驱动日志。它是有意的越权说明，不是 veto：
+        /// 强烈恩怨仍可追快敌、打强敌，但不能再用“两套系统互不知情”来解释结果。
+        /// </summary>
+        private static string Advisory(MobileParty party, MobileParty target)
+        {
+            try
+            {
+                RuleOutcome advice = TacticalRules.Evaluate(
+                    Situation.BuildEngagement(party, target), TacticsConfig.Current);
+                if (string.IsNullOrEmpty(advice.Tags))
+                {
+                    return " 战术=无异议";
+                }
+                return " 战术建议=" + advice.Tags + "×" + F(advice.Mult) + "（本次由性格越权）";
+            }
+            catch
+            {
+                return " 战术建议=不可用（本次由性格驱动）";
             }
         }
 

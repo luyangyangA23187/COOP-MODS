@@ -38,6 +38,11 @@
       <HintPath Condition="!Exists('$(CoopBin)\protobuf-net.Core.dll')">$(CoopServerBin)\protobuf-net.Core.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- 中间层 CoopMissionAccess.cs 用到 Mission / Agent，两者都继承 TaleWorlds.DotNet.DotNetObject。 -->
+    <Reference Include="TaleWorlds.DotNet">
+      <HintPath>$(BannerlordBin)\TaleWorlds.DotNet.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
 </Project>

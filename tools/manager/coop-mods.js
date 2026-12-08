@@ -17,6 +17,8 @@
   var navHost = null;
   var navButton = null;
   var opening = false;
+  var activeSectionKey = null;
+  var activePageBySection = {};
 
   function log(msg) {
     try { console.log(LOG_TAG, msg); } catch (e) {}
@@ -41,10 +43,40 @@
       '#coop-mods-panel header h2{margin:0;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:#d4af37;font-weight:600;}',
       '#coop-mods-panel header .sub{font-size:12px;color:#8b93a7;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '#coop-mods-body{padding:16px 18px;overflow:auto;}',
+      '.cm-section-tabs{position:sticky;top:-16px;z-index:3;display:flex;flex-wrap:wrap;gap:7px;margin:-16px -18px 16px;padding:12px 18px;background:rgba(13,17,23,.97);border-bottom:1px solid rgba(255,255,255,.08);}',
+      '.cm-section-tabs button{height:30px!important;padding:0 11px!important;font-size:12px!important;border-radius:15px!important;color:#9da6b8!important;}',
+      '.cm-section-tabs button.active{color:#111!important;background:#d4af37!important;border-color:#d4af37!important;font-weight:600;}',
+      '[data-section-panel]{scroll-margin-top:64px;}',
+      '.cm-page-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 14px;border-bottom:1px solid rgba(255,255,255,.09);}',
+      '.cm-page-tabs button{height:32px!important;padding:0 13px!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:3px 3px 0 0!important;background:transparent!important;color:#8b93a7!important;font-size:12.5px!important;}',
+      '.cm-page-tabs button:hover{color:#e6e9ef!important;background:rgba(255,255,255,.035)!important;}',
+      '.cm-page-tabs button.active{color:#d4af37!important;border-bottom-color:#d4af37!important;background:rgba(212,175,55,.055)!important;font-weight:600;}',
+      '.cm-page-note{margin:0 0 12px;font-size:12px;color:#8b93a7;line-height:1.6;}',
+      '.cm-advanced{padding:0!important;overflow:hidden;}',
+      '.cm-advanced summary{padding:12px;cursor:pointer;color:#b8c0cf;font-size:12.5px;font-weight:600;list-style:none;user-select:none;}',
+      '.cm-advanced summary::-webkit-details-marker{display:none;}',
+      '.cm-advanced summary:before{content:"▸";display:inline-block;width:18px;color:#d4af37;transition:transform .15s;}',
+      '.cm-advanced[open] summary:before{transform:rotate(90deg);}',
+      '.cm-advanced[open] summary{border-bottom:1px solid rgba(255,255,255,.06);color:#d4af37;}',
+      '.cm-advanced .cm-group-note{margin:10px 12px 0!important;}',
+      '.cm-advanced .cm-grid{padding:12px;}',
+      '.cm-advanced-hub{margin-top:14px;padding:0!important;border:1px solid rgba(212,175,55,.2);border-radius:5px;background:rgba(212,175,55,.025);overflow:hidden;}',
+      '.cm-advanced-hub>summary{padding:14px;cursor:pointer;color:#d4af37;font-size:13px;font-weight:600;list-style:none;user-select:none;}',
+      '.cm-advanced-hub>summary::-webkit-details-marker{display:none;}',
+      '.cm-advanced-hub>summary:before{content:"▸";display:inline-block;width:20px;transition:transform .15s;}',
+      '.cm-advanced-hub[open]>summary:before{transform:rotate(90deg);}',
+      '.cm-advanced-hub>.cm-group-note{margin:0 14px 12px!important;font-size:12px;font-weight:400;color:#8b93a7;line-height:1.6;}',
+      '.cm-advanced-hub>.cm-advanced{margin:0 10px 10px;border:1px solid rgba(255,255,255,.07);border-radius:4px;}',
       '#coop-mods-body section{margin-bottom:22px;}',
       '#coop-mods-body h3{margin:0 0 4px;font-size:13px;color:#d4af37;letter-spacing:.12em;text-transform:uppercase;}',
       '#coop-mods-body p.note{margin:0 0 12px;font-size:12px;color:#8b93a7;line-height:1.6;}',
       '.cm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 18px;}',
+      '.cm-group{padding:12px;border:1px solid rgba(255,255,255,.07);border-radius:5px;background:rgba(255,255,255,.015);}',
+      '.cm-group+.cm-group{margin-top:12px;}',
+      '.cm-group h4{margin:0 0 3px;font-size:12.5px;color:#dfe3ea;font-weight:600;letter-spacing:.04em;}',
+      '.cm-group .cm-group-note{margin:0 0 10px;font-size:11.5px;color:#8b93a7;line-height:1.55;}',
+      '.cm-group .cm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}',
+      '@media(max-width:720px){.cm-group .cm-grid{grid-template-columns:minmax(0,1fr);}}',
       '.cm-field{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid rgba(255,255,255,.06);border-radius:4px;background:rgba(255,255,255,.02);}',
       '.cm-field .txt{flex:1;min-width:0;}',
       '.cm-field label{display:block;font-size:12.5px;color:#dfe3ea;}',
@@ -86,6 +118,70 @@
     return base;
   }
 
+  // 独立 WarCouncil 已并入 LC。首次打开新面板时把旧值映射到新键，
+  // 保存后写 livingCharacters；旧段保留只读兼容，不再显示第二张配置页。
+  function mergedLivingValues(loaded) {
+    var base = mergedValues('livingCharacters', loaded);
+    var current = (loaded && loaded.livingCharacters) || {};
+    var legacy = (loaded && loaded.warCouncil) || {};
+    var aliases = {
+      enable: 'ai_tactics',
+      no_chase_faster: 'ai_tactics_no_chase',
+      chase_speed_margin: 'ai_tactics_chase_margin',
+      chase_penalty: 'ai_tactics_chase_penalty',
+      caution: 'ai_tactics_caution',
+      caution_min_mult: 'ai_tactics_caution_min',
+      defend_nearby: 'ai_tactics_defend',
+      defend_nearby_boost: 'ai_tactics_defend_boost',
+      siege_no_bypass: 'ai_tactics_siege',
+      bypass_ratio: 'ai_tactics_bypass_ratio',
+      bypass_penalty: 'ai_tactics_bypass_penalty',
+      verbose_log: 'ai_tactics_verbose_log'
+    };
+    Object.keys(aliases).forEach(function (oldKey) {
+      var newKey = aliases[oldKey];
+      if (current[newKey] === undefined && legacy[oldKey] !== undefined) base[newKey] = legacy[oldKey];
+    });
+    return base;
+  }
+
+  function activateSection(sectionKey) {
+    if (!panel) return;
+    activeSectionKey = sectionKey;
+    var sections = panel.body.querySelectorAll('[data-section-panel]');
+    for (var i = 0; i < sections.length; i++) {
+      sections[i].style.display = sections[i].getAttribute('data-section-panel') === sectionKey ? '' : 'none';
+    }
+    var tabs = panel.body.querySelectorAll('[data-section-tab]');
+    for (var j = 0; j < tabs.length; j++) {
+      var active = tabs[j].getAttribute('data-section-tab') === sectionKey;
+      tabs[j].classList.toggle('active', active);
+      tabs[j].setAttribute('aria-selected', active ? 'true' : 'false');
+    }
+    panel.body.scrollTop = 0;
+  }
+
+  // MultipleFix 等功能较多的模组可以在模组页内部再分功能页签。
+  // page id 只在当前 section 内比较，不影响其它模组，也不进入保存数据。
+  function activateSubsection(sectionKey, pageKey) {
+    if (!panel) return;
+    var container = panel.body.querySelector('[data-section-panel="' + sectionKey + '"]');
+    if (!container) return;
+    activePageBySection[sectionKey] = pageKey;
+
+    var pages = container.querySelectorAll('[data-subsection-panel]');
+    for (var i = 0; i < pages.length; i++) {
+      pages[i].style.display = pages[i].getAttribute('data-subsection-panel') === pageKey ? '' : 'none';
+    }
+    var tabs = container.querySelectorAll('[data-subsection-tab]');
+    for (var j = 0; j < tabs.length; j++) {
+      var active = tabs[j].getAttribute('data-subsection-tab') === pageKey;
+      tabs[j].classList.toggle('active', active);
+      tabs[j].setAttribute('aria-selected', active ? 'true' : 'false');
+    }
+    panel.body.scrollTop = 0;
+  }
+
   // ── 面板 ───────────────────────────────────────────────────────
   function buildPanel() {
     if (panel) return panel;
@@ -103,7 +199,7 @@
     var h2 = el('h2', null, '模组配置');
     var sub = el('div', 'sub');
     sub.className = 'sub';
-    sub.textContent = 'CoopFamily / MultipleFix / AffixLoot / LivingCharacters / HOI 的自定义段（与 Coop 自己的配置互不影响）';
+    sub.textContent = '按模组分页；常用玩法优先，高级调参默认折叠（与 Coop 自己的配置互不影响）';
     var closeBtn = el('button', null, '关闭');
     closeBtn.addEventListener('click', close);
     header.appendChild(h2);
@@ -124,7 +220,8 @@
     openDir.addEventListener('click', function () {
       if (bridge && bridge.openDir) bridge.openDir().catch(function (e) { msg.textContent = String(e && e.message || e); });
     });
-    var save = el('button', 'primary', '保存');
+    var save = el('button', null, '保存');
+    save.className = 'primary';
     save.addEventListener('click', doSave);
     footer.appendChild(pathEl);
     footer.appendChild(msg);
@@ -185,17 +282,98 @@
   function renderSections(values) {
     var body = panel.body;
     body.textContent = '';
-    Object.keys(SCHEMA.sections).forEach(function (sectionKey) {
+    var sectionKeys = Object.keys(SCHEMA.sections);
+    var tabs = el('div');
+    tabs.className = 'cm-section-tabs';
+    tabs.setAttribute('role', 'tablist');
+    body.appendChild(tabs);
+
+    sectionKeys.forEach(function (sectionKey) {
       var section = SCHEMA.sections[sectionKey];
+      var tab = el('button', null, section.tabTitle || section.title || sectionKey);
+      tab.setAttribute('data-section-tab', sectionKey);
+      tab.setAttribute('role', 'tab');
+      tab.addEventListener('click', function () { activateSection(sectionKey); });
+      tabs.appendChild(tab);
+
       var container = el('section');
+      container.setAttribute('data-section-panel', sectionKey);
       container.appendChild(el('h3', null, section.title || sectionKey));
-      if (section.note) container.appendChild(el('p', 'note', section.note));
+      if (section.note) {
+        var sectionNote = el('p', null, section.note);
+        sectionNote.className = 'note';
+        container.appendChild(sectionNote);
+      }
 
-      var grid = el('div');
-      grid.className = 'cm-grid';
+      var pages = section.pages && section.pages.length ? section.pages : [];
+      var pageContainers = {};
+      var pageTabs = null;
+      if (pages.length) {
+        pageTabs = el('div');
+        pageTabs.className = 'cm-page-tabs';
+        pageTabs.setAttribute('role', 'tablist');
+        pageTabs.setAttribute('aria-label', section.tabTitle || section.title || sectionKey);
+        container.appendChild(pageTabs);
 
-      (section.fields || []).forEach(function (field) {
-        var row = el('div');
+        pages.forEach(function (page) {
+          var pageTab = el('button', null, page.title || page.id);
+          pageTab.setAttribute('data-subsection-tab', page.id);
+          pageTab.setAttribute('role', 'tab');
+          pageTab.addEventListener('click', function () { activateSubsection(sectionKey, page.id); });
+          pageTabs.appendChild(pageTab);
+
+          var pageContainer = el('div');
+          pageContainer.setAttribute('data-subsection-panel', page.id);
+          pageContainer.setAttribute('role', 'tabpanel');
+          if (page.note) {
+            var pageNote = el('p', null, page.note);
+            pageNote.className = 'cm-page-note';
+            pageContainer.appendChild(pageNote);
+          }
+          pageContainers[page.id] = pageContainer;
+          container.appendChild(pageContainer);
+        });
+      }
+
+      var grouped = !!(section.groups && section.groups.length);
+      var groups = grouped ? section.groups : [{
+        fields: (section.fields || []).map(function (field) { return field.key; })
+      }];
+      var advancedHubs = {};
+
+      groups.forEach(function (group) {
+        var pageKey = pages.length && pageContainers[group.page] ? group.page : (pages.length ? pages[0].id : '');
+        var groupTarget = pages.length ? pageContainers[pageKey] : container;
+        var groupBox = el(grouped && group.advanced ? 'details' : 'div');
+        if (grouped) {
+          groupBox.className = group.advanced ? 'cm-group cm-advanced' : 'cm-group';
+          if (group.advanced) {
+            var summary = el('summary', null, group.title || '高级设置');
+            groupBox.appendChild(summary);
+          } else {
+            groupBox.appendChild(el('h4', null, group.title || '功能'));
+          }
+          if (group.note) {
+            var groupNote = el('p', null, group.note);
+            groupNote.className = 'cm-group-note';
+            groupBox.appendChild(groupNote);
+          }
+        }
+
+        var grid = el('div');
+        grid.className = 'cm-grid';
+
+        (group.fields || []).forEach(function (fieldKey) {
+          var field = null;
+          for (var fieldIndex = 0; fieldIndex < (section.fields || []).length; fieldIndex++) {
+            if (section.fields[fieldIndex].key === fieldKey) {
+              field = section.fields[fieldIndex];
+              break;
+            }
+          }
+          if (!field) return;
+
+          var row = el('div');
         row.className = 'cm-field';
         var txt = el('div');
         txt.className = 'txt';
@@ -258,17 +436,42 @@
         input.setAttribute('data-section', sectionKey);
         input.setAttribute('data-key', field.key);
 
-        row.appendChild(txt);
-        row.appendChild(control || input);
-        grid.appendChild(row);
-      });
+          row.appendChild(txt);
+          row.appendChild(control || input);
+          grid.appendChild(row);
+        });
 
-      container.appendChild(grid);
+        groupBox.appendChild(grid);
+        if (grouped && group.advanced) {
+          var advancedHub = advancedHubs[pageKey];
+          if (!advancedHub) {
+            advancedHub = el('details');
+            advancedHub.className = 'cm-advanced-hub';
+            advancedHub.appendChild(el('summary', null, '高级设置（一般不用动）'));
+            var advancedNote = el('p', null, '默认值即可正常游玩；这里保留当前功能的全部细调能力，展开后按类别查看。');
+            advancedNote.className = 'cm-group-note';
+            advancedHub.appendChild(advancedNote);
+            groupTarget.appendChild(advancedHub);
+            advancedHubs[pageKey] = advancedHub;
+          }
+          advancedHub.appendChild(groupBox);
+        } else {
+          groupTarget.appendChild(groupBox);
+        }
+      });
       if (sectionKey === 'hoi') {
         container.appendChild(buildHoiPreview(values[sectionKey]));
       }
       body.appendChild(container);
+      if (pages.length) {
+        var rememberedPage = activePageBySection[sectionKey];
+        var selectedPage = rememberedPage && pageContainers[rememberedPage] ? rememberedPage : pages[0].id;
+        activateSubsection(sectionKey, selectedPage);
+      }
     });
+    var selected = activeSectionKey && sectionKeys.indexOf(activeSectionKey) >= 0
+      ? activeSectionKey : sectionKeys[0];
+    activateSection(selected);
   }
 
   function collect() {
@@ -303,7 +506,7 @@
         familyRules: mergedValues('familyRules', res.sections),
         multipleFix: mergedValues('multipleFix', res.sections),
       affixLoot: mergedValues('affixLoot', res.sections),
-        livingCharacters: mergedValues('livingCharacters', res.sections),
+        livingCharacters: mergedLivingValues(res.sections),
         battleImmersion: mergedValues('battleImmersion', res.sections),
         hoi: mergedValues('hoi', res.sections),
       });

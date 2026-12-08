@@ -320,7 +320,8 @@ namespace CoopBridge
             _harmony = harmony;
         }
 
-        public bool Patch(MethodBase original, MethodInfo prefix = null, MethodInfo postfix = null, MethodInfo finalizer = null)
+        public bool Patch(MethodBase original, MethodInfo prefix = null, MethodInfo postfix = null,
+            MethodInfo finalizer = null, int? priority = null)
         {
             if (_harmony == null || original == null)
             {
@@ -341,6 +342,12 @@ namespace CoopBridge
                 object prefixHm = HarmonyHost.MakeHarmonyMethod(prefix);
                 object postfixHm = HarmonyHost.MakeHarmonyMethod(postfix);
                 object finalizerHm = HarmonyHost.MakeHarmonyMethod(finalizer);
+                if (priority.HasValue)
+                {
+                    SetPriority(prefixHm, priority.Value);
+                    SetPriority(postfixHm, priority.Value);
+                    SetPriority(finalizerHm, priority.Value);
+                }
                 HarmonyHost.PatchMethodInfo.Invoke(_harmony, new[]
                 {
                     (object)original, prefixHm, postfixHm, null, finalizerHm,
@@ -356,6 +363,44 @@ namespace CoopBridge
                 Log.Error("[harmony] 补丁失败 " + target, inner);
                 return false;
             }
+        }
+
+        /// <summary>只回滚本 HarmonyHandle 的 id，不影响 Coop 或其它模组。</summary>
+        public bool UnpatchAll()
+        {
+            if (_harmony == null)
+            {
+                return false;
+            }
+            try
+            {
+                MethodInfo unpatch = _harmony.GetType().GetMethod("UnpatchAll", new[] { typeof(string) });
+                if (unpatch == null)
+                {
+                    return false;
+                }
+                unpatch.Invoke(_harmony, new object[] { _id });
+                return true;
+            }
+            catch (Exception e)
+            {
+                Log.Error("[harmony] 回滚失败 " + _id, e);
+                return false;
+            }
+        }
+
+        private static void SetPriority(object harmonyMethod, int priority)
+        {
+            if (harmonyMethod == null)
+            {
+                return;
+            }
+            FieldInfo field = harmonyMethod.GetType().GetField("priority");
+            if (field == null || field.FieldType != typeof(int))
+            {
+                throw new MissingFieldException(harmonyMethod.GetType().FullName, "priority");
+            }
+            field.SetValue(harmonyMethod, priority);
         }
 
         /// <summary>按名字装补丁：patchType 里的 prefix/postfix/finalizer 都是静态方法。</summary>

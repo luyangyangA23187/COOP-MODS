@@ -178,7 +178,22 @@ HOI 宣战音效的音量
 $stamp = Get-Date -Format 'yyyyMMdd'
 $zip = Join-Path $dist "coop-mods-$stamp.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path (Join-Path $bundle '*') -DestinationPath $zip -CompressionLevel Optimal
+# 自己写 zip 而不是用 Compress-Archive：PowerShell 5.1 的 Compress-Archive 会把条目名里的
+# 目录分隔符写成反斜杠（ZIP 规范要求 '/'），部分解压工具会把它当成一个文件名，客户端就解不出目录结构。
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$bundleFull = (Resolve-Path $bundle).Path.TrimEnd('\')
+$zipArchive = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($file in Get-ChildItem $bundleFull -Recurse -File) {
+        $entryName = $file.FullName.Substring($bundleFull.Length + 1).Replace('\', '/')
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+            $zipArchive, $file.FullName, $entryName, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    }
+}
+finally {
+    $zipArchive.Dispose()
+}
 
 # 清掉旧日期的一体包，避免客户端拿到过期版本
 Get-ChildItem $dist -Filter 'coop-mods-*.zip' -File |

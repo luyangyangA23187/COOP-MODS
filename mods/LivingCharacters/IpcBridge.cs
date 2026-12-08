@@ -38,6 +38,12 @@ namespace LivingCharacters
         private static MethodInfo _request;
         private static MethodInfo _tryGet;
         private static MethodInfo _drainUpdated;
+        private static MethodInfo _drainSeedRequests;
+        private static MethodInfo _respondSeed;
+        private static MethodInfo _requestSeed;
+        private static MethodInfo _tryTakeSeed;
+        private static MethodInfo _broadcastAction;
+        private static MethodInfo _drainActions;
         // 会话重建时统一退订（EventsBridge.ResetAll → Transport.Reset → 卫星那份 Msg.Reset）。
         // 老版本 Ipc.dll 没有这个方法时只是退订不到，不算硬失败。
         private static MethodInfo _reset;
@@ -152,9 +158,18 @@ namespace LivingCharacters
                 _request = bridge.GetMethod("Request");
                 _tryGet = bridge.GetMethod("TryGet");
                 _drainUpdated = bridge.GetMethod("DrainUpdatedHeroes");
+                _drainSeedRequests = bridge.GetMethod("DrainSeedRequests");
+                _respondSeed = bridge.GetMethod("RespondSeed");
+                _requestSeed = bridge.GetMethod("RequestSeed");
+                _tryTakeSeed = bridge.GetMethod("TryTakeSeed");
+                _broadcastAction = bridge.GetMethod("BroadcastAction");
+                _drainActions = bridge.GetMethod("DrainActions");
                 _reset = bridge.GetMethod("ResetAll");
                 if (_startServer == null || _startClient == null || _drainRequests == null
-                    || _respond == null || _request == null || _tryGet == null || _drainUpdated == null)
+                    || _respond == null || _request == null || _tryGet == null || _drainUpdated == null
+                    || _drainSeedRequests == null || _respondSeed == null
+                    || _requestSeed == null || _tryTakeSeed == null
+                    || _broadcastAction == null || _drainActions == null)
                 {
                     _failed = true;
                     Log.Error("[ipc] EventsBridge 的方法形状对不上", null);
@@ -244,6 +259,33 @@ namespace LivingCharacters
             }
         }
 
+        /// <summary>服务端游戏线程：广播一条性格行为。只传 ID，不在专用服务器上拼名字或中文。</summary>
+        public static bool BroadcastAction(string kind, string actorId, string targetId,
+            string extraId, string placeId)
+        {
+            if (!Available)
+            {
+                return false;
+            }
+            try
+            {
+                object result = _broadcastAction.Invoke(null, new object[]
+                {
+                    kind ?? string.Empty,
+                    actorId ?? string.Empty,
+                    targetId ?? string.Empty,
+                    extraId ?? string.Empty,
+                    placeId ?? string.Empty
+                });
+                return result is bool && (bool)result;
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[actions] 行为播报发送失败：" + e.GetType().Name + ": " + e.Message);
+                return false;
+            }
+        }
+
         /// <summary>服务端每帧调用：把排队的请求在**游戏线程**上算好并回包。</summary>
         public static void TickServer()
         {
@@ -255,6 +297,42 @@ namespace LivingCharacters
                 return;
             }
             DrainEventRequests();
+            DrainSeedRequests();
+        }
+
+        /// <summary>世界状态未恢复时不回答；客户端 2 秒后会重试，绝不临时编一套性格。</summary>
+        private static void DrainSeedRequests()
+        {
+            try
+            {
+                object[] args = { null };
+                object count = _drainSeedRequests.Invoke(null, args);
+                int n = count is int ? (int)count : 0;
+                if (n <= 0 || !PersonalityState.Ready)
+                {
+                    return;
+                }
+                object[] peers = args[0] as object[];
+                if (peers == null)
+                {
+                    return;
+                }
+                int mode;
+                string seed;
+                int version;
+                if (!PersonalityState.TrySnapshot(out mode, out seed, out version))
+                {
+                    return;
+                }
+                for (int i = 0; i < n && i < peers.Length; i++)
+                {
+                    _respondSeed.Invoke(null, new object[] { peers[i], mode, seed, version });
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[personality] 处理世界种子请求失败：" + e.GetType().Name + ": " + e.Message);
+            }
         }
 
         private static void DrainEventRequests()
@@ -315,6 +393,59 @@ namespace LivingCharacters
                     return false;
                 }
             }
+        }
+
+        /// <summary>
+        /// 客户端每帧：先应用已到的世界快照，再在尚未就绪时限频请求。
+        /// 返回 true 表示本帧性格世界发生变化，调用方可刷新已经打开的百科页。
+        /// </summary>
+        public static bool TickClient()
+        {
+            if (!Available)
+            {
+                return false;
+            }
+            bool changed = false;
+            try
+            {
+                object[] args = { 0, string.Empty, 0 };
+                object arrived = _tryTakeSeed.Invoke(null, args);
+                if (arrived is bool && (bool)arrived)
+                {
+                    changed = PersonalityState.ApplyClient((int)args[0], (string)args[1], (int)args[2]);
+                }
+                if (!PersonalityState.Ready)
+                {
+                    _requestSeed.Invoke(null, null);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[personality] 世界种子客户端处理失败：" + e.GetType().Name + ": " + e.Message);
+            }
+
+            try
+            {
+                string[][] actions = _drainActions.Invoke(null, null) as string[][];
+                if (actions != null)
+                {
+                    for (int i = 0; i < actions.Length; i++)
+                    {
+                        string[] row = actions[i];
+                        if (row == null || row.Length != 5)
+                        {
+                            continue;
+                        }
+                        ClientNotifierBehavior.EnqueueServerAction(
+                            row[0], row[1], row[2], row[3], row[4]);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[actions] 行为播报客户端处理失败：" + e.GetType().Name + ": " + e.Message);
+            }
+            return changed;
         }
 
         /// <summary>客户端：请求某个英雄的全部事件（每个英雄 10 秒一次，有缓存不再要）。</summary>

@@ -9,6 +9,7 @@ using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.CampaignSystem.TournamentGames;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
+using TaleWorlds.MountAndBlade.ComponentInterfaces;
 
 namespace AffixLoot
 {
@@ -36,6 +37,8 @@ namespace AffixLoot
             try
             {
                 Log.Init("AffixLoot", Paths.LogFile("affix_loot.log", "AFFIXLOOT"), false);
+                // 崩溃守卫：0xe0434352 这类"只有 WER 没有栈"的退出，靠它把异常原文落盘。
+                CrashGuard.Install("AffixLoot");
                 Env.Refresh();
 
                 // 同步内核：Init 只在加载期调一次（可重复调），业务回调由 Tick 在游戏线程派发。
@@ -59,6 +62,8 @@ namespace AffixLoot
                 Log.SetDebug(Cfg.DebugLog);
 
                 AffixCatalog.Load(ModPaths.DefsFile);
+                // 把「玩家附魔旗的词缀」接到 CBI 造旗那条路上（跨模组只走 CoopBridge 的委托，不互相引用）。
+                BannerAffixSource.Install();
 
                 Log.Info("AffixLoot " + VersionString() + " loaded from " + Paths.ModuleRoot
                     + " | side=" + Env.Side + "(" + Env.Mark + ") coop=" + Env.IsCoopLoaded
@@ -131,6 +136,7 @@ namespace AffixLoot
                     + AffixCatalog.CachedModifierCount + " 个，同步=" + (SyncKernel.Available ? "可用" : "不可用(等待 Coop)")
                     + " side=" + Env.Side);
                 AffixCatalog.ProbeRuntime();
+                OsaCompatibility.ProbeRuntime();
             }
             catch (Exception e)
             {
@@ -357,8 +363,12 @@ namespace AffixLoot
             installed += ReplaceModel<PrisonerRecruitmentCalculationModel>(starter, new AffixPrisonerRecruitmentModel());
             installed += ReplaceModel<SiegeEventModel>(starter, new AffixSiegeEventModel());
             installed += ReplaceModel<BattleRewardModel>(starter, new AffixBattleRewardModel());
+            installed += WrapModel<AgentStatCalculateModel>(starter,
+                delegate(AgentStatCalculateModel previous) { return new AffixAgentStatCalculateModel(previous); });
+            installed += WrapModel<AgentApplyDamageModel>(starter,
+                delegate(AgentApplyDamageModel previous) { return new AffixAgentApplyDamageModel(previous); });
             Log.Info("[model] 战役数值模型已装 " + installed + " 个（队伍上限/移速/工资/士气/治疗/食物/负重/"
-                + "视野/生命上限/战斗经验/招降/攻城/战利品）");
+                + "视野/生命上限/战斗经验/招降/攻城/战利品/编队光环×2）");
         }
 
         /// <summary>在 starter 的模型列表里原地替换同类模型；找不到就追加。</summary>
@@ -394,6 +404,39 @@ namespace AffixLoot
             catch (Exception e)
             {
                 Log.Error("[model] 替换 " + typeof(TBase).Name + " 失败: " + e.Message);
+                return 0;
+            }
+        }
+
+        /// <summary>
+        /// 在 starter 模型列表末尾"追加"一个包装类，让它包住原版实例。
+        /// 为什么是追加而不是替换：GameModelsManager.GetGameModel&lt;T&gt; 从列表末尾往前找，
+        /// 后加的那个才是实际生效的那个；原版留在链尾，包装类每个方法再转调它。
+        /// 这样既不用改原版文件，也不用 Harmony 去补 in / ref 参数的方法。
+        /// </summary>
+        private static int WrapModel<TBase>(CampaignGameStarter starter, Func<TBase, GameModel> factory) where TBase : GameModel
+        {
+            try
+            {
+                TBase previous = starter.GetModel<TBase>();
+                if (previous == null)
+                {
+                    Log.Warn("[model] 找不到 " + typeof(TBase).Name + "，编队光环模型未装");
+                    return 0;
+                }
+                string ns = previous.GetType().Namespace;
+                if (!string.IsNullOrEmpty(ns) && ns.StartsWith("AffixLoot", StringComparison.Ordinal))
+                {
+                    // 已经是我们自己的包装类（重复注入），不要套娃
+                    return 0;
+                }
+
+                starter.AddModel(factory(previous));
+                return 1;
+            }
+            catch (Exception e)
+            {
+                Log.Error("[model] 追加 " + typeof(TBase).Name + " 包装类失败: " + e.Message);
                 return 0;
             }
         }

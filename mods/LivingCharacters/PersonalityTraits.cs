@@ -8,8 +8,8 @@ namespace LivingCharacters
     ///
     /// **和 PM 的差别只有一个：分配方式。**
     /// - PM：随机抽完存进它自己的存档，一生命运固定，还能被事件增删；
-    /// - 我们：用 `Hero.StringId` 的哈希确定性抽取，**不存档、不联网、双端必然一致**
-    ///   （服务端和客户端各自算出来是同一组，不需要同步，也不怕读档不同步）。
+    /// - 我们：旧档沿用 `Hero.StringId` 哈希；新档由服务端保存并下发一个世界种子，
+    ///   再用 `世界种子 + StringId + 算法版本` 确定性抽取。只同步几个字段，不逐英雄传数据。
     ///
     /// 数值逐条照抄 PM 的 `TraitVectorSystem.CustomVectors`，一位没改。
     /// 一个人通常 2~4 个，单维最高 ±0.45 —— 这一层才是 PM 性格范围能到 ±0.8 的主因。
@@ -155,7 +155,7 @@ namespace LivingCharacters
         }
 
         /// <summary>
-        /// 确定性抽取：同一个 StringId 永远得到同一组（双端一致、读档一致、不用存档也不用同步）。
+        /// 确定性抽取：同一战役内结果固定。Legacy 只用 StringId；Seeded 混入服务端世界种子。
         /// 数量照 PM 的思路：基准 2 个，再按哈希掷两次，最终 2~4 个。
         /// </summary>
         /// <summary>最多抽 4 个标签（PM 是 2~4）。</summary>
@@ -203,7 +203,12 @@ namespace LivingCharacters
                 return 0;
             }
 
-            int h = Hash(heroId, 0x5BF03635);
+            string material = PersonalityState.Material(heroId);
+            if (string.IsNullOrEmpty(material))
+            {
+                return 0;
+            }
+            int h = Hash(material, 0x5BF03635);
 
             int count = 2;
             if (((h >> 8) & 0xFF) < 90)

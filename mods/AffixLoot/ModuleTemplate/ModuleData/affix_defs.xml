@@ -105,16 +105,20 @@
 
     <!-- ════════ 战旗：banner ════════
          原版战旗（banners.xml，Type="Banner"）**没有 modifier_group** —— 游戏本来就不给战旗掷词缀，
-         所以这一组完全是我们自己加的：战旗挂在武器的装备位上，正好吃"按装备位汇总"的 B 层数值。
-         这一组刻意**只写战役数值**（战旗不参与攻击/护甲计算，damage/armor 这类写了也是空词缀，
-         构建脚本会拦住）。id 不能带下划线，所以写成 bannermorale 这种连写。
-         战旗只能**手动附魔**（CanAffix 里仍然挡掉 Banner，掉落/商店/锻造不会往战旗上生词缀）。 -->
-    <Affix id="bannermorale"  name="号令" groups="banner" morale="3" />
-    <Affix id="bannerspeed"   name="疾风" groups="banner" party_speed="0.03" />
-    <Affix id="bannerloot"    name="劫掠" groups="banner" loot_quantity="0.06" />
-    <Affix id="bannerdrill"   name="操练" groups="banner" troop_xp="0.06" />
-    <Affix id="bannerrenown"  name="军威" groups="banner" renown="0.04" />
-    <Affix id="bannersurvive" name="死战" groups="banner" troop_survival="0.03" />
+         所以这一组完全是我们自己加的。
+         2026-12-06 起这 6 条不再给战役数值，改成**旗手所在编队的战场光环**
+         （由 AgentStatCalculateModel / AgentApplyDamageModel 的包装类叠加，判定见 Models\FormationBannerAffixes.cs）：
+         离开战场就没有，联机两端按同一份装备各算各的，结果一致。
+         旧 id 一个都没改，老存档里已经附过魔的旗子不会变成白板。
+         战旗只能**手动附魔**（CanAffix 里仍然挡掉 Banner，掉落/商店/锻造不会往战旗上生词缀）。
+         数值是"基础值"，实际给多少还要乘档位倍率（rare 1 / epic 1.5 / legend 3 / mythic 5）。 -->
+    <Affix id="bannermorale"  name="齐射" groups="banner" formation_ranged_damage="0.04" formation_bow_skill="6" formation_crossbow_skill="6" />
+    <Affix id="bannerspeed"   name="疾行" groups="banner" formation_speed="0.06" formation_riding_skill="6" />
+    <Affix id="bannerloot"    name="补给" groups="banner" formation_arrows="12" formation_bolts="12" />
+    <Affix id="bannerdrill"   name="投矛" groups="banner" formation_throwing="4" formation_throwing_skill="6" />
+    <Affix id="bannerrenown"  name="军威" groups="banner" formation_damage_taken="0.04" />
+    <Affix id="bannersurvive" name="死战" groups="banner" formation_health="4" />
+    <Affix id="bannerblade"   name="破阵" groups="banner" formation_two_handed_skill="6" formation_one_handed_skill="6" formation_polearm_skill="6" />
 
     <!-- ════════ 战役词缀（挂在护甲上，B 层数值）════════ -->
     <!-- 队伍上限按档位写死（1/5/10/25），不走 scale 曲线：档位倍率算不出这种阶梯。
