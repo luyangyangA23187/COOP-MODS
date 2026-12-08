@@ -12,19 +12,9 @@ using TaleWorlds.ObjectSystem;
 namespace AffixLoot
 {
     /// <summary>
-    /// 附魔台的同步层：分解 / 一键分解 / 合成 / 附魔全部走 C 命令（client → server）。
-    ///
-    /// 为什么必须是命令而不是"客户端改完等同步"：Coop 只把**本机**的 ItemRoster 变更广播出去，
-    /// 客户端自己删装备/扣宝石不会变成服务端权威状态，下一次 roster 对账就回弹。
-    /// 所以客户端只发命令（不乐观写），服务端校验 + 提交，客户端收到回执才刷新界面。
-    ///
-    /// 归属：内核给的 req.Actor 在解析失败时会回落到客户端自报值（不可信），
-    /// 所以这里自己用 SyncKernel.ResolveHeroId(req.Peer) 反查，再用**两段**纯判定确认：
-    ///   ① 反查到的英雄必须等于请求里自报的 HeroId（CheckActor）；
-    ///   ② 被操作的物品栏必须属于这个英雄本人的部队（CheckPartyOwner）。
-    ///
-    /// 幂等：内核按 actor|requestId 去重并缓存回执（重复包不会重放）。
-    /// 同一玩家的两次不同 requestId 由 CommitGate 串行化：第二次一定看到第一次提交后的物品栏。
+    /// Coop 只广播本机 ItemRoster 变更，客户端直写会在下次对账回弹，四种操作必须走 C 命令。
+    /// 归属必须同时满足 ResolveHeroId(req.Peer) 等于自报 HeroId，且物品栏属于该英雄本人部队。
+    /// 幂等由内核按 actor|requestId 去重，CommitGate 串行化同玩家请求。
     /// </summary>
     internal static class EnchantSync
     {
@@ -33,15 +23,14 @@ namespace AffixLoot
         public const string KindUpgrade = "enchant.upgrade";
         public const string KindEnchant = "enchant.enchant";
 
-        /// <summary>一次分解最多带多少件（要全拆走 enchant.disenchant_all，服务端自己扫背包）。</summary>
+        /// <summary>清单必须限量以避免消息过大；全拆由服务端扫描背包。</summary>
         public const int MaxItemsPerRequest = 512;
 
-        /// <summary>服务端"校验 + 提交"的串行锁（见类注释的幂等一节）。</summary>
         private static readonly object CommitGate = new object();
 
         private static bool _installed;
 
-        /// <summary>注册命令。两端都注册：服务端执行；客户端只登记不处理，免得收到别人的广播命令时刷"未注册"。</summary>
+        /// <summary>客户端也必须登记命令，否则收到广播时会提示未注册。</summary>
         public static void Install()
         {
             if (_installed)
@@ -56,11 +45,10 @@ namespace AffixLoot
             Log.Info("[enchant] 同步命令已注册: " + KindDisenchant + " / " + KindDisenchantAll
                 + " / " + KindUpgrade + " / " + KindEnchant + " side=" + Env.Side);
 
-            // 先订阅成功再置位：订阅要是抛了异常，下次调用还能补注册（别学旧卫星先置 flag 后订阅）。
+            // 先订阅成功再置位：订阅抛异常时下次调用还能补注册。
             _installed = true;
         }
 
-        // ── 客户端：发命令（只发，不改本地）──────────────────────────────
         public static bool RequestDisenchant(IList<EquipmentElement> elements)
         {
             if (elements == null || elements.Count == 0)
@@ -68,7 +56,6 @@ namespace AffixLoot
                 return false;
             }
 
-            // "itemId|modifierId;itemId|modifierId;…"（id 只有字母数字下划线，不会撞分隔符）
             StringBuilder items = new StringBuilder();
             int count = 0;
             for (int i = 0; i < elements.Count; i++)
@@ -103,7 +90,6 @@ namespace AffixLoot
             });
         }
 
-        /// <summary>一键分解：不带清单，服务端自己扫背包（几百件也不会把消息撑大）。</summary>
         public static bool RequestDisenchantAll()
         {
             return SendCommand(KindDisenchantAll, delegate(SyncWriter w)
@@ -112,7 +98,6 @@ namespace AffixLoot
             });
         }
 
-        /// <summary>合成：只发档位，比例与数量由服务端自己按配置算（客户端算的不作数）。</summary>
         public static bool RequestUpgrade(int level)
         {
             return SendCommand(KindUpgrade, delegate(SyncWriter w)
@@ -122,7 +107,6 @@ namespace AffixLoot
             });
         }
 
-        /// <summary>附魔：客户端只把"换成哪条组合词缀"发过去，档位/物品组/宝石由服务端校验。</summary>
         public static bool RequestEnchant(string targetItemId, string oldModifierId, string newModifierId, int level)
         {
             return SendCommand(KindEnchant, delegate(SyncWriter w)
@@ -147,7 +131,6 @@ namespace AffixLoot
             return sent;
         }
 
-        /// <summary>回执（游戏线程）：成功显示服务端摘要，失败显示原因。全程不写本地状态。</summary>
         private static void OnReply(bool ok, string reason)
         {
             string text = string.IsNullOrEmpty(reason)
@@ -156,7 +139,6 @@ namespace AffixLoot
             EnchantBehavior.OnServerReply(text, ok);
         }
 
-        // ── 服务端：校验 + 提交 ──────────────────────────────────────────
         private static void HandleDisenchant(SyncRequest req)
         {
             if (!Env.IsServer)
@@ -355,8 +337,6 @@ namespace AffixLoot
                 string text;
                 lock (CommitGate)
                 {
-                    // EnchantLogic.Enchant 自己会再校验：物品存在、词缀存在且档位一致、
-                    // 每条词缀都适合这件物品的组、装备还在背包、宝石够 —— 全过才提交。
                     if (!EnchantLogic.Enchant(roster, targetItemId, oldModifierId, newModifierId,
                             level, AffixLootApi.EnchantCostGems, out text, out error))
                     {
@@ -373,7 +353,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>服务端解析"这笔请求是谁的"：对端 → 英雄 → 本人部队的物品栏。失败返回中文原因。</summary>
         private static string ResolveRoster(SyncRequest req, string claimedHeroId, out ItemRoster roster)
         {
             roster = null;
@@ -443,8 +422,6 @@ namespace AffixLoot
             return null;
         }
 
-        // ── 纯判定（离线自检直接反射调用，不碰游戏状态）──────────────────
-        /// <summary>归属①：服务端反查到的英雄必须等于请求自报的 HeroId。返回 null 表示通过。</summary>
         internal static string CheckActor(string peerHeroId, string claimedHeroId)
         {
             if (string.IsNullOrEmpty(peerHeroId))
@@ -465,7 +442,6 @@ namespace AffixLoot
             return null;
         }
 
-        /// <summary>归属②：物品栏所属部队必须是这个英雄本人的。返回 null 表示通过。</summary>
         internal static string CheckPartyOwner(string heroId, string partyOwnerId)
         {
             if (string.IsNullOrEmpty(partyOwnerId))
@@ -481,7 +457,6 @@ namespace AffixLoot
             return null;
         }
 
-        /// <summary>请求里的物品清单形状校验（"itemId|modifierId;…"）。返回 null 表示通过。</summary>
         internal static string CheckItems(string raw, int maxItems)
         {
             List<string> lines = SplitItemLines(raw);
@@ -506,7 +481,6 @@ namespace AffixLoot
             return null;
         }
 
-        /// <summary>把 "a|b;c|" 拆成行（去空行/空白）。</summary>
         internal static List<string> SplitItemLines(string raw)
         {
             List<string> lines = new List<string>();
@@ -528,7 +502,6 @@ namespace AffixLoot
             return lines;
         }
 
-        /// <summary>合成档位：要有这一档、也要有上一档。返回 null 表示通过。</summary>
         internal static string CheckUpgradeLevel(int level)
         {
             if (RarityTable.Get(level) == null)
@@ -544,7 +517,6 @@ namespace AffixLoot
             return null;
         }
 
-        /// <summary>附魔/分解的宝石档位必须存在。返回 null 表示通过。</summary>
         internal static string CheckEnchantLevel(int level)
         {
             if (RarityTable.Get(level) == null)
@@ -555,7 +527,6 @@ namespace AffixLoot
             return null;
         }
 
-        // ── 服务端小工具 ────────────────────────────────────────────────
         private static string BuildElements(string rawItems, out List<EquipmentElement> elements)
         {
             elements = new List<EquipmentElement>();

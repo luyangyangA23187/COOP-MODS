@@ -1,12 +1,3 @@
-/* 模组配置 —— 管理器里的独立 tab（由 apply.ps1 注入 index.html）
- *
- * 设计原则：不碰 Coop 的页面与代码。本脚本只做三件事：
- *   1) 在左侧导航里追加一个「模组」入口（找不到导航就退化成右下角浮动按钮）
- *   2) 点开是一个自绘的覆盖层面板，字段来自 coop-mods-schema.js
- *   3) 通过 window.coopMods（preload 桥）读写 CoopData\mod-config.json 的自定义段
- *
- * 找不到 bridge / schema 时静默退出，不影响管理器本身。
- */
 (function () {
   'use strict';
 
@@ -32,7 +23,6 @@
     return node;
   }
 
-  // ── 样式（注入一次）────────────────────────────────────────────
   function ensureStyle() {
     if (document.getElementById('coop-mods-style')) return;
     var css = [
@@ -101,7 +91,6 @@
     document.head.appendChild(style);
   }
 
-  // ── 数据 ───────────────────────────────────────────────────────
   function defaults(section) {
     var out = {};
     (section.fields || []).forEach(function (f) { out[f.key] = f.default; });
@@ -118,8 +107,6 @@
     return base;
   }
 
-  // 独立 WarCouncil 已并入 LC。首次打开新面板时把旧值映射到新键，
-  // 保存后写 livingCharacters；旧段保留只读兼容，不再显示第二张配置页。
   function mergedLivingValues(loaded) {
     var base = mergedValues('livingCharacters', loaded);
     var current = (loaded && loaded.livingCharacters) || {};
@@ -161,8 +148,6 @@
     panel.body.scrollTop = 0;
   }
 
-  // MultipleFix 等功能较多的模组可以在模组页内部再分功能页签。
-  // page id 只在当前 section 内比较，不影响其它模组，也不进入保存数据。
   function activateSubsection(sectionKey, pageKey) {
     if (!panel) return;
     var container = panel.body.querySelector('[data-section-panel="' + sectionKey + '"]');
@@ -182,7 +167,6 @@
     panel.body.scrollTop = 0;
   }
 
-  // ── 面板 ───────────────────────────────────────────────────────
   function buildPanel() {
     if (panel) return panel;
     ensureStyle();
@@ -546,7 +530,6 @@
     if (panel) panel.overlay.classList.remove('open');
   }
 
-  // ── 导航入口 ───────────────────────────────────────────────────
   var KNOWN = ['仪表盘', 'Dashboard', '存档', 'Saves', '作弊指令', 'Cheats', '服务器配置', 'Server Config',
     '模组配置', 'Mod Config', '模组', 'Mods', '日志', 'Logs', '设置', 'Settings'];
 
@@ -558,7 +541,6 @@
       if (KNOWN.indexOf(text) >= 0) hits.push(nodes[i]);
     }
     if (hits.length < 2) return null;
-    // 找共同父节点（导航容器）
     var parent = hits[0].parentElement;
     return parent ? { template: hits[0], parent: parent } : null;
   }
@@ -572,7 +554,6 @@
     var btn = found.template.cloneNode(true);
     btn.removeAttribute('aria-current');
     btn.classList.remove('active');
-    // 清掉内部的图标/文字结构，只保留外观
     var spans = btn.querySelectorAll('span,div,svg');
     for (var i = 0; i < spans.length; i++) {
       if (spans[i].tagName.toLowerCase() === 'svg') spans[i].remove();
@@ -591,7 +572,6 @@
       e.stopPropagation();
       open();
     });
-    // 插到「设置」之后（最后一个已知项后面），没有就追加到末尾
     navHost.appendChild(btn);
     navButton = btn;
     log('nav entry attached');
@@ -607,7 +587,6 @@
     log('nav not found, floating button used');
   }
 
-  // ── 启动 ───────────────────────────────────────────────────────
   function start() {
     if (!SCHEMA) { log('schema missing, skip'); return; }
     var tries = 0;

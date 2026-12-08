@@ -7,15 +7,6 @@ using TaleWorlds.CampaignSystem.Settlements;
 
 namespace KeepPlaying
 {
-    /// <summary>
-    /// 测试专用探针（只在测试服务器加载，跑完随 KeepPlaying 一起卸载）：每个游戏天打一行各国快照
-    /// （领地数、城镇/城堡/村庄、家族数、CurrentTotalStrength 总兵力、军团数、交战国数、领主数），
-    /// 领地易主时再补一行 [flip]。
-    ///
-    /// 只读，不改任何游戏状态；用来回答「跑 N 天后各国国力/领土怎么变了」。
-    /// 输出：$KEEPPLAYING_LOG_DIR\kingdom_probe.log（默认跟 keep_playing.log 同目录）；
-    /// 每个游戏年 12 行/国左右，跑一年也很小。
-    /// </summary>
     internal static class KingdomProbe
     {
         private static string _logPath;
@@ -268,7 +259,7 @@ namespace KeepPlaying
             }
             catch
             {
-                // 探针不能影响游戏
+                // ignore：探针不能影响游戏。
             }
         }
     }

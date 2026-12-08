@@ -14,7 +14,6 @@ using TaleWorlds.ScreenSystem;
 
 namespace MultipleFix
 {
-    /// <summary>技能保底提示：复用原版指示器，不依赖 UIExtenderEx prefab。</summary>
     internal static class SkillLimitUi
     {
         private static readonly FieldInfo DeveloperField = typeof(GauntletCharacterDeveloperScreen).GetField(

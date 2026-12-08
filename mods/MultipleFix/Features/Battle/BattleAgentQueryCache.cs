@@ -9,7 +9,6 @@ using TaleWorlds.MountAndBlade.Missions;
 
 namespace MultipleFix
 {
-    /// <summary>默认关闭的 Coop host 空间查询实验；不接管按 Agent 索引查找。</summary>
     internal sealed class BattleAgentQueryCacheFeature : ModFeature
     {
         public override string Id
@@ -29,9 +28,8 @@ namespace MultipleFix
     }
 
     /// <summary>
-    /// 每个 Mission、每个 CurrentTime 重建一次活动 Agent 空间网格。
-    /// 只替换附近列表、数量和最近敌我查询；FindAgentWithIndex 永远走原版。
-    /// 非同帧的位置变化、敌我关系与 Agent 数量随下一时间片刷新；异常时逐次退回原版。
+    /// 缓存只在同一 Mission/CurrentTime 内有效，位置、敌我关系与数量下一时间片才刷新。
+    /// FindAgentWithIndex 永不走缓存；异常必须逐次退回原版。
     /// </summary>
     internal static class BattleAgentQueryCache
     {

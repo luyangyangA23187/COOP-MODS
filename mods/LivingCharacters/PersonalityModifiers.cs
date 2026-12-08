@@ -3,22 +3,10 @@ using TaleWorlds.CampaignSystem;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 性格 → 决策系数的公式表。**双端共用**：服务端拿它改原版评分，客户端拿它显示「决策倾向」，
-    /// 所以两边算出来必然一致（原版特质 + 同一战役的性格世界状态；见 PersonalityState）。
-    ///
-    /// **数值来源：PersonalityMatters（PM）原样搬过来，不自己拍。**
-    /// 每个方法的注释里写了它在 PM 里的出处与 clamp 区间。搬的时候只做两件事：
-    ///   1) 去掉 PM 的 `ApplyPlayerPersonality`（那是它的玩家性格修正，我们服务端没有玩家单例）；
-    ///   2) 去掉 `TraitCombinationSystem.GetCombatBonus/GetDefenseBonus`（依赖 PM 的 15 种组合人格表，
-    ///      我们的组合人格是另一套 6 种，等以后单独对齐，见文件末尾说明）。
-    ///
-    /// 约定：返回乘数，`1.0` = 不改；`weight` 是全局强度（配置 `personality_weight`，0 = 全关），
-    /// 作用是**等比缩小偏离量**（`1 + (pm - 1) * weight`），不改变公式形状。
-    /// </summary>
+    /// <summary>数值照抄 PersonalityMatters，PM 方法/公式/clamp 见各方法；双端必须算出同一结果。
+    /// weight 按 1+(pm-1)*weight 缩偏离量，0=1.0；返回均为乘数，特别标注加分的方法除外。</summary>
     public static class PersonalityModifiers
     {
-        // ================= PM 的 clamp 边界（照抄） =================
 
         /// <summary>宣战：PM `GetWarDeclarationModifier` clamp [0.3, 2.5]。</summary>
         public const float WarMin = 0.3f;
@@ -36,7 +24,7 @@ namespace LivingCharacters
         public const float DefenseMin = 0.4f;
         public const float DefenseMax = 2.5f;
 
-        /// <summary>劫掠：PM `GetRaidingModifier` clamp [0.2, 3.0]（最激进的一档）。</summary>
+        /// <summary>劫掠：PM GetRaidingModifier clamp [0.2, 3.0]。</summary>
         public const float RaidingMin = 0.2f;
         public const float RaidingMax = 3.0f;
 
@@ -51,7 +39,6 @@ namespace LivingCharacters
         public const float RelationSideMin = 0.5f;
         public const float RelationSideMax = 1.8f;
 
-        // ================= PM 的原始公式 =================
 
         /// <summary>PM `TraitVectorSystem.ToModifier(x, sensitivity) = 1 + x * sensitivity`。</summary>
         public static float ToModifier(float dimension, float sensitivity)
@@ -62,9 +49,7 @@ namespace LivingCharacters
         /// <summary>PM 的 `ToModifier` 默认敏感度。</summary>
         public const float DefaultSensitivity = 0.5f;
 
-        /// <summary>
-        /// 宣战倾向。PM：`ToModifier(Agg + Risk*0.5 - Dip*0.5 - Mercy*0.3, 0.6)`，clamp [0.3, 2.5]。
-        /// </summary>
+        /// <summary>宣战倾向。PM `ToModifier(Agg + Risk*0.5 - Dip*0.5 - Mercy*0.3, 0.6)`，clamp [0.3, 2.5]。</summary>
         public static float War(PersonalityVector v, float weight)
         {
             float raw = ToModifier(v.Aggression + v.RiskTaking * 0.5f
@@ -72,9 +57,7 @@ namespace LivingCharacters
             return Blend(ClampRange(raw, WarMin, WarMax), weight);
         }
 
-        /// <summary>
-        /// 议和倾向。PM：`ToModifier(Dip + Mercy*0.5 + Eco*0.3 - Agg*0.3)`（默认敏感度），clamp [0.4, 2.0]。
-        /// </summary>
+        /// <summary>议和倾向。PM `ToModifier(Dip + Mercy*0.5 + Eco*0.3 - Agg*0.3)`（默认敏感度），clamp [0.4, 2.0]。</summary>
         public static float Peace(PersonalityVector v, float weight)
         {
             float raw = ToModifier(v.Diplomacy + v.Mercy * 0.5f + v.Economy * 0.3f
@@ -82,11 +65,7 @@ namespace LivingCharacters
             return Blend(ClampRange(raw, PeaceMin, PeaceMax), weight);
         }
 
-        /// <summary>
-        /// 行军目标评分。PM 按 `ArmyTypes` 分三档（`TargetScoreForFactionPatch`）：
-        /// 围城 → 进攻档，守城 → 防守档，劫掠 → 劫掠档。
-        /// PM 没有单独的「巡逻」档，这里用防守档（巡逻本来就是守备性质）。
-        /// </summary>
+        /// <summary>行军目标评分。PM `TargetScoreForFactionPatch` 按 `ArmyTypes` 分三档：围城→进攻档、劫掠→劫掠档、其余（含巡逻）→防守档。</summary>
         public static float Target(PersonalityVector v, Army.ArmyTypes missionType, float weight,
             float combatBonus = 1f, float defenseBonus = 1f)
         {
@@ -96,19 +75,19 @@ namespace LivingCharacters
             switch (missionType)
             {
                 case Army.ArmyTypes.Besieger:
-                    // PM GetOffensiveModifier：ToModifier(Agg + Risk*0.3, 0.6) **× GetCombatBonus** clamp [0.4, 2.5]
+                    // PM GetOffensiveModifier：ToModifier(Agg + Risk*0.3, 0.6) × GetCombatBonus，clamp [0.4, 2.5]
                     raw = ToModifier(v.Aggression + v.RiskTaking * 0.3f, 0.6f) * combatBonus;
                     min = OffenseMin;
                     max = OffenseMax;
                     break;
                 case Army.ArmyTypes.Raider:
-                    // PM GetRaidingModifier：ToModifier(Raid - Mercy*0.3, 0.7) clamp [0.2, 3.0]（**没有**组合加成）
+                    // PM GetRaidingModifier：ToModifier(Raid - Mercy*0.3, 0.7) clamp [0.2, 3.0]，没有组合加成
                     raw = ToModifier(v.Raiding - v.Mercy * 0.3f, 0.7f);
                     min = RaidingMin;
                     max = RaidingMax;
                     break;
                 default:
-                    // PM GetDefensiveModifier：ToModifier(Def + Loyal*0.2, 0.6) **× GetDefenseBonus** clamp [0.4, 2.5]
+                    // PM GetDefensiveModifier：ToModifier(Def + Loyal*0.2, 0.6) × GetDefenseBonus，clamp [0.4, 2.5]
                     raw = ToModifier(v.Defensiveness + v.Loyalty * 0.2f, 0.6f) * defenseBonus;
                     min = DefenseMin;
                     max = DefenseMax;
@@ -117,14 +96,7 @@ namespace LivingCharacters
             return Blend(ClampRange(raw, min, max), weight);
         }
 
-        /// <summary>
-        /// 投靠王国的倾向。PM `ClanJoinKingdomPatch`：
-        /// `1 + (Loyal*0.35 + Social*0.15 + Dip*0.2 + 关系*0.2 + 好感*0.2) * 0.08`，
-        /// 另外 `pm_ambitious` 特质 ×0.85（我们没有 `pm_*` 特质，跳过）。
-        /// PM 这里没有 clamp。
-        /// </summary>
-        /// <param name="relation01">该领主与目标国王的关系 / 100。</param>
-        /// <param name="affinity">记忆里的好感（-1..1），没有记忆时传 0。</param>
+        /// <summary>投靠王国倾向。PM `ClanJoinKingdomPatch`：`1 + (Loyal*0.35 + Social*0.15 + Dip*0.2 + 关系*0.2 + 好感*0.2) * 0.08`，无 clamp。</summary>
         public static float JoinKingdom(PersonalityVector v, float relation01, float affinity,
             float weight)
         {
@@ -133,27 +105,8 @@ namespace LivingCharacters
             return Blend(raw, weight);
         }
 
-        /// <summary>
-        /// 人际好感涨落。PM `RelationIncreasePatch.GetRelationGainMultiplier`（`:53-66`）：
-        ///
-        /// ```
-        /// num3 = (GetRelationModifier(h1) + GetRelationModifier(h2)) / 2
-        /// num4 = 1 + (num3 - 1) * GlobalInfluence * 0.3
-        /// num4 *= GetVanillaRelationModifier(h1) * GetVanillaRelationModifier(h2)   ← 每人 0.68~1.38
-        /// 若两人都在: num4 *= 1 + 相似度 * 0.3
-        /// ```
-        ///
-        /// 2026-11-27 评审修正（D4）：
-        /// 1. 补上 `GetVanillaRelationModifier`（`RelationIncreasePatch.cs:68-103`）的双向乘积。
-        ///    原来注释写「原版已经算过一遍，这里不重复」——**这个前提是错的**：
-        ///    原版 `DefaultDiplomacyModel.GetRelationIncreaseFactor` 只加 Charm 技能与专精，
-        ///    没有 Mercy/Generosity/Honor 这一层，那三个乘子是 PM 自己外加的。
-        ///    缺失导致仁厚领主之间好感涨落只有 PM 的 1.3~2.0 分之一（手算 −50%）。
-        /// 2. 权重只作用在 `(均值-1)*0.3` 这一项（PM 的 `GlobalInfluenceMultiplier` 位置），
-        ///    不再用 `Blend` 把相似度、特质乘子一起缩放。
-        /// 3. `b` 为 null 时 PM 用 1.0 当对方侧、且**不做**相似度（`hero2 != null` 判断），
-        ///    不再拿 `a` 自己跟自己比出 ×1.3。
-        /// </summary>
+        /// <summary>人际好感涨落。PM `RelationIncreasePatch.GetRelationGainMultiplier`（`:53-66`）：先乘 `VanillaRelationModifier` 双向乘积（原版 `GetRelationIncreaseFactor` 只算 Charm，没有 Mercy/Generosity/Honor 这层），
+        /// 再 `1 + (均值-1)*0.3*weight`（权重只作用在这一项）；两人都在时再乘 `1 + 相似度*0.3`，`b` 为 null 时对方侧取 1.0 且不算相似度（PM 的 `hero2 != null` 判断）。</summary>
         public static float RelationGain(PersonalityVector a, PersonalityVector? b,
             float vanillaA, float vanillaB, float weight)
         {
@@ -170,11 +123,8 @@ namespace LivingCharacters
             return raw;
         }
 
-        /// <summary>
-        /// PM `GetVanillaRelationModifier`（`RelationIncreasePatch.cs:68-103`）：
-        /// Mercy≥1 → ×1.2；Generosity≥1 → ×1.15；Honor≤-1 → ×0.8；Generosity≤-1 → ×0.85。
-        /// 输入是**原版特质等级**（-2..2），不是性格向量——这样不会受向量层任何缩放影响。
-        /// </summary>
+        /// <summary>PM `GetVanillaRelationModifier`（`RelationIncreasePatch.cs:68-103`）：Mercy≥1 → ×1.2；Generosity≥1 → ×1.15；Honor≤-1 → ×0.8；Generosity≤-1 → ×0.85。
+        /// 输入是原版特质等级（-2..2），不是性格向量，不受向量层缩放影响。</summary>
         public static float VanillaRelationModifier(int mercy, int generosity, int honor)
         {
             float mod = 1f;
@@ -185,12 +135,7 @@ namespace LivingCharacters
             return mod;
         }
 
-        /// <summary>
-        /// 单侧的「关系修正」= PM 的 `GetRelationModifier`：
-        /// `ToModifier(Social + Mercy*0.4 + Loyal*0.3 - Raid*0.2, 0.3)` clamp [0.5, 1.8]。
-        /// 成对的好感要两个人一起算（见 <see cref="RelationGain"/>），百科上只有一个人，
-        /// 显示这一项就够表达"他待人热络还是寡淡"。
-        /// </summary>
+        /// <summary>单侧关系修正 = PM `GetRelationModifier`：`ToModifier(Social + Mercy*0.4 + Loyal*0.3 - Raid*0.2, 0.3)` clamp [0.5, 1.8]。</summary>
         public static float RelationSide(PersonalityVector v)
         {
             return ClampRange(ToModifier(
@@ -198,20 +143,15 @@ namespace LivingCharacters
                 RelationSideMin, RelationSideMax);
         }
 
-        /// <summary>
-        /// 拉军团意愿（PM `GetCreateArmyModifier`）：
-        /// `ToModifier(Agg + Loyal*0.3 + Social*0.2 - Eco*0.2)` clamp [0.3, 2.0]。
-        /// **不是乘数用法**：只有配置 `ai_army_ban` 打开时才用它做硬否决（&lt; 0.7 就不许建）。
-        /// </summary>
+        /// <summary>拉军团意愿。PM `GetCreateArmyModifier`：`ToModifier(Agg + Loyal*0.3 + Social*0.2 - Eco*0.2)` clamp [0.3, 2.0]。只在配置 `ai_army_ban` 打开时做硬否决（&lt; 0.7 不许建），不是乘数。</summary>
         public static float CreateArmy(PersonalityVector v)
         {
             return ClampRange(ToModifier(v.Aggression + v.Loyalty * 0.3f + v.Social * 0.2f
                 - v.Economy * 0.2f, DefaultSensitivity), ArmyMin, ArmyMax);
         }
 
-        // ================= 巡逻（PM CalculateOffensive/DefensivePatrollingScore） =================
 
-        /// <summary>攻势巡逻评分：PM 用 `GetOffensiveModifier`（含组合人格的 `GetCombatBonus`），再按 `OffensiveDefensiveWeight` 缩放。</summary>
+        /// <summary>攻势巡逻评分：PM `GetOffensiveModifier`（含组合人格 `GetCombatBonus`）。</summary>
         public static float PatrolOffensive(PersonalityVector v, float weight, float combatBonus = 1f)
         {
             float raw = ClampRange(ToModifier(v.Aggression + v.RiskTaking * 0.3f, 0.6f) * combatBonus,
@@ -227,13 +167,9 @@ namespace LivingCharacters
             return Blend(raw, weight);
         }
 
-        // ================= 外交：结盟 / 参战 / 贸易协定（PM 这三处是「加分」，不是乘数） =================
-        // 注意：这三个方法返回的是**加到原版分数上的点数**，不是乘数。
+        // 注意：这三个方法返回的是加到原版分数上的点数，不是乘数。
 
-        /// <summary>
-        /// 结盟意愿。PM `AlliancePersonalitySupportPatch`：
-        /// `+= clamp((Dip*0.34 + Loyal*0.12 + 关系*0.12 + 好感*0.18) * 100, -25, 25)`。
-        /// </summary>
+        /// <summary>结盟意愿。PM `AlliancePersonalitySupportPatch`：`+= clamp((Dip*0.34 + Loyal*0.12 + 关系*0.12 + 好感*0.18) * 100, -25, 25)`。</summary>
         public static float AllianceSupport(PersonalityVector v, float relation01, float affinity,
             float weight)
         {
@@ -242,10 +178,7 @@ namespace LivingCharacters
             return ClampRange(raw * weight, -25f, 25f);
         }
 
-        /// <summary>
-        /// 盟友叫你参战的意愿。PM `AllianceCallToWarPersonalityPatch`：
-        /// `+= clamp((Loyal*0.22 + Agg*0.18 - Mercy*0.18 + 关系*0.12 + 好感*0.18) * 70, -18, 18)`。
-        /// </summary>
+        /// <summary>参战意愿。PM `AllianceCallToWarPersonalityPatch`：`+= clamp((Loyal*0.22 + Agg*0.18 - Mercy*0.18 + 关系*0.12 + 好感*0.18) * 70, -18, 18)`。</summary>
         public static float CallToWar(PersonalityVector v, float relation01, float affinity,
             float weight)
         {
@@ -254,10 +187,7 @@ namespace LivingCharacters
             return ClampRange(raw * weight, -18f, 18f);
         }
 
-        /// <summary>
-        /// 贸易协定意愿。PM `TradeAgreementPersonalityPatch`：
-        /// `+= clamp((Dip*0.25 + Eco*0.2 + 关系*0.12 + 好感*0.18) * 65, -20, 20)`。
-        /// </summary>
+        /// <summary>贸易协定意愿。PM `TradeAgreementPersonalityPatch`：`+= clamp((Dip*0.25 + Eco*0.2 + 关系*0.12 + 好感*0.18) * 65, -20, 20)`。</summary>
         public static float TradeAgreement(PersonalityVector v, float relation01, float affinity,
             float weight)
         {
@@ -266,13 +196,9 @@ namespace LivingCharacters
             return ClampRange(raw * weight, -20f, 20f);
         }
 
-        // ================= 投票 / 战斗 / 补兵 / 军费 =================
 
-        /// <summary>
-        /// 王国投票倾向。PM `IdeologyPolicyPatch`：好战 &gt;0.4 → ×1.15；外交或经营 &gt;0.4 → ×0.95；
-        /// 寡头特质 ≥1 → ×1.05；最后 `1 + (num-1) * 0.4`，净效果约 ±6%。
-        /// （PM 的 `pm_benevolent`/`pm_chivalrous` 与寡头特质我们没有，跳过。）
-        /// </summary>
+        /// <summary>王国投票倾向。PM `IdeologyPolicyPatch`：好战 &gt;0.4 → ×1.15；外交或经营 &gt;0.4 → ×0.95；最后 `1 + (num-1) * 0.4`，净效果约 ±6%。
+        /// （PM 的寡头特质 ×1.05 与 `pm_benevolent`/`pm_chivalrous` 我们没有，跳过。）</summary>
         public static float VoteSupport(PersonalityVector v, float weight)
         {
             float num = 1f;
@@ -287,10 +213,7 @@ namespace LivingCharacters
             return Blend(1f + (num - 1f) * 0.4f, weight);
         }
 
-        /// <summary>
-        /// 战斗指挥：PM `GetCombatCommandModifier` = `ToModifier(Combat + Agg*0.2 + Risk*0.15)`
-        /// **× 组合人格的 `GetCombatBonus`**，clamp [0.5, 2.2]（乘完再夹，顺序别反）。
-        /// </summary>
+        /// <summary>战斗指挥。PM `GetCombatCommandModifier` = `ToModifier(Combat + Agg*0.2 + Risk*0.15)` × 组合人格 `GetCombatBonus`，clamp [0.5, 2.2]（乘完再夹，顺序别反）。</summary>
         public static float CombatCommand(PersonalityVector v, float combatBonus = 1f)
         {
             return ClampRange(ToModifier(v.Combat + v.Aggression * 0.2f + v.RiskTaking * 0.15f,
@@ -304,43 +227,22 @@ namespace LivingCharacters
                 0.5f, 2f);
         }
 
-        /// <summary>
-        /// 伏击：PM `GetAmbushModifier`（`ExtendedTraitInfluenceService.cs:102-110`）=
-        /// `ToModifier(Combat*0.5 + Risk + Dip*0.2 - Loyalty*0.2)` clamp [0.5, 2.0]。
-        /// **自动结算里攻方用的就是这一档**。
-        /// </summary>
+        /// <summary>伏击。PM `GetAmbushModifier`（`ExtendedTraitInfluenceService.cs:102-110`）= `ToModifier(Combat*0.5 + Risk + Dip*0.2 - Loyalty*0.2)` clamp [0.5, 2.0]；自动结算里攻方用这一档。</summary>
         public static float Ambush(PersonalityVector v)
         {
             return ClampRange(ToModifier(v.Combat * 0.5f + v.RiskTaking + v.Diplomacy * 0.2f
                 - v.Loyalty * 0.2f, DefaultSensitivity), 0.5f, 2f);
         }
 
-        /// <summary>
-        /// 伤亡减免：PM `GetCasualtyReduction`（`ExtendedTraitInfluenceService.cs:112-120`）=
-        /// `1 - Combat*0.15 - Eco*0.1 - Def*0.08 + Risk*0.1 + Agg*0.05` clamp [0.5, 1.5]。
-        /// 自动结算里攻守双方都乘 `1 + (1-它)*0.3`，越低越吃亏。
-        /// </summary>
+        /// <summary>伤亡减免。PM `GetCasualtyReduction`（`ExtendedTraitInfluenceService.cs:112-120`）= `1 - Combat*0.15 - Eco*0.1 - Def*0.08 + Risk*0.1 + Agg*0.05` clamp [0.5, 1.5]；自动结算里双方都乘 `1 + (1-它)*0.3`。</summary>
         public static float CasualtyReduction(PersonalityVector v)
         {
             return ClampRange(1f - v.Combat * 0.15f - v.Economy * 0.1f - v.Defensiveness * 0.08f
                 + v.RiskTaking * 0.1f + v.Aggression * 0.05f, 0.5f, 1.5f);
         }
 
-        /// <summary>
-        /// 自动战斗优势。PM `BattleAdvantagePatch`（`:52-77`）逐项照搬：
-        ///
-        /// ```
-        /// 攻方：1 + (指挥-1)*0.5*w + (伏击-1)*0.3*w ；再 * (1 + (1-伤亡减免)*0.3*w)
-        /// 守方：1 + (指挥-1)*0.5*w + (攻城-1)*0.3*w ；再 * (1 + (1-伤亡减免)*0.3*w)
-        /// ```
-        /// 然后 hooks 里再减背叛率、加空城计（攻方没有空城计那一项，与 PM 一致）。
-        ///
-        /// 2026-11-27 评审修正（P0-2）：原来**攻守档位装反了**——攻方用了 `SiegeCommand`、
-        /// 守方用了 `PatrolDefensive`，而 PM 是攻方 `GetAmbushModifier`、守方 `GetSiegeModifier`。
-        /// 同时补上被误判为「我们没有对应系统」的伤亡减免乘子（它是纯特质公式，不依赖任何系统）。
-        /// 权重 `w` 按 PM 的 `GlobalInfluenceMultiplier*CombatWeight` 逐个因子缩放，
-        /// 所以不再用 `Blend`（`Blend` 会把后面那个乘号也一起缩放，形状就不同了）。
-        /// </summary>
+        /// <summary>自动战斗优势。PM `BattleAdvantagePatch`（`:52-77`）：攻方地形项用 `Ambush`、守方用 `SiegeCommand`；
+        /// 权重逐个因子缩放（不用 `Blend`，它会把后面那个乘号一起缩放）；hooks 里再减背叛率、给守方加空城计（攻方没有，与 PM 一致）。</summary>
         public static float BattleAdvantage(PersonalityVector v, bool attacker, float weight,
             float combatBonus = 1f)
         {
@@ -374,7 +276,7 @@ namespace LivingCharacters
             return Blend(raw, weight);
         }
 
-        /// <summary>加入军团的影响力成本。PM 用 `GetJoinArmyModifier` 做**除数**（更忠诚 = 更便宜）。</summary>
+        /// <summary>加入军团的影响力成本。PM 用 GetJoinArmyModifier 做除数（更忠诚 = 更便宜）。</summary>
         public static float JoinArmyCost(PersonalityVector v, float weight)
         {
             float raw = ClampRange(ToModifier(v.Loyalty + v.Social * 0.3f + v.Mercy * 0.2f
@@ -382,19 +284,11 @@ namespace LivingCharacters
             return Blend(raw, weight);
         }
 
-        // ======================================================================
-        // 第四批（2026-11-26）：PM 的恩怨偏向 / 计谋偏置 / 背叛率 / 厌战系数
-        // 全部在 PersonalityMatters.Gameplay 的 GrudgeSystem.cs / StratagemSystem.cs /
-        // BetrayalSystem.cs / WarExhaustionBehavior.cs 里，这里逐个照抄，只去掉
-        // `Hero.MainHero` 分支（专用服务器没有主英雄）。
-        // 约定同上面：返回 PM 原值，调用方用 Blend(x, weight) 缩偏离量。
-        // ======================================================================
+        // 恩怨偏向 / 计谋偏置 / 背叛率 / 厌战系数逐个照抄 PM 的 GrudgeSystem.cs / StratagemSystem.cs / BetrayalSystem.cs / WarExhaustionBehavior.cs，
+        // 只去掉 `Hero.MainHero` 分支（专用服务器没有主英雄）；返回 PM 原值，调用方用 Blend(x, weight) 缩偏离量。
 
-        /// <summary>
-        /// 攻击偏向：PM `GrudgeSystem.GetAttackBias(attacker, targetHero)`，clamp [0.5, 1.8]。
-        /// **relation 传原版关系点数（-100..100），不是 0~1。** 注意 `pm_just` 那支看的是**目标**的性格
-        /// （对方残暴/不忠 → 更愿意打），所以参数里要目标的向量而不是自己的。
-        /// </summary>
+        /// <summary>攻击偏向。PM `GrudgeSystem.GetAttackBias(attacker, targetHero)`，clamp [0.5, 1.8]。relation 传原版关系点数（-100..100），不是 0~1。
+        /// `pm_just` 那支看的是目标的性格（对方残暴/不忠 → 更愿意打），所以参数要目标的向量。</summary>
         public static float TargetAttackBias(PersonalityVector target, string attackerId,
             float relation, float affinity)
         {
@@ -416,10 +310,7 @@ namespace LivingCharacters
             return ClampRange(m, 0.5f, 1.8f);
         }
 
-        /// <summary>
-        /// 回防偏向（去救被围的自己人）：PM `GrudgeSystem.GetReinforcementBias`，clamp [0.1, 2.5]。
-        /// relation 同样是原版点数。PM 里还有一支「欠玩家恩情」，依赖 MainHero，去掉了。
-        /// </summary>
+        /// <summary>回防偏向。PM `GrudgeSystem.GetReinforcementBias`，clamp [0.1, 2.5]；relation 同样是原版点数。PM 里「欠玩家恩情」那支依赖 MainHero，去掉了。</summary>
         public static float TargetReinforceBias(string reinforcerId, float relation, bool sameFaction)
         {
             float m = 1f;
@@ -444,10 +335,7 @@ namespace LivingCharacters
             return ClampRange(m, 0.1f, 2.5f);
         }
 
-        /// <summary>
-        /// 围魏救赵：PM `StratagemSystem.GetWeiZhaoBias`。条件三条全中才 1.35：
-        /// 自己是 strategist/tactician/spymaster、自家有城正在被围、目标城民兵 &lt; 200。
-        /// </summary>
+        /// <summary>围魏救赵。PM `StratagemSystem.GetWeiZhaoBias`：自己是 strategist/tactician/spymaster、自家有城被围、目标城民兵 &lt; 200 三条全中才 1.35。</summary>
         public static float WeiZhaoBias(string lordId, bool ownSettlementBesieged, float targetMilitia)
         {
             if (!ownSettlementBesieged)
@@ -494,10 +382,7 @@ namespace LivingCharacters
             return chance;
         }
 
-        /// <summary>
-        /// 空城计：PM `StratagemSystem.GetEmptyCityBluff(defender, attackerLeader)`，clamp [0, 0.5]。
-        /// 结果加在**守方**战斗优势上（乘 0.5 权重）。攻方多疑/犹豫反而帮守方。
-        /// </summary>
+        /// <summary>空城计。PM `StratagemSystem.GetEmptyCityBluff(defender, attackerLeader)`，clamp [0, 0.5]；结果加在守方战斗优势上（乘 0.5 权重）。</summary>
         public static float EmptyCityBluff(string defenderId, string attackerId)
         {
             float bluff = 0f;
@@ -510,10 +395,7 @@ namespace LivingCharacters
             return bluff;
         }
 
-        /// <summary>
-        /// 统治者的厌战系数：PM `WarExhaustionBehavior.RulerFactor`，clamp [0.5, 1.6]。
-        /// 越爱打（好战高）积累越慢，越仁慈/越会外交积累越快 —— 注意这是「积累速度」不是「厌战感」。
-        /// </summary>
+        /// <summary>统治者厌战系数。PM `WarExhaustionBehavior.RulerFactor`，clamp [0.5, 1.6]；这是「积累速度」不是「厌战感」。</summary>
         public static float WarExhaustionRulerFactor(PersonalityVector v)
         {
             return ClampRange(1f - v.Aggression * 0.3f + v.Mercy * 0.3f
@@ -532,12 +414,8 @@ namespace LivingCharacters
             return 1f + exhaustion / 100f * 0.8f;
         }
 
-        // ================= 工具 =================
 
-        /// <summary>
-        /// 两个性格向量的余弦相似度（PM `CalculatePersonalitySimilarity` 是同一思路）。
-        /// 返回 -1..1；任一向量为 0 时返回 0。
-        /// </summary>
+        /// <summary>两个性格向量的余弦相似度（PM `CalculatePersonalitySimilarity` 同一思路）；任一向量为 0 时返回 0。</summary>
         public static float Similarity(PersonalityVector a, PersonalityVector b)
         {
             float dot = a.Aggression * b.Aggression + a.Defensiveness * b.Defensiveness
@@ -568,7 +446,6 @@ namespace LivingCharacters
             return cos;
         }
 
-        /// <summary>把 PM 的乘数按全局强度等比缩放：weight=1 就是 PM 原值，0 就是 1.0。</summary>
         public static float Blend(float pmModifier, float weight)
         {
             if (weight <= 0f)
@@ -593,10 +470,7 @@ namespace LivingCharacters
             return value;
         }
 
-        /// <summary>
-        /// 安全上限：把最终乘数收口在 `1 ± maxDelta`。默认 `ai_max_delta = 2.5`，
-        /// 比 PM 最宽的劫掠档（0.2~3.0）略紧一点，正常情况碰不到。
-        /// </summary>
+        /// <summary>安全上限：把最终乘数收口在 `1 ± maxDelta`（默认 `ai_max_delta = 2.5`，比 PM 最宽的劫掠档 0.2~3.0 略紧）。</summary>
         public static float SafetyClamp(float mod, float maxDelta)
         {
             if (maxDelta <= 0f || float.IsNaN(mod) || float.IsInfinity(mod))
@@ -611,7 +485,6 @@ namespace LivingCharacters
             return mod;
         }
 
-        /// <summary>给日志/调试用的一行摘要（weight 传 1 看 PM 原值）。</summary>
         public static string Describe(PersonalityVector v, float weight)
         {
             return "war=" + F(War(v, weight))
@@ -626,22 +499,10 @@ namespace LivingCharacters
             return value.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        /// <summary>配置里没写 `ai_max_delta` 时的兜底。</summary>
         public const float DefaultMaxDelta = 2.5f;
 
-        // ================= 第三方介入（PM `GrudgeBattleBehavior.DecideThirdPartyAction`） =================
-        //
-        // PM 在 `MapEventStarted` 里扫战场半径内的第三方部队，每支各自掷一次骰子选一个动作。
-        // 这一段和上面那些「×系数」的公式不同：它是**优先级链 + 概率闸门**，所以做成
-        // 「吃一组纯输入 + 一个掷骰委托 → 返回一个决策」的纯函数，方便离线自检里逐档验证。
-        //
-        // 和 PM 的差别只有两处，都不改概率：
-        //   1) PM 用 `MBRandom.RandomFloat` 现掷；我们由调用方传入确定性伪随机（战斗 id + 部队 id 派生），
-        //      好处是不扰动全局随机流（Coop 双端都在跑原版 AI，两边随机流错开会让 AI 行为漂移）；
-        //   2) PM 的 `ShouldReinforce` 里带一次独立掷骰，这里保持原样（短路的顺序也一样）。
-        //
-        // 这一层不吃 `personality_weight`：PM 里没有权重概念，概率就是概率。
-        // 要整体关掉用 `ai_third_party`，要缩半径用 `ai_third_party_radius`。
+        // 掷骰由调用方传入（战斗 id + 部队 id 派生），不碰 `MBRandom` 全局流——Coop 双端都在跑原版 AI，随机流错开会让 AI 行为漂移。
+        // 这一层不吃 `personality_weight`（PM 没有权重概念）；整体关用 `ai_third_party`，缩半径用 `ai_third_party_radius`。
 
         /// <summary>第三方对一场战斗可以采取的 8 种态度（PM `ThirdPartyAction`）。</summary>
         public enum ThirdPartyAction
@@ -656,7 +517,6 @@ namespace LivingCharacters
             Loot = 7
         }
 
-        /// <summary>要站到哪一边。`None` 表示不站队（观望 / 绕道）。</summary>
         public enum ThirdPartySide
         {
             None = 0,
@@ -664,7 +524,6 @@ namespace LivingCharacters
             Defender = 2
         }
 
-        /// <summary>一次第三方决策的结果。</summary>
         public struct ThirdPartyDecision
         {
             public ThirdPartyAction Action;
@@ -701,7 +560,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>决策需要的全部输入。都是「性格 + 恩怨记录」的只读快照，不含任何活对象。</summary>
         public struct ThirdPartyInputs
         {
             public PersonalityVector Vector;
@@ -712,7 +570,6 @@ namespace LivingCharacters
             public int Generosity;
             public int Mercy;
 
-            // 9 个 pm_* 特质
             public bool Traitor;
             public bool Spymaster;
             public bool Chivalrous;
@@ -731,15 +588,11 @@ namespace LivingCharacters
             public bool HarmedByAttacker;
             public bool HarmedByDefender;
 
-            /// <summary>第三方对攻/守方统领的好感（`MemoryStore.GetImpression().Affinity`）。</summary>
             public float AffinityToAttacker;
             public float AffinityToDefender;
         }
 
-        /// <summary>
-        /// 第三方要不要「报恩增援」。照抄 PM `NPCRevenueSystem.ShouldReinforce`：
-        /// 有恩 / 好感 ≥ 0.12 时看 社交+仁慈*0.5+忠诚*0.3 是否 &gt; 0.5；侠义特质单独 0.7。
-        /// </summary>
+        /// <summary>报恩增援判定。照抄 PM `NPCRevenueSystem.ShouldReinforce`：好感 ≥ 0.12 时看 社交+仁慈*0.5+忠诚*0.3 是否 &gt; 0.5；侠义特质单独 0.7。</summary>
         private static bool ShouldReinforce(ThirdPartyInputs i, float affinity, Func<float> roll)
         {
             float social = i.Vector.Social + i.Vector.Mercy * 0.5f + i.Vector.Loyalty * 0.3f;
@@ -766,11 +619,8 @@ namespace LivingCharacters
             return false;
         }
 
-        /// <summary>
-        /// **第三方介入的主决策**（PM `GrudgeBattleBehavior.cs:238-309` 逐行照搬）。
-        /// 命中顺序：绕道 → 倒戈 → 复仇 → 增援 → 侠义 → 间谍 → 趁火打劫 → 观望，
-        /// 先命中先生效，后面的不再掷骰。
-        /// </summary>
+        /// <summary>第三方介入主决策。PM `GrudgeBattleBehavior.cs:238-309` 逐行照搬；命中顺序：绕道 → 倒戈 → 复仇 → 增援 → 侠义 → 间谍 → 趁火打劫 → 观望，
+        /// 先命中先生效，后面的不再掷骰。</summary>
         public static ThirdPartyDecision DecideThirdParty(ThirdPartyInputs i, Func<float> roll)
         {
             ThirdPartyDecision d = new ThirdPartyDecision();

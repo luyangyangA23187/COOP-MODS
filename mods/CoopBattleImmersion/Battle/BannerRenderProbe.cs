@@ -9,23 +9,6 @@ using TaleWorlds.ObjectSystem;
 
 namespace CoopBattleImmersion
 {
-    /// <summary>
-    /// 渲染对照探针（实验代码，结论出来后整体删除）。
-    ///
-    /// 旗帜实体在游戏里完全不显示，而网格、材质、布料数据、可见性掩码、布料模拟开关、
-    /// 物品定义与装备 API 都已逐项排除。剩下两类可能：场景本身不渲染布料网格，
-    /// 或者武器实体挂到 Agent 的方式有问题。这里一次放四个对照，把两类可能分开：
-    ///   A 独立布料实体：直接把带布料数据的旗网格放进场景，不经过 Agent 和武器槽。
-    ///   B 独立非布料实体：旁边放一个普通武器网格，确认「建实体并摆放」本身没问题。
-    ///   C 骨骼直挂：把同一份布料网格直接挂到旗手 Agent 的视觉骨骼上（披风走的就是这条路）。
-    ///   D 渲染器刷新：装备后调用 AgentVisuals.LazyUpdateAgentRendererData()（在 BannerBearerBehavior 里）。
-    /// A 可见、B 可见 => 布料与实体创建都正常，问题在武器实体挂载。
-    /// A 不可见、B 可见 => 本场景不渲染独立的布料网格，需要改走骨骼直挂或非布料方案。
-    /// C 可见 => 骨骼直挂就是可用的替代渲染路径。
-    ///
-    /// 触发时机：旗帜要等进入 Battle 模式约 3 秒后才装备，所以这里每帧重试直到找到旗手，
-    /// 而不是第一帧跑一次就把自己标记成「已执行」（第一版就是这么丢掉了整场实验）。
-    /// </summary>
     internal static class BannerRenderProbe
     {
         private const float AttemptWindowSeconds = 90f;
@@ -85,7 +68,6 @@ namespace CoopBattleImmersion
             Follow(mission);
         }
 
-        /// <returns>探针是否已建好；false 表示旗帜还没装备，下一帧再试。</returns>
         private static bool Run(Mission mission)
         {
             try
@@ -244,11 +226,8 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>
-        /// 把布料组件的距离倍数拉回 1 并要求重置一次。
-        /// 披风那条路径（Agent.CheckEquipmentForCapeClothSimulationStateChange）会把倍数设成 0，
-        /// 倍数为 0 时布料既不模拟也不绘制。
-        /// </summary>
+        /// <summary>披风路径（Agent.CheckEquipmentForCapeClothSimulationStateChange）会把布料距离倍数设成 0，
+        /// 倍数为 0 时既不模拟也不绘制，所以这里拉回 1 并要求重置。</summary>
         private static void KickCloth(GameEntity entity)
         {
             if (entity == null)
@@ -298,7 +277,6 @@ namespace CoopBattleImmersion
                     continue;
                 }
 
-                // 优先大旗：它有独立克隆，观察起来不受原士兵背挂影响。
                 if (item.StringId.StartsWith("RYB_malfoy_banner_", StringComparison.Ordinal))
                 {
                     bannerAgent = agent;

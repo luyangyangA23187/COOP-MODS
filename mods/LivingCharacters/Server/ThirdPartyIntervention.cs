@@ -13,82 +13,49 @@ using TaleWorlds.Library;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// **第三方介入**（对应 PM `GrudgeBattleBehavior.ProcessThirdPartyInterventions` + `ExecuteIntervention`）。
-    ///
-    /// 只做一件事：**战斗刚开始时**（`CampaignEvents.MapEventStarted`），把战场半径内的**第三方部队**
-    /// 逐支按性格判一次态度，被选中的当场开进战场——
-    ///
-    ///   观望 / 绕道而逃 / 增援恩人 / 侠义相助 / 复仇攻击 / 背刺倒戈 / 间谍渗透 / 趁火打劫
-    ///
-    /// 这是「驰援」这个词真正的出处：不只救友军，还会背刺和趁火打劫。判定公式在
-    /// <see cref="PersonalityModifiers.DecideThirdParty"/>（纯函数、可离线自检），这里只负责
-    /// 挑候选、查原版规则、下移动令、改士气、记事件。
-    ///
-    /// **为什么只在服务端**：这一层会改大地图部队的行动和 MapEvent 的士气，属于权威状态。
-    /// 客户端跑同一份 DLL，开了会变成两份各自改一遍（和 `PersonalityHooks` 同一个理由）。
-    ///
-    /// **和 PM 的两处工程差异**（都不改概率，见 <see cref="PersonalityModifiers"/> 的注释）：
-    ///   1) 掷骰用「战斗 id + 部队 id」派生的确定性伪随机，不碰 `MBRandom` 全局流；
-    ///   2) 下移动令前先问原版 `MapEvent.CanPartyJoinBattle`——PM 不问，于是经常出现
-    ///      「部队走过去、发现站不上队、原版 `ResetUnsuitablePartiesThatWereTargetingThisMapEvent`
-    ///      把它 SetMoveModeHold」的白跑一趟。我们直接跳过并记一行日志（`无法站队`）。
-    /// </summary>
+    /// <summary>仅在服务端改部队行动与 MapEvent 士气；客户端同 DLL 不能重复执行。
+    /// 下令前必须过原版 MapEvent.CanPartyJoinBattle；PM 不问会被 ResetUnsuitablePartiesThatWereTargetingThisMapEvent 拉回 Hold。</summary>
     internal static class ThirdPartyIntervention
     {
         /// <summary>PM 原值 45；配置 `ai_third_party_radius` 可调。</summary>
         private const float DefaultRadius = 45f;
 
-        /// <summary>一次扫描最多看几支部队（PM 是全局列表数到 120 就 break；我们按半径搜，再兜一层上限）。</summary>
+        /// <summary>PM 全局扫描 120 支即 break；本仓按半径搜索后另设上限。</summary>
         private const int ScanCap = 240;
 
-        /// <summary>观测者（半径 30 内只看不动的）最多记几个——照抄 PM，只用于日志统计。</summary>
+        /// <summary>PM 观测半径 30。</summary>
         private const float WatchRadius = 30f;
 
         /// <summary>重入锁：`MapEventStarted` 有可能在别的处理里被同步触发。</summary>
         private static bool _busy;
 
-        /// <summary>已经处理过的战斗（两个触发口去重，避免同一场战斗扫两遍）。</summary>
         private static readonly HashSet<string> Handled = new HashSet<string>(StringComparer.Ordinal);
 
         private static bool _installed;
         private static string _lastError = string.Empty;
 
-        /// <summary>battle.StringId → 已经真的介入了几支（PM 每场最多 6 支）。</summary>
+        /// <summary>PM 每场最多介入 6 支。</summary>
         private static readonly Dictionary<string, int> DoneByBattle =
             new Dictionary<string, int>(StringComparer.Ordinal);
 
-        /// <summary>这场战斗里已经扮演过的角色（第三方 StringId → 动作名），只用于日志/以后做战场旁白。</summary>
         private static readonly Dictionary<string, Dictionary<string, string>> RolesByBattle =
             new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
 
-        /// <summary>
-        /// **在飞的介入订单**（部队 StringId → 订单）。
-        ///
-        /// 为什么需要：Coop 里战斗期间时间照走，我们让一支部队「去战场」之后，它要**好几个游戏小时**
-        /// 才走到 —— 这段路正是「中途加入」的窗口，也是最容易被别的东西冲掉的一段：
-        /// 部队自己每小时的 AI 决策、被拉进另一场仗、军团重组、被解散……都可能让这条移动令消失。
-        /// PM 不管这些（它下完令就不看了），所以在专用服务器上会出现「日志说增援了，战场上却没人来」。
-        /// 这里把订单记下来，每小时核一次：到了就打「应验」，被换掉就补令，超时就记「夭折」。
-        /// </summary>
+        /// <summary>Coop 战斗期间时间照走，移动令可能被 AI/其它战斗/军团重组冲掉；订单必须每小时核单、补令并超时结案。</summary>
         private static readonly Dictionary<string, PendingOrder> Pending =
             new Dictionary<string, PendingOrder>(StringComparer.Ordinal);
 
-        /// <summary>这场战斗还剩几次「第二波」补扫（战斗还在打、又有部队进场时用）。</summary>
         private static readonly Dictionary<string, int> WavesLeft =
             new Dictionary<string, int>(StringComparer.Ordinal);
 
-        /// <summary>订单有效期（游戏小时）。48 小时没赶到就算夭折——正常几十单位的路 12~24 小时能到。</summary>
         private const float OrderLifetimeHours = 48f;
 
-        /// <summary>一条在飞的介入订单。</summary>
         private sealed class PendingOrder
         {
             public MobileParty Party;
             public MobileParty Target;
             public string BattleId;
 
-            /// <summary>我们**希望**这支部队站到哪一边（用来在「应验」时校验它真的站对了）。</summary>
             public BattleSideEnum ExpectedSide;
 
             public string HeroName;
@@ -103,7 +70,6 @@ namespace LivingCharacters
             public int Retries;
         }
 
-        // ---- 诊断计数（每小时打一行，用来区分「没触发」和「条件不满足」）----
         private static int _battles;
         private static int _skippedBusy;
         private static int _skippedNoParty;
@@ -131,23 +97,41 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>本进程累计介入了几支（给 selftest / 启动日志用）。</summary>
         public static int TotalExecuted
         {
             get { return _totalExecuted; }
         }
 
-        // ================= 入口 =================
+        internal static void ResetSession()
+        {
+            // 不在旧战役对象上补令或撤令；只丢弃跨会话运行状态，Harmony 补丁保持安装。
+            Pending.Clear();
+            Handled.Clear();
+            DoneByBattle.Clear();
+            RolesByBattle.Clear();
+            WavesLeft.Clear();
+            _busy = false;
+            _battles = 0;
+            _skippedBusy = 0;
+            _skippedNoParty = 0;
+            _skippedPlayerBattle = 0;
+            _scanned = 0;
+            _skippedPlayer = 0;
+            _watch = 0;
+            _flee = 0;
+            _cannotJoin = 0;
+            _executed = 0;
+            _entered = 0;
+            _endedProbe = 0;
+            _arrived = 0;
+            _fizzled = 0;
+            _reissued = 0;
+            _heartbeatBucket = -1;
+        }
 
-        /// <summary>
-        /// 装触发口。**两个口都接：主口是 Harmony 后置 `MapEvent.Initialize`，兜底口是
-        /// `CampaignEvents.MapEventStarted`**，两边用 <see cref="BattleId"/> 去重，谁先到谁处理。
-        ///
-        /// 为什么两个都要：`Initialize` 的最后一件事就是派发那个事件（`MapEvent.cs:852`），
-        /// 所以两者本该等价；但 2026-11-26 排查时静态推断错过一次（以为事件不回调，
-        /// 实际是那段时间根本没有新战斗 —— 存档里带着 9 场进行中的战斗，读档恢复的那种不会再
-        /// `Initialize`），留双口 + 探针是最省事的自证手段。
-        /// </summary>
+
+        /// <summary>装触发口：主口 Harmony 后置 `MapEvent.Initialize`，兜底口 `CampaignEvents.MapEventStarted`，用 <see cref="BattleId"/> 去重。
+        /// 两个都留：`Initialize` 末尾本来就会派发那个事件（`MapEvent.cs:852`），但读档恢复的进行中战斗不会再 `Initialize`。</summary>
         public static bool Install()
         {
             if (_installed)
@@ -164,8 +148,7 @@ namespace LivingCharacters
             try
             {
                 Type type = typeof(MapEvent);
-                // 注意：不能用 `CoopReflect.Method(type, "Initialize")` —— 它会先找到基类
-                // `MBObjectBase.Initialize()`，Harmony 会拒绝（"只能 patch 已实现的方法"）。
+                // 不能用 `CoopReflect.Method(type, "Initialize")`：它会先找到基类 `MBObjectBase.Initialize()`，Harmony 会拒绝。
                 // 这里按「名字 + 第 1、2 个参数是 PartyBase」精确定位那个 internal 的 4 参重载。
                 MethodInfo target = FindInitialize(type);
                 if (target == null)
@@ -184,7 +167,12 @@ namespace LivingCharacters
                     return false;
                 }
 
-                harmony.Patch(target, postfix: postfix);
+                if (!harmony.Patch(target, postfix: postfix))
+                {
+                    _lastError = "Harmony.Patch returned false";
+                    Log.Warn("[tp] 装不上：" + _lastError);
+                    return false;
+                }
                 _installed = true;
                 _lastError = string.Empty;
                 Log.Info("[tp] 已挂 tp -> MapEvent." + target.Name + "(" + ParameterList(target) + ")"
@@ -227,7 +215,6 @@ namespace LivingCharacters
                 {
                     continue;
                 }
-                // 必须是 MapEvent 自己声明的那个（不是基类 MBObjectBase.Initialize()）。
                 if (m.DeclaringType != type)
                 {
                     continue;
@@ -257,13 +244,11 @@ namespace LivingCharacters
             get { return _lastError; }
         }
 
-        /// <summary>`MapEvent.Initialize` 后置：战斗真正开场的那个点。</summary>
         private static void InitializePostfix(MapEvent __instance, PartyBase attackerParty, PartyBase defenderParty)
         {
             Handle(__instance, "Initialize");
         }
 
-        /// <summary>兜底口：`CampaignEvents.MapEventStarted`（这套环境下实测不回调，留着以防别的流派）。</summary>
         public static void OnMapEventStarted(MapEvent battle, PartyBase attackerParty, PartyBase defenderParty)
         {
             Handle(battle, "MapEventStarted");
@@ -285,12 +270,10 @@ namespace LivingCharacters
             try
             {
                 battleId = BattleId(battle);
-                // 两个触发口谁先到谁处理，后来的直接丢（同一场战斗只扫一遍）。
                 if (!Handled.Add(battleId))
                 {
                     return;
                 }
-                // 这场战斗的「第二波」额度（见 MaybeWave）。
                 int waves = Config.Current.AiThirdPartyWaves;
                 WavesLeft[battleId] = waves > 0 ? waves : 0;
             }
@@ -302,8 +285,6 @@ namespace LivingCharacters
             _busy = true;
             try
             {
-                // 前 5 次开场无条件打一行：用来区分「钩子没触发」和「触发了但没第三方够条件」。
-                // 这两件事在日志里长得一样，2026-11-26 排查时吃过一次亏，所以留个常驻探针（只前 5 条）。
                 if (_entered < 5)
                 {
                     _entered++;
@@ -313,8 +294,7 @@ namespace LivingCharacters
             }
             catch (Exception e)
             {
-                // 2026-11-27：原来 `Handled` 在 `Run` 之前就落账，`Run` 抛异常后这场就永久跳过
-                // （兜底事件口再进来也会被 `Handled.Add` 挡住），日志只有一条。这里回滚。
+                // `Handled` 必须在 `Run` 成功后才落账，否则 `Run` 抛异常后这场永久跳过（兜底事件口也会被 `Handled.Add` 挡住）。
                 Handled.Remove(battleId);
                 WavesLeft.Remove(battleId);
                 Log.Error("[tp] 第三方介入失败", e);
@@ -325,7 +305,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>战斗结束后把这一场的记账清掉（介入状态不跨战斗，也不存盘）。</summary>
         public static void OnMapEventEnded(MapEvent battle)
         {
             if (battle == null)
@@ -336,9 +315,6 @@ namespace LivingCharacters
             {
                 string id = BattleId(battle);
 
-                // 诊断：前 3 个「战斗结束」事件记一行，用来判断这一局的战斗到底有没有走过开场钩子。
-                // 读档时**已经在打**的那些战斗是从存档恢复的、不会再 `Initialize`，只有结束事件；
-                // 分不清这两种情况就会误判成「钩子没挂上」（2026-11-26 在这里绕了两圈）。
                 if (_endedProbe < 3)
                 {
                     _endedProbe++;
@@ -366,7 +342,6 @@ namespace LivingCharacters
                 RolesByBattle.Remove(id);
                 Handled.Remove(id);
                 WavesLeft.Remove(id);
-                // 这场的在飞订单结掉（还在赶路的算没赶上）。
                 CloseOrders(id);
             }
             catch
@@ -375,15 +350,7 @@ namespace LivingCharacters
             }
         }
 
-        // ================= 在飞订单：跨小时的「部队正在赶路」这一段 =================
-        //
-        // Coop 里战斗期间时间照走，所以我们下完令到部队真的杀进战场，中间隔着好几个游戏小时。
-        // 这一段 PM 完全不管，下面三个口专门为它服务：
-        //   OnPartyAddedToMapEvent —— 部队真的进了场（打「应验」，这也是「中途加入」发生的准确时刻）
-        //   OnHourlyTick           —— 每小时核一次订单：被 AI 换掉就补令，超时就记「夭折」
-        //   MaybeWave              —— 战斗还在打、又有部队进场时，再补扫一次（第二波）
 
-        /// <summary>下单：记下「谁、去哪、打谁、什么时候到期」。</summary>
         private static void Remember(MobileParty party, MobileParty target, string battleId,
             Hero third, PersonalityModifiers.ThirdPartyDecision decision, BattleSideEnum side,
             Hero joinedLeader, Hero attacker, Hero defender)
@@ -414,10 +381,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 有部队加入了某场战斗（`CampaignEvents.OnPartyAddedToMapEventEvent`）。
-        /// 两种用处：① 是我们派去的 → 打「应验」，订单结案；② 不是 → 战斗还在打，试试第二波。
-        /// </summary>
         public static void OnPartyAddedToMapEvent(PartyBase partyBase)
         {
             if (!Ready || partyBase == null)
@@ -452,7 +415,6 @@ namespace LivingCharacters
                         Log.Info("[tp] 走偏 " + order.HeroName + " 去打了另一场 " + battleId
                             + "（本来要去 " + order.BattleId + "）");
                     }
-                    // 落到别的战场也照样可能吸引第二波，继续往下走。
                 }
 
                 MaybeWave(battle);
@@ -463,10 +425,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 正常入场事件与每小时核单共用的唯一完成口：先验证实际站队，再结算背刺并播报。
-        /// 走偏、站错、超时或战斗已结束都不会到这里，因此不会把“下令”吹成“已经参战”。
-        /// </summary>
+        /// <summary>只能在实际入场且站队正确后结算背刺与播报；走偏、超时或战斗结束不能结算。</summary>
         private static void CompleteArrival(PendingOrder order, MobileParty party,
             MapEvent battle, bool viaProbe)
         {
@@ -507,7 +466,6 @@ namespace LivingCharacters
             AnnounceArrival(order);
             if (order.ActionKind == PersonalityModifiers.ThirdPartyAction.Betray)
             {
-                // 背刺的仇恨与复仇誓言同样等到实际到场；RecordMemory 内部仍受事件/记忆开关控制。
                 PersonalityModifiers.ThirdPartyDecision decision = new PersonalityModifiers.ThirdPartyDecision
                 {
                     Action = PersonalityModifiers.ThirdPartyAction.Betray,
@@ -540,7 +498,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>只有实际到场且站队正确才播报；间谍没有完整渗透机制，明确不播。</summary>
+        /// <summary>仅实际到场且站队正确才播报；间谍没有完整渗透机制，不播。</summary>
         private static void AnnounceArrival(PendingOrder order)
         {
             string thirdId = Id(order.Third);
@@ -571,11 +529,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 第二波：这场战斗还在打、又有部队进场 → 说明「战场还热」，把附近新来的再判一次。
-        /// 受两个上限约束：每场总介入数（`ai_third_party_max`）和每场波次（`ai_third_party_waves`）。
-        /// 默认 1 波（PM 是 0 波，只在开场扫一次）。
-        /// </summary>
+        /// <summary>第二波补扫：默认 1 波，PM 为 0；仍受 ai_third_party_max/waves 限制。</summary>
         private static void MaybeWave(MapEvent battle)
         {
             if (_busy || battle == null)
@@ -626,13 +580,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 每小时核一次在飞订单（`CampaignEvents.HourlyTickEvent`）：
-        ///   - 已经在打这场仗 → 结案（正常应该先被「应验」抓到，这里是兜底）；
-        ///   - 跑去打别的仗 / 部队没了 → 丢单；
-        ///   - 移动令被换掉 → 补令（最多 2 次）；
-        ///   - 超过 48 游戏小时 → 记「夭折」。
-        /// </summary>
         public static void OnHourlyTick()
         {
             if (!Ready || Pending.Count == 0)
@@ -693,8 +640,7 @@ namespace LivingCharacters
                         {
                             stillGoing = false;
                         }
-                        // 目标被消灭后原版会把追它的部队 SetMoveModeHold，我们下一小时又会把它拉回去，
-                        // 对着已销毁对象下单最多徒劳两次。所以这里要求目标还活着。
+                        // 目标销毁后原版会 SetMoveModeHold；必须要求目标存活，避免每小时对销毁对象重复下单。
                         if (!stillGoing && order.Target != null && order.Target.IsActive && order.Retries < 2)
                         {
                             try
@@ -733,7 +679,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>战斗结束时把这场的订单结掉，并打一行「几支到了 / 几支没到」。</summary>
         private static void CloseOrders(string battleId)
         {
             List<string> drop = null;
@@ -745,9 +690,8 @@ namespace LivingCharacters
                     continue;
                 }
                 left++;
-                // 2026-11-27 评审修正（P1-4）：收单的同时撤掉还挂着的移动令。
-                // 原来只删字典，部队会带着 `DefaultBehavior=EngageParty` + `TargetParty=旧目标`
-                // 继续行军，追出新的遭遇战；原版只在「目标无法加入」时替我们 SetMoveModeHold。
+                // 收单的同时必须撤掉还挂着的移动令：只删字典的话部队会带着 `DefaultBehavior=EngageParty` + `TargetParty=旧目标` 继续行军，
+                // 追出新的遭遇战（原版只在「目标无法加入」时替我们 SetMoveModeHold）。
                 ReleaseOrder(pair.Value);
                 (drop ?? (drop = new List<string>())).Add(pair.Key);
             }
@@ -764,12 +708,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 收掉一条「没赶上 / 已结束」的订单时，撤掉部队身上还挂着的追击令。
-        ///
-        /// 只在「还在追我们当初指定的那个目标」时撤——如果 AI 已经换了令、或它在打别的仗，
-        /// 就不该由我们去打断它（那是它自己的决定）。
-        /// </summary>
+        /// <summary>收掉「没赶上 / 已结束」的订单时撤掉还挂着的追击令；只在它还在追我们当初指定的那个目标时撤，AI 已换令就不该打断。</summary>
         private static void ReleaseOrder(PendingOrder order)
         {
             if (order == null || order.Party == null)
@@ -821,7 +760,6 @@ namespace LivingCharacters
             Hero defender = defenderSide == null || defenderSide.LeaderParty == null
                 ? null : defenderSide.LeaderParty.LeaderHero;
 
-            // 村庄被烧、城镇被围这种事件没有「队长」，也就没有第三方该站哪边的问题 —— 不掺和。
             if (attacker == null || defender == null || attackerParty == null || defenderParty == null)
             {
                 _skippedNoParty++;
@@ -886,6 +824,11 @@ namespace LivingCharacters
                     continue;
                 }
                 if (!party.IsActive || party.MapEvent != null || party.CurrentSettlement != null)
+                {
+                    continue;
+                }
+                // 在飞订单尚未应验，第二波不能对同一部队重复结算或重置期限。
+                if (Pending.ContainsKey(PartyId(party)))
                 {
                     continue;
                 }
@@ -984,8 +927,7 @@ namespace LivingCharacters
                 DoneByBattle[battleId] = done;
                 _executed++;
                 _totalExecuted++;
-                // 记账表不能无限涨（MapEventEnded 没触发时兜一层）。
-                // 2026-11-27：原来只清两张表，`Handled`/`WavesLeft` 没有出口（id 漂移时更严重）。
+                // 记账表不能无限涨（MapEventEnded 没触发时兜一层）；`Handled`/`WavesLeft` 也必须一起清，否则没有出口。
                 if (DoneByBattle.Count > 2000)
                 {
                     DoneByBattle.Clear();
@@ -1000,7 +942,6 @@ namespace LivingCharacters
             }
 
             _scanned += scannedHere;
-            // debug_log 打开时每场战斗都打一行（含「一个候选都没有」），否则只在真有事发生时打。
             if (executedHere > 0 || watchHere > 0 || fleeHere > 0 || cannotJoinHere > 0
                 || Config.Current.DebugLog)
             {
@@ -1011,15 +952,7 @@ namespace LivingCharacters
             }
         }
 
-        // ================= 决策 =================
 
-        /// <summary>
-        /// **干跑**：拿两个真实英雄当「攻方 / 守方统领」，把地图上各支部队逐个判一遍，
-        /// 只打日志、**不动任何东西**（不下令、不改士气、不写记忆）。
-        ///
-        /// 用途：验证「真实的特质等级 / pm_ 标签 / 恩怨记录 → 8 档动作」这条数据链在活对象上通不通，
-        /// 不必等一场真战斗。由 `LivingCharacters.selftest` 触发。
-        /// </summary>
         public static void DryRun(Hero attacker, Hero defender, int max)
         {
             if (!Ready || attacker == null || defender == null)
@@ -1126,7 +1059,6 @@ namespace LivingCharacters
             };
         }
 
-        // ================= 执行 =================
 
         private static bool Execute(MapEvent battle, string battleId, MobileParty party, Hero third,
             PersonalityModifiers.ThirdPartyDecision decision, BattleSideEnum side,
@@ -1146,14 +1078,8 @@ namespace LivingCharacters
                 return false;
             }
 
-            // 2026-11-27 评审修正（P0-1）：追击目标必须是**对面那一方**的队长。
-            //
-            // 原版到场后的分派（`EncounterManager.StartPartyEncounter:79-88`）：
-            //   同阵营  → attackerParty.MapEventSide = defenderParty.MapEventSide          （站到被追者同侧）
-            //   跨阵营  → StartBattleAction.Apply → side = 被追者的对面，加入那一边（`StartBattleAction.cs:25-30`）
-            // 所以追「想加入那一方」的队长，只有同王国时才碰巧正确；同盟 / 中立 / 另一王国的
-            // 第三方会被塞进被追者的对面——正好是敌人，日志却写「→ 增援恩人 站 守方」。
-            // 追「对面那一方的队长」，两条分支都落到我们想要的那一边。
+            // 原版 EncounterManager.StartPartyEncounter:79-88 / StartBattleAction.Apply:25-30：与被追者同阵营就站同侧，跨阵营就站对面。
+            // 因此必须追「对面」队长；追「想加入方」只在同王国碰巧正确，同盟/中立/跨王国会分错边。
             MobileParty target = MobilePartyOf(enemySideRef);
             if (target == null)
             {
@@ -1170,8 +1096,6 @@ namespace LivingCharacters
                 return false;
             }
             Hero joinedLeader = LeaderOf(joinedSide);
-            // 记进「在飞订单」：Coop 里战斗期间时间照走，这支部队要几个游戏小时才走到，
-            // 那一路上什么都可能发生（AI 自己换令、被拉去打别的仗），所以要盯着它到没到。
             Remember(party, target, battleId, third, decision, side, joinedLeader, attacker, defender);
 
             // 非背刺仍沿用 PM 的下令时结算；背刺的士气与记忆统一等 CompleteArrival 确认到场。
@@ -1254,14 +1178,8 @@ namespace LivingCharacters
             }
         }
 
-        // ================= 记忆 / 事件 =================
 
-        /// <summary>
-        /// 把这次介入记成一条记忆 → 进百科「近期事件」和原版右侧事件列表。
-        ///
-        /// 方向约定和 `raid` 一致：**观察者 = 被影响的一方**，主语 = 第三方。
-        /// 这样在被增援/被背刺的那个人的百科页上能看到「谁、对我做了什么」。
-        /// </summary>
+        /// <summary>记忆方向同 raid：Observer 是被影响方，Subject 是第三方。</summary>
         private static void RecordMemory(Hero third, PersonalityModifiers.ThirdPartyDecision decision,
             BattleSideEnum side, Hero joinedLeader, Hero attacker, Hero defender)
         {
@@ -1334,14 +1252,12 @@ namespace LivingCharacters
 
             MemoryStore.Instance.Record(kind, affected, third, valence, salience, summary);
 
-            // 被背刺是一条很重的梁子：够分量就当场立一次复仇誓言（复用 EventCollector 的逻辑）。
             if (kind == "tp_betray")
             {
                 EventCollector.MaybeSwearVengeance(affected, third);
             }
         }
 
-        // ================= 小工具 =================
 
         private static void SetRole(string battleId, Hero third, string role)
         {
@@ -1405,17 +1321,8 @@ namespace LivingCharacters
         private static MethodInfo _isPlayerPartyProbe;
         private static int _probeAttempts;
 
-        /// <summary>
-        /// Coop 的公开扩展 `MobilePartyExtensions.IsPlayerParty(MobileParty)`（v0.1.7 有）。
-        ///
-        /// 2026-11-27 评审修正（P1-2）：专用服务器上 `Hero.MainHero` 不是任何一个客户端玩家，
-        /// 而 `Hero.IsHumanPlayerCharacter` 就是 `this == MainHero`（`Hero.cs:668`）、
-        /// `Clan.PlayerClan` 是 `Campaign.Current.PlayerDefaultFaction`（`Clan.cs:276`）——
-        /// 两者对「连进来的真人」恒为否，所以原来的玩家保护在专用服务器上等于没有，
-        /// 真人玩家的部队会被当成第三方拉走、还会被改士气。
-        ///
-        /// 解析不到（Coop 未载入 / 改了名）就返回 null，退回本地启发式并在日志里说清楚。
-        /// </summary>
+        /// <summary>必须用 Coop MobilePartyExtensions.IsPlayerParty；专用服务器的 Hero.IsHumanPlayerCharacter 只认 MainHero，Clan.PlayerClan 只认 PlayerDefaultFaction。
+        /// 这两个本地判据对真人客户端恒否；反射失败才退回本地启发式。</summary>
         private static MethodInfo ResolvePlayerPartyProbe()
         {
             if (_isPlayerPartyProbe != null)
@@ -1459,13 +1366,11 @@ namespace LivingCharacters
             return null;
         }
 
-        /// <summary>给启动日志用：玩家判定是「Coop 权威」还是「本地兜底」。</summary>
         public static string PlayerProbeStatus
         {
             get { return ResolvePlayerPartyProbe() != null ? "coop" : "fallback"; }
         }
 
-        /// <summary>这支部队是不是「真人的」，是就绝对不碰。</summary>
         private static bool IsPlayerOwned(MobileParty party)
         {
             if (party == null)
@@ -1473,7 +1378,6 @@ namespace LivingCharacters
                 return false;
             }
 
-            // ① Coop 权威判定（唯一在专用服务器上说得准的一条）。
             try
             {
                 if (party.IsMainParty)
@@ -1495,7 +1399,6 @@ namespace LivingCharacters
                 // 落到下面的兜底
             }
 
-            // ② 单机 / 非 Coop 环境的兜底。专用服务器上这条基本不成立，只当最后一道。
             try
             {
                 if (MobileParty.MainParty == party)
@@ -1537,26 +1440,13 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>每场战斗「第一次被看到」时分配一次的稳定 id（见 <see cref="BattleId"/>）。</summary>
         private static readonly ConditionalWeakTable<MapEvent, string> BattleIds =
             new ConditionalWeakTable<MapEvent, string>();
 
         private static int _battleIdSeq;
 
-        /// <summary>
-        /// 战斗的稳定标识（用来记「这场已经介入几支」、找在飞订单、当伪随机种子）。
-        ///
-        /// **`MapEvent` 的 StringId 永远是空的**（它继承 `MBObjectBase`，但整个类没有一处碰 StringId），
-        /// 所以只能自己发号。2026-11-27 评审修正（P1-5）：原来每次调用都拿
-        /// 「攻方队长 &gt; 守方队长 @ 坐标」现算——而 `MapEventSide.LeaderParty` 是
-        /// `internal set`，队长中途离场（被灭/被外交变更摘掉）时会被改成另一个部队
-        /// （`MapEventSide.cs:304-317`）。于是 `OnMapEventEnded` 算出来的 id 与开场时不同：
-        /// `Handled` / `DoneByBattle` / `WavesLeft` 三张表全部漏删，`CloseOrders` 收不到，
-        /// 订单只能等 48 小时按「夭折」收场，日志还会把「战斗已结束」说成「没能赶到」。
-        ///
-        /// 现在改成：**首见时分配一次**并存进 `ConditionalWeakTable`，之后无论队长怎么换、
-        /// 坐标怎么变都返回同一个 id。序号保证唯一，攻守队长只是给日志看的可读部分。
-        /// </summary>
+        /// <summary>MapEvent.StringId 永远为空，BattleId 必须首见分配并存 ConditionalWeakTable，不能按 LeaderParty 现算。
+        /// MapEventSide.LeaderParty 会在队长离场时更换（:304-317）；现算 id 会使 Handled/DoneByBattle/WavesLeft/Pending 无法清理。</summary>
         private static string BattleId(MapEvent battle)
         {
             if (battle == null)
@@ -1652,7 +1542,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>注意：`Id()` 是给公式/哈希用的（拿不到给空串），日志里要人看的名字用这个。</summary>
         private static string Name(Hero hero)
         {
             try

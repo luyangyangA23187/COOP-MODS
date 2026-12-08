@@ -9,17 +9,7 @@ using TaleWorlds.MountAndBlade;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// Multiple Fix —— 一组彼此独立、各有开关的修 bug / 改行为小功能。
-    ///
-    /// 设计原则：
-    ///   · 可选功能各有开关；物品归一和装备防吞属于数据安全修复，恒开；
-    ///   · 功能内部失败只写日志，绝不让游戏或服务器起不来；
-    ///   · 不碰 Coop 的代码与程序集，只挂游戏自己的 API / Harmony 点。
-    ///
-    /// 基础设施全部来自 CoopBridge（源码级编入）：Log / Paths / Env / CoopReflect /
-    /// HarmonyHost / PlayerProbe / Cfg / Session。本模组不再自带任何一份。
-    /// </summary>
+    /// <summary>物品归一与装备防吞是数据安全修复，必须恒开；不引用 Coop 程序集以保证单机可运行。</summary>
     public class MultipleFixSubModule : MBSubModuleBase
     {
         internal static Config Cfg = new Config();
@@ -47,7 +37,6 @@ namespace MultipleFix
 
         private static readonly List<ModFeature> EnabledFeatures = new List<ModFeature>();
 
-        /// <summary>配置里开着、但依赖的程序集还没加载完的功能；OnApplicationTick 里定时重试。</summary>
         private static readonly List<ModFeature> PendingFeatures = new List<ModFeature>();
 
         private static int _lastPendingAttemptTick;
@@ -59,21 +48,17 @@ namespace MultipleFix
 
             try
             {
-                // 1) 日志最先就位（后面所有东西都要写日志），日志目录可用 MULTIPLEFIX_LOG_DIR 分流。
                 Log.Init("MultipleFix", Paths.LogFile("multiple_fix.log", "MULTIPLEFIX"), false);
 
-                // 2) 端判定 + 会话生命周期。静态状态一律挂在 Session 上，新存档 / 断线时自动清。
+                // 静态状态一律挂在 Session 上，新存档 / 断线时自动清。
                 Env.Refresh();
                 HookSession();
 
-                // 2.5) 同步内核（改外观 / 洗点 / 换装三条 C 命令）。客户端发、服务端在游戏线程应用，
-                //      归属校验与真正的写入都在 Server 下对应的服务端入口里。
                 SyncKernel.Init("multipleFix");
                 AppearanceServer.Install();
                 PerkResetServer.Install();
                 EquipmentServer.Install();
 
-                // 3) 配置：mod-config.json 的 multipleFix 段优先，缺失时退回 ModuleData\fix_config.txt。
                 bool created;
                 Cfg = Config.Load(out created);
                 Log.SetDebug(Cfg.DebugLog);
@@ -123,15 +108,11 @@ namespace MultipleFix
             }
             finally
             {
-                // 补丁成败汇总（成功 N / 失败 M）。放在 finally 里，前面抛了也能看到装了几条。
                 HarmonyHost.Report();
             }
         }
 
-        /// <summary>
-        /// 登记跨存档必须清掉的静态状态。Coop 会重连 / 换存档，</summary>
-        /// 漏掉就会把上一局的对象带进下一局（CoopBridge 的审计结论）。
-        /// </summary>
+        /// <summary>跨存档必须清掉的静态状态：漏掉会把上一局的对象带进下一局。</summary>
         private static void HookSession()
         {
             if (_sessionHooked)
@@ -149,15 +130,18 @@ namespace MultipleFix
                 EquipmentHook.ResetSession();
                 MasterySync.ResetSession();
                 MasteryRules.ResetCache();
-                CharacterScreenPatches.ResetSession();
+                XpFeature.ResetSession();
+                ClanPartyInitialTroopsFeature.ResetSession();
+                ItemIdentityFeature.ResetSession();
+                if (Env.IsClient)
+                {
+                    AppearanceEditor.ResetSession();
+                    ClanPanelButtons.ResetSession();
+                }
             });
         }
 
-        /// <summary>
-        /// 有的功能依赖比本模块更晚加载的程序集（客户端 UI 的 ViewModelCollection）。
-        /// 这里每 0.5 秒重试一次，装上了就移进 EnabledFeatures；专用服务器永远等不到，
-        /// 只是每 0.5 秒比一次程序集名，没有副作用。
-        /// </summary>
+        /// <summary>晚加载程序集需要重试；专用服务器永远等不到 UI，重试必须无副作用。</summary>
         protected override void OnApplicationTick(float dt)
         {
             base.OnApplicationTick(dt);
@@ -172,8 +156,7 @@ namespace MultipleFix
                 Log.Error("SyncKernel.Tick 失败: " + e);
             }
 
-            // 已启用功能的轻量每帧回调。必须早于 pending 的提前返回与 500ms 限流，
-            // 装备真实槽位守恒不依赖是否还有其他功能正在等待安装。
+            // 必须早于 pending 的提前返回与 500ms 限流：装备真实槽位守恒不依赖是否还有功能在等安装。
             for (int i = 0; i < EnabledFeatures.Count; i++)
             {
                 ModFeature feature = EnabledFeatures[i];
@@ -246,7 +229,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>无人马清理是客户端 Mission 行为；真正淡出前还会逐秒确认本机是本场 host。</summary>
         public override void OnMissionBehaviorInitialize(Mission mission)
         {
             base.OnMissionBehaviorInitialize(mission);
@@ -279,6 +261,8 @@ namespace MultipleFix
                 {
                     return;
                 }
+
+                Session.NotifyNewGame("game-start");
 
                 // 战役启动时 GameInterface 一定已经加载，重新解析「玩家家族」判定。
                 PlayerProbe.Invalidate();
@@ -331,6 +315,18 @@ namespace MultipleFix
             {
                 Log.Error("OnGameInitializationFinished 失败: " + e);
             }
+        }
+
+        public override void OnGameEnd(Game game)
+        {
+            base.OnGameEnd(game);
+            Session.NotifyEnded("game-end");
+        }
+
+        protected override void OnSubModuleUnloaded()
+        {
+            base.OnSubModuleUnloaded();
+            Session.NotifyEnded("submodule-unloaded");
         }
 
         internal static bool IsFeatureEnabled(string id)

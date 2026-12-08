@@ -10,7 +10,6 @@ namespace CoopBattleImmersion
         internal string AgentId;
         internal string ItemId;
         internal string BannerCode;
-        // 旗子的 ItemModifier.StringId（AffixLoot 的词缀）。空 = 这面旗没有词缀。
         internal string ModifierId;
 
         internal string Encode()
@@ -34,7 +33,7 @@ namespace CoopBattleImmersion
                 || (!entry.ItemId.StartsWith("RYB_small_", StringComparison.Ordinal)
                     && !entry.ItemId.StartsWith("RYB_malfoy_banner_", StringComparison.Ordinal))
                 || entry.ItemId.Length > 128 || (entry.BannerCode != null && entry.BannerCode.Length > 32767)
-                || (entry.ModifierId != null && entry.ModifierId.Length > 64))
+                || (entry.ModifierId != null && entry.ModifierId.Length > 128))
             {
                 return null;
             }
@@ -81,11 +80,7 @@ namespace CoopBattleImmersion
         }
     }
 
-    /// <summary>
-    /// host 只决定一次“哪个现有士兵背/举哪面旗”（大旗、小旗同一份计划，按物品 id 区分），
-    /// 服务端保存并广播完整计划。
-    /// 各客户端按 Coop Agent GUID 应用，不用本机 Agent.Index 或本机随机数猜测目标。
-    /// </summary>
+    /// <summary>host 只选一次目标，服务端保存并广播；各端必须按 Coop Agent GUID 应用，不能用本机 Agent.Index。</summary>
     internal static class SmallBannerSync
     {
         internal const string RequestKind = "cbi.small-banner.plan";
@@ -122,10 +117,14 @@ namespace CoopBattleImmersion
             }
         }
 
-        internal static bool Send(SmallBannerPlan plan)
+        internal static bool Send(SmallBannerPlan plan, Action<bool, string> onReply = null)
         {
             if (plan == null || string.IsNullOrEmpty(plan.InstanceId) || plan.Entries.Count == 0)
             {
+                if (onReply != null)
+                {
+                    onReply(true, null);
+                }
                 return true;
             }
 
@@ -138,6 +137,10 @@ namespace CoopBattleImmersion
                 if (!ok)
                 {
                     Log.Warn("[banner-sync] 小旗计划未确认：instance=" + plan.InstanceId + ", reason=" + reason);
+                }
+                if (onReply != null)
+                {
+                    onReply(ok, reason);
                 }
             });
         }
@@ -199,13 +202,13 @@ namespace CoopBattleImmersion
             });
         }
 
-        private static void ApplyDoc(SyncDoc doc)
+        private static SyncDocResult ApplyDoc(SyncDoc doc)
         {
             List<string> encoded = doc.Body.StrList();
             if (doc.Body.Malformed || !doc.Body.AtEnd || encoded.Count > MaxBattles)
             {
                 Log.Warn("[banner-sync] 小旗文档格式无效，rev=" + doc.Rev);
-                return;
+                return SyncDocResult.Rejected;
             }
 
             Dictionary<string, SmallBannerPlan> received =
@@ -216,7 +219,7 @@ namespace CoopBattleImmersion
                 if (plan == null || received.ContainsKey(plan.InstanceId))
                 {
                     Log.Warn("[banner-sync] 小旗文档含无效或重复战斗，rev=" + doc.Rev);
-                    return;
+                    return SyncDocResult.Rejected;
                 }
                 received.Add(plan.InstanceId, plan);
             }
@@ -229,6 +232,7 @@ namespace CoopBattleImmersion
                 BattleOrder.Add(pair.Key);
             }
             Log.Info("[banner-sync] 已接收旗帜文档：rev=" + doc.Rev + ", battles=" + Plans.Count);
+            return SyncDocResult.Applied;
         }
 
         private static void Store(SmallBannerPlan plan)

@@ -10,22 +10,8 @@ using TaleWorlds.Core;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 装备防吞：修正 COOP 背包里的旧装备基线，在整包覆盖前拦住异常空槽；
-    /// 服务端实际拦截后把该英雄的权威装备推回客户端，并观察真实槽位做最终守恒。
-    ///
-    /// 为什么不能靠逐槽补发（2026-12-06 实测）：
-    ///   · Coop 的 EquipmentCollectionPatches 只把 `_itemSlots[index] = value` 的 stelem.ref 换掉；
-    ///   · Equipment.set_Item(int, EquipmentElement) 编译出来是 stelem.any（0xA4），拦不到；
-    ///   · 所以 AddEquipmentToSlotWithoutAgent 只改本地内存，不发任何网络消息
-    ///     （服务端日志里 ItemSlotsArrayUpdated / NetworkUpdateItemSlots 全程为 0 条）。
-    ///
-    /// 推送分两条，客户端谁先到谁生效（两条都落日志，便于实机对账）：
-    ///   · ① Coop 原生整包 UpdateEquipmentClients：由 Coop 自己的客户端处理器落盘；
-    ///   · ② 自研文档 equip.auth：客户端直接写 `_itemSlots`（见 EquipmentAuthoritySync）。
-    /// 之所以要第二条：01:11–01:12 的实机里 ① 的日志是 `结果=已发送`、包统计也真有 6 包 25KB，
-    /// 但客户端下一次整包仍然缺 0–5 槽，而客户端 Coop Serilog 是空的，① 在哪一步失败不可见。
-    /// </summary>
+    /// <summary>Equipment.set_Item 编译为 stelem.any，Coop 只拦 stelem.ref；AddEquipmentToSlotWithoutAgent 只改本地内存，不发网络消息。
+    /// Coop 原生 UpdateEquipmentClients 与 equip.auth 独立补发，谁先到谁生效。</summary>
     internal sealed class EquipmentProtectionFeature : ModFeature
     {
         private const string HarmonyId = "MultipleFix.EquipmentProtection";
@@ -62,12 +48,10 @@ namespace MultipleFix
         private static readonly Dictionary<string, HeroOccupancy> Occupancy =
             new Dictionary<string, HeroOccupancy>(StringComparer.Ordinal);
 
-        /// <summary>异常整包被拦截后，下一帧需要向客户端广播权威整包的英雄；只在事件发生时使用。</summary>
         private static readonly HashSet<string> AuthorityReasserts =
             new HashSet<string>(StringComparer.Ordinal);
 
-        // 用以构造 Coop 原生 UpdateEquipmentClients 的反射缓存；Coop 类型在启动早期可能还解析不到，
-        // 失败后不置 _coopTypesResolved，下次事件再试。
+        // Coop 类型启动早期可能解析不到，失败后不置 _coopTypesResolved，下次事件再试。
         private static bool _coopTypesResolved;
         private static Type _equipmentDataType;
         private static ConstructorInfo _equipmentDataConstructor;
@@ -156,11 +140,8 @@ namespace MultipleFix
             Tick();
         }
 
-        /// <summary>
-        /// COOP 开背包时保存全队装备，后续却只更新物品栏基线。RestoreInventoryBackup 把旧基线
-        /// 装回 logic 后、Reset 前，把两份装备基线同步成当前真实装备，避免 Reset 用旧空槽覆盖现场。
-        /// 直接写基线数组，不经过装备公共写入口，因此不会额外产生网络消息。
-        /// </summary>
+        /// <summary>COOP 开背包时保存全队装备，后续却只更新物品栏基线；这里在 RestoreInventoryBackup 装回 logic 后、Reset 前把基线同步成当前真实装备，
+        /// 避免 Reset 用旧空槽覆盖现场。直接写基线数组不产生网络消息。</summary>
         private static void AfterInventoryBackupRestore(InventoryLogic logic)
         {
             try
@@ -243,10 +224,7 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// Coop 的交易完成消息会在双端调用这里，随后原方法逐槽直接覆盖三套装备。
-        /// 两个调用侧都已切到游戏线程；这里只修正即将被应用的数据，不写真实装备。
-        /// </summary>
+        /// <summary>Coop 的交易完成消息在双端调用这里，原方法随后逐槽覆盖三套装备；这里只修正即将被应用的数据，不写真实装备。</summary>
         private static void BeforeEquipmentPacket(
             Dictionary<CharacterObject, Equipment[]> characterEquipments)
         {
@@ -267,8 +245,7 @@ namespace MultipleFix
                     int kept = ConserveIncomingEquipment(hero, LiveSets(pair.Key), pair.Value);
                     if (Env.IsServer && kept > 0 && hero != null && !string.IsNullOrEmpty(hero.StringId))
                     {
-                        // 前置只能修正服务端即将应用的数据。Coop 在同一个处理器里紧跟着广播的是
-                        // 客户端发来的原始整包（不含我们改的数组），所以下一帧补发一条内容正确的整包。
+                        // Coop 紧接着广播的是客户端发来的原始整包（不含我们改的数组），所以下一帧补发一条内容正确的整包。
                         AuthorityReasserts.Add(hero.StringId);
                     }
                 }
@@ -280,7 +257,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>返回拦截的槽数；正常卸装和非空替换保持整包数据原样。</summary>
         internal static int ConserveIncomingEquipment(
             Hero hero, Equipment[] live, Equipment[] incoming)
         {
@@ -322,6 +298,13 @@ namespace MultipleFix
                         continue;
                     }
 
+                    if (previous.Item != null && actual.Item == null
+                        && CountElement(incoming, previous) >= CountElement(live, previous))
+                    {
+                        // 总数量没减少，说明这是跨槽/跨套移动，不是装备消失。
+                        continue;
+                    }
+
                     bool itemInBag = previous.Item != null && actual.Item == null
                         && EquipmentServer.ItemInBag(hero, previous);
                     if (!ShouldRestoreClearedSlot(previous.Item != null, actual.Item != null, itemInBag))
@@ -354,11 +337,8 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// 在异常整包处理完后补发一次服务端现状：本地原值重写占用槽（只影响服务端内存），
-        /// 再构造一条 Coop 原生 UpdateEquipmentClients 广播给客户端。
-        /// 不做「比较后跳过」：Coop 的逐槽差分对结构体数组根本不生效，靠差分等于不补发。
-        /// </summary>
+        /// <summary>本地原值重写占用槽（只影响服务端内存）后构造 Coop 原生 UpdateEquipmentClients 广播。
+        /// 不做比较后跳过：Coop 的逐槽差分对结构体数组不生效，靠差分等于不补发。</summary>
         private static void ProcessAuthorityReasserts()
         {
             if (AuthorityReasserts.Count == 0)
@@ -387,7 +367,6 @@ namespace MultipleFix
                     Log.Info("[equip] 异常整包后已触发权威槽位补发：英雄=" + hero.Name
                         + "(" + heroId + ") 占用槽=" + count);
 
-                    // 真正能被客户端收到的只有这条整包消息；逐槽写入不会产生网络消息。
                     BroadcastAuthoritativeEquipment(hero);
                 }
                 catch (Exception e)
@@ -398,10 +377,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// 原值重写当前占用槽，返回写入数；离线自检直接覆盖这个入口。
-        /// 注意它只改服务端本地内存：Coop 的逐槽补丁拦不到 stelem.any，这里不会产生网络消息。
-        /// </summary>
         internal static int ReassertOccupiedSlots(Equipment[] live)
         {
             int count = 0;
@@ -431,20 +406,13 @@ namespace MultipleFix
             return count;
         }
 
-        /// <summary>
-        /// 把该英雄三套权威装备推给客户端：先用 Coop 自己的 UpdateEquipmentClients 消息
-        /// （客户端由 Coop 的 Handle_UpdateEquipmentClients 在游戏线程落盘，与原始整包同一条
-        /// reliable-ordered 通道，下一帧发送即可排在原始空包之后），再发一份自研文档兜底。
-        /// </summary>
+        /// <summary>先用 Coop 自己的 UpdateEquipmentClients（客户端由 `Handle_UpdateEquipmentClients` 在游戏线程落盘，与原始整包同一条 reliable-ordered 通道，
+        /// 下一帧发送即可排在原始空包之后），再发一份自研文档兜底。</summary>
         internal static bool BroadcastAuthoritativeEquipment(Hero hero)
         {
             return BroadcastAuthoritativeEquipment(hero, "异常整包");
         }
 
-        /// <summary>
-        /// 带来源标签的推送入口：异常整包补发用「异常整包」，正常 equip.set 用「equip.set」。
-        /// 两条通道共用这里算好的 live 装备，日志里保留来源方便对账。
-        /// </summary>
         internal static bool BroadcastAuthoritativeEquipment(Hero hero, string cause)
         {
             if (!Env.IsServer || hero == null || hero.CharacterObject == null)
@@ -452,13 +420,26 @@ namespace MultipleFix
                 return false;
             }
 
-            MobileParty party = hero.PartyBelongedTo;
-            if (party == null)
+            Equipment[] sets;
+            try
             {
+                sets = LiveSets(hero.CharacterObject);
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[equip] 读取权威装备失败：英雄=" + hero.StringId + " " + e.Message);
                 return false;
             }
 
-            if (!EnsureCoopTypes())
+            bool nativeSent = TryBroadcastNativeEquipment(hero, sets, cause);
+            bool documentSent = EquipmentAuthoritySync.Publish(hero.StringId, sets, cause);
+            return nativeSent || documentSent;
+        }
+
+        private static bool TryBroadcastNativeEquipment(Hero hero, Equipment[] sets, string cause)
+        {
+            MobileParty party = hero.PartyBelongedTo;
+            if (party == null || !EnsureCoopTypes())
             {
                 return false;
             }
@@ -475,7 +456,6 @@ namespace MultipleFix
                     return false;
                 }
 
-                Equipment[] sets = LiveSets(hero.CharacterObject);
                 Array package = Array.CreateInstance(_equipmentDataType, sets.Length);
                 for (int kind = 0; kind < sets.Length; kind++)
                 {
@@ -506,11 +486,6 @@ namespace MultipleFix
                 Log.Info("[equip] 已向客户端广播权威整包：英雄=" + hero.Name + "(" + heroId
                     + ") 队伍=" + partyId + " 来源=" + (cause ?? "unknown") + " 结果="
                     + (sent ? "已发送" : "失败：" + (CoopNet.LastError ?? "unknown")));
-
-                // 实机（01:11–01:12）证明 Coop 原生整包到不了客户端：我们这边包统计里明明发了
-                // 25KB/6 包，客户端下一次整包仍是空的，而客户端 Serilog 为空、拿不到失败证据。
-                // 所以再走一条自己两端都能落日志的文档通道；两条并存，谁先成功都能救回来。
-                EquipmentAuthoritySync.Publish(hero.StringId, sets, cause);
                 return sent;
             }
             catch (Exception e)
@@ -603,8 +578,6 @@ namespace MultipleFix
         {
             if (Env.IsClient)
             {
-                // 客户端不跑服务端守恒，但要在这里补放战役未就绪时暂存的权威装备文档。
-                EquipmentAuthoritySync.Tick();
                 return;
             }
 
@@ -735,6 +708,13 @@ namespace MultipleFix
                         continue;
                     }
 
+                    if (previous.Item != null && actual.Item == null
+                        && CountElement(occupancy.Slots, previous) <= CountElement(live, previous))
+                    {
+                        occupancy.Slots[kind][slot] = actual;
+                        continue;
+                    }
+
                     bool itemInBag = previous.Item != null && actual.Item == null
                         && EquipmentServer.ItemInBag(hero, previous);
                     if (!ShouldRestoreClearedSlot(previous.Item != null, actual.Item != null, itemInBag))
@@ -760,6 +740,56 @@ namespace MultipleFix
             }
         }
 
+        private static int CountElement(Equipment[] sets, EquipmentElement needle)
+        {
+            int count = 0;
+            if (sets == null || needle.Item == null)
+            {
+                return count;
+            }
+            for (int kind = 0; kind < sets.Length; kind++)
+            {
+                Equipment equipment = sets[kind];
+                if (equipment == null)
+                {
+                    continue;
+                }
+                for (int slot = 0; slot < Equipment.EquipmentSlotLength; slot++)
+                {
+                    if (EquipmentSpec.SameElement(equipment.GetEquipmentFromSlot((EquipmentIndex)slot), needle))
+                    {
+                        count++;
+                    }
+                }
+            }
+            return count;
+        }
+
+        private static int CountElement(EquipmentElement[][] sets, EquipmentElement needle)
+        {
+            int count = 0;
+            if (sets == null || needle.Item == null)
+            {
+                return count;
+            }
+            for (int kind = 0; kind < sets.Length; kind++)
+            {
+                EquipmentElement[] slots = sets[kind];
+                if (slots == null)
+                {
+                    continue;
+                }
+                for (int slot = 0; slot < slots.Length; slot++)
+                {
+                    if (EquipmentSpec.SameElement(slots[slot], needle))
+                    {
+                        count++;
+                    }
+                }
+            }
+            return count;
+        }
+
         internal static void ResetSession()
         {
             Occupancy.Clear();
@@ -783,7 +813,6 @@ namespace MultipleFix
                 ? string.Empty : "~" + element.ItemModifier.StringId);
         }
 
-        /// <summary>纯规则入口供离线自检；正常卸装、原空槽和非空替换都必须放行。</summary>
         internal static bool ShouldRestoreClearedSlot(bool oldOccupied, bool newOccupied, bool itemInBag)
         {
             return oldOccupied && !newOccupied && !itemInBag;

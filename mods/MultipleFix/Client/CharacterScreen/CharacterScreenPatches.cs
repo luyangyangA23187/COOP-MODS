@@ -6,7 +6,7 @@ using TaleWorlds.MountAndBlade.GauntletUI.Widgets.CharacterDeveloper;
 
 namespace MultipleFix
 {
-    /// <summary>角色界面的全部 Harmony 接线；仅客户端加载，专用服务器不会解析这些 UI 类型。</summary>
+    /// <summary>仅客户端加载；专用服务器不能解析这些 UI 类型。</summary>
     internal static class CharacterScreenPatches
     {
         private const string HarmonyId = "MultipleFix.CharacterScreen";
@@ -60,11 +60,6 @@ namespace MultipleFix
                 Log.Error("[character-ui] 安装角色界面补丁失败", e);
                 return false;
             }
-        }
-
-        public static void ResetSession()
-        {
-            // 下拉项事件在 CharacterDeveloperVM.OnFinalize 解绑；同步请求由 MasterySync 清理。
         }
 
         private static bool Patch(HarmonyHandle harmony, Type targetType, string targetName,

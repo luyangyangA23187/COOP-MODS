@@ -6,18 +6,9 @@ using TaleWorlds.CampaignSystem.Party;
 
 namespace CoopFamily
 {
-    /// <summary>
-    /// 规则运算：婚姻关系判定、子女计数、生育容量。
-    /// 全部是只读计算，服务端与客户端跑同一套，保证判定一致。
-    ///
-    /// 多玩家要点：专用服务器上 Hero.MainHero 和 Clan.PlayerClan 都只指向"某一个"
-    /// 玩家（Clan.PlayerClan 甚至是某个请求期间临时换上的、或者早就不用的旧家族），
-    /// 所以凡是"这是不是玩家的"判断，一律走 CoopPlayerBridge 的玩家表，
-    /// 不要用 MainHero / PlayerClan 当唯一依据。
-    /// </summary>
+    /// <summary>专用服务器的 Hero.MainHero 和 Clan.PlayerClan 只代表某一个玩家或旧家族；玩家判断必须走 CoopPlayerBridge 玩家表。</summary>
     internal static class FamilyRules
     {
-        // 子女数按游戏日的缓存（见 GetLivingChildCountCached）
         private static readonly object _childCountGate = new object();
         private static readonly Dictionary<Clan, int> _childCountCache = new Dictionary<Clan, int>();
         private static CampaignTime _childCountCacheTime;
@@ -29,7 +20,6 @@ namespace CoopFamily
                 return false;
             }
 
-            // 专用服务器上 MainHero 只指向其中一个玩家，所以优先问 Coop 的玩家表
             bool coopSays;
             if (CoopPlayerBridge.TryIsPlayerHero(hero, out coopSays))
             {
@@ -55,7 +45,6 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>所有玩家英雄（玩家表优先；Coop 不可用时退回 MainHero）。</summary>
         public static List<Hero> PlayerHeroes()
         {
             List<Hero> heroes;
@@ -73,11 +62,7 @@ namespace CoopFamily
             return fallback;
         }
 
-        /// <summary>
-        /// "正在操作的这个英雄"。客户端上正常就是 Hero.MainHero（Coop 在 LoadingState
-        /// 里把 PlayerTroop 换成本地英雄），但这里不做无条件假设：
-        /// MainHero 不是玩家英雄时，依次退到主队队长、当前默认势力的族长。
-        /// </summary>
+        /// <summary>Coop 在 LoadingState 才将 PlayerTroop 换成本地英雄；MainHero 非玩家时需回退主队队长/默认势力族长。</summary>
         public static Hero LocalPlayerHero()
         {
             Hero main = SafeMainHero;
@@ -130,11 +115,6 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>
-        /// 这个家族是不是"玩家家族"。不能用 Clan.PlayerClan 单点判断——
-        /// 服务端上它只等于最后一个被替换进来的玩家（或者干脆是个旧家族），
-        /// 第二个玩家的家族会被当成 NPC 家族（子女上限、婚后家族归属都会算错）。
-        /// </summary>
         public static bool IsPlayerClan(Clan clan)
         {
             if (clan == null)
@@ -145,7 +125,6 @@ namespace CoopFamily
             List<Hero> heroes;
             if (CoopPlayerBridge.TryGetPlayerHeroes(out heroes) && heroes != null && heroes.Count > 0)
             {
-                // 玩家表可用时以它为准：Clan.PlayerClan 在服务端可能是个早就不用的旧家族
                 for (int i = 0; i < heroes.Count; i++)
                 {
                     Hero hero = heroes[i];
@@ -157,7 +136,6 @@ namespace CoopFamily
                 return false;
             }
 
-            // 兜底（单机 / Coop 未加载）
             return PlayerClan == clan;
         }
 
@@ -166,7 +144,6 @@ namespace CoopFamily
             return hero != null && IsPlayerClan(hero.Clan);
         }
 
-        /// <summary>「主角或主角配偶」——三档怀孕概率的第一档。</summary>
         public static bool IsPlayerOrSpouse(Hero hero)
         {
             if (hero == null)
@@ -181,14 +158,6 @@ namespace CoopFamily
             return spouse != null && IsPlayerHero(spouse);
         }
 
-        /// <summary>
-        /// 同性配对是否允许。`allowSameGenderMarriage` **只对玩家参与的配对生效**：
-        /// 玩家可以和同性 NPC 结婚、玩家之间也可以；**普通 NPC 之间永远不允许**，
-        /// 免得 AI 世界里冒出一堆同性夫妻。
-        ///
-        /// 注意"玩家"走 Coop 玩家表（IsPlayerHero），不是 Hero.MainHero——
-        /// 专用服务器上 MainHero 只指向其中一个玩家，甚至会指向一个旧英雄。
-        /// </summary>
         public static bool AllowsSameGenderPair(Hero first, Hero second)
         {
             Config cfg = Config.Current;
@@ -199,14 +168,12 @@ namespace CoopFamily
             return IsPlayerHero(first) || IsPlayerHero(second);
         }
 
-        /// <summary>该对夫妻是否至少有一方属于玩家（用于决定关系门槛是否生效）。</summary>
         public static bool InvolvesPlayer(Hero first, Hero second)
         {
             return IsPlayerOrSpouse(first) || IsPlayerOrSpouse(second)
                 || IsPlayerClanHero(first) || IsPlayerClanHero(second);
         }
 
-        /// <summary>关系门槛是否作用于这一对。</summary>
         public static bool RelationGateApplies(Hero first, Hero second)
         {
             Config cfg = Config.Current;
@@ -261,8 +228,6 @@ namespace CoopFamily
             return first.Father != null && RelatedAux2(first.Father, second, depth - 1, secondDepth);
         }
 
-        // ── 子女上限 ────────────────────────────────────────────────
-
         public static Clan GetChildClan(Hero mother, Hero father)
         {
             if (Config.Current.ChildJoinsMotherClan)
@@ -279,13 +244,7 @@ namespace CoopFamily
             return mother != null ? mother.Clan : null;
         }
 
-        /// <summary>
-        /// 家族里在世的「血缘子女」数量（含成年子女；婚入的配偶不计）。
-        ///
-        /// 注意：不能用 clan.Heroes —— 1.4.8 里它只装「领主/成员」，
-        /// 实测 1833 个英雄中有 248 个未成年子女，clan.Heroes 一个都没包含，
-        /// 只能遍历全部在世英雄按 Clan 比对。
-        /// </summary>
+        /// <summary>不能用 `clan.Heroes`：1.4.8 里它只装「领主/成员」、不含未成年子女，只能遍历全部在世英雄按 Clan 比对（含成年子女，婚入的配偶不计）。</summary>
         public static int GetLivingChildCount(Clan clan)
         {
             if (clan == null)
@@ -338,7 +297,6 @@ namespace CoopFamily
             return 1;
         }
 
-        /// <summary>家族内正在怀孕的女性预留的出生名额。</summary>
         public static int GetReservedBirthSlots(Clan clan)
         {
             if (clan == null)
@@ -355,8 +313,6 @@ namespace CoopFamily
                     {
                         continue;
                     }
-                    // 孩子将来落到哪个家族，就占用哪个家族的名额
-                    // （childJoinsMotherClan=false 时是父亲的家族，之前写死按母亲算）
                     if (GetChildClan(hero, hero.Spouse) == clan)
                     {
                         pregnant++;
@@ -376,11 +332,7 @@ namespace CoopFamily
             return IsPlayerClan(clan) ? cfg.PlayerMaxChildren : cfg.LordMaxChildren;
         }
 
-        /// <summary>
-        /// 生育判定用的子女数（按"游戏日"缓存）。
-        /// 每天会给每个有配偶的女性英雄查一次容量，每次都要扫全部英雄；
-        /// 不缓存的话每天上百万次遍历，日切时会明显卡一下。
-        /// </summary>
+        /// <summary>容量扫描全部英雄；必须按游戏日缓存，避免日切集中遍历。</summary>
         public static int GetLivingChildCountCached(Clan clan)
         {
             if (clan == null)
@@ -427,7 +379,6 @@ namespace CoopFamily
             int limit = GetChildLimit(clan);
             if (limit <= 0)
             {
-                // 0 = 关闭生育
                 return false;
             }
 
@@ -435,16 +386,8 @@ namespace CoopFamily
             return remaining >= MaxBirthSlotsPerPregnancy();
         }
 
-        // ── 纯逻辑规则（只吃值参，不碰 TaleWorlds 对象）───────────────
-        // 这三条 + CheckTargetSpouse/CheckSlot 是「服务端命令判定」的骨架：
-        // 抽成纯函数才能被 tools\selftest-coopfamily-client.ps1 反射跑到，
-        // 否则同性/近亲/上限这些规则只能靠真人开游戏试。
+        // selftest-coopfamily-client.ps1 通过反射调用这些纯函数。
 
-        /// <summary>
-        /// 同性配对。null = 通过。
-        /// 和 AllowsSameGenderPair 同一语义：配置开着**且**这一对里有玩家才放行
-        /// （否则 AI 世界会自己冒出同性夫妻）。
-        /// </summary>
         public static string CheckSameGender(bool sameGender, bool allowSameGender, bool involvesPlayer)
         {
             if (!sameGender)
@@ -462,7 +405,6 @@ namespace CoopFamily
             return "同性婚姻在本服务器未开启（配置 allowSameGenderMarriage）。";
         }
 
-        /// <summary>近亲。null = 通过。</summary>
         public static string CheckRelated(bool related, bool allowRelated)
         {
             if (!related || allowRelated)
@@ -472,7 +414,6 @@ namespace CoopFamily
             return "你们是近亲，本服务器不允许近亲结婚（配置 allowRelatedMarriage）。";
         }
 
-        /// <summary>子女上限。null = 通过；limit &lt;= 0 表示本服务器关闭生育。</summary>
         public static string CheckChildLimit(int livingChildren, int limit)
         {
             if (limit <= 0)
@@ -486,7 +427,6 @@ namespace CoopFamily
             return "子女已达上限（" + livingChildren + "/" + limit + "），不能再添人口。";
         }
 
-        /// <summary>对方是否已经有配偶、那个人是不是另一个玩家。null = 通过。</summary>
         public static string CheckTargetSpouse(
             bool targetMarried, bool targetSpouseIsPlayer, bool allowMarryMarriedTarget, bool seize)
         {
@@ -509,7 +449,6 @@ namespace CoopFamily
             return null;
         }
 
-        /// <summary>槽位：已经有正妻时只能纳妾（1 = 正妻，2 = 妾室）。null = 通过。</summary>
         public static string CheckSlot(int slot, bool hasLivingPrimary, string primaryName)
         {
             if (!hasLivingPrimary || slot != 1)
@@ -520,11 +459,17 @@ namespace CoopFamily
                 + "，只能纳为妾室。";
         }
 
-        /// <summary>
-        /// 服务端权威判定：能不能把 target 娶/抢为妻妾。
-        /// 返回 null = 通过；非 null = 玩家能看懂的中文原因（直接进回执）。
-        /// asConcubine：这次落地后 target 是妾室（true）还是正妻（false）。
-        /// </summary>
+        internal static bool AreAlreadyMarried(Hero first, Hero second)
+        {
+            if (first == null || second == null)
+            {
+                return false;
+            }
+            return ReferenceEquals(Polygamy.GetSpouseRaw(first), second)
+                || ReferenceEquals(Polygamy.GetSpouseRaw(second), first);
+        }
+
+        /// <summary>服务端权威判定；非 null 原因直接进客户端回执。</summary>
         public static string EvaluateMarriageRequest(
             Hero actor, Hero target, int slot, bool seize, out bool asConcubine)
         {
@@ -533,6 +478,10 @@ namespace CoopFamily
             if (cfg == null)
             {
                 return "服务器配置还没加载，请稍后再试。";
+            }
+            if (!cfg.EnableDirectProposal)
+            {
+                return "本服务器未开启直接求婚。";
             }
             if (actor == null)
             {
@@ -545,6 +494,10 @@ namespace CoopFamily
             if (ReferenceEquals(actor, target))
             {
                 return "不能和自己成婚。";
+            }
+            if (AreAlreadyMarried(actor, target))
+            {
+                return "你们已经成婚，不能重复举行婚礼。";
             }
             if (!actor.IsAlive)
             {
@@ -602,8 +555,7 @@ namespace CoopFamily
                 return reason;
             }
 
-            // 玩家↔玩家的婚事在 Coop 里另外一套规则（PlayerMarriageModelPatches 硬否同性/近亲），
-            // 而且两条玩家谱系谁迁就谁没有权威答案：这里直接拒掉，让玩家之间各自找 NPC。
+            // Coop 对玩家↔玩家另有一套规则（PlayerMarriageModelPatches 硬否同性/近亲），且两条玩家谱系谁迁就谁没有权威答案，直接拒掉。
             if (IsPlayerHero(target))
             {
                 return "对方是另一名玩家，不能这样成婚。";

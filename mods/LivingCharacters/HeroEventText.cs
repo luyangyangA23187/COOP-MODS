@@ -7,20 +7,9 @@ using TaleWorlds.Localization;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 把服务端发来的**结构化事件行**翻成本地语言的可读句子（客户端用；服务端不用）。
-    ///
-    /// 为什么这么绕：专用服务器没有中文语言包，它在记记忆时用 `Hero.Name.ToString()` 拼句子，
-    /// 拿到的名字永远是英文（截图上就是 "Wusur of the Jawwal 释放了 Hashan"）。名字一旦拼进字符串，
-    /// 客户端就没法再翻。所以协议改成只传 id（见 <see cref="HeroEventsLines.StructuredPrefix"/>），
-    /// 客户端用**自己的语言**把名字查回来再拼句子。
-    ///
-    /// 措辞对齐官方简体中文文案（`Modules\Native\ModuleData\Languages\CNs\std_*_zho-CN.xml`）：
-    /// 处决用「已被 X 处决」（官方 `{HERO.NAME}已被{KILLER.NAME}处决。`）、占领用「占领」、释放用「释放了」。
-    /// </summary>
+    /// <summary>专用服务器没有客户端语言包，服务端拼死 Hero.Name 后无法本地化；协议必须只传 id，由客户端查名并拼句。</summary>
     internal static class HeroEventText
     {
-        /// <summary>把一批行翻成显示文本；非结构化的行（占位、旧服务端发的句子）原样返回。</summary>
         public static string[] FormatAll(string[] lines)
         {
             if (lines == null || lines.Length == 0)
@@ -46,11 +35,6 @@ namespace LivingCharacters
             return line;
         }
 
-        /// <summary>
-        /// 解析一条结构化行 → (**不带项目符号**的句子, 事件发生的绝对天数)。
-        /// 返回 false 表示这行不是结构化的（占位行 / 老格式），调用方原样处理。
-        /// 天数拿不到时给 <see cref="double.NaN"/>。
-        /// </summary>
         public static bool TryParse(string line, out string text, out double day)
         {
             text = null;
@@ -74,7 +58,7 @@ namespace LivingCharacters
                 string objectId = parts[4];
                 string victimId = parts[5];
 
-                // 第 7 段是 day（2026-11-26 加的）。老格式那里是兜底文本，解析不出数字就按老格式走。
+                // 第 7 段是 day；旧格式此位置是兜底文本，解析失败必须按旧格式处理。
                 string fallback;
                 int fallbackStart;
                 double parsed;
@@ -102,15 +86,8 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 拼成**带百科链接**的富文本（给原版「事件记录」列表用）。
-        ///
-        /// 原版那栏每个条目都是 `RichTextWidget Command.LinkClick="ExecuteLink"`，文本里只要带
-        /// `HyperlinkTexts` 生成的链接标记，名字就能点进对应百科页 —— 这正是原版
-        /// 「{INSULTER.LINK}发誓要报复{INSULTEE.LINK}。」可跳转的原因（`std_action_strings` 的 `8Klpa7Xa`）。
-        /// 所以这里用 `{=!}{A.LINK}...` 模板 + `StringHelpers.SetCharacterProperties`，
-        /// 和原版日志的写法一致。拿不到人（已死/不在对象表）返回 false，调用方退回纯文本。
-        /// </summary>
+        /// <summary>原版 History 用 RichTextWidget/ExecuteLink；必须按 {=!}{A.LINK} 模板与 StringHelpers.SetCharacterProperties 生成链接。
+        /// 任一角色无法解析就返回 false，让调用方退回纯文本。</summary>
         public static bool TryBuildLinked(string line, out TextObject text, out double day)
         {
             text = null;
@@ -229,7 +206,6 @@ namespace LivingCharacters
                     SetHero(text, "B", target);
                     return text;
 
-                // ---- 第三方介入（第三方 = A，被影响的一方 = B）----
                 case "tp_reinforce":
                     if (actor == null || target == null) return null;
                     text = new TextObject("{=!}{A.LINK}率军赶来增援{B.LINK}。");
@@ -301,7 +277,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>「A.LINK」这种变量：`StringHelpers.SetCharacterProperties` 会把名字包成可点链接。</summary>
         private static void SetHero(TextObject text, string tag, Hero hero)
         {
             try
@@ -313,7 +288,7 @@ namespace LivingCharacters
             }
             catch
             {
-                // 拿不到就留空变量（句子会缺名字，但不崩）
+                // ignore
             }
         }
 
@@ -332,7 +307,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>拼句子；缺名字（人已死/不在本机对象表里）就返回 null，让调用方退回服务端的兜底文本。</summary>
         private static string Compose(string kind, string actorId, string targetId,
             string objectId, string victimId)        {
             string actor;
@@ -349,8 +323,7 @@ namespace LivingCharacters
                 case "raid":
                     actor = HeroName(actorId);
                     if (actor == null) return null;
-                    // 有村子名就报村子；没有（老记录没有 ObjectId）就说「某某的村子」——
-                    // 直接写成人名会变成「尼丰劫掠了泰伊思」，读起来像人劫掠了人。
+                    // 老记录没有 ObjectId 时不能说成人名，否则会把「劫掠某人的村子」写成「劫掠某人」。
                     string placeName = SettlementName(objectId);
                     if (!string.IsNullOrEmpty(placeName))
                     {
@@ -378,7 +351,6 @@ namespace LivingCharacters
                     return actor + "释放了" + target + "。";
 
                 case "fief_lost":
-                    // 事件里的施动者是抢到城的一方。
                     actor = HeroName(actorId);
                     string place = SettlementName(objectId);
                     if (actor == null) return null;
@@ -398,13 +370,11 @@ namespace LivingCharacters
                     return actor + "与" + target + "成婚。";
 
                 case "revenge_oath":
-                    // 措辞对齐原版：`{INSULTER.LINK}发誓要报复{INSULTEE.LINK}。`（std_action_strings 8Klpa7Xa）
                     actor = HeroName(actorId);
                     target = HeroName(targetId);
                     if (actor == null || target == null) return null;
                     return actor + "发誓要报复" + target + "。";
 
-                // ---- 第三方介入（第三方 = A，被影响的一方 = B）----
                 case "tp_reinforce":
                     actor = HeroName(actorId);
                     target = HeroName(targetId);

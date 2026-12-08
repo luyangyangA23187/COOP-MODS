@@ -8,11 +8,8 @@ using CoopBridge;
 namespace AffixLoot
 {
     /// <summary>
-    /// 城镇商店：每天给货架补几件词缀物品。
-    ///
-    /// Coop 下这条线是白送的：Town.DailyTick 只在服务端跑（Coop 的 DailyTickTownPatch），
-    /// 我们只动 Settlement.ItemRoster，Coop 的 ItemRoster.AddToCounts 后置会把增量广播出去。
-    /// 绝对不要直接改 ItemRoster 的内部列表——那样客户端收不到。
+    /// Town.DailyTick 只在服务端跑，Coop 的 ItemRoster.AddToCounts 后置会广播增量。
+    /// 绝不能直接改 ItemRoster 内部列表，否则客户端收不到。
     /// </summary>
     internal sealed class MarketAffixBehavior : CampaignBehaviorBase
     {

@@ -8,10 +8,6 @@ using TaleWorlds.MountAndBlade;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 原版生成器的容量适配：服务器仍决定兵力，本地只保证士兵与坐骑不会超过原生槽位。
-    /// 不替换 troop supplier、不改 AI、不删 Agent，也不要求读取 Coop 的受保护实现。
-    /// </summary>
     internal static class BattleSpawnBudget
     {
         private sealed class Budget
@@ -159,10 +155,8 @@ namespace MultipleFix
             }
             if (total < count)
             {
-                // count 是整侧人数（Coop 按侧总兵力定尺寸），total 只是本机 Reserve 里的那一份；
-                // 另一端的兵由 PuppetSpawner 复制过来，不经过这张表。必须按整侧人数建表，
-                // 否则 FindBattleSize 会把“别的客户端的兵”当成越界/不可行，把 battleSize
-                // 压到本机 reserve 大小（2026-12-06 01:24 的 1047→532 事故）。
+                // count 是整侧人数（Coop 按侧总兵力定尺寸），total 只是本机 Reserve 里那一份；另一端的兵由 PuppetSpawner 复制过来。
+                // 必须按整侧人数建表，否则 FindBattleSize 会把别的客户端的兵当成越界，把 battleSize 压到本机 reserve 大小。
                 Log.Warn("[battle-size] " + side + " 本机可供兵数 " + total + " 小于计划数 " + count
                     + "，按本机带马比例外推成本表（差额为其它客户端的兵）");
             }
@@ -270,7 +264,6 @@ namespace MultipleFix
                 List<IAgentOriginBase> reserved = (List<IAgentOriginBase>)_reservedTroops.GetValue(__instance);
                 if (number <= 0 && !isReinforcement)
                 {
-                    // 现场探针：Coop 的 phase 初始数可能被扣成 0，先把上下文状态记下来再决定能不能补回。
                     Log.Info("[battle-size] 初始批次请求 0 人：reserved="
                         + (reserved == null ? "null" : reserved.Count.ToString())
                         + "，active=" + __instance.NumberOfActiveTroops
@@ -288,12 +281,8 @@ namespace MultipleFix
                 }
                 if (number <= 0)
                 {
-                    // Coop 的 phase 初始数会被 ClampPhasesToOwnedShare 按「sideInitial 减去已 supply 指针」扣减；
-                    // 玩家自有队伍的 supply 指针在进入 mission 时已经非 0 时，整侧初始数会被扣成 0，原生于是
-                    // 只来要 0 个兵，一整侧一个人都不生成（2026-12-06 03:19 的 2000v2000 实测）。
-                    // 原版 SpawnTroops 是懒加载：reserve 空时才向 troop supplier 要人，但 number<=0 会直接返回 0，
-                    // 所以先主动 ReserveTroops 把该侧还没 supply 的兵拉进 reserve，再按 reserve 补回这一批。
-                    // 英雄在部署时已经生成，NumberOfActiveTroops 至少是 1，因此条件放宽到「只有英雄一人」。
+                    // Coop 的 ClampPhasesToOwnedShare 按 sideInitial 减 supply 指针扣减；指针进入 mission 时已非 0，会把整侧初始数扣成 0。
+                    // 原版 SpawnTroops 仅在 reserve 空时懒加载且 number<=0 直接返回，必须先 ReserveTroops 再补回；英雄已生成时 NumberOfActiveTroops==1 也要处理。
                     int active = __instance.NumberOfActiveTroops;
                     int available = budget.Slots - logic.NumberOfAgents;
                     if (!isReinforcement && (reserved == null || reserved.Count == 0) && available > 0 && _reserveTroops != null)
@@ -341,8 +330,7 @@ namespace MultipleFix
                     return false;
                 }
 
-                // 初始分配已经在 InitPrefix 计算过。若部署期间被其它模组改动，记录并保持原行为，
-                // 不能让调用方把“一个都没生成”误记成整批已经生成。
+                // 初始分配已在 InitPrefix 算过；若部署期间被其它模组改动就记录并保持原行为，不能让调用方把「一个都没生成」误记成整批已生成。
                 Log.Error("[battle-size] 初始批次在部署后超出槽位预算，保留原行为: cost=" + cost
                     + ", available=" + (budget.Slots - logic.NumberOfAgents));
                 return true;

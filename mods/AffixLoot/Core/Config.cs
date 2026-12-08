@@ -6,83 +6,48 @@ using CoopBridge;
 
 namespace AffixLoot
 {
-    /// <summary>
-    /// 纯文本配置（ModuleData\affix_config.txt），格式 key = value，# 或 // 开头为注释。
-    /// CoopData\mod-config.json 的 affixLoot 段优先，读不到才退回这里。
-    ///
-    /// 每一项都是独立开关：填 0 / false 就等于关掉那一项功能，
-    /// 全部关掉时本模块只保留「物品名字染色」这类纯显示的东西。
-    /// </summary>
+    /// <summary>affixLoot 配置段优先，缺失时退回 ModuleData\affix_config.txt。</summary>
     internal sealed class Config
     {
-        // ── 城镇商店 ────────────────────────────────────────────────
         public bool MarketEnabled = true;
-        /// <summary>每件货架物品被改成词缀物品的概率。</summary>
         public float MarketAffixChance = 0.35f;
-        /// <summary>低/中/高繁荣城镇的目标词缀物品件数。</summary>
         public int MarketTargetLow = 2;
         public int MarketTargetMid = 4;
         public int MarketTargetHigh = 6;
-        /// <summary>单个城镇货架上词缀物品的硬上限。</summary>
         public int MarketMax = 8;
-        /// <summary>低于这个价值的物品不上词缀（避免整店都是"锋锐的破木棍"）。</summary>
         public int MinItemValue = 120;
 
-        // ── 战斗战利品 ──────────────────────────────────────────────
         public bool BattleEnabled = true;
-        /// <summary>每件战利品被改成词缀物品的概率。</summary>
         public float BattleAffixChance = 0.30f;
-        /// <summary>一场战斗最多投放几件词缀战利品。</summary>
         public int BattleMax = 6;
 
-        // ── 真实战利品规则（从 TrueBattleLoot 移植）─────────────────
-        /// <summary>每具尸体最多摸几件；0 = 不改原版。</summary>
         public int LootPerBodyMax = 1;
         /// <summary>
-        /// 联机下玩家真打的仗，服务端的 MapEventParty.ContributionToBattle 常常还是 0，
-        /// 原版会把玩家从战利品名单里剔掉 → 赢了也一件战利品都没有。
-        /// true 时按部队人数把玩家补回名单。
+        /// 联机下玩家真打的仗，服务端 MapEventParty.ContributionToBattle 常为 0，原版会把玩家剔出名单；true 时按人数补回。
         /// </summary>
         public bool LootRestorePlayerShare = true;
-        /// <summary>单件战利品价值上限；0 = 不限。</summary>
         public int LootValueCap = 0;
-        /// <summary>战败掉钱比例（原版 0 就是不掉钱）。</summary>
         public float DefeatGoldRatio = 0.05f;
-        /// <summary>战败掉钱上限；0 = 只受比例限制。</summary>
         public int DefeatGoldCap = 0;
 
-        // ── 竞技场 / 锻造 / 敌人装备 ────────────────────────────────
         public bool ArenaEnabled = true;
         public bool CraftEnabled = true;
         public float CraftAffixChance = 0.25f;
         public bool EnemyEquipmentEnabled = true;
         public float EnemyAffixChance = 0.25f;
 
-        // ── 战役数值（B 层）────────────────────────────────────────
         public bool CampaignModelsEnabled = true;
-        /// <summary>true 时词缀的战役数值只对"玩家队伍"生效（AI 队伍不吃）。</summary>
         public bool PlayerOnly = true;
 
-        // ── 附魔台 ─────────────────────────────────────────────────
-        /// <summary>城镇/城堡菜单里的「去附魔台」入口（拆解 → 合成宝石 → 附魔）。</summary>
         public bool EnchantEnabled = true;
-        /// <summary>附魔一次消耗几颗同档宝石。</summary>
         public int EnchantCostGems = 2;
-        /// <summary>几颗同档宝石合成 1 颗高一档（下限 2）。</summary>
         public int EnchantUpgradeRatio = 3;
-        /// <summary>拆一件词缀装备给几颗同档宝石。</summary>
         public int EnchantDisenchantYield = 1;
 
-        // ── 杂项 ───────────────────────────────────────────────────
         public bool NameColorEnabled = true;
         public bool TooltipEnabled = true;
         public bool DebugLog = false;
 
-        /// <summary>
-        /// 从中间层配置段构造配置：段名 affixLoot（CoopData\mod-config.json），
-        /// 段缺失时由中间层自动退回 ModuleData\affix_config.txt（key = value 文本）。
-        /// 键名与 JSON 里的键一一对应，缺的键保留上面的字段默认值。
-        /// </summary>
         public static Config Load(CfgSection section)
         {
             Config cfg = new Config();
@@ -116,7 +81,6 @@ namespace AffixLoot
             return cfg;
         }
 
-        /// <summary>首次运行时写一份带注释的兜底配置，方便用户知道有哪些键（已存在则不动）。</summary>
         public static void SaveDefaultIfMissing(string path)
         {
             try
@@ -160,7 +124,7 @@ namespace AffixLoot
                 case "battle_affix_chance": if (TryFloat(value, out f)) { BattleAffixChance = Clamp01(f); return true; } break;
                 case "battle_max": if (TryInt(value, out i)) { BattleMax = Math.Max(0, i); return true; } break;
 
-                case "loot_per_body_max": if (TryInt(value, out i)) { LootPerBodyMax = Math.Max(0, i); return true; } break;
+                case "loot_per_body_max": if (TryInt(value, out i)) { LootPerBodyMax = Math.Max(1, i); return true; } break;
                 case "loot_restore_player_share": if (TryBool(value, out b)) { LootRestorePlayerShare = b; return true; } break;
                 case "loot_value_cap": if (TryInt(value, out i)) { LootValueCap = Math.Max(0, i); return true; } break;
                 case "defeat_gold_ratio": if (TryFloat(value, out f)) { DefeatGoldRatio = Clamp01(f); return true; } break;

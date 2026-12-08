@@ -6,7 +6,6 @@ using TaleWorlds.CampaignSystem;
 
 namespace LivingCharacters
 {
-    /// <summary>不启游戏也能看日志的轻量自检：由 CoopData\LivingCharacters.selftest 触发。</summary>
     internal static class SelfTest
     {
         public static void MaybeRun()
@@ -40,7 +39,7 @@ namespace LivingCharacters
             Log.Info("[selftest] begin");
             Log.Info("[selftest] target method=" + TargetScorePatch.VerifyTarget()
                 + " patched=" + TargetScorePatch.Installed
-                + " marriage=" + MarriagePatch.Installed);
+                + " marriage=BeforeHeroesMarried");
             Log.Info("[selftest] records=" + MemoryStore.Instance.Count);
 
             List<Hero> leaders = new List<Hero>();
@@ -124,8 +123,6 @@ namespace LivingCharacters
             Log.Info("[selftest] affinity " + F(before) + " -> " + F(after)
                 + " records=" + MemoryStore.Instance.Count);
 
-            // 第三方介入的干跑：把 a/b 当成这一场的攻守统领，看地图上其它部队各会选哪一档。
-            // 只判、不动手（不下移动令、不改士气、不写记忆），用来验证真实数据链。
             Log.Info("[selftest] third-party dry run: attacker=" + Name(a) + " defender=" + Name(b));
             ThirdPartyIntervention.DryRun(a, b, 10);
 

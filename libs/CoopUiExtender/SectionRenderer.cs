@@ -1,5 +1,4 @@
-// 控件层：唯一直接 new Gauntlet 控件的地方。
-// 游戏改了控件树结构 / 原版分区控件换名换属性，只改这里。
+// Gauntlet 控件只能在本文件直接 new。
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -10,29 +9,16 @@ using TaleWorlds.GauntletUI.Layout;
 
 namespace CoopUiExtender
 {
-    /// <summary>
-    /// 锚点：分区要插在哪个控件后面/前面。
-    /// 四级退让，**按顺序尝试**，前一个找不到就用下一个：
-    ///   1) <see cref="AfterWidgetIds"/>  —— 指定的原版控件之后（最精确，推荐）
-    ///   2) <see cref="BeforeWidgetIds"/> —— 指定的原版控件之前（用于「夹在两个分区之间」）
-    ///   3) <see cref="BrushPrefixes"/>   —— 按笔刷反查 RichTextWidget，插到它之后（原版换 Id 也不会失效）
-    ///   4) <see cref="WidgetIds"/>       —— 按容器 Id 插到末尾（最后兜底）
-    /// </summary>
     public sealed class AnchorSpec
     {
-        /// <summary>插在这些控件之后（父容器里的下一个位置）。</summary>
         public string[] AfterWidgetIds;
 
-        /// <summary>插在这些控件之前。</summary>
         public string[] BeforeWidgetIds;
 
-        /// <summary>按笔刷名反查控件（RichTextWidget），插到它父容器里"它之后"。</summary>
         public string[] BrushPrefixes;
 
-        /// <summary>按控件 Id 找容器，插到末尾。</summary>
         public string[] WidgetIds;
 
-        /// <summary>百科人物页：人物简介之后（也就是「信息」分区之上）。</summary>
         public static AnchorSpec EncyclopediaAfterIntro()
         {
             return new AnchorSpec
@@ -42,11 +28,7 @@ namespace CoopUiExtender
             };
         }
 
-        /// <summary>
-        /// 百科人物页（默认）：夹在「信息」和「好友」之间。
-        /// 控件树实测（2026-11-26 14:27 日志）：右侧栏 ListPanel 的兄弟顺序是
-        ///   … InfoContainer（信息正文）→ AlliesDivider（好友标题）→ AlliesGridParent …
-        /// </summary>
+        /// <summary>原版右侧栏顺序：InfoContainer → AlliesDivider → AlliesGridParent。</summary>
         public static AnchorSpec EncyclopediaBetweenInfoAndAllies()
         {
             return new AnchorSpec
@@ -61,7 +43,6 @@ namespace CoopUiExtender
 
     internal static class SectionRenderer
     {
-        /// <summary>本库建出来的控件 Id 前缀；用来识别"哪些控件是我们自己的"。</summary>
         private const string WidgetIdPrefix = "CoopUiExtender_";
 
         public static string LastError = string.Empty;
@@ -71,12 +52,8 @@ namespace CoopUiExtender
         private static readonly Dictionary<string, PropertyInfo> PropCache =
             new Dictionary<string, PropertyInfo>(StringComparer.Ordinal);
 
-        // ---- 主题校验 ----
 
-        /// <summary>
-        /// 校验「原版可折叠分区控件」还在，并且我们需要的属性还在。
-        /// 失败不设永久禁用（可能只是程序集还没加载），调用方下一帧会再试。
-        /// </summary>
+        /// <summary>校验失败不能永久禁用：原版程序集可能只是尚未加载，下一帧必须重试。</summary>
         public static bool ValidateTheme()
         {
             if (!EnsureDividerType())
@@ -144,9 +121,7 @@ namespace CoopUiExtender
             return null;
         }
 
-        // ---- 锚点 ----
 
-        /// <summary>找到插入父容器与下标。找不到返回 false（调用方放弃这个分区）。</summary>
         public static bool FindAnchor(Widget root, AnchorSpec anchor, out Widget parent,
             out int index, out string path)
         {
@@ -159,7 +134,6 @@ namespace CoopUiExtender
             }
             AnchorSpec spec = anchor ?? AnchorSpec.EncyclopediaBetweenInfoAndAllies();
 
-            // 1) 精确控件锚点：插在某个原版控件之后 / 之前。
             if (TryAnchorByWidget(root, spec.AfterWidgetIds, true, out parent, out index, out path))
             {
                 return true;
@@ -169,7 +143,7 @@ namespace CoopUiExtender
                 return true;
             }
 
-            // 2) 按笔刷反查（原版换 Id 时仍可用）。
+            // 笔刷反查用于原版控件 Id 改名后仍能定位。
             if (spec.BrushPrefixes != null)
             {
                 for (int i = 0; i < spec.BrushPrefixes.Length; i++)
@@ -191,7 +165,6 @@ namespace CoopUiExtender
                 }
             }
 
-            // 3) 按容器 Id 插到末尾。
             if (spec.WidgetIds != null)
             {
                 for (int i = 0; i < spec.WidgetIds.Length; i++)
@@ -216,7 +189,6 @@ namespace CoopUiExtender
             return false;
         }
 
-        /// <summary>按控件 Id 定位：after=true 插在它后面，false 插在它前面。</summary>
         private static bool TryAnchorByWidget(Widget root, string[] ids, bool after,
             out Widget parent, out int index, out string path)
         {
@@ -262,9 +234,7 @@ namespace CoopUiExtender
             }) as RichTextWidget;
         }
 
-        // ---- 建分区 ----
 
-        /// <summary>建「折叠头 + 列表」两个控件并插进控件树。</summary>
         public static bool Attach(LiveSection live, Widget parent, int index)
         {
             if (live == null || parent == null || !EnsureDividerType())
@@ -272,8 +242,7 @@ namespace CoopUiExtender
                 return false;
             }
 
-            // 同一容器里已经有本库的分区时往后排，否则 Order 大的会插到 Order 小的前面
-            // （锚点都是"人物简介之后"，index 一样）。
+            // 同一容器里已有本库分区时往后排，否则 Order 大的会插到 Order 小的前面（锚点 index 一样）。
             index = AdvancePastOwn(parent, index);
 
             UIContext context = parent.Context;
@@ -285,8 +254,6 @@ namespace CoopUiExtender
 
             try
             {
-                // 建控件时的尺寸只跟字号有关（与面板宽度无关），所以这里用面板实测宽度或兜底值都一样；
-                // 真正按面板宽度分配列宽发生在 Fill() 里。
                 UiLayout layout = UiLayout.Create(context, ResolveBrush(context, TextStyle.Body),
                     UiLayout.AvailableWidth(parent));
 
@@ -322,7 +289,6 @@ namespace CoopUiExtender
             }
         }
 
-        /// <summary>从 index 起连续跳过本库自己插的控件，返回第一个"别人"的位置。</summary>
         private static int AdvancePastOwn(Widget parent, int index)
         {
             if (index < 0)
@@ -358,7 +324,7 @@ namespace CoopUiExtender
             divider.HeightSizePolicy = SizePolicy.CoverChildren;
             divider.MarginTop = layout.DividerGap;
 
-            // 这几条是"能点、有手感"的关键；属性万一被改名就静默降级（分区仍显示，只是点不动）。
+            // 这些属性只影响点击；改名必须静默降级，分区仍显示。
             TrySetProp(divider, "UpdateChildrenStates", true);
             TrySetProp(divider, "DoNotPassEventsToChildren", true);
             TrySetProp(divider, "ExtendCursorAreaLeft", layout.CursorExtendX);
@@ -410,7 +376,6 @@ namespace CoopUiExtender
                     SuggestedHeight = layout.LineThickness,
                     VerticalAlignment = VerticalAlignment.Center,
                     HorizontalAlignment = HorizontalAlignment.Left,
-                    // 横线左端 = 内容左边缘：列表里的所有行（键值对 / 文字 / 小标题）也从这里起。
                     MarginLeft = layout.ContentInset,
                     Brush = lineBrush
                 };
@@ -423,7 +388,6 @@ namespace CoopUiExtender
 
         private static Widget CreateList(UIContext context, SectionSpec spec, UiLayout layout)
         {
-            // 内容整体缩进一次（ContentInset），行内控件不再各自缩进 —— 这样键值对与文字行的左边缘天然一致。
             ListPanel list = new ListPanel(context)
             {
                 Id = WidgetIdPrefix + SafeIdPart(spec.Id) + "_List",
@@ -438,9 +402,7 @@ namespace CoopUiExtender
             return list;
         }
 
-        // ---- 填内容 ----
 
-        /// <summary>清空并重画列表内容。业务只在 <see cref="SectionSpec.Build"/> 里描述行。</summary>
         public static void Fill(LiveSection live)
         {
             SectionSpec spec = live.Spec;
@@ -464,8 +426,6 @@ namespace CoopUiExtender
             UIContext ui = list.Context;
             List<ContentRow> rows = context.Rows;
 
-            // 度量：可用宽度取面板实测宽度（面板还没布局时先按兜底宽度画，Tick 里会按实测重画一次），
-            // 标签列宽取「本节最长的标签」实测 —— 所有键值行共用这一列，于是长短标签的值列起点一致。
             UiLayout layout = UiLayout.Create(ui, ResolveBrush(ui, TextStyle.Body),
                 UiLayout.AvailableWidth(list));
             layout.LabelColumn = MeasureLabelColumn(ui, layout, rows);
@@ -497,7 +457,6 @@ namespace CoopUiExtender
                     continue;
                 }
 
-                // 小标题：一行文字，上方多留一点空，和上一组内容分开。
                 if (row.IsHeader)
                 {
                     RichTextWidget header = NewLine(
@@ -510,7 +469,6 @@ namespace CoopUiExtender
                     continue;
                 }
 
-                // 单格且无标签 → 整行文本（事件流这种）；否则是一行多列（数值表这种）。
                 if (cells.Length == 1 && string.IsNullOrEmpty(cells[0].Label))
                 {
                     list.AddChild(NewLine(
@@ -521,8 +479,7 @@ namespace CoopUiExtender
                     continue;
                 }
 
-                // 一行多列 = 等宽列（和原版数值表一样），列内再分「标签列 + 值列」。
-                // 以前是写死 300 / 720 的定宽盒，面板一窄必然裁切；现在按可用宽度摊。
+                // 列宽必须按可用宽度分摊，不能写死定宽盒，否则窄面板裁切。
                 ListPanel rowPanel = NewRowPanel(ui, list, layout);
                 float cellWidth = layout.Available / cells.Length;
                 float labelWidth = layout.LabelColumnFor(cells.Length);
@@ -547,10 +504,6 @@ namespace CoopUiExtender
             return row;
         }
 
-        /// <summary>
-        /// 本节最长标签占多宽（单位）。只量一遍，之后所有键值行共用同一标签列 ——
-        /// 这就是「不同长度的标签对齐」的来源（旧版每格各自定宽 300，标签和值挤在一个盒里）。
-        /// </summary>
         private static float MeasureLabelColumn(UIContext ui, UiLayout layout, List<ContentRow> rows)
         {
             float widest = 0f;
@@ -579,11 +532,6 @@ namespace CoopUiExtender
             return widest;
         }
 
-        /// <summary>
-        /// 一格 = 「标签列 + 值列」两个独立控件（旧版把两者挤进一个定宽盒，标签长短不同就参差不齐）。
-        /// 标签列宽全场统一，值列吃掉剩下的宽度；两个控件都是 Fixed 宽 + CoverChildren 高，超长自动换行。
-        /// 业务显式给了 <see cref="Cell.Width"/> 时退回旧行为（定宽盒内联），保持兼容。
-        /// </summary>
         private static void AddCell(ListPanel row, UIContext ui, Cell cell, float cellWidth, float labelWidth)
         {
             if (cell.Width > 0f)
@@ -601,7 +549,7 @@ namespace CoopUiExtender
                 return;
             }
 
-            // 标签最多占一格的 60%：极窄面板下宁可标签换行，也不能把值列挤没。
+            // 极窄面板下标签必须换行，不能把值列挤没。
             float labelW = labelWidth > 0f ? labelWidth : cellWidth * 0.45f;
             labelW = Math.Min(labelW, cellWidth * 0.6f);
             RichTextWidget labelText = NewText(ui, ResolveBrush(ui, cell.LabelStyle), label + "：");
@@ -613,7 +561,6 @@ namespace CoopUiExtender
             row.AddChild(valueText);
         }
 
-        /// <summary>业务显式指定宽度时的旧路径：一个定宽盒，label 与 value 内联。</summary>
         private static void AddFixedBox(ListPanel row, UIContext ui, Cell cell, float width)
         {
             ListPanel box = new ListPanel(ui)
@@ -653,17 +600,11 @@ namespace CoopUiExtender
                 ClipContents = false,
                 Text = text ?? string.Empty,
                 Brush = AsLeftAligned(brush),
-                // 不再设 MarginLeft / MarginRight：列表容器已整体缩进 ContentInset，
-                // 行内再缩进就是「文字行与键值行左边缘差 15」的根因。
                 MarginTop = layout.LineGap
             };
         }
 
-        /// <summary>
-        /// 整行文字用的左对齐笔刷副本。原版笔刷（DefinitionText / ValueText）在 XML 里是居中的，
-        /// 直接拿来画 `StretchToParent` 的整行就会「整行居中」。这里克隆一份改左对齐，
-        /// **不动共享笔刷**；克隆失败就退回原笔刷（宁可居中，不能崩）。
-        /// </summary>
+        /// <summary>原版 DefinitionText/ValueText 居中；StretchToParent 整行需克隆改左对齐，克隆失败只能退回原笔刷。</summary>
         private static Brush AsLeftAligned(Brush brush)
         {
             if (brush == null || !UiTheme.LinesAreLeftAligned)
@@ -680,8 +621,7 @@ namespace CoopUiExtender
             try
             {
                 left = brush.Clone();
-                // 故意走反射：TextHorizontalAlignment 这个枚举定义在 TaleWorlds.TwoDimension 里，
-                // 而本共享库刻意不引用游戏程序集（见 README「刻意不引用」一节）。
+                // 故意走反射：TextHorizontalAlignment 枚举定义在 TaleWorlds.TwoDimension 里，本共享库刻意不引用游戏程序集。
                 PropertyInfo alignment = brush.GetType().GetProperty("TextHorizontalAlignment",
                     BindingFlags.Public | BindingFlags.Instance);
                 if (alignment == null || !alignment.CanWrite)
@@ -762,7 +702,6 @@ namespace CoopUiExtender
             return brush ?? ui.DefaultBrush;
         }
 
-        // ---- 测量 ----
 
         public static void Measure(LiveSection live, out bool attached, out bool visible,
             out float dividerHeight, out float listHeight)
@@ -774,7 +713,6 @@ namespace CoopUiExtender
             listHeight = live.List == null ? 0f : live.List.Size.Y;
         }
 
-        /// <summary>探针通过时把上下文打出来：祖先可见性、兄弟控件（对不上时不用瞎猜）。</summary>
         public static string Describe(LiveSection live)
         {
             Widget parent = live.Divider == null ? null : live.Divider.ParentWidget;
@@ -829,7 +767,6 @@ namespace CoopUiExtender
             return text.ToString();
         }
 
-        // ---- 反射小工具（对属性改名/挪窝容错） ----
 
         private static PropertyInfo FindProp(Type type, string name)
         {
@@ -856,7 +793,6 @@ namespace CoopUiExtender
             return property;
         }
 
-        /// <summary>尽量设，设不上返回 false（调用方决定是致命还是降级）。</summary>
         private static bool TrySetProp(object target, string name, object value)
         {
             if (target == null || string.IsNullOrEmpty(name))

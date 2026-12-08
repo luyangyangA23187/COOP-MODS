@@ -7,13 +7,6 @@ using TaleWorlds.MountAndBlade;
 
 namespace HOI
 {
-    /// <summary>
-    /// HOI —— Hearts of Iron 风格的骑砍模组。
-    ///
-    /// 当前只有一个小功能：任意两个王国进入战争状态时，在大地图上的玩家客户端
-    /// 播放 HOI4 的宣战音效（player_declare_war_01）。
-    /// 服务端只记录、不放音；玩家在战场/城镇场景里时跳过且不补放。
-    /// </summary>
     public class HOISubModule : MBSubModuleBase
     {
         internal static HoiConfig Cfg = new HoiConfig();
@@ -27,7 +20,6 @@ namespace HOI
                 Log.Init("HOI", CoopBridge.Paths.LogFile("hoi.log", "HOI"), false);
                 Cfg = HoiConfig.Load();
 
-                // 专用服务器判定统一走中间层（进程名/命令行/Coop ModInformation 三级回退）
                 bool dedicated = CoopBridge.Env.IsServer;
 
                 string soundFile = HoiPaths.SoundFile;
@@ -50,8 +42,7 @@ namespace HOI
                     Log.Error("找不到 ModuleSounds\\declare_war.wav，宣战音效不会响；请检查模块是否完整解压（不要多套一层目录）");
                 }
 
-                // 按配置音量重新生成播放用的 wav。只在客户端做；服务器不放音。
-                // HOI_SKIP_SCALE=1 供离线自检使用，避免自检改到 stage 里的资源。
+                // 仅客户端生成播放 wav；HOI_SKIP_SCALE=1 供自检避免改 stage 资源。
                 if (!dedicated && Cfg.WarSoundEnabled && Cfg.WarSoundVolume > 0
                     && sourceExists && !SkipScalingForTest())
                 {
@@ -142,7 +133,7 @@ namespace HOI
             }
             catch
             {
-                // 关游戏时的清理失败不再上报
+                // ignore
             }
         }
 
@@ -156,6 +147,7 @@ namespace HOI
             }
             catch
             {
+                // ignore
             }
         }
 

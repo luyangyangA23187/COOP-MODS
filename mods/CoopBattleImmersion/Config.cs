@@ -7,119 +7,70 @@ using System.Text;
 
 namespace CoopBattleImmersion
 {
-    /// <summary>
-    /// 模块配置。读取顺序（CoopBridge.Cfg）：
-    ///   1) CoopData\mod-config.json 的 "battleImmersion" 段（管理器「模组配置」写的就是它；
-    ///      段存在且非空时**完全**以它为准，不合并下一层）；
-    ///   2) 段缺失/为空时退回 Modules\CoopBattleImmersion\ModuleData\immersion_config.txt（key=value）；
-    ///   3) 都没有就用本类的字段默认值。
-    ///
-    /// 为什么不用 MCM：MCM 要拖 ButterLib + UIExtenderEx + MBOptionScreen 三个依赖，
-    /// 联机环境下多一层不确定性；本模块的开关也不多，沿用仓库里 fix_config.txt 的做法。
-    /// </summary>
     internal sealed class Config
     {
-        // ── 总开关 ────────────────────────────────────────────────
         public bool Enabled = true;
 
-        // ── 我方号角 ──────────────────────────────────────────────
         public bool PlayerHorns = true;
-        /// <summary>开战号角（部署阶段结束时对我方 + 友军各吹一次）。</summary>
         public bool BattleStartHorn = true;
-        /// <summary>选中编队时让该编队队长喊一声兵种名（原版只有发令者喊）。</summary>
         public bool FormationSelectVoice = true;
         public int PlayerHornSmall = 50;
         public int PlayerHornLarge = 250;
 
-        // ── 友军 AI / 敌方号角 ────────────────────────────────────
         public bool EnemyHorns = true;
         /// <summary>敌方 AI 只在战场 host 上跑，非 host 收不到事件；默认只在 host 播，避免"我听到你没听到"。</summary>
         public bool EnemyHornsHostOnly = true;
         public int EnemyHornSmall = 30;
         public int EnemyHornLarge = 150;
-        /// <summary>敌方弓兵/弓骑兵不放号角（原 3.7.0 的「禁用敌方远程号角」）。</summary>
         public bool EnemyHornsSkipRanged = true;
-        /// <summary>同一编队两次号角的最小间隔（秒），防止 AI 反复变阵刷屏。</summary>
+        /// <summary>AI 会反复变阵；同编队号角必须限频。</summary>
         public float HornCooldown = 3f;
-        /// <summary>被委派给 AI 的己方编队是否也播号角。</summary>
         public bool AiTeammateHorns = true;
-        /// <summary>AI 编队号角的最小间隔（秒）。AI 会反复重下同一个命令，太短会像节拍器。</summary>
         public float AiHornCooldown = 15f;
-        /// <summary>AI 编队冲锋/撤退时，以小队长名义弹一条战场报告（左侧小播报）。</summary>
         public bool CaptainReport = true;
-        /// <summary>两条"小队长报告"之间的最小间隔（秒）。</summary>
         public float CaptainReportInterval = 2.5f;
 
-        // ── 命令播报 ──────────────────────────────────────────────
         public bool Popup = true;
         public bool PopupOnlyHero = false;
         public int PopupFrequency = 25;
 
-        // ── 冲锋呐喊 ──────────────────────────────────────────────
         public bool ChargeShout = true;
         public float ShoutDelayMin = 0.3f;
         public float ShoutDelayMax = 4f;
         public int ShoutMaxAgents = 20;
-        /// <summary>骑马单位喊杀时用 Yell 而非 HorseRally（对应原 mod 的 MakeVoiceHorseRallyPatch，但我们不打补丁）。</summary>
         public bool MountedShoutYell = true;
-        /// <summary>优先挑离玩家这个半径内的士兵喊杀（声音近、听得清），不够再随机补。</summary>
         public float ShoutPreferRadius = 60f;
-        /// <summary>
-        /// 第一声喊杀至少等这么久（秒）。玩家的口令语音是在下令那一刻播的，
-        /// 起喊太快会把它盖掉/挤掉（实测 67 人编队挑 48 人喊，玩家自己反而听不见）。
-        /// </summary>
+        /// <summary>玩家口令在下令瞬间播放；首次喊杀必须延迟，避免盖住口令。</summary>
         public float ShoutStartDelay = 0.9f;
-        /// <summary>一次最多让编队的百分之多少喊（0.25 = 四分之一），再和 shout_max_agents 取小。</summary>
         public float ShoutMaxFraction = 0.25f;
-        /// <summary>两次喊杀的全局冷却（秒）：连续点冲锋时不要一波未平一波又起。</summary>
         public float ShoutCooldown = 4f;
 
-        // ── 自动卸马（会改 agent 状态，默认关）────────────────────
+        // 自动卸马会改 agent 状态，非 host 执行别人看不见，所以默认关
         public bool AutoDismount = false;
 
-        // ── 战场旗帜（大旗克隆，小旗背挂现有士兵；默认开）──────────
         public bool BannerEnabled = true;
         public int BannerMinTier = 6;
-        /// <summary>每 N 名合格士兵生成 1 名大旗手；0 关闭大旗。</summary>
         public int BannerLargeRatio = 100;
-        /// <summary>每 N 名合格士兵给 1 名现有士兵背挂小旗；0 关闭小旗。</summary>
         public int BannerSmallRatio = 50;
-        /// <summary>每个编队的大旗手数量上限（大旗会克隆 Agent，所以要限）。小旗没有这个上限：
-        /// 小旗只给现有士兵背挂、不新增 Agent，数量只由 banner_small_ratio 决定。</summary>
         public int BannerLargeMaxPerFormation = 1;
         public bool BannerIncludeEnemies = true;
-        /// <summary>攻城部署场（`SiegeDeploymentMissionController`）也挂旗帜与沉浸逻辑。
-        /// 2026-12-06 之前一律跳过攻城，实机连着几场都是攻城 → 一面旗都没生成（RYB 原版攻城里同样举旗）。</summary>
         public bool BannerAllowSiege = true;
-        /// <summary>大旗整体缩放倍数（宽高一起缩放）。引擎的 WeaponData.ScaleFactor 直接乘在网格上。</summary>
+        /// <summary>WeaponData.ScaleFactor 直接乘网格，宽高必须一起缩放。</summary>
         public float BannerLargeScale = 1.8f;
-        /// <summary>小旗整体缩放倍数。小旗背在背上，默认 0.6。</summary>
         public float BannerSmallScale = 0.6f;
 
-        // ── 大战场预设与无主旗帜清理（2026-12-06 用户要求）──────
-        /// <summary>战场人数超过这个值就改用「大战场」那一套旗帜数量；0 表示始终用上面的常规配置。</summary>
         public int BannerBigThreshold = 1500;
-        /// <summary>大战场预设的大旗比例（每 N 人一面）。</summary>
         public int BannerBigLargeRatio = 300;
-        /// <summary>大战场预设的小旗比例（每 N 人一面）。</summary>
         public int BannerBigSmallRatio = 150;
-        /// <summary>大战场预设的大旗每编队上限。</summary>
         public int BannerBigLargeMaxPerFormation = 1;
-        /// <summary>掉在地上的无主旗帜多少秒后删掉（0 表示不删）。
-        /// 引擎自己不会删：Mission.SpawnWeaponAux 里 hasLifeTime2 = !flag && hasLifeTime，
-        /// 只要 weapon.IsBanner() 就一律拿 float.MaxValue 的删除计时。</summary>
+        /// <summary>引擎对 weapon.IsBanner() 使用 float.MaxValue 删除计时，不会自动删旗。</summary>
         public float BannerGroundCleanupSeconds = 5f;
 
-        /// <summary>
-        /// 强制把本机当作战场 host（键 force_host）。**只给测试用**：
-        /// Coop 的真实 host 是服务器挑的一个玩家客户端，判不出来时所有 host-only 表现都会静音，
-        /// 离线/单机想验证号角与自动卸马就把这个打开。正式联机不要开，否则两台机器都会播敌方号角。
-        /// </summary>
+        /// <summary>仅测试用：强制按 host 处理。正式联机勿开，否则两端都会播敌方号角。</summary>
         public bool ForceHost = false;
 
         public bool DebugLog = false;
 
-        // ─────────────────────────────────────────────────────────
 
         public static Config ParseText(string text, out List<string> unknownKeys)
         {
@@ -244,31 +195,22 @@ namespace CoopBattleImmersion
             BannerMinTier = ClampInt(BannerMinTier, 0, 11);
             BannerLargeRatio = ClampInt(BannerLargeRatio, 0, 10000);
             BannerSmallRatio = ClampInt(BannerSmallRatio, 0, 10000);
-            // 每个编队最多一面大旗（2026-12-06 17:09 用户口径）：编队旗子光环只认扛大旗的那个人，
-            // 一面以上会让「这个编队到底吃哪面旗的词缀」说不清，也会让被换掉武器的士兵翻倍。
-            // 0 仍然表示关闭大旗。
+            // 编队光环只认大旗手，多面大旗无法确定词缀来源，必须夹到 0..1。
             BannerLargeMaxPerFormation = ClampInt(BannerLargeMaxPerFormation, 0, 1);
             BannerLargeScale = ClampFloat(BannerLargeScale, 0.2f, 5f);
             BannerSmallScale = ClampFloat(BannerSmallScale, 0.1f, 3f);
             BannerBigThreshold = ClampInt(BannerBigThreshold, 0, 10000);
             BannerBigLargeRatio = ClampInt(BannerBigLargeRatio, 0, 10000);
             BannerBigSmallRatio = ClampInt(BannerBigSmallRatio, 0, 10000);
-            // 大战场预设同样一个编队最多一面大旗。
             BannerBigLargeMaxPerFormation = ClampInt(BannerBigLargeMaxPerFormation, 0, 1);
             BannerGroundCleanupSeconds = ClampFloat(BannerGroundCleanupSeconds, 0f, 120f);
         }
 
-        /// <summary>模组自带的兜底配置（CoopData\mod-config.json 里没有 battleImmersion 段时读它）。</summary>
         public static string TemplateFile
         {
             get { return Path.Combine(CoopBridge.Paths.ModuleRoot, "ModuleData", "immersion_config.txt"); }
         }
 
-        /// <summary>
-        /// 走 CoopBridge.Cfg 读配置：mod-config.json 的 battleImmersion 段优先，
-        /// 段缺失时退回 ModuleData\immersion_config.txt，都读不到就用字段默认值。
-        /// created=true 表示两层都没有、这次写出了默认模板（方便玩家照着改）。
-        /// </summary>
         public static Config Load(out bool created)
         {
             created = false;
@@ -282,8 +224,6 @@ namespace CoopBattleImmersion
                     return new Config();
                 }
 
-                // 统一转成 key=value 文本再走 ParseText：默认值、未知键、钳制只有一份实现，
-                // JSON 里的 bool/数字由 CfgSection.Get 转成字符串（true/50/2.5）。
                 StringBuilder text = new StringBuilder();
                 foreach (string key in section.Keys)
                 {
@@ -378,7 +318,7 @@ namespace CoopBattleImmersion
             {
                 return
 @"# CoopBattleImmersion（战场沉浸）配置
-# 重新进战斗生效；改完不用重启游戏，下一场战斗读这里的值。
+# 重启游戏或重载模块后生效；配置只在 OnSubModuleLoad 读取。
 # 所有音效都用原版音效库（event:/ui/mission/horns/*、event:/alerts/horns/*），不自带音频文件。
 
 # 总开关
@@ -439,9 +379,9 @@ mounted_shout_yell = true
 # 联机里非 host 执行别人看不到，所以默认关；要开请确认自己是 host。
 auto_dismount = false
 
-# ── 战场旗帜（大旗克隆，小旗背挂现有士兵；默认开）────────────────
-# 仅战场 host 在野战开始 3 秒后按当时编队处理一次；大旗克隆继承马匹，小旗不新增 Agent。
-# 旗帜没有增益；大旗克隆死亡/受伤不写回真实部队。跨端接收仍待真人验证。
+# ── 战场旗帜（大小旗都使用现有士兵；默认开）────────────────
+# 仅战场 host 在战斗开始 3 秒后按当时编队选一次目标；攻城由 banner_allow_siege 控制。
+# 旗帜没有增益，不新增 Agent，也不改真实部队名册。跨端接收仍待真人验证。
 banner_enabled = true
 # 只有达到该兵种阶数的普通士兵可作为大旗母体或小旗背挂目标；0 表示不限阶。
 banner_min_tier = 6
@@ -484,7 +424,6 @@ debug_log = false
             }
         }
 
-        // ── 解析小工具 ────────────────────────────────────────────
         private static bool TryBool(string value, ref bool target)
         {
             switch (value.ToLowerInvariant())

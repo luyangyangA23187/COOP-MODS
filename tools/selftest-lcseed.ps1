@@ -1,6 +1,4 @@
-﻿# LivingCharacters 性格世界种子离线自检。
-# 验证旧档算法不变、未同步不冒充、同种子一致、异种子变化、保存恢复稳定、真随机只生成一次。
-
+﻿
 param(
     [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
     [string]$ModDll = ''
@@ -144,6 +142,53 @@ Check '三个小字段进入 SyncData' $keysOk
 Check '只有新战役事件生成种子' ($behaviorText.Contains('PersonalityState.BeginNewCampaign()'))
 Check '双端每次 GameStart/ResetSession 清世界状态' ([regex]::Matches($subModuleText, 'PersonalityState\.ResetSession\(\)').Count -ge 2)
 Check '服务端 AI 等世界状态就绪后再装' ($bootstrapText.Contains('if (!PersonalityState.Ready)'))
+Check '人格驱动和第三方介入都接入会话 Reset' ($subModuleText.Contains('PersonalityDrivePatch.ResetSession()') -and $subModuleText.Contains('ThirdPartyIntervention.ResetSession()'))
+Check '记忆引用与内存都绑定 campaignId' ($behaviorText.Contains('IsSameCampaign(_lastMemRefCampaignId, campaignId)') -and $behaviorText.Contains('else if (IsSameCampaign(_memoryCampaignId, campaignId))'))
+
+Write-Host '== 8. 记忆 campaignId / 空库 / 裁剪 ==' -ForegroundColor Cyan
+$behaviorType = $asm.GetType('LivingCharacters.LivingCharactersBehavior', $true)
+$sameCampaign = $behaviorType.GetMethod('IsSameCampaign', $flags)
+Check 'campaignId 相同才允许保留/沿用' ([bool]$sameCampaign.Invoke($null, @('A', 'A')) `
+    -and (-not [bool]$sameCampaign.Invoke($null, @('A', 'B'))) `
+    -and (-not [bool]$sameCampaign.Invoke($null, @($null, $null))))
+
+$archiveType = $asm.GetType('LivingCharacters.MemoryArchive', $true)
+$archiveSave = $archiveType.GetMethod('TrySave', $flags)
+$archiveLoad = $archiveType.GetMethod('TryLoad', $flags)
+$oldStoreDir = [Environment]::GetEnvironmentVariable('LC_STORE_DIR')
+$tempStore = Join-Path ([System.IO.Path]::GetTempPath()) ('lc-store-selftest-' + [guid]::NewGuid().ToString('N'))
+try {
+    [Environment]::SetEnvironmentVariable('LC_STORE_DIR', $tempStore)
+    $emptyToken = [string]$archiveSave.Invoke($null, [object[]]@('campaign-empty', '', 0))
+    $emptyArgs = [object[]]@($emptyToken, $null, $null)
+    $emptyOk = [bool]$archiveLoad.Invoke($null, $emptyArgs)
+    Check '空记忆库写入后可按摘要读回空正文' ($emptyOk -and $emptyArgs[1] -ceq '') ([string]$emptyArgs[2])
+
+    $payload = "observer|subject|raid|-0.5|1|12.5|summary||`n"
+    $token = [string]$archiveSave.Invoke($null, [object[]]@('campaign-nonempty', $payload, 1))
+    $loadArgs = [object[]]@($token, $null, $null)
+    $loaded = [bool]$archiveLoad.Invoke($null, $loadArgs)
+    Check '非空记忆库往返保持逐字一致' ($loaded -and $loadArgs[1] -ceq $payload) ([string]$loadArgs[2])
+} finally {
+    [Environment]::SetEnvironmentVariable('LC_STORE_DIR', $oldStoreDir)
+    if (Test-Path $tempStore) { Remove-Item -LiteralPath $tempStore -Recurse -Force }
+}
+
+$storeType = $asm.GetType('LivingCharacters.MemoryStore', $true)
+$store = $storeType.GetField('Instance', $flags).GetValue($null)
+$import = $storeType.GetMethod('Import', $flags)
+$rows = New-Object System.Text.StringBuilder
+for ($i = 0; $i -lt 100; $i++) {
+    $strength = ($i / 1000).ToString('0.000', [System.Globalization.CultureInfo]::InvariantCulture)
+    [void]$rows.Append("observer|subject|kind_$i|$strength|1|$i|summary||`n")
+}
+$import.Invoke($store, @($rows.ToString()))
+$records = $storeType.GetField('_records', $flags).GetValue($store)
+$strengths = @($records.Values | ForEach-Object { $_.Strength })
+$minStrength = [float]($strengths | Measure-Object -Minimum).Minimum
+Check '同 pair 100 条正确裁到 48 条' ($records.Count -eq 48)
+Check '裁剪保留最强 48 条而不是隔项跳过' ([math]::Abs($minStrength - 0.052) -lt 0.0002) ("min=$minStrength")
+$storeType.GetMethod('Clear', $flags).Invoke($store, $null)
 
 if ($failures -eq 0) {
     Write-Host 'selftest-lcseed OK: 旧档兼容、世界随机、双端复算与存档恢复全部通过。' -ForegroundColor Green

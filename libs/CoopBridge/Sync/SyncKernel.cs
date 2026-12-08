@@ -7,18 +7,22 @@ using TaleWorlds.CampaignSystem;
 
 namespace CoopBridge.Sync
 {
-    /// <summary>命令处理器：在游戏线程上被调用；必须通过 <see cref="SyncRequest.Reply"/> 回执。</summary>
+    /// <summary>游戏线程调用；必须通过 <see cref="SyncRequest.Reply"/> 回执。</summary>
     internal delegate void SyncCommandHandler(SyncRequest request);
 
-    /// <summary>文档处理器：在游戏线程上被调用，body 是服务端发的整份状态。</summary>
-    internal delegate void SyncDocHandler(SyncDoc doc);
+    internal enum SyncDocResult
+    {
+        Applied,
+        Deferred,
+        Rejected,
+    }
 
-    /// <summary>客户端命令回执回调（游戏线程）。</summary>
+    /// <summary>Deferred 必须保留最新文档并限频重试；Rejected 是永久拒绝。</summary>
+    internal delegate SyncDocResult SyncDocHandler(SyncDoc doc);
+
     internal delegate void SyncReplyHandler(bool ok, string reason);
 
-    /// <summary>
-    /// 一条进站命令。字段都已经在 Poller 线程拆好，业务侧只读。
-    /// </summary>
+    /// <summary>字段已在 Poller 线程拆好，业务侧只能在游戏线程只读访问。</summary>
     internal sealed class SyncRequest
     {
         public string Kind;
@@ -34,6 +38,8 @@ namespace CoopBridge.Sync
 
         private Action<bool, string, Action<SyncWriter>> _reply;
 
+        internal bool Replied { get; private set; }
+
         internal void Bind(Action<bool, string, Action<SyncWriter>> reply)
         {
             _reply = reply;
@@ -42,6 +48,7 @@ namespace CoopBridge.Sync
         /// <summary>回执：ok=false 时 reason 会原样显示给玩家。</summary>
         public void Reply(bool ok, string reason = null, Action<SyncWriter> fill = null)
         {
+            Replied = true;
             Action<bool, string, Action<SyncWriter>> reply = _reply;
             if (reply != null)
             {
@@ -50,26 +57,19 @@ namespace CoopBridge.Sync
         }
     }
 
-    /// <summary>一份整份状态（服务端发布，客户端按 rev 应用）。</summary>
     internal sealed class SyncDoc
     {
         public string Key;
         public int Rev;
         public string Actor;
         public SyncReader Body;
+        // 原始载荷用于 Deferred 重试时重建 Reader，避免沿用上一次的游标。
+        public string Payload;
     }
 
     /// <summary>
-    /// 同步内核：全仓唯一的自定义网络通道。
-    ///
-    /// 设计（见 docs\design\同步层重设计.md）：
-    ///   · 一条通道：所有模组的自定义同步都走 CoopSync.SyncEnvelope（反射构造，不引用 Common），
-    ///     线上 Kind 以模组标签隔离，hello / resync / doc / 命令与回执都不会跨模组派发；
-    ///   · 三条车道：命令 C（带 RequestId + 归属校验 + 幂等去重 + 回执）、
-    ///     文档 D（rev 单调、整份广播、加入时补发）、会话 S（epoch / resync）；
-    ///   · 所有业务回调都在游戏线程（Tick）执行；网络线程只做拆包入队。
-    ///
-    /// 它替代的东西：每个模组自己的一套请求/回执消息、超时、去重、防回弹守卫、周期对账。
+    /// 业务回调只在游戏线程（Tick）执行，网络线程只拆包入队。
+    /// 线上 Kind 以模组标签隔离，各模组的 hello / resync / doc / 命令与回执互不派发。
     /// </summary>
     internal static class SyncKernel
     {
@@ -79,6 +79,7 @@ namespace CoopBridge.Sync
 
         private const int ReplyTimeoutSeconds = 30;
         private const int DedupMinutes = 10;
+        private static readonly TimeSpan DocRetryInterval = TimeSpan.FromSeconds(1);
 
         private static readonly object Gate = new object();
 
@@ -109,7 +110,10 @@ namespace CoopBridge.Sync
         private static readonly Dictionary<string, int> Revs = new Dictionary<string, int>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> DocPayloads = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, int> Holds = new Dictionary<string, int>(StringComparer.Ordinal);
+        // Hold 与 Deferred 共用的最新未终结文档；Revs 只记录 Applied/Rejected 的版本。
         private static readonly Dictionary<string, SyncDoc> Parked = new Dictionary<string, SyncDoc>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, DateTime> DeferredRetries =
+            new Dictionary<string, DateTime>(StringComparer.Ordinal);
 
         private sealed class Pending
         {
@@ -149,6 +153,7 @@ namespace CoopBridge.Sync
 
         private static int _epoch;
         private static bool _gotHello;
+        private static bool _needsResync;
         private static DateTime _nextHeartbeat;
         private static DateTime _lastSubscribeTry;
         private static MethodInfo _tryGetPlayer;
@@ -159,7 +164,6 @@ namespace CoopBridge.Sync
 
         public static string LastError { get; private set; }
 
-        /// <summary>服务端会话代际（客户端是学来的）。</summary>
         public static int Epoch
         {
             get { return _epoch; }
@@ -175,7 +179,6 @@ namespace CoopBridge.Sync
             get { return EnvelopeType() != null && Msg.Available; }
         }
 
-        /// <summary>本机玩家英雄 id（客户端用来填 Actor；服务端返回 null）。</summary>
         public static string LocalActor
         {
             get
@@ -197,10 +200,7 @@ namespace CoopBridge.Sync
             }
         }
 
-        /// <summary>
-        /// 启动：记日志标签、登记会话重置、尝试订阅。可重复调用（模组每个 Tick 都可以安全地调）。
-        /// 真正订阅成功之前 <see cref="Available"/> 为 false，业务侧应等待。
-        /// </summary>
+        /// <summary>订阅成功前 Available=false，业务必须等待；可在每个 Tick 重复调用。</summary>
         public static void Init(string tag)
         {
             if (!string.IsNullOrEmpty(tag))
@@ -230,7 +230,6 @@ namespace CoopBridge.Sync
             EnsureSubscribed();
         }
 
-        /// <summary>注册一条命令。两端都可以注册；服务端注册的多，客户端一般不用。</summary>
         public static void On(string kind, SyncCommandHandler handler)
         {
             if (string.IsNullOrEmpty(kind) || handler == null)
@@ -246,7 +245,6 @@ namespace CoopBridge.Sync
             Handlers[kind] = handler;
         }
 
-        /// <summary>注册一份文档的应用逻辑（客户端）。服务端只用 <see cref="Publish"/>。</summary>
         public static void OnDoc(string docKey, SyncDocHandler apply)
         {
             if (string.IsNullOrEmpty(docKey))
@@ -257,13 +255,10 @@ namespace CoopBridge.Sync
             Docs[docKey] = apply;
         }
 
-        /// <summary>
-        /// 客户端发命令。fill 里写业务字段，reply 在游戏线程收到回执（超时也会以 ok=false 回调）。
-        /// 返回 false 表示通道还没就绪（此时不会回调）。
-        /// </summary>
+        /// <summary>false 表示通道未就绪且不回调；reply 在游戏线程执行，超时也以 ok=false 回调。</summary>
         public static bool Send(string kind, string target, Action<SyncWriter> fill, SyncReplyHandler reply)
         {
-            if (!Ready())
+            if (!Ready() || (!Env.IsServer && (_epoch == 0 || !_gotHello)))
             {
                 return false;
             }
@@ -308,7 +303,7 @@ namespace CoopBridge.Sync
             return true;
         }
 
-        /// <summary>服务端发布一份文档：rev 自增后广播。没有订阅者时 Coop 静默丢弃，属正常。</summary>
+        /// <summary>Coop 在 0 个对端时静默丢弃，返回 true 不代表对端收到。</summary>
         public static bool Publish(string docKey, Action<SyncWriter> fill)
         {
             if (!Ready() || !Env.IsServer || string.IsNullOrEmpty(docKey))
@@ -339,7 +334,6 @@ namespace CoopBridge.Sync
             return sent;
         }
 
-        /// <summary>客户端：挂起某份文档的应用（例如编辑界面开着时），最后调用 Release 会补放最新一份。</summary>
         public static void Hold(string docKey)
         {
             if (string.IsNullOrEmpty(docKey))
@@ -352,6 +346,7 @@ namespace CoopBridge.Sync
                 int n;
                 Holds.TryGetValue(docKey, out n);
                 Holds[docKey] = n + 1;
+                DeferredRetries.Remove(docKey);
             }
         }
 
@@ -379,6 +374,7 @@ namespace CoopBridge.Sync
                 }
 
                 Holds.Remove(docKey);
+                DeferredRetries.Remove(docKey);
                 if (Parked.TryGetValue(docKey, out parked))
                 {
                     Parked.Remove(docKey);
@@ -400,7 +396,7 @@ namespace CoopBridge.Sync
             }
         }
 
-        /// <summary>每个 Tick（游戏线程）调一次：派发进站消息、超时、心跳。</summary>
+        /// <summary>每个 Tick（游戏线程）必须调用。</summary>
         public static void Tick()
         {
             // 单机/没装 Coop 时 Common 根本没加载：直接空转，免得每 3 秒刷一条发送失败。
@@ -434,22 +430,28 @@ namespace CoopBridge.Sync
                 }
             }
 
+            RetryDeferredDocs();
             ExpirePending();
             ExpireSeen();
             Heartbeat();
         }
 
-        /// <summary>会话重置：清 pending / rev / 挂起 / 去重表。Coop 换服后旧回执不能再应用到新会话。</summary>
+        /// <summary>会话重置后由下次 Tick 重新订阅。</summary>
         public static void ResetSession(string reason)
         {
+            Msg.Reset();
             int pendings;
             lock (Gate)
             {
+                _subscribed = false;
+                _subscribeWarned = false;
+                _lastSubscribeTry = DateTime.MinValue;
                 pendings = Pendings.Count;
                 Pendings.Clear();
                 Inbox.Clear();
                 Seen.Clear();
                 Parked.Clear();
+                DeferredRetries.Clear();
                 Holds.Clear();
                 Revs.Clear();
                 DocPayloads.Clear();
@@ -462,13 +464,13 @@ namespace CoopBridge.Sync
                     _epoch = 0;
                     _gotHello = false;
                 }
+                _needsResync = !Env.IsServer;
             }
 
             _nextHeartbeat = DateTime.MinValue;
             Log.Info("[sync] reset (" + (reason ?? "?") + ") pending=" + pendings + " epoch=" + _epoch + " (" + _tag + ")");
         }
 
-        // ────────────────────────── 内部 ──────────────────────────
 
         private static bool Ready()
         {
@@ -522,8 +524,7 @@ namespace CoopBridge.Sync
         {
             try
             {
-                // 所有模组都订阅同一个 SyncEnvelope。先在 Poller 线程按模组过滤，
-                // 其他模组的 hello / doc / 命令绝不能进入本实例的会话与业务队列。
+                // 所有模组共用 SyncEnvelope：先在 Poller 线程按模组标签过滤，别人的消息不许进本实例的队列。
                 string kind;
                 if (!TryUnwireKind(AsString(_fKind, message), out kind))
                 {
@@ -562,6 +563,11 @@ namespace CoopBridge.Sync
 
             if (kind == DocKind)
             {
+                if (Env.IsServer || item.Epoch == 0)
+                {
+                    return;
+                }
+
                 AdoptEpoch(item.Epoch, "doc");
                 SyncDoc doc = new SyncDoc
                 {
@@ -569,6 +575,7 @@ namespace CoopBridge.Sync
                     Rev = item.Rev,
                     Actor = item.Actor,
                     Body = SyncReader.Parse(item.Payload),
+                    Payload = item.Payload ?? string.Empty,
                 };
                 ReceiveDoc(doc);
                 return;
@@ -576,14 +583,17 @@ namespace CoopBridge.Sync
 
             if (kind == HelloKind)
             {
-                _gotHello = true;
-                AdoptEpoch(item.Epoch, "hello");
+                if (!Env.IsServer && item.Epoch != 0)
+                {
+                    _gotHello = true;
+                    AdoptEpoch(item.Epoch, "hello");
+                }
                 return;
             }
 
             if (kind == ResyncKind)
             {
-                if (Env.IsServer)
+                if (Env.IsServer && (item.Epoch == 0 || item.Epoch == _epoch))
                 {
                     AnswerResync(item);
                 }
@@ -591,7 +601,25 @@ namespace CoopBridge.Sync
                 return;
             }
 
-            // 回执：带 RequestId 且本机有对应的 pending。
+            // 回执与命令必须属于当前会话；sync.resync 是唯一允许 epoch=0 的入口。
+            if (item.Epoch == 0 || item.Epoch != _epoch)
+            {
+                // 新会话的回执可能先于 hello 到达：只结束匹配的本地请求，不采用其业务结果。
+                if (!Env.IsServer && item.Epoch != 0 && HasPending(item.RequestId, kind))
+                {
+                    AdoptEpoch(item.Epoch, "reply");
+                    return;
+                }
+
+                Log.Warn("[sync] 丢弃过期会话消息 kind=" + kind + " req=" + (item.RequestId ?? "-")
+                    + " epoch=" + item.Epoch + " current=" + _epoch + " (" + _tag + ")");
+                if (Env.IsServer && !string.IsNullOrEmpty(item.RequestId))
+                {
+                    SendReply(item, false, "游戏会话已经切换，请重新操作。", null);
+                }
+                return;
+            }
+
             Pending pending = null;
             if (!string.IsNullOrEmpty(item.RequestId))
             {
@@ -627,7 +655,7 @@ namespace CoopBridge.Sync
                 Handlers.TryGetValue(kind, out handler);
             }
 
-            if (handler == null)
+            if (handler == null && !Env.IsServer)
             {
                 Log.Warn("[sync] 收到未注册的命令 kind=" + kind + " req=" + (item.RequestId ?? "-") + " (" + _tag + ")");
                 return;
@@ -638,14 +666,21 @@ namespace CoopBridge.Sync
 
         private static void HandleCommand(Incoming item, SyncCommandHandler handler)
         {
-            // 归属：服务端用对端反查玩家英雄，客户端的 Actor 字段一律不可信。
+            // 归属：服务端只信对端反查出的玩家英雄，解析失败必须拒绝。
             string actor = item.Actor;
             if (Env.IsServer)
             {
-                actor = ResolveHeroId(item.Peer) ?? item.Actor;
+                actor = ResolveHeroId(item.Peer);
+                if (string.IsNullOrEmpty(actor))
+                {
+                    Log.Warn("[sync] 拒绝无法验证请求者身份的命令 kind=" + item.Kind
+                        + " req=" + (item.RequestId ?? "-") + " (" + _tag + ")");
+                    SendReply(item, false, "服务端无法验证你的玩家身份，请重新进入游戏后再试。", null);
+                    return;
+                }
             }
 
-            string dedupKey = (actor ?? "?") + "|" + (item.RequestId ?? "");
+            string dedupKey = actor + "|" + (item.RequestId ?? "");
             CachedReply cached = null;
             lock (Gate)
             {
@@ -703,7 +738,25 @@ namespace CoopBridge.Sync
             Log.Info("[sync] kind=" + item.Kind + " req=" + (item.RequestId ?? "-") + " epoch=" + _epoch
                 + " actor=" + (actor ?? "-") + " target=" + (item.Target ?? "-") + " (" + _tag + ")");
 
-            handler(request);
+            if (handler == null)
+            {
+                Log.Warn("[sync] 收到未注册的命令 kind=" + item.Kind + " req=" + (item.RequestId ?? "-") + " (" + _tag + ")");
+                request.Reply(false, "服务端没有注册这个命令，请确认两端模组版本一致。");
+                return;
+            }
+
+            try
+            {
+                handler(request);
+            }
+            catch (Exception e)
+            {
+                Log.Error("[sync] 命令 " + item.Kind + " 处理失败 req=" + (item.RequestId ?? "-"), e);
+                if (!request.Replied)
+                {
+                    request.Reply(false, "服务端处理命令时出错，详见服务器日志。");
+                }
+            }
         }
 
         private static void SendReply(Incoming item, bool ok, string reason, string payload)
@@ -729,20 +782,27 @@ namespace CoopBridge.Sync
             bool held;
             lock (Gate)
             {
-                int n;
-                held = Holds.TryGetValue(doc.Key, out n) && n > 0;
                 int known;
                 bool has = Revs.TryGetValue(doc.Key, out known);
                 if (has && doc.Rev <= known)
                 {
-                    Log.Debug("[sync] doc=" + doc.Key + " rev=" + doc.Rev + " 已过期（本地 " + known + "），忽略");
+                    Log.Debug("[sync] doc=" + doc.Key + " rev=" + doc.Rev + " 已终结（本地 " + known + "），忽略");
                     return;
                 }
 
-                Revs[doc.Key] = doc.Rev;
+                SyncDoc latest;
+                if (Parked.TryGetValue(doc.Key, out latest) && latest.Rev >= doc.Rev)
+                {
+                    Log.Debug("[sync] doc=" + doc.Key + " rev=" + doc.Rev + " 已有更新或未更旧的待应用文档，忽略");
+                    return;
+                }
+
+                int n;
+                held = Holds.TryGetValue(doc.Key, out n) && n > 0;
                 if (held)
                 {
                     Parked[doc.Key] = doc;
+                    DeferredRetries.Remove(doc.Key);
                 }
             }
 
@@ -757,26 +817,169 @@ namespace CoopBridge.Sync
 
         private static void ApplyDoc(SyncDoc doc)
         {
+            if (doc == null)
+            {
+                return;
+            }
+
             SyncDocHandler handler;
             lock (Gate)
             {
                 Docs.TryGetValue(doc.Key, out handler);
             }
 
+            if (doc.Payload != null)
+            {
+                doc.Body = SyncReader.Parse(doc.Payload);
+            }
+
             if (handler == null)
             {
-                Log.Debug("[sync] doc=" + doc.Key + " rev=" + doc.Rev + " 没有应用逻辑，只记 rev");
+                Log.Debug("[sync] doc=" + doc.Key + " rev=" + doc.Rev + " 没有应用逻辑，永久拒绝");
+                SettleDoc(doc);
                 return;
             }
 
+            SyncDocResult result;
             try
             {
-                handler(doc);
-                Log.Info("[sync] doc=" + doc.Key + " rev=" + doc.Rev + " applied (" + _tag + ")");
+                result = handler(doc);
             }
             catch (Exception e)
             {
-                Log.Error("[sync] doc=" + doc.Key + " rev=" + doc.Rev + " 应用失败 (" + _tag + ")", e);
+                Log.Error("[sync] doc=" + doc.Key + " rev=" + doc.Rev + " 应用异常，稍后重试 (" + _tag + ")", e);
+                DeferDoc(doc);
+                return;
+            }
+
+            if (result == SyncDocResult.Deferred)
+            {
+                DeferDoc(doc);
+                return;
+            }
+
+            SettleDoc(doc);
+            if (result == SyncDocResult.Applied)
+            {
+                Log.Info("[sync] doc=" + doc.Key + " rev=" + doc.Rev + " applied (" + _tag + ")");
+            }
+            else
+            {
+                Log.Warn("[sync] doc=" + doc.Key + " rev=" + doc.Rev + " 永久拒绝，不再重试 (" + _tag + ")");
+            }
+        }
+
+        private static void SettleDoc(SyncDoc doc)
+        {
+            lock (Gate)
+            {
+                int known;
+                if (!Revs.TryGetValue(doc.Key, out known) || doc.Rev > known)
+                {
+                    Revs[doc.Key] = doc.Rev;
+                }
+
+                SyncDoc latest;
+                if (Parked.TryGetValue(doc.Key, out latest) && latest.Rev > doc.Rev)
+                {
+                    return;
+                }
+                Parked.Remove(doc.Key);
+                DeferredRetries.Remove(doc.Key);
+            }
+        }
+
+        private static void DeferDoc(SyncDoc doc)
+        {
+            bool first;
+            lock (Gate)
+            {
+                SyncDoc latest;
+                if (Parked.TryGetValue(doc.Key, out latest) && latest.Rev > doc.Rev)
+                {
+                    return;
+                }
+
+                first = !Parked.ContainsKey(doc.Key);
+                Parked[doc.Key] = doc;
+                int n;
+                if (Holds.TryGetValue(doc.Key, out n) && n > 0)
+                {
+                    DeferredRetries.Remove(doc.Key);
+                }
+                else
+                {
+                    DeferredRetries[doc.Key] = DateTime.UtcNow.Add(DocRetryInterval);
+                }
+            }
+
+            string message = "[sync] doc=" + doc.Key + " rev=" + doc.Rev + " 暂缓应用，保留最新文档并限频重试 (" + _tag + ")";
+            if (first)
+            {
+                Log.Info(message);
+            }
+            else
+            {
+                Log.Debug(message);
+            }
+        }
+
+        private static void RetryDeferredDocs()
+        {
+            List<SyncDoc> due = null;
+            List<string> stale = null;
+            DateTime now = DateTime.UtcNow;
+            lock (Gate)
+            {
+                foreach (KeyValuePair<string, DateTime> pair in DeferredRetries)
+                {
+                    if (pair.Value > now)
+                    {
+                        continue;
+                    }
+
+                    SyncDoc doc;
+                    int n;
+                    if (!Parked.TryGetValue(pair.Key, out doc)
+                        || (Holds.TryGetValue(pair.Key, out n) && n > 0))
+                    {
+                        if (stale == null)
+                        {
+                            stale = new List<string>();
+                        }
+                        stale.Add(pair.Key);
+                        continue;
+                    }
+                    if (due == null)
+                    {
+                        due = new List<SyncDoc>();
+                    }
+                    due.Add(doc);
+                }
+
+                if (due != null)
+                {
+                    for (int i = 0; i < due.Count; i++)
+                    {
+                        DeferredRetries.Remove(due[i].Key);
+                    }
+                }
+                if (stale != null)
+                {
+                    for (int i = 0; i < stale.Count; i++)
+                    {
+                        DeferredRetries.Remove(stale[i]);
+                    }
+                }
+            }
+
+            if (due == null)
+            {
+                return;
+            }
+            for (int i = 0; i < due.Count; i++)
+            {
+                ApplyDoc(due[i]);
             }
         }
 
@@ -848,8 +1051,8 @@ namespace CoopBridge.Sync
                 return;
             }
 
-            // 客户端：还不知道 epoch（刚连上/刚换服）就一直报到，服务端用 resync 补发文档。
-            if (_epoch == 0 || !_gotHello)
+            // 客户端：首次握手和每次采用新 epoch 都独立报到，服务端用 resync 补发文档。
+            if (_needsResync || _epoch == 0 || !_gotHello)
             {
                 SendResync();
             }
@@ -873,6 +1076,10 @@ namespace CoopBridge.Sync
 
             object envelope = NewEnvelope(ResyncKind, null, LocalActor, null, 0, null, writer.Encode(), true, null);
             bool sent = Msg.Send(envelope);
+            if (sent)
+            {
+                _needsResync = false;
+            }
             Log.Info("[sync] resync 报到 epoch=" + _epoch + " known=" + snapshot.Count + " send=" + (sent ? "ok" : "fail") + " (" + _tag + ")");
         }
 
@@ -884,6 +1091,7 @@ namespace CoopBridge.Sync
             }
 
             int old;
+            List<Pending> abandoned;
             lock (Gate)
             {
                 old = _epoch;
@@ -898,13 +1106,34 @@ namespace CoopBridge.Sync
                     // 换了服务器/重开了档：旧 rev 一律作废，等 resync 补发。
                     Revs.Clear();
                     Parked.Clear();
+                    DeferredRetries.Clear();
                     Holds.Clear();
                 }
+                abandoned = new List<Pending>(Pendings);
+                Pendings.Clear();
+                _needsResync = true;
+                _gotHello = true;
+                _nextHeartbeat = DateTime.MinValue;
             }
 
-            _gotHello = true;
-            Log.Info("[sync] 采用会话代际 epoch=" + epoch + "（原 " + old + "，来自 " + source + "） (" + _tag + ")");
-            _nextHeartbeat = DateTime.MinValue;
+            Log.Info("[sync] 采用会话代际 epoch=" + epoch + "（原 " + old + "，来自 " + source
+                + "），结束旧 pending=" + abandoned.Count + " (" + _tag + ")");
+            for (int i = 0; i < abandoned.Count; i++)
+            {
+                Pending pending = abandoned[i];
+                if (pending.Callback == null)
+                {
+                    continue;
+                }
+                try
+                {
+                    pending.Callback(false, "游戏会话已经切换，请重新操作。");
+                }
+                catch (Exception e)
+                {
+                    Log.Error("[sync] 会话切换回执失败 kind=" + pending.Kind + " req=" + pending.RequestId, e);
+                }
+            }
         }
 
         private static void ExpirePending()
@@ -971,6 +1200,28 @@ namespace CoopBridge.Sync
                     }
                 }
             }
+        }
+
+        private static bool HasPending(string requestId, string kind)
+        {
+            if (string.IsNullOrEmpty(requestId))
+            {
+                return false;
+            }
+
+            lock (Gate)
+            {
+                for (int i = 0; i < Pendings.Count; i++)
+                {
+                    if (Pendings[i].RequestId == requestId
+                        && string.Equals(Pendings[i].Kind, kind, StringComparison.Ordinal))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         private static Pending TakePending(string requestId)
@@ -1051,9 +1302,7 @@ namespace CoopBridge.Sync
                     return null;
                 }
 
-                // 注意：Coop 的 `GameInterface.Services.Players.Data.Player.HeroId` 是
-                // `public readonly string` **字段**（Player.cs:13），不是属性。
-                // 只按属性读会永远拿到 null，表现就是"服务端认不出你是谁"。
+                // Coop 的 Player.HeroId 是 public readonly 字段不是属性，只按属性读会永远拿到 null。
                 object player = args[1];
                 string heroId = CoopReflect.Property(player, "HeroId") as string;
                 if (string.IsNullOrEmpty(heroId))
@@ -1068,8 +1317,7 @@ namespace CoopBridge.Sync
                     return null;
                 }
 
-                // 玩家表里存的是 "Hero_Player2863"，而 Hero.StringId 是 "Player2863"。
-                // 不归一化的话调用方后续 Hero.Find(id) 必然找不到。
+                // 玩家表里存 "Hero_Player2863"，Hero.StringId 是 "Player2863"，不归一化后续 Hero.Find 必然找不到。
                 return heroId.StartsWith("Hero_", StringComparison.OrdinalIgnoreCase)
                     ? heroId.Substring(5)
                     : heroId;
@@ -1155,18 +1403,20 @@ namespace CoopBridge.Sync
                 return null;
             }
 
-            _fKind = Field(found, "Kind");
-            _fRequestId = Field(found, "RequestId");
-            _fEpoch = Field(found, "Epoch");
-            _fActor = Field(found, "Actor");
-            _fTarget = Field(found, "Target");
-            _fRev = Field(found, "Rev");
-            _fDocKey = Field(found, "DocKey");
-            _fPayload = Field(found, "Payload");
-            _fOk = Field(found, "Ok");
-            _fReason = Field(found, "Reason");
+            _fKind = Field(found, "Kind", typeof(string));
+            _fRequestId = Field(found, "RequestId", typeof(string));
+            _fEpoch = Field(found, "Epoch", typeof(int));
+            _fActor = Field(found, "Actor", typeof(string));
+            _fTarget = Field(found, "Target", typeof(string));
+            _fRev = Field(found, "Rev", typeof(int));
+            _fDocKey = Field(found, "DocKey", typeof(string));
+            _fPayload = Field(found, "Payload", typeof(string));
+            _fOk = Field(found, "Ok", typeof(bool));
+            _fReason = Field(found, "Reason", typeof(string));
 
-            if (_fKind == null || _fPayload == null)
+            if (_fKind == null || _fRequestId == null || _fEpoch == null || _fActor == null
+                || _fTarget == null || _fRev == null || _fDocKey == null || _fPayload == null
+                || _fOk == null || _fReason == null)
             {
                 Log.Error("[sync] CoopSync.SyncEnvelope 字段形状不对，通道停用");
                 return null;
@@ -1176,18 +1426,18 @@ namespace CoopBridge.Sync
             return _envelope;
         }
 
-        private static FieldInfo Field(Type type, string name)
+        private static FieldInfo Field(Type type, string name, Type valueType)
         {
-            return type.GetField(name, BindingFlags.Public | BindingFlags.Instance);
+            FieldInfo field = type.GetField(name, BindingFlags.Public | BindingFlags.Instance);
+            return field != null && field.FieldType == valueType ? field : null;
         }
 
-        /// <summary>线上 Kind 带模组命名空间；SyncEnvelope 的字段结构保持不变。</summary>
+        /// <summary>线上 Kind 带模组命名空间；SyncEnvelope 字段结构不变。</summary>
         internal static string WireKind(string kind)
         {
             return _tag + "|" + (kind ?? string.Empty);
         }
 
-        /// <summary>只接受本模组的新协议消息；旧版和其他模组消息都在入队前丢弃。</summary>
         internal static bool TryUnwireKind(string wireKind, out string kind)
         {
             kind = null;

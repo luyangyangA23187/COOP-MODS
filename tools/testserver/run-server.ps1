@@ -15,23 +15,6 @@
     [switch]$Clean
 )
 
-# 测试服务器：独立 data-dir + 独立端口起 1..N 个 DedicatedServer，只加载我们的模组。
-#
-# 单开（默认端口 5000）：
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\testserver\run-server.ps1 `
-#     -SaveSource "...\saves\嫖娼时代.sav"
-#
-# 多开交叉验证（端口 5000/5001/5002，各自独立世界，跑完打一张对照表）：
-#   ... -ServerNum 3 -SaveSource "...\saves\嫖娼时代.sav" -Speed 16 -RunSeconds 120
-#
-# 多开 + 每组不同参数（3 个实例分别用半径 0.5 / 2.5 / 4 天）：
-#   ... -ServerNum 3 -RadiusDays 0.5,2.5,4
-#
-# 运行中（每个实例一个目录）：
-#   看日志   _build\testserver\run\s1\console.log
-#   发命令   Set-Content _build\testserver\run\s1\cmd.txt 'coop.debug.players.list'
-#   停服     New-Item _build\testserver\run\s1\stop.txt -ItemType File
-#   单开时用 _build\testserver\run\console.log（不带 s1）
 
 $ErrorActionPreference = 'Stop'
 
@@ -52,7 +35,6 @@ if ($Clean) {
     }
 }
 
-# 每个实例的半径（可选）：0.5,2.5,4 -> 依次分配；只给一个值就全部用它
 $radiusList = @()
 if (-not [string]::IsNullOrWhiteSpace($RadiusDays)) {
     $radiusList = $RadiusDays.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_.Length -gt 0 }
@@ -62,7 +44,6 @@ if (-not [string]::IsNullOrWhiteSpace($RadiusDays)) {
     }
 }
 
-# ── 存档来源（先定位好，后面每个实例各拷一份）────────────────────────────
 $savePath = $null
 $saveBaseName = $SaveName
 if (-not [string]::IsNullOrWhiteSpace($SaveSource)) {
@@ -71,7 +52,6 @@ if (-not [string]::IsNullOrWhiteSpace($SaveSource)) {
     if ([string]::IsNullOrWhiteSpace($saveBaseName)) { $saveBaseName = [System.IO.Path]::GetFileNameWithoutExtension($savePath) }
 }
 
-# ── KeepPlaying（多开只装一份，日志按实例分开）────────────────────────────
 $keepPlayingInstalled = $false
 $keepPlayingDir = Join-Path $ServerRoot 'engine\Modules\KeepPlaying'
 if (-not $NoKeepPlaying) {
@@ -148,7 +128,6 @@ try {
             $instSaveName = $existing.BaseName
         }
 
-        # 模块列表（KeepPlaying 只在装了的时候加）
         $moduleList = New-Object System.Collections.Generic.List[string]
         foreach ($m in $Modules) {
             if (-not [string]::IsNullOrWhiteSpace($m) -and -not $moduleList.Contains($m)) { $moduleList.Add($m) }
@@ -172,7 +151,6 @@ try {
 "@
         [System.IO.File]::WriteAllText((Join-Path $instDataDir 'server-config.json'), $serverConfig, (New-Object System.Text.UTF8Encoding($false)))
 
-        # mod-config：从真实配置复制，debug_log=true；可选按实例覆盖半径
         $instModConfig = Join-Path $instDataRoot 'mod-config.json'
         if (Test-Path -LiteralPath $userModConfig) {
             $text = [System.IO.File]::ReadAllText($userModConfig)
@@ -184,13 +162,15 @@ try {
             [System.IO.File]::WriteAllText($instModConfig, $text, (New-Object System.Text.UTF8Encoding($false)))
         }
 
-        # EULA
         $eulaTarget = Join-Path $instDataDir 'eula.txt'
         if (-not (Test-Path -LiteralPath $eulaTarget) -and (Test-Path -LiteralPath $eulaSource)) {
             Copy-Item -LiteralPath $eulaSource -Destination $eulaTarget -Force
         }
 
-        # 每个实例独立的日志目录（MultipleFix / KeepPlaying 都认这个变量）
+        # 每个实例必须独立数据目录并覆盖外部 CoopData，避免污染真实配置。
+        $env:COOPDATA_DIR = $instDataRoot
+        $env:COOP_DATA_DIR = $instDataRoot
+        $env:LC_DATA_DIR = $instDataRoot
         $env:TEST_SERVER_EXE = $exe
         $env:TEST_SERVER_CWD = $ServerRoot
         $env:TEST_DATA_DIR = $instDataDir
@@ -200,6 +180,21 @@ try {
         $env:KEEPPLAYING_SPEED = [string]$Speed
         $env:KEEPPLAYING_LOG_DIR = $instRunDir
         $env:MULTIPLEFIX_LOG_DIR = $instRunDir
+        $env:COOPFAMILY_LOG_DIR = $instRunDir
+        $env:AFFIXLOOT_LOG_DIR = $instRunDir
+        $env:BATTLEIMMERSION_LOG_DIR = $instRunDir
+        $env:LC_LOG_DIR = $instRunDir
+        $env:HOI_LOG_DIR = $instRunDir
+
+        # console.log 本来就每轮换新；其余固定日志也清掉，避免结果统计混入上一轮。
+        foreach ($logName in @(
+            'multiple_fix.log', 'CoopFamily.log', 'affix_loot.log', 'battle_immersion.log',
+            'LivingCharacters.log', 'hoi.log', 'keep_playing.log', 'food_probe.log',
+            'kingdom_probe.log', 'recruit_probe.log'
+        )) {
+            $oldLog = Join-Path $instRunDir $logName
+            if (Test-Path -LiteralPath $oldLog) { Remove-Item -LiteralPath $oldLog -Force }
+        }
 
         $proc = Start-Process -FilePath $node.Source -ArgumentList ('"{0}"' -f $harness) -PassThru -WindowStyle Hidden
 
@@ -227,13 +222,15 @@ try {
         foreach ($inst in $instances) {
             New-Item -ItemType File -Force -Path (Join-Path $inst.RunDir 'stop.txt') | Out-Null
         }
+        foreach ($inst in $instances) {
+            try { Wait-Process -Id $inst.Proc.Id -Timeout 120 -ErrorAction SilentlyContinue } catch { }
+        }
     }
     else {
         Write-Host '手动停服：给每个实例的 run 目录建 stop.txt（见上）' -ForegroundColor DarkGray
-    }
-
-    foreach ($inst in $instances) {
-        try { Wait-Process -Id $inst.Proc.Id -Timeout 120 -ErrorAction SilentlyContinue } catch { }
+        foreach ($inst in $instances) {
+            Wait-Process -Id $inst.Proc.Id
+        }
     }
 }
 finally {
@@ -246,7 +243,6 @@ finally {
     }
 }
 
-# ── 结果对照表（多开交叉验证用）─────────────────────────────────────────
 function Get-TextFile([string]$path) {
     if (-not (Test-Path -LiteralPath $path)) { return '' }
     try {

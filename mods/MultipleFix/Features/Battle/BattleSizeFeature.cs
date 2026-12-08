@@ -5,10 +5,7 @@ using TaleWorlds.MountAndBlade;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 服务端覆盖 Coop 的战场人数；双端把原版容量 getter 对齐到已验证的原生容量。
-    /// 实际生成预算由 BattleSpawnBudget 负责，不能再用“GetBattleSize 返回变大”代替实战生效。
-    /// </summary>
+    /// <summary>GetBattleSize 只对齐原生容量，实际生成预算必须由 BattleSpawnBudget 控制。</summary>
     internal sealed class BattleSizeFeature : ModFeature
     {
         internal const int Minimum = 200;

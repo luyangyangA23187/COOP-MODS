@@ -1,19 +1,4 @@
-﻿# AffixLoot 离线自检：不启动游戏，只验证词缀表、组合表、宝石物品与 DLL 是否自洽。
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-affixloot.ps1
-#
-# 做的事：
-#   1) 用 .NET Framework 4.7.2（Windows PowerShell 自带）加载游戏程序集 + AffixLoot.dll；
-#   2) 反射调 AffixCatalog.Load(affix_defs.xml)，确认词缀/稀有度/附魔池真的解析出来了；
-#   3) 自己按 affix_defs.xml 算出"应该有哪些 modifier id"（单条 + 组合），
-#      和构建期生成的 affix_modifiers.xml 逐条比对（不是只比数量）；
-#   4) 校验每条：id 符合约定、modifier_group 带类型前缀且组名在原生表里、
-#      name/price_factor/quality 齐全、loot_drop_score=0、组合的数值不超上限；
-#   5) AffixIds 单条/组合 id 往返验证 + AffixCatalog.GetPool 顺序验证；
-#   6) 校验 affix_items.xml 的 8 颗宝石。
-#
-# 不启动战役、不改任何游戏文件（日志写到临时目录）。
-
+﻿
 param(
     [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
     [string]$ModDll = ''
@@ -69,8 +54,6 @@ Write-Host ("AffixLoot.dll: " + $asm.GetName().Version)
 
 $flags = [System.Reflection.BindingFlags]'Public,Static'
 $flagsAll = [System.Reflection.BindingFlags]'Public,Static,NonPublic'
-# 日志/路径/配置/Harmony 全在中间层 libs\CoopBridge（源码级编进同一份 DLL）。
-# 模组自己的 Core\Log.cs、Core\CoopConfig.cs、Harmony\HarmonyBridge.cs 已删。
 $logType = $asm.GetType('CoopBridge.Log', $true)
 $logFile = Join-Path $logDir 'affix_loot.log'
 [void]$logType.GetMethod('Init', $flagsAll).Invoke($null, [object[]]@('AffixLoot', [string]$logFile, $false))
@@ -93,7 +76,6 @@ if (-not $loaded) { throw ("词缀表加载失败: " + $loadError) }
 if ($affixCount -lt 1) { throw "没有解析到任何词缀" }
 if ($rarityCount -ne 4) { throw ("稀有度应当是 4 档，实际 " + $rarityCount) }
 
-# ── 自己按 defs 算一遍"应该有哪些 id" ───────────────────────────────────────
 Write-Host "== 3. 按 defs 独立推算预期 id 集合 ==" -ForegroundColor Cyan
 [xml]$defs = Get-Content -Raw -Encoding UTF8 $defsPath
 
@@ -167,7 +149,6 @@ if ($singleCount -ne $singleExpected) {
     throw ("单条条目数与 DLL 报的 ExpectedModifierCount 不一致: " + $singleCount + " vs " + $singleExpected)
 }
 
-# ── 生成表逐条核对 ─────────────────────────────────────────────────────────
 Write-Host "== 4. 逐条核对生成的 ItemModifier 表 ==" -ForegroundColor Cyan
 [xml]$mods = Get-Content -Raw -Encoding UTF8 $modsPath
 $nodes = @($mods.ItemModifiers.ItemModifier)
@@ -184,9 +165,8 @@ Write-Host ("原生物品组: " + $nativeGroups.Count + " 个")
 $comboRe = [regex]'^al_c_(?<group>[a-z_]+?)_r(?<rarity>\d+)_(?<parts>[a-z0-9]+(?:_[a-z0-9]+)*)$'
 $singleRe = [regex]'^al_(?!c_)(?<affix>.+?)_r(?<rarity>\d+)_(?<group>.+)$'
 
-# 逻辑组 → modifier_group 的别名表（必须和 gen-modifiers.ps1 的 $groupAlias 一致）。
-# 战旗（banner）是我们自己编的组，原版没有这个 ItemModifierGroup，所以生成的 modifier
-# 挂到原版那个没有任何物品在用的 companion 组上 —— id 里的组和属性里的组因此不同。
+# 别名表必须与 gen-modifiers.ps1 的 $groupAlias 一致。
+# banner 在原版无 ItemModifierGroup，必须复用闲置 companion；id 组与属性组因此不同。
 $groupAlias = @{ 'banner' = 'companion' }
 function ExpectedGroupAttr([string]$group) {
     if ($groupAlias.ContainsKey($group)) { return $groupAlias[$group] }
@@ -231,7 +211,6 @@ foreach ($n in $nodes) {
                 Write-Host ("  组合里的词缀不存在: " + $id + " -> " + $part) -ForegroundColor Red; $bad++
             }
         }
-        # 组合不再封顶：只检查数值是合法整数、且不为 0（0 说明这次组合写不出效果，属于配置问题）
         foreach ($stat in @('damage','speed','missile_speed','armor','hit_points','stack_count')) {
             $raw = [string]$n.$stat
             if ([string]::IsNullOrEmpty($raw)) { continue }
@@ -261,7 +240,6 @@ if ($missing -gt 0) { throw ("生成表缺 " + $missing + " 条") }
 if ($bad -gt 0) { throw ("生成表有 " + $bad + " 处问题") }
 Write-Host ("组合条目核对 " + $checkedCombo + " 条，全部在组引用/词缀/数值上限上通过")
 
-# ── AffixIds 往返 ──────────────────────────────────────────────────────────
 Write-Host "== 5. AffixIds 往返验证 ==" -ForegroundColor Cyan
 $idsType = $asm.GetType('AffixLoot.AffixIds', $true)
 $build = $idsType.GetMethod('Build', $flags)
@@ -301,12 +279,10 @@ foreach ($s in $comboSamples) {
     if (($backParts -join '_') -ne ($s.parts -join '_')) { throw ("组合词缀解析不一致: " + $id) }
     Write-Host ("  OK  组合 " + $id)
 
-    # 单条解析必须拒绝组合 id
     $singleParsed = [object[]]@([string]$id, $null, [int]0, $null)
     if ($tryParse.Invoke($null, $singleParsed)) { throw ("单条 TryParse 不该接受组合 id: " + $id) }
 }
 
-# ── 附魔池（运行时 GetPool 必须和 defs 里的顺序一致）────────────────────────
 Write-Host "== 6. 附魔池顺序 ==" -ForegroundColor Cyan
 $getPool = $catalogType.GetMethod('GetPool', $flags)
 $poolGroups = @('sword', 'cloth_unarmoured', 'arrow', 'horse')
@@ -320,9 +296,7 @@ foreach ($g in $poolGroups) {
     Write-Host ("  OK  " + $g + " 池 " + $got.Count + " 条: " + ($got -join ','))
 }
 
-# ── 战役数值：tooltip 必须按档位放大，硬上限要对得上 ────────────────────────
-# 以前 BuildTooltipLines 直接写基础值（不乘 scale），神话装备的提示框显示「队伍上限 +1」、
-# 实际生效是基础值 × 档位倍率，看的人算的人对不上。这里把它钉住。
+# BuildTooltipLines 必须按档位缩放显示值，不能显示基础值而实际按倍率生效。
 Write-Host "== 7. 战役数值（队伍上限）==" -ForegroundColor Cyan
 $platePool = @($getPool.Invoke($null, [object[]]@([string]'plate')))
 $commandDef = $platePool | Where-Object { $_.Id -eq 'command' } | Select-Object -First 1
@@ -357,7 +331,6 @@ if ([double]$cappedBonus.PartySize -ne 250.0) {
 }
 Write-Host "  OK  硬上限：500 → 250"
 
-# ── 宝石物品 ───────────────────────────────────────────────────────────────
 Write-Host "== 8. 宝石物品 ==" -ForegroundColor Cyan
 [xml]$items = Get-Content -Raw -Encoding UTF8 $itemsPath
 $gemNodes = @($items.Items.Item)
@@ -372,10 +345,7 @@ for ($i = 1; $i -le 4; $i++) {
 }
 Write-Host "  OK  4 档宝石（al_gem_1..4，Type=Goods）"
 
-# ── 附魔台同步：命令 kind / 归属判定 / 客户端不乐观写 ──────────────────────
-# 联机不再有卫星程序集，也不再靠「客户端先改本地等回弹」：
-# 四个操作都是 C 命令（enchant.*），服务端用对端身份解析归属、先全量校验再一次提交，
-# 客户端只等回执。
+# enchant.* 必须由服务端解析对端归属，全量校验后一次提交；客户端只等回执。
 Write-Host "== 9. 附魔同步（C 命令 enchant.*）==" -ForegroundColor Cyan
 $apiType = $asm.GetType('AffixLoot.AffixLootApi', $true)
 $syncType = $asm.GetType('AffixLoot.EnchantSync', $true)
@@ -395,7 +365,6 @@ foreach ($n in @('Install', 'RequestDisenchant', 'RequestDisenchantAll', 'Reques
 }
 Write-Host "  OK  四个请求入口 + 归属/形状判定 + ResolveRoster 都在"
 
-# 归属判定①（纯函数，反射调用）：服务端反查到的英雄必须等于请求里自报的英雄。
 $checkActor = $syncType.GetMethod('CheckActor', $flagsAll)
 $same = [string]$checkActor.Invoke($null, [object[]]@('hero_player', 'hero_player'))
 if (-not [string]::IsNullOrEmpty($same)) { throw ("CheckActor 对同一个英雄应当放行，实际: " + $same) }
@@ -406,7 +375,6 @@ $noPeer = [string]$checkActor.Invoke($null, [object[]]@($null, 'hero_player'))
 if ([string]::IsNullOrEmpty($noPeer)) { throw "CheckActor 没有拒绝「服务端认不出对端」" }
 Write-Host ("  OK  peer 解析失败 → 拒绝：" + $noPeer)
 
-# 归属判定②：物品栏所属部队必须是这个英雄本人的。
 $checkOwner = $syncType.GetMethod('CheckPartyOwner', $flagsAll)
 if ([string]::IsNullOrEmpty([string]$checkOwner.Invoke($null, [object[]]@('hero_player', 'hero_other')))) {
     throw "CheckPartyOwner 没有拒绝「部队不是本人的」"
@@ -416,7 +384,6 @@ if (-not [string]::IsNullOrEmpty([string]$checkOwner.Invoke($null, [object[]]@('
 }
 Write-Host "  OK  部队归属不是本人 → 拒绝；本人 → 放行"
 
-# 请求形状：空清单 / 缺物品 id / 合法清单。
 $checkItems = $syncType.GetMethod('CheckItems', $flagsAll)
 if ([string]::IsNullOrEmpty([string]$checkItems.Invoke($null, [object[]]@('', 512)))) { throw "CheckItems 没有拒绝空清单" }
 if ([string]::IsNullOrEmpty([string]$checkItems.Invoke($null, [object[]]@('|mod_x', 512)))) { throw "CheckItems 没有拒绝缺物品 id 的条目" }
@@ -426,13 +393,11 @@ if (-not [string]::IsNullOrEmpty([string]$checkItems.Invoke($null, [object[]]@('
 }
 Write-Host "  OK  物品清单形状校验（空清单 / 缺 id / 合法）"
 
-# 列表不再写死 60 条（背包一多"只显示一部分"的那个 bug）
 $behaviorPath = Join-Path $repo 'mods\AffixLoot\Behaviors\EnchantBehavior.cs'
 $behaviorText = Get-Content -Raw -Encoding UTF8 $behaviorPath
 if ($behaviorText -match 'roster\.Count\s*&&\s*elements\.Count\s*<') {
     throw "EnchantBehavior 又给列表加了截断（roster.Count && elements.Count < N）"
 }
-# 客户端四操作必须走命令，不能再有"发完就本地改"或旧卫星调用
 foreach ($n in @('RequestDisenchant', 'RequestDisenchantAll', 'RequestUpgrade', 'RequestEnchant')) {
     if ($behaviorText -notmatch ('EnchantSync\.' + $n + '\(')) {
         throw ("EnchantBehavior 没有走 EnchantSync." + $n) 
@@ -443,7 +408,6 @@ if ($behaviorText -match 'SatelliteBridge\.' -or $behaviorText -match 'AffixOp\.
 }
 Write-Host "  OK  分解/附魔列表不再截断；四个操作都走 EnchantSync 命令，无一走旧卫星"
 
-# ── 战旗：FallbackGroup 映射 + 只能带战役数值 ─────────────────────────────
 Write-Host "== 10. 战旗（banner）==" -ForegroundColor Cyan
 $fallback = $catalogType.GetMethod('FallbackGroup', [System.Reflection.BindingFlags]'NonPublic,Static')
 if ($null -eq $fallback) { throw "AffixCatalog 里找不到 FallbackGroup" }
@@ -467,7 +431,6 @@ foreach ($m in $bannerMods) {
 if ($badBanner -gt 0) { throw "战旗词缀里带了物品数值字段（战旗不参与攻击/护甲计算，等于空词缀）" }
 Write-Host ("  OK  " + $bannerMods.Count + " 条战旗词缀只带战役数值（没有伤害/护甲/耐久字段）")
 
-# ── 中间层迁移 / 四个 bug 的结构约束 ───────────────────────────────────────
 Write-Host "== 11. 中间层迁移与 bug 结构约束 ==" -ForegroundColor Cyan
 
 # 主 DLL 绝不能引用 Common（模块加载的类型扫描早于 Coop 的解析器，一引用就整模块失败），
@@ -491,14 +454,11 @@ foreach ($n in @('CoopBridge.Log', 'CoopBridge.Env', 'CoopBridge.Paths', 'CoopBr
 }
 Write-Host "  OK  中间层 9 个类型都在（Log/Env/Paths/Cfg/CoopReflect/HarmonyHost/Session/Msg/PlayerProbe）"
 
-# 模组里不能再留一套旧基础设施（否则又会出现两份日志文件、两套反射句柄）
 foreach ($n in @('AffixLoot.Log', 'AffixLoot.CoopConfig', 'AffixLoot.HarmonyBridge',
                 'AffixLoot.HarmonyReflect', 'AffixLoot.CoopNet')) {
     if ($null -ne $asm.GetType($n, $false)) { throw ("旧基础设施还在: " + $n + "（应改用 CoopBridge）") }
 }
 
-# 卫星程序集整条已删：唯一的 Coop 消息类型（CoopSync.SyncEnvelope）由同步内核反射加载，
-# 主 DLL 不需要任何 Coop 程序集，也就不需要 SatelliteBridge / 卫星目录 / stage 里的卫星 DLL。
 foreach ($n in @('AffixLoot.SatelliteBridge', 'AffixLoot.AffixOp')) {
     if ($null -ne $asm.GetType($n, $false)) { throw ($n + " 应当已删除（同步改走 SyncKernel 命令）") }
 }
@@ -514,8 +474,7 @@ foreach ($side in @('Win64_Shipping_Client', 'Win64_Shipping_Server')) {
 }
 Write-Host "  OK  旧的 Log/CoopConfig/HarmonyBridge/CoopNet 已清掉；卫星目录/SatelliteBridge 已删除"
 
-# bug1：联机战利品只走原版事件一条路（Coop v0.1.7 确实派发 OnCollectLootItems），
-# 双跑钩子必须不存在，否则同一份 roster 会被上两遍词缀。
+# 联机战利品只能走 Coop v0.1.7 的 OnCollectLootItems；双跑钩子会重复上词缀。
 $hookType = $asm.GetType('AffixLoot.CoopLootHook', $false)
 if ($null -ne $hookType) { throw "CoopLootHook 还在（与 Coop 派发的原版事件双跑，会重复上词缀）" }
 $battleLootPath = Join-Path $repo 'mods\AffixLoot\Behaviors\BattleLootBehavior.cs'
@@ -531,18 +490,81 @@ if ($battleLootText -match 'SourceCoopCasualties|SourceCoopItems|CoopLootHook\.'
 }
 Write-Host "  OK  战利品只有原版事件一条路；CoopLootHook 已删除，注释写明了 MapEventResultsInterface 的依据"
 
-# bug2：玩家份额保底 1 件（Coop 拿归一化后的占比去 RoundRandomized，<0.5 恒为 0 件）
 $battleModelsPath = Join-Path $repo 'mods\AffixLoot\Models\BattleModels.cs'
 $battleModelsText = Get-Content -Raw -Encoding UTF8 $battleModelsPath
-if ($battleModelsText -notmatch 'working\[i\]\.Value < 1f') {
-    throw 'BattleModels 里没有「玩家份额不足 1 件就抬到 1」的护栏'
+$battleModelType = $asm.GetType('AffixLoot.Models.AffixBattleRewardModel', $true)
+$normalize = $battleModelType.GetMethod('NormalizeWeights', $flagsAll)
+if ($null -eq $normalize) { throw '缺少战利品权重归一化入口' }
+$pairType = [System.Collections.Generic.KeyValuePair`2].MakeGenericType([TaleWorlds.CampaignSystem.MapEvents.MapEventParty], [single])
+$weightsType = [TaleWorlds.Library.MBList`1].MakeGenericType($pairType)
+$weights = [Activator]::CreateInstance($weightsType)
+[void]$weights.Add([Activator]::CreateInstance($pairType, [object[]]@($null, [single]1)))
+[void]$weights.Add([Activator]::CreateInstance($pairType, [object[]]@($null, [single]1)))
+[void]$normalize.Invoke($null, [object[]]@(,$weights))
+$sum = 0.0
+foreach ($pair in $weights) { $sum += $pair.Value }
+if ([math]::Abs($sum - 1.0) -gt 0.0001 -or [math]::Abs($weights[0].Value - 0.5) -gt 0.0001) {
+    throw "两个玩家权重应当各 0.5 且总合 1，实际 sum=$sum first=$($weights[0].Value)"
 }
-if ($battleModelsText -notmatch 'cfg\.LootRestorePlayerShare') {
-    throw "保底护栏必须能由 loot_restore_player_share 关掉"
+if ($battleModelsText -match 'working\[i\]\.Value < 1f' -or $battleModelsText -match 'Value \* perBody') {
+    throw '战利品选择权重又被抬到 1 或乘每尸件数，会破坏归一化'
 }
-Write-Host "  OK  玩家份额保底 1 件，开关是 loot_restore_player_share"
+$countPatchType = $asm.GetType('AffixLoot.Models.BattleLootCountPatch', $true)
+$resolveCount = $countPatchType.GetMethod('ResolveCount', $flagsAll)
+$subModuleType = $asm.GetType('AffixLoot.AffixLootSubModule', $true)
+$cfgField = $subModuleType.GetField('Cfg', $flagsAll)
+$oldCfg = $cfgField.GetValue($null)
+try {
+    $testCfg = [Activator]::CreateInstance($asm.GetType('AffixLoot.Config', $true), $true)
+    $testCfg.LootPerBodyMax = 3
+    $cfgField.SetValue($null, $testCfg)
+    if ([int]$resolveCount.Invoke($null, @([int]0)) -ne 3) { throw '每尸件数没有按配置覆盖玩家数量参数' }
+    if ([int]$resolveCount.Invoke($null, @([int]::MinValue)) -ne [int]::MinValue) { throw 'AI 的 int.MinValue 哨兵不应被改写' }
+} finally {
+    $cfgField.SetValue($null, $oldCfg)
+}
+$affixEntrySource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'SubModule.cs')
+if ($battleModelsText -notmatch 'LootCasualtyCharacter' -or $battleModelsText -notmatch 'CoopResultsType' -or
+    $affixEntrySource -notmatch 'BattleLootCountPatch\.Install\(_harmony\)') {
+    throw '原版/Coop 每尸件数入口没有同时接线'
+}
+Write-Host '  OK  权重总合 1；玩家每尸件数按配置生效，AI 哨兵不变'
 
-# bug3：附魔台只有一份实现，并且是「先校验全部、再原子提交」
+# 竞技场发奖事务必须防重入，不能重复发奖。
+$arenaType = $asm.GetType('AffixLoot.ArenaPrizePatch', $true)
+$shouldAward = $arenaType.GetMethod('ShouldApplyCoopPrize', $flagsAll)
+if (-not [bool]$shouldAward.Invoke($null, @($false, $true, $true)) -or
+    [bool]$shouldAward.Invoke($null, @($true, $true, $true)) -or
+    [bool]$shouldAward.Invoke($null, @($false, $false, $true)) -or
+    [bool]$shouldAward.Invoke($null, @($false, $true, $false))) {
+    throw 'Coop 竞技场 Prize 事务边界判定错误'
+}
+$containsStep = $arenaType.GetMethod('ContainsStep', $flagsAll)
+$stepArgs = [object[]]::new(2)
+$stepArgs[0] = [string[]]@('Leaderboard', 'Prize')
+$stepArgs[1] = 'Prize'
+if (-not [bool]$containsStep.Invoke($null, $stepArgs)) {
+    throw '无法识别 Coop 已完成 Prize 步骤'
+}
+$arenaSource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'Patches\ArenaPrizePatch.cs')
+if ($affixEntrySource -notmatch 'RunCompletionTransactions' -or $arenaSource -notmatch 'FindIndexOfElement\(plain\)' -or
+    $arenaSource -notmatch 'AddToCounts\(plain, -1\)' -or $arenaSource -notmatch 'AddToCounts\(prize, 1\)') {
+    throw 'Coop 真人竞技场没有接权威事务，或不是一件白板换一件词缀'
+}
+Write-Host '  OK  真人竞技场只在 Prize 首次完成后替换一件；事务重入不重复发奖'
+
+$craftSource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'Behaviors\CraftingAffixBehavior.cs')
+if ($craftSource -notmatch 'PlayerScope\.CoopAvailable' -or
+    $craftSource.IndexOf('PlayerScope.CoopAvailable') -gt $craftSource.IndexOf('PartyBase.MainParty')) {
+    throw '联机锻造必须在任何 MainParty/roster 改写前跳过'
+}
+if ($affixEntrySource -notmatch 'AddBattleAndAgentModels\(starter\);' -or
+    $affixEntrySource -notmatch 'private static void AddBattleAndAgentModels' -or
+    ([regex]::Matches($affixEntrySource, 'ReplaceModel<BattleRewardModel>')).Count -ne 1) {
+    throw '战利品与 Agent 光环模型没有独立注册'
+}
+Write-Host '  OK  联机锻造跳过；战利品与 Agent 光环模型独立注册'
+
 $enchantType = $asm.GetType('AffixLoot.EnchantLogic', $true)
 foreach ($n in @('TryDisenchant', 'TryDisenchantAll', 'TryUpgrade', 'Enchant')) {
     if ($null -eq $enchantType.GetMethod($n, $flags)) { throw ("EnchantLogic 缺少 " + $n) }
@@ -561,8 +583,37 @@ if ($enchantBehaviorText -notmatch 'EnchantLogic\.TryDisenchant\(' -or
 }
 Write-Host "  OK  分解/一键分解/合成/附魔都收敛到 EnchantLogic（先校验后提交）"
 
-# bug4：服务端必须按 peer 反查身份并校验归属，且「校验 + 提交」要串行化。
-# 卫星已删除，这段判定改由主 DLL 的 Core\EnchantSync.cs 承担。
+# 所有输出/消耗宝石都必须在第一条 roster 写入之前预检。
+$enchantSource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'Core\EnchantLogic.cs')
+$checkGemLevels = $enchantType.GetMethod('CheckGemLevels', $flagsAll)
+if ($null -eq $checkGemLevels) { throw '缺少宝石档位预检' }
+$gemArgs = [object[]]::new(1)
+$gemArgs[0] = [int[]]@(1, 2)
+$missingGem = [string]$checkGemLevels.Invoke($null, $gemArgs)
+if ([string]::IsNullOrEmpty($missingGem) -or $missingGem -notmatch '未改动物品栏') {
+    throw '缺宝石对象时没有在任何扣物前拒绝'
+}
+$start = $enchantSource.IndexOf('public static bool TryDisenchant(')
+$check = $enchantSource.IndexOf('CheckGemLevels(levelAt.Values)', $start)
+$write = $enchantSource.IndexOf('roster.AddToCounts', $start)
+if ($start -lt 0 -or $check -lt $start -or $write -lt $check) { throw '单件分解先扣物后检查宝石' }
+$start = $enchantSource.IndexOf('public static bool TryDisenchantAll(')
+$check = $enchantSource.IndexOf('CheckGemLevels(gained.Keys)', $start)
+$write = $enchantSource.IndexOf('roster.AddToCounts', $start)
+if ($start -lt 0 -or $check -lt $start -or $write -lt $check) { throw '一键分解先扣物后检查宝石' }
+$start = $enchantSource.IndexOf('public static bool TryUpgrade(')
+$check = $enchantSource.IndexOf('CheckGemLevels(new[] { level, level + 1 })', $start)
+$take = $enchantSource.IndexOf('TakeGems(roster', $start)
+if ($start -lt 0 -or $check -lt $start -or $take -lt $check) { throw '宝石升级先扣低级宝石后检查高级宝石' }
+$start = $enchantSource.IndexOf('public static bool Enchant(')
+$oldModifierCheck = $enchantSource.IndexOf('if (!string.IsNullOrEmpty(oldModifierId) && oldModifier == null)', $start)
+$target = $enchantSource.IndexOf('EquipmentElement target =', $start)
+if ($start -lt 0 -or $oldModifierCheck -lt $start -or $target -lt $oldModifierCheck) { throw '旧词缀解析失败会退化成无词缀物品' }
+$check = $enchantSource.IndexOf('CheckGemLevels(new[] { level })', $start)
+$write = $enchantSource.IndexOf('roster.AddToCounts(target', $start)
+if ($start -lt 0 -or $check -lt $start -or $write -lt $check) { throw '附魔先换装备后检查消耗宝石' }
+Write-Host '  OK  分解/全分解/升级/附魔均在任何扣物前预检宝石'
+
 $syncSourcePath = Join-Path $repo 'mods\AffixLoot\Core\EnchantSync.cs'
 $syncSourceText = Get-Content -Raw -Encoding UTF8 $syncSourcePath
 if ($syncSourceText -match 'MessageBroker\.Instance\.Subscribe' -or $syncSourceText -match 'network\.SendAll\(') {
@@ -585,9 +636,6 @@ if ($syncSourceText -notmatch 'req\.Reply\(') {
 }
 Write-Host "  OK  同步内核命令 + ResolveHeroId 归属校验 + 两段判定 + CommitGate 串行 + 回执"
 
-# ── OSA：独立模块、可选检测、清单解析 ──────────────────────────────────────
-# 不把 OSA 资产或 DLL 依赖带进 AffixLoot。用临时目录构造最小 SubModule/Items，
-# 验证真实运行时代码能读多个声明、去重物品 id，并把缺失文件留成可诊断状态。
 Write-Host "== 12. OSA 可选兼容 ==" -ForegroundColor Cyan
 $osaType = $asm.GetType('AffixLoot.OsaCompatibility', $true)
 $readOsaModule = $osaType.GetMethod('ReadModule', $flagsAll)
@@ -646,7 +694,6 @@ if ($affixSubModuleSource -notmatch 'OsaCompatibility\.ProbeRuntime\(\)') {
 }
 Write-Host "  OK  无 OSA 程序集引用、无硬依赖；初始化审计已接线"
 
-# ── 编队光环：缓存必须线程安全，且日志失败不能把加成一起丢掉 ───────────────
 Write-Host "== 13. 编队光环 ==" -ForegroundColor Cyan
 $auraSource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'Models\FormationBannerAffixes.cs')
 if ($auraSource -match 'Dictionary<Formation' -or $auraSource -match 'HashSet<Formation') {
@@ -666,8 +713,7 @@ if ($cacheAt -lt 0 -or $logAt -lt 0 -or $cacheAt -gt $logAt) {
 if ($auraSource -notmatch 'LogWarmupSeconds') {
     throw "编队光环缺少部署期日志预热：开局第一次查询会把「光环=空」写死"
 }
-# 2026-12-06 17:39 实机：编队在插旗之前就先算过一次「编队内没有大旗」，一记就再也不出声。
-# 现在只在「结果签名」变化时记，插旗后照样要能看到「编队光环」。
+    # 必须按结果签名变化记日志；插旗前会先算出“无大旗”，只记首次会永久沉默。
 if ($auraSource -notmatch 'Signature\(total, note\)' -or $auraSource -notmatch 'LastLog\[key\] = signature;') {
     throw "编队光环改回「一局只记一次」了：部署期先算到空，插旗之后再也不会再记"
 }
@@ -677,7 +723,7 @@ if ($sigAt -lt 0 -or $sigAt -gt $logAt) {
 }
 Write-Host "  OK  int 键 + Gate 锁 + 先缓存后日志 + 部署期不写空结果 + 结果变化才记"
 
-# 2026-12-06 18:18 用户口径：「光环挂到编队覆灭为止」——大旗手阵亡、旗子落地都不能掉。
+# 非空光环锁定到编队覆灭为止：大旗手阵亡、旗子落地都不能掉。
 if ($auraSource -notmatch 'Dictionary<int, FormationBonus> Locked') {
     throw "编队光环没有锁定表：大旗手一倒下光环就跟着没了"
 }
@@ -692,7 +738,7 @@ if ($auraSource -notmatch 'Locked\.Clear\(\);') {
 }
 Write-Host "  OK  非空光环锁定到编队覆灭（阵亡不掉、覆灭解锁、换局清空）"
 
-# 2026-12-06 18:58 用户：「日志生效了但感觉没加」——必须有从引擎读回来的实测快照，且弹药要能后补。
+# 必须直接读引擎快照，否则分不清日志生效与实际生效；弹药差值也要覆盖。
 $modelSource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'Models\AffixAgentStatCalculateModel.cs')
 if ($modelSource -notmatch '实测快照') {
     throw "少了「实测快照」：只有我们自己算的加成日志，无法分辨日志生效与真的生效"
@@ -708,7 +754,6 @@ if ($modelSource -notmatch 'SkillCeiling' -or $modelSource -match 'value > 330f'
 }
 Write-Host "  OK  实测快照从引擎读回数值 + 弹药按差值后补 + 熟练度不夹 330"
 
-# ── 跨模组桥：源码级共享库的静态字段不跨 DLL ─────────────────────────────
 $bridgeSource = Get-Content -Raw -Encoding UTF8 (Join-Path $repo 'libs\CoopBridge\BannerAffixBridge.cs')
 if ($bridgeSource -notmatch 'AppDomain\.CurrentDomain\.GetAssemblies\(\)') {
     throw "BannerAffixBridge 只在本地 Resolver 里找：CoopBridge 是源码级共享库，每个模组 DLL 各有一份静态字段，永远读不到对方那份"
@@ -722,7 +767,6 @@ if ($injectSource -notmatch '旗子注入扫描') {
 }
 Write-Host "  OK  跨模组桥按程序集找 Resolver + 注入侧有扫描统计"
 
-# ── 日志 ───────────────────────────────────────────────────────────────────
 Write-Host "== 14. 日志 ==" -ForegroundColor Cyan
 $logFile = Join-Path $logDir 'affix_loot.log'
 if (Test-Path $logFile) { Get-Content $logFile -Encoding UTF8 | ForEach-Object { "  " + $_ } }

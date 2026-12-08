@@ -1,8 +1,4 @@
-/* ==== coop-mods:begin ====
- * 由 coop-mods\tools\manager\apply.ps1 注入到管理器主进程（dist-electron/index.js）。
- * 只做三件事：解析 CoopData 路径、读写 mod-config.json 里的两个自定义段、写诊断日志。
- * 不碰 Coop 自己的任何逻辑；删掉这一段即完全还原。
- */
+/* ==== coop-mods:begin ==== */
 // 用 async IIFE 包起来：这样文件被当成 CJS 或 ESM 都能解析（不依赖 top-level await）。
 (async function () {
 try {
@@ -35,7 +31,6 @@ try {
     return __cmPath.join(__cmDataDir(), 'mod-config.json');
   }
 
-  // 去掉 JSONC 注释（字符串内的 // 和 /* 不能动）
   function __cmStripJsonc(text) {
     // 文件可能被外部工具存成 UTF-8 with BOM；BOM 也不能进 JSON.parse
     if (text && text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
@@ -66,7 +61,6 @@ try {
     return out;
   }
 
-  // 在原始 JSONC 文本里定位 `"name": { ... }`，返回对象的 [start, end]（含花括号）
   let __cmStrStart = 0;
   function __cmFindSection(text, name) {
     let i = 0;
@@ -79,7 +73,6 @@ try {
         if (c === '\\') { i += 2; continue; }
         if (c === str) {
           str = null;
-          // 读到一个完整的字符串：如果正处于 depth 1，判断它是不是我们的段名
           if (depth === 1) {
             const value = text.slice(__cmStrStart + 1, i);
             let j = i + 1;
@@ -146,13 +139,9 @@ try {
     return { ok: true, path: file, dataDir: __cmDataDir(), exists: true, sections };
   }
 
-  // 纯函数：把若干段写进 JSONC 文本（已有就替换，没有就插到根对象末尾），返回新文本
   function __cmApplySections(text, sections) {
-    // 写出前也去掉 BOM，避免下一个读它的人（JSON.parse）再踩一次
     if (text && text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
-    // ★ 面板只覆盖 schema 里列出的字段，而段里可能还有我们没放进面板的键
-    //   （debug_log / ai_drive_move / ai_war 之类）。所以这里**按已有值合并**，
-    //   不是整段覆盖——否则点一次保存就把那些键删掉、悄悄退回代码默认值。
+    // 必须按已有值合并，不能整段覆盖；未上面板的键被删会静默恢复默认。
     let current = {};
     try { current = JSON.parse(__cmStripJsonc(text)) || {}; } catch (e) { current = {}; }
 
@@ -167,7 +156,6 @@ try {
       if (range) {
         text = text.slice(0, range[0]) + body + text.slice(range[1] + 1);
       } else {
-        // 没有这一段：插到根对象的最后一个 } 前面
         const close = text.lastIndexOf('}');
         if (close < 0) throw new Error('mod-config.json 结构异常');
         const head = text.slice(0, close).replace(/\s*$/, '');
@@ -176,7 +164,6 @@ try {
         text = head + (needsComma ? ',' : '') + '\n  "' + name + '": ' + body + '\n' + tail;
       }
     }
-    // 改完必须仍是合法 JSONC
     JSON.parse(__cmStripJsonc(text));
     return text;
   }

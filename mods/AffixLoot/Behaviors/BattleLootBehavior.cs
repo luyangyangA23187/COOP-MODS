@@ -9,22 +9,11 @@ using TaleWorlds.CampaignSystem.Roster;
 namespace AffixLoot
 {
     /// <summary>
-    /// 战斗战利品：把赢家拿到的战利品名单里的白板物品换成带词缀的同款。
-    ///
-    /// 只有一条来源：原版 CampaignEvents.OnCollectLootsItemsEvent。
-    /// 联机下它照样会派发 —— Coop v0.1.7 没有重写掉原版结算，只是替换了"物品从哪来"：
-    /// reference\BannerlordCoop\source\GameInterface\Services\MapEvents\Interfaces\MapEventResultsInterface.cs
-    /// 的 LootDefeatedPartyItems 在 :536 派发 OnCollectLootItems(winnerParty.Party, playerLootRosters[winnerParty])
-    /// （有 Coop 玩家专属背包时），否则 :540 派发 OnCollectLootItems(winnerParty.Party, winnerParty.RosterToReceiveLootItems)。
-    /// 所以这里不需要任何 Harmony 钩子；以前那条双跑钩子（CoopLootHook）只会让同一份 roster
-    /// 在 LootDefeatedPartyCasualties 与 LootDefeatedPartyItems 之间被上两遍词缀，已整条删除。
-    ///
-    /// 真正"上词缀"的逻辑在 ApplyToRoster 里。
-    /// 随机的部分只能在服务端跑：MBRandom 在双端各是各的，客户端自己摇必然分叉。
+    /// Coop 的 MapEventResultsInterface.LootDefeatedPartyItems 仍派发 CampaignEvents.OnCollectLootsItemsEvent，无需 Harmony。
+    /// MBRandom 双端各自独立，随机只能在服务端执行。
     /// </summary>
     internal sealed class BattleLootBehavior : CampaignBehaviorBase
     {
-        /// <summary>来源标记（写进日志）。</summary>
         internal const string SourceVanilla = "原版事件";
 
         public override void RegisterEvents()
@@ -38,8 +27,6 @@ namespace AffixLoot
 
         private void OnCollectLootItems(PartyBase winnerParty, ItemRoster gainedLoots)
         {
-            // 这一段是"战利品到底有没有走到我们这里"的唯一证据来源：
-            // 无论成功失败都留一行，免得再出现"日志里什么都没有、不知道哪一步被跳过"的情况。
             try
             {
                 bool isPlayerParty = PlayerScope.IsPlayerParty(winnerParty);
@@ -67,10 +54,7 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>
-        /// 给一份战利品名单上词缀，返回上成功的件数。单机事件与联机 Coop 后置共用。
-        /// 一局战斗的预算按"名单里已有几件词缀物品"算，所以两条来源先后触发也不会超上限。
-        /// </summary>
+        /// <summary>预算必须扣除名单已有词缀物品，避免两个来源先后触发时突破上限。</summary>
         internal static int ApplyToRoster(ItemRoster roster, PartyBase ownerParty, string source)
         {
             try
@@ -124,7 +108,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>把"这场是什么仗、败方还剩多少人"写清楚，用来看空名单是撤退/攻城/无伤亡哪一种。</summary>
         private static string DescribeEvent(PartyBase winnerParty)
         {
             try

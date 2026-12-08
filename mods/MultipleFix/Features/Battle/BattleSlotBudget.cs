@@ -2,7 +2,6 @@ using System;
 
 namespace MultipleFix
 {
-    /// <summary>Limitless 的纯预算算法：人数不变，只把坐骑占用的额外 Agent 槽计入。</summary>
     internal static class BattleSlotBudget
     {
         internal static int[] CompositionCosts(int count, int mountedTroops)
@@ -24,9 +23,8 @@ namespace MultipleFix
         }
 
         /// <summary>
-        /// 本机只拿得到整侧兵力的自己那一份时，用已知那份的带马比例把成本表外推到计划人数。
-        /// 表的下标是“整侧人数”，不能按本机 reserve 截短：截短后二分会把另一端的兵当成越界/不可行，
-        /// 把 battleSize 压到本机 reserve 大小（2026-12-06 01:24 的 1047→532 事故）。
+        /// 只能拿到本机供兵时，按已知带马比例外推到计划人数；成本表下标必须是整侧人数。
+        /// 不能按本机 reserve 截短，否则二分会把另一端供兵判为不可行并缩小 battleSize。
         /// </summary>
         internal static int[] ScaledCompositionCosts(int count, int knownTroops, int knownMounted)
         {
@@ -50,7 +48,6 @@ namespace MultipleFix
             }
             else
             {
-                // 向上取整，宁可让外推值略偏保守。
                 mounted = (int)Math.Min(int.MaxValue, ((long)knownMounted * count + knownTroops - 1) / knownTroops);
             }
             return CompositionCosts(count, mounted);

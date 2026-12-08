@@ -1,20 +1,4 @@
-﻿# HOI offline self-test (no game launch).
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-hoi.ps1
-#
-# Verifies, against the real game assemblies:
-#   1) HOI.dll loads under .NET Framework 4.7.2 and the submodule type exists;
-#   2) SubModule.xml id/version and csproj version agree;
-#   3) ModuleData\module_sounds.xml declares hoi/declare_war (ui, 2D) and the wav exists;
-#   4) the wav is a 44.1kHz stereo 16-bit PCM file of the expected length;
-#   5) the game API shape used by the mod is present
-#      (Kingdom.All / IsAtWarWith, SoundEvent.PlaySound2D, Mission.Current,
-#       GameStateManager.ActiveState, GameNetwork.IsDedicatedServer);
-#   6) WarWatcher.IsOnMap() is safe with no campaign, Start/Tick/Stop do not throw;
-#   7) WarPair diffing reports one new pair and no duplicate.
-#
-# Logs go to a temp directory via HOI_LOG_DIR; nothing in the module is modified.
-
+﻿
 param(
     [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
     [string]$ModDll = ''
@@ -86,11 +70,9 @@ $asm = [System.Reflection.Assembly]::LoadFrom($ModDll)
 Write-Host ("assembly: " + $asm.GetName().Name + " " + $asm.GetName().Version) -ForegroundColor DarkGray
 $flags = [System.Reflection.BindingFlags]'Static,Instance,Public,NonPublic'
 
-# 1) submodule type
 $subType = $asm.GetType('HOI.HOISubModule', $true)
 Check ($null -ne $subType) "HOI.HOISubModule type" "missing"
 
-# 2) versions / SubModule.xml
 $subXmlPath = Join-Path $stageRoot 'SubModule.xml'
 Check (Test-Path -LiteralPath $subXmlPath) "SubModule.xml exists" $subXmlPath
 if (Test-Path -LiteralPath $subXmlPath) {
@@ -103,7 +85,6 @@ if (Test-Path -LiteralPath $subXmlPath) {
     Check ($moduleVersion -eq ('v' + $csprojVersion)) "SubModule version matches csproj" ("xml=" + $moduleVersion + " csproj=" + $csprojVersion)
 }
 
-# 3) module_sounds.xml
 $msXmlPath = Join-Path $stageRoot 'ModuleData\module_sounds.xml'
 Check (Test-Path -LiteralPath $msXmlPath) "module_sounds.xml exists" $msXmlPath
 $soundNode = $null
@@ -120,7 +101,18 @@ if (Test-Path -LiteralPath $msXmlPath) {
     }
 }
 
-# 4) wav format
+# project.mbproj 必须列出音效 XML，否则引擎不加载。
+$mbprojPath = Join-Path $stageRoot 'ModuleData\project.mbproj'
+Check (Test-Path -LiteralPath $mbprojPath) "project.mbproj exists" $mbprojPath
+if (Test-Path -LiteralPath $mbprojPath) {
+    [xml]$mbproj = Get-Content -LiteralPath $mbprojPath -Raw -Encoding UTF8
+    $soundFile = $mbproj.base.file | Where-Object { $_.type -eq 'module_sound' } | Select-Object -First 1
+    Check ($null -ne $soundFile) "project.mbproj lists a module_sound file" "no <file type='module_sound'>"
+    if ($null -ne $soundFile) {
+        Check ($soundFile.name -eq 'ModuleData/module_sounds.xml') "project.mbproj points at ModuleData/module_sounds.xml" ("got '" + $soundFile.name + "'")
+    }
+}
+
 if ($null -ne $wavPath -and (Test-Path -LiteralPath $wavPath)) {
     $bytes = [System.IO.File]::ReadAllBytes($wavPath)
     $isRiff = ([System.Text.Encoding]::ASCII.GetString($bytes, 0, 4) -eq 'RIFF') -and
@@ -157,7 +149,6 @@ if ($null -ne $wavPath -and (Test-Path -LiteralPath $wavPath)) {
     Check (($duration -gt 5.0) -and ($duration -lt 6.0)) "wav duration ~5.5s" ("got " + $duration + "s")
 }
 
-# 4b) volume scaling + config reading
 $sourcePath = Join-Path $stageRoot 'ModuleSounds\declare_war_source.wav'
 Check (Test-Path -LiteralPath $sourcePath) "unscaled source wav exists" $sourcePath
 if (Test-Path -LiteralPath $sourcePath) {
@@ -189,24 +180,51 @@ if (Test-Path -LiteralPath $sourcePath) {
     }
 }
 
+$cfgType = $asm.GetType('HOI.HoiConfig', $true)
+$oldCoop = $env:COOP_DATA_DIR
+$oldOverride = $env:COOPDATA_DIR
 try {
-    $coopDir = Join-Path $logDir 'CoopData'
-    New-Item -ItemType Directory -Force -Path $coopDir | Out-Null
+    $coopDir = Join-Path $logDir 'CoopData-manager'
+    $overrideDir = Join-Path $logDir 'CoopData-override'
+    New-Item -ItemType Directory -Force -Path $coopDir, $overrideDir | Out-Null
     $coopJson = '{"hoi":{"war_sound_enabled":false,"war_sound_volume":35}}'
+    $overrideJson = '{"hoi":{"war_sound_enabled":true,"war_sound_volume":65}}'
     [System.IO.File]::WriteAllText((Join-Path $coopDir 'mod-config.json'), $coopJson, (New-Object System.Text.UTF8Encoding($false)))
-    $oldCoop = $env:COOP_DATA_DIR
+    [System.IO.File]::WriteAllText((Join-Path $overrideDir 'mod-config.json'), $overrideJson, (New-Object System.Text.UTF8Encoding($false)))
+
     $env:COOP_DATA_DIR = $coopDir
-    $cfgType = $asm.GetType('HOI.HoiConfig', $true)
+    $env:COOPDATA_DIR = $null
     $cfgObj = $cfgType.GetMethod('Load', $flags).Invoke($null, [object[]]@())
     $cfgEnabled = $cfgType.GetField('WarSoundEnabled', $flags).GetValue($cfgObj)
     $cfgVolume = $cfgType.GetField('WarSoundVolume', $flags).GetValue($cfgObj)
-    Check (($cfgEnabled -eq $false) -and ($cfgVolume -eq 35)) "HoiConfig reads mod-config.json hoi section" ("enabled=" + $cfgEnabled + " volume=" + $cfgVolume)
-    $env:COOP_DATA_DIR = $oldCoop
-} catch {
-    Check $false "HoiConfig reads mod-config.json hoi section" $_.Exception.Message
-}
+    Check (($cfgEnabled -eq $false) -and ($cfgVolume -eq 35)) "HoiConfig reads manager COOP_DATA_DIR" ("enabled=" + $cfgEnabled + " volume=" + $cfgVolume)
 
-# 5) game API shape
+    $env:COOPDATA_DIR = $overrideDir
+    $cfgObj = $cfgType.GetMethod('Load', $flags).Invoke($null, [object[]]@())
+    $cfgEnabled = $cfgType.GetField('WarSoundEnabled', $flags).GetValue($cfgObj)
+    $cfgVolume = $cfgType.GetField('WarSoundVolume', $flags).GetValue($cfgObj)
+    Check (($cfgEnabled -eq $true) -and ($cfgVolume -eq 65)) "COOPDATA_DIR overrides COOP_DATA_DIR" ("enabled=" + $cfgEnabled + " volume=" + $cfgVolume)
+} catch {
+    Check $false "HoiConfig shared path compatibility" $_.Exception.Message
+} finally {
+    $env:COOP_DATA_DIR = $oldCoop
+    $env:COOPDATA_DIR = $oldOverride
+}
+$parseVolume = $cfgType.GetMethod('ParseVolume', $flags)
+Check ([int]$parseVolume.Invoke($null, @('0.5', 70)) -eq 50) "legacy fractional volume remains supported" ""
+Check ([int]$parseVolume.Invoke($null, @('150', 70)) -eq 100) "volume clamped to 100" ""
+$configSource = Get-Content -Raw -Encoding UTF8 (Join-Path $repo 'mods\HOI\HoiConfig.cs')
+Check ($configSource -notmatch 'CandidateJsonPaths|ApplyJsonValues|Regex') "HOI private JSON parser removed" ""
+
+# SoundEvent ownership: every created event is either retained for delayed release or released immediately.
+$warSoundSource = Get-Content -Raw -Encoding UTF8 (Join-Path $repo 'mods\HOI\WarSound.cs')
+Check ($warSoundSource -match 'PlayOwnedSound\(created' -and $warSoundSource -match 'PlayOwnedSound\(external' -and
+    $warSoundSource -match 'finally' -and $warSoundSource -match 'if \(!retained\)' -and
+    $warSoundSource -match 'ReleaseSound\(soundEvent\)' -and $warSoundSource -match 'PlayingSounds\.Add') `
+    "created sound success/failure release ownership" ""
+Check ($warSoundSource -match 'ReleaseFinishedSounds\(\);' -and $warSoundSource -match 'ReleaseAllSounds\(\);') `
+    "sound tick and Stop release paths" ""
+
 $kingdomType = [System.Reflection.Assembly]::LoadFrom((Join-Path $gameBin 'TaleWorlds.CampaignSystem.dll')).GetType('TaleWorlds.CampaignSystem.Kingdom', $true)
 $ifactionType = [System.Reflection.Assembly]::LoadFrom((Join-Path $gameBin 'TaleWorlds.CampaignSystem.dll')).GetType('TaleWorlds.CampaignSystem.IFaction', $true)
 $engineAsm = [System.Reflection.Assembly]::LoadFrom((Join-Path $gameBin 'TaleWorlds.Engine.dll'))
@@ -222,7 +240,6 @@ Check ($null -ne $mbAsm.GetType('TaleWorlds.MountAndBlade.Mission', $true).GetPr
 Check ($null -ne $coreAsm.GetType('TaleWorlds.Core.GameStateManager', $true).GetProperty('Current', [System.Reflection.BindingFlags]'Static,Public')) "GameStateManager.Current" "missing"
 Check ($null -ne $mbAsm.GetType('TaleWorlds.MountAndBlade.GameNetwork', $true).GetProperty('IsDedicatedServer', [System.Reflection.BindingFlags]'Static,Public')) "GameNetwork.IsDedicatedServer" "missing"
 
-# 6) WarWatcher safety with no campaign
 $watcherType = $asm.GetType('HOI.WarWatcher', $true)
 $isOnMap = $watcherType.GetMethod('IsOnMap', $flags).Invoke($null, [object[]]@())
 Check ($isOnMap -eq $false) "IsOnMap() false without campaign" ("got " + $isOnMap)
@@ -235,7 +252,6 @@ try {
     Check $false "WarWatcher Start/Tick/Stop no campaign" $_.Exception.Message
 }
 
-# 7) WarPair diffing
 try {
     $warPairType = $asm.GetType('HOI.WarPair', $true)
     $stringIdField = $kingdomType.GetField('<StringId>k__BackingField', [System.Reflection.BindingFlags]'Instance,NonPublic')
@@ -262,7 +278,6 @@ try {
     Check $false "WarPair diff" ($_.Exception.Message + " @ " + $_.ScriptStackTrace)
 }
 
-# 8) OnSubModuleLoad must not throw
 try {
     $sub = [Activator]::CreateInstance($subType, $true)
     $subType.GetMethod('OnSubModuleLoad', $flags).Invoke($sub, [object[]]@()) | Out-Null

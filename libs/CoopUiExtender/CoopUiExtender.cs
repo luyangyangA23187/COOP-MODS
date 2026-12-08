@@ -1,10 +1,3 @@
-// 公共 UI 扩展层的门面：安装钩子、登记分区、调度注入/刷新/探针。
-//
-// 职责边界（这是"游戏更新时改哪里"的答案）：
-//   本文件     —— 钩在哪个方法上、页面 VM 怎么认、什么时候重建
-//   SectionRenderer —— 控件怎么造、怎么插、怎么量（唯一碰 Gauntlet 控件的地方）
-//   Api.cs / UiTheme —— 业务契约 + 所有游戏侧名字（笔刷、控件类型、尺寸）
-//   业务模组   —— 只有"标题 + 行内容"的 Build 回调
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,21 +10,6 @@ using TaleWorlds.Library;
 
 namespace CoopUiExtender
 {
-    /// <summary>
-    /// 往原版 Gauntlet 页面里附加「原版样式的可折叠分区」。
-    ///
-    /// 用法：
-    /// <code>
-    /// if (CoopUiExtender.Install(new ExtenderOptions {
-    ///         HarmonyId = "MyMod.Ui",
-    ///         Info = Log.Info, Warn = Log.Warn, Error = Log.Error }))
-    /// {
-    ///     CoopUiExtender.Add(new SectionSpec { Id = "traits", Title = "人格倾向", Build = ... });
-    /// }
-    /// // 每帧
-    /// CoopUiExtender.Tick();
-    /// </code>
-    /// </summary>
     public static class CoopUiExtender
     {
         private const string HookName = "LoadMovieAux";
@@ -41,10 +19,8 @@ namespace CoopUiExtender
         private static readonly List<Probe> Probes = new List<Probe>();
         private static readonly Dictionary<Type, PropertyInfo> ObjProperties = new Dictionary<Type, PropertyInfo>();
 
-        /// <summary>挂上的那个 Harmony 实例（<see cref="Shutdown"/> 要拿它摘补丁）。</summary>
         private static object _harmony;
 
-        /// <summary>两次宽度重画之间的最短间隔（毫秒）。</summary>
         private const int ReflowIntervalMs = 500;
 
         /// <summary>宽度变化小于这个值（未缩放单位）就不重画，避免来回抖。</summary>
@@ -55,25 +31,19 @@ namespace CoopUiExtender
         public static string LastError = string.Empty;
         public static ExtenderOptions Options { get; private set; }
 
-        /// <summary>成功注入过的次数（诊断用）。</summary>
         public static int InjectedCount { get; private set; }
 
-        /// <summary>最近一次读分区文件的修改时间（热更新的去抖点）。</summary>
         private static DateTime _sectionsStamp;
 
         /// <summary>最近一次读分区文件时的长度（有的编辑器保存不改时间粒度，用长度兜底）。</summary>
         private static long _sectionsLength = -1;
 
-        /// <summary>下一次检查分区文件的最早时刻（Environment.TickCount）。</summary>
         private static int _nextWatchTick;
 
-        /// <summary>分区文件最近一次成功加载的分区数（诊断用）。</summary>
         public static int FileSectionCount { get; private set; }
 
-        /// <summary>分区文件最近一次加载失败的原因（成功时为空）。</summary>
         public static string FileLastError = string.Empty;
 
-        /// <summary>当前挂着分区的页面数。</summary>
         public static int LiveCount
         {
             get
@@ -90,9 +60,7 @@ namespace CoopUiExtender
             }
         }
 
-        // ---- 对外 API ----
 
-        /// <summary>装钩子。装不上返回 false，业务据此退回纯文本方案。幂等。</summary>
         public static bool Install(ExtenderOptions options)
         {
             if (Installed)
@@ -147,7 +115,6 @@ namespace CoopUiExtender
                 LastError = string.Empty;
                 Info("[ui] CoopUiExtender 已安装（钩子=GauntletLayer." + HookName + "）");
 
-                // 分区文件先读一遍：里面的分区和 C# 注册的一样参与注入。
                 if (!string.IsNullOrEmpty(Options.SectionsFile))
                 {
                     LoadSectionsFile(true);
@@ -161,7 +128,6 @@ namespace CoopUiExtender
             }
         }
 
-        /// <summary>登记一个分区。安装前后都可以调。返回传进来的 spec 方便链式。</summary>
         public static SectionSpec Add(SectionSpec spec)
         {
             if (spec == null || string.IsNullOrEmpty(spec.Id) || string.IsNullOrEmpty(spec.Title)
@@ -185,15 +151,8 @@ namespace CoopUiExtender
             return spec;
         }
 
-        // ---- 界面热更新（ui_sections.json） ----
 
-        /// <summary>
-        /// 立即重读 <see cref="ExtenderOptions.SectionsFile"/>，把已经挂在页面上的同 id 分区按新内容重画。
-        /// 返回重画的分区数；没配文件 / 文件解析失败返回 0（失败会保留上一份并用 Warn 说明原因）。
-        ///
-        /// 注意：JSON 里**新增**的 id 要等对应页面下次打开才注入 —— 已经渲染好的控件树里没法凭空插
-        /// 一个分区而不打乱原版布局。改文案/顺序/显隐/行内容立即生效，加新分区需要重开页面。
-        /// </summary>
+        /// <summary>JSON 新增 id 只能等页面下次打开注入；已渲染控件树不能插入分区而不打乱原版布局。</summary>
         public static int Reload()
         {
             return LoadSectionsFile(false);
@@ -224,7 +183,6 @@ namespace CoopUiExtender
             FileLastError = string.Empty;
             FileSectionCount = file.Count;
 
-            // 1) 更新 / 新增：同 id 的原地改（live 分区持有同一个 SectionSpec 对象，改完 Fill 就生效）。
             HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
             for (int i = 0; i < file.Sections.Count; i++)
             {
@@ -251,7 +209,6 @@ namespace CoopUiExtender
                 existing.Build = fresh.Build;
             }
 
-            // 2) 删掉文件里已经没有的分区（只动"来自这个文件"的，C# 注册的不碰）。
             for (int i = Specs.Count - 1; i >= 0; i--)
             {
                 SectionSpec spec = Specs[i];
@@ -273,7 +230,6 @@ namespace CoopUiExtender
                 ? "[ui] 分区文件已加载：" + path + "（" + file.Count + " 个分区）"
                 : "[ui] 分区文件已重新加载：" + path + "（" + file.Count + " 个分区）");
 
-            // 3) 已打开、且来自这个文件的分区按新内容重画。
             int refilled = 0;
             for (int i = 0; i < Live.Count; i++)
             {
@@ -293,7 +249,6 @@ namespace CoopUiExtender
             return refilled;
         }
 
-        /// <summary>把某个分区从所有已打开的页面上摘掉（文件里删掉一个 id 时用）。</summary>
         private static void DetachSpec(string specId)
         {
             for (int i = Live.Count - 1; i >= 0; i--)
@@ -326,7 +281,6 @@ namespace CoopUiExtender
             return null;
         }
 
-        /// <summary>记下文件当前的版本，避免刚读完又被 Watch 判成"变了"。</summary>
         private static void RememberStamp(string path)
         {
             try
@@ -348,7 +302,6 @@ namespace CoopUiExtender
             }
         }
 
-        /// <summary>每 <see cref="ExtenderOptions.WatchIntervalMs"/> 看一次文件是否被改过。</summary>
         private static void WatchSectionsFile(int now)
         {
             if (Options == null || string.IsNullOrEmpty(Options.SectionsFile))
@@ -387,11 +340,7 @@ namespace CoopUiExtender
             LoadSectionsFile(false);
         }
 
-        /// <summary>
-        /// 重画已挂载的分区。业务数据后到时调它（必须在游戏线程）。
-        /// specId 传 null 表示所有分区；filter 按页面对象筛选（如只刷某个 hero）。
-        /// 返回真正重画的页数。
-        /// </summary>
+        /// <summary>必须在游戏线程调用。</summary>
         public static int Rebuild(string specId, Func<object, bool> filter)
         {
             int n = 0;
@@ -430,14 +379,13 @@ namespace CoopUiExtender
             return n;
         }
 
-        /// <summary>
-        /// 每帧调用：清扫已脱离的分区、按新宽度重画、跑布局探针。成本是几次引用比较。
-        /// </summary>
+        /// <summary>每帧必须调用。</summary>
         public static void Tick()
         {
             SweepDetached();
 
             int now = Environment.TickCount;
+            WatchSectionsFile(now);
             for (int i = Live.Count - 1; i >= 0; i--)
             {
                 MaybeReflow(Live[i], now);
@@ -462,16 +410,8 @@ namespace CoopUiExtender
             }
         }
 
-        // ---- 生命周期 ----
 
-        /// <summary>
-        /// 把已经脱离控件树的分区从 Live 里摘掉。
-        ///
-        /// LiveSection 是强引用（Widget → 页面 ViewModel → PageInfo → 业务对象），而页面关掉后
-        /// 原版只是把整棵树丢掉、不会来通知我们：以前只在 Rebuild 里顺手清一次，Tick 只跑探针，
-        /// 于是「开百科 → 关掉」这个循环每来一次就挂住一整棵控件树（长会话持续泄漏）。
-        /// 判据只有一个：Divider 的 ParentWidget 为 null（被原版重建或整页丢弃）。
-        /// </summary>
+        /// <summary>原版页面关闭不通知本库；必须按 ParentWidget==null 清扫强引用，否则整棵控件树泄漏。</summary>
         private static void SweepDetached()
         {
             for (int i = Live.Count - 1; i >= 0; i--)
@@ -484,7 +424,6 @@ namespace CoopUiExtender
             }
         }
 
-        /// <summary>摘掉第 index 个分区，并切断它身上所有引用（探针里可能还拿着它）。</summary>
         private static void DropLive(int index)
         {
             LiveSection live = Live[index];
@@ -498,7 +437,6 @@ namespace CoopUiExtender
             Release(live);
         }
 
-        /// <summary>切断分区对控件树 / 页面 / 业务对象的引用。</summary>
         private static void Release(LiveSection live)
         {
             live.Page = null;
@@ -512,11 +450,7 @@ namespace CoopUiExtender
             live.Rendered = false;
         }
 
-        /// <summary>
-        /// 面板宽度变了就按新宽度重画一次。
-        /// 注入发生在 LoadMovieAux 后置里，那时原版布局往往还没跑完，只能按兜底宽度画（UiLayout.Provisional）；
-        /// 真宽度出来后补这一次，窄面板（百科右侧栏）才不会裁切。
-        /// </summary>
+        /// <summary>LoadMovieAux 后置时原版布局常未完成，必须先用兜底宽度，实测宽度出来后再重画，否则窄面板会裁切。</summary>
         private static void MaybeReflow(LiveSection live, int now)
         {
             if (live == null || !live.Attached || live.List == null)
@@ -542,10 +476,7 @@ namespace CoopUiExtender
             Fill(live);
         }
 
-        /// <summary>
-        /// 切换存档 / 退出战役时调：把已挂分区全部摘掉。
-        /// 控件树属于旧页面，跨会话留着既是泄漏也是错乱（PageInfo 指向旧对象）。
-        /// </summary>
+        /// <summary>切换存档 / 退出战役时调：把已挂分区全部摘掉（控件树属于旧页面，跨会话留着既是泄漏也是错乱）。</summary>
         public static void ResetSession()
         {
             for (int i = Live.Count - 1; i >= 0; i--)
@@ -566,10 +497,7 @@ namespace CoopUiExtender
             InjectedCount = 0;
         }
 
-        /// <summary>
-        /// 彻底卸下（模组卸载 / 热重载）：摘 Harmony 补丁 + 清分区 + 清登记。
-        /// 之后要重新 Install 并重新 Add 所有分区。
-        /// </summary>
+        /// <summary>卸载后必须重新 Install 并重新 Add。</summary>
         public static void Shutdown()
         {
             ResetSession();
@@ -587,12 +515,8 @@ namespace CoopUiExtender
             LastError = string.Empty;
         }
 
-        // ---- 钩子 ----
 
-        /// <summary>
-        /// GauntletLayer.LoadMovieAux(string movieName, ViewModel dataSource) 的后置。
-        /// 参数按名注入 __result，其余按位置。
-        /// </summary>
+        /// <summary>GauntletLayer.LoadMovieAux(string movieName, ViewModel dataSource) 的后置；参数按名注入 __result，其余按位置。</summary>
         private static void LoadMoviePostfix(ViewModel dataSource, IGauntletMovie __result)
         {
             if (Failed || dataSource == null || __result == null)
@@ -727,7 +651,6 @@ namespace CoopUiExtender
             }
         }
 
-        // ---- 探针 ----
 
         private static void RunProbe(Probe probe, int now)
         {
@@ -776,7 +699,6 @@ namespace CoopUiExtender
             }
         }
 
-        // ---- 匹配与反射 ----
 
         private static List<SectionSpec> MatchingSpecs(object page)
         {
@@ -805,10 +727,7 @@ namespace CoopUiExtender
 
         private static readonly List<SectionSpec> EmptySpecs = new List<SectionSpec>();
 
-        /// <summary>
-        /// 按类型全名惰性解析页面 VM。不缓存 null（可能只是程序集还没加载），
-        /// 解析到就缓存，之后只做 IsInstanceOfType。
-        /// </summary>
+        /// <summary>按类型全名惰性解析页面 VM；不缓存 null（可能只是程序集还没加载），解析到就缓存。</summary>
         private static Type ResolveType(string fullName)
         {
             if (string.IsNullOrEmpty(fullName))
@@ -843,7 +762,6 @@ namespace CoopUiExtender
 
         private static readonly Dictionary<string, Type> PageTypes = new Dictionary<string, Type>();
 
-        /// <summary>读页面 VM 的业务对象（百科页的 Obj → Hero）。</summary>
         private static object GetPageObject(object page)
         {
             if (page == null)
@@ -915,7 +833,6 @@ namespace CoopUiExtender
             return false;
         }
 
-        // ---- 形状校验与小工具 ----
 
         private static bool IsExpectedHook(MethodInfo method)
         {
@@ -982,7 +899,6 @@ namespace CoopUiExtender
             }
         }
 
-        /// <summary>「还装不上」的原因只在变化时打一次，避免每帧刷屏。</summary>
         private static void WarnChanged(string reason)
         {
             if (string.Equals(reason, _lastWaitReason, StringComparison.Ordinal))
@@ -1003,7 +919,6 @@ namespace CoopUiExtender
             }
         }
 
-        // ---- 内部状态 ----
 
         private sealed class Probe
         {
@@ -1020,7 +935,6 @@ namespace CoopUiExtender
         }
     }
 
-    /// <summary>一个已经挂到某个页面上的分区实例（一个页面 × 一个 spec）。</summary>
     internal sealed class LiveSection
     {
         public SectionSpec Spec;
@@ -1034,13 +948,10 @@ namespace CoopUiExtender
         public bool Attached;
         public bool Rendered;
 
-        /// <summary>上一次填充用的度量（宽度变了要按新宽度重画）。</summary>
         public UiLayout Layout;
 
-        /// <summary>上一次填充时面板的可用宽度（未缩放单位），用于判断要不要重画。</summary>
         public float FilledWidth;
 
-        /// <summary>下一次允许重画的最早时刻（Environment.TickCount）。</summary>
         public int NextReflowTick;
     }
 }

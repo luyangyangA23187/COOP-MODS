@@ -13,14 +13,6 @@ namespace CoopBridge
         Player = 2,
     }
 
-    /// <summary>
-    /// "这是不是一个真人玩家"的唯一判定入口。
-    ///
-    /// 以前有三套实现（Clan.PlayerClan 比较、Coop 的 ClanExtensions、第三套只看
-    /// MainHero），语义各不相同，联机下会互相打脸。这里统一走 Coop 的
-    /// HeroExtensions.IsPlayerHero / ClanExtensions.IsPlayerClan（反射，不引用 Coop），
-    /// 失败时返回 Unknown 而不是 false —— 让调用方能区分"不是玩家"和"不知道"。
-    /// </summary>
     internal static class PlayerProbe
     {
         private static MethodInfo _heroMethod;
@@ -112,16 +104,7 @@ namespace CoopBridge
             }
         }
 
-        /// <summary>
-        /// 这支部队是不是真人玩家的。
-        ///
-        /// 专用服务器上 MainParty 不代表玩家，判定只能靠 Coop 的 IsPlayerParty；
-        /// 解析不到就返回 Unknown —— 调用方按"不确定就别动"处理，绝不能当 false。
-        ///
-        /// 背景：LivingCharacters 的 AI 驱动以前只查 IsMainParty，于是在服务端给玩家队伍下
-        /// 移动令；Coop 把这次 SetMoveGoToPoint 转成权威行为快照广播，客户端按快照里的
-        /// 服务端坐标 ApplyForcedPosition，玩家就"出来事件瞬移"了。
-        /// </summary>
+        /// <summary>专用服务器 MainParty 不代表玩家，只能靠 Coop IsPlayerParty；解析失败必须返回 Unknown，不能当 false。</summary>
         public static PlayerKind Of(MobileParty party)
         {
             if (party == null)

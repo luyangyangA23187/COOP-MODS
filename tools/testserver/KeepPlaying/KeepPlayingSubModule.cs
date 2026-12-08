@@ -11,20 +11,7 @@ using TaleWorlds.MountAndBlade;
 
 namespace KeepPlaying
 {
-    /// <summary>
-    /// 测试专用：让专用服务器在「没有玩家连接」时也继续推进战役时间。
-    ///
-    /// 背景：Coop 在 0 玩家连接时会把战役锁在 Pause（策略名 PlayersConnectedPolicy），
-    /// AI 的每小时 tick 完全不跑，服务器冒烟测试就没法观察 AI 行为。
-    ///
-    /// 做法（全部是原版 API / 原版类型，不碰 Coop 程序集）：
-    ///   · 用 Harmony 给 Campaign.get_TimeControlMode 挂 postfix，
-    ///     把 Stop / FastForwardStop 改写成 UnstoppablePlay；
-    ///   · 同时每帧把私有字段 _timeControlMode 写成 UnstoppablePlay、解除 TimeControlModeLock，
-    ///     防止别处再读字段而不是读属性。
-    ///
-    /// 只用于本地测试服务器，不要放进正式安装。
-    /// </summary>
+    /// <summary>仅本地测试服务器：Coop 在 0 玩家时锁 Pause；必须同时补丁 getter、写字段并解锁，否则 AI tick 不跑。</summary>
     public class KeepPlayingSubModule : MBSubModuleBase
     {
         private static string _logPath;
@@ -107,10 +94,8 @@ namespace KeepPlaying
                     }
                 }
 
-                // Coop 把 Campaign.TimeControlMode 的 getter 整个改写成自己的 TimePatches.CurrentMode，
-                // 服务器 0 玩家时它一直是 Stop(=0)；而 EncounterManager.HandleEncounters 正是用
-                // TimeControlMode != 0 当闸门 → 不强制它，AI 永远“遇到”不了定居点（进不了城、买不了粮、
-                // 打不了攻城），只会停在城门口。这里只改测试用的静态字段，不碰 Coop 程序集。
+                // Coop 的 Campaign.TimeControlMode getter 返回 TimePatches.CurrentMode，0 玩家时恒为 Stop；
+                // EncounterManager.HandleEncounters 以其 != 0 为闸门，必须同步强制该静态字段。
                 ForceCoopTimeMode();
 
                 if (campaign.TimeControlModeLock)
@@ -146,11 +131,6 @@ namespace KeepPlaying
             }
         }
 
-        /// <summary>给原版 Campaign.TimeControlMode 的 getter 挂 postfix，强制返回 Play。</summary>
-        /// <summary>
-        /// 把 Coop 自己那份 TimePatches.CurrentMode（private static）从 Stop 改成 UnstoppablePlay。
-        /// 只用于测试服务器：0 玩家时 Coop 不会把它设成 Play，导致 EncounterManager 整段不跑。
-        /// </summary>
         private static void ForceCoopTimeMode()
         {
             try
@@ -276,7 +256,6 @@ namespace KeepPlaying
                     Log("TickMapTime patch skipped (method=" + (tickMapTime != null) + ", prefix=" + (prefix != null) + ")");
                 }
 
-                // 统计「AI 到底进不进城」：ApplyForParty 调用次数 vs 真正把 CurrentSettlement 置非空的次数
                 try
                 {
                     MethodInfo applyForParty = typeof(EnterSettlementAction).GetMethod(
@@ -314,13 +293,11 @@ namespace KeepPlaying
             }
         }
 
-        /// <summary>进城尝试计数（Harmony prefix，不拦原逻辑）。</summary>
         private static void EntryAttemptPrefix()
         {
             FoodProbe.NoteAttempt();
         }
 
-        /// <summary>CurrentSettlement 置非空时计数（真正进入了定居点）。</summary>
         private static void CurrentSettlementPostfix(MobileParty __instance, Settlement value)
         {
             if (value != null)
@@ -329,10 +306,7 @@ namespace KeepPlaying
             }
         }
 
-        /// <summary>
-        /// 跳过原版 TickMapTime（它按 TimeControlMode 算 dt，被 Coop 判成 Pause 时 dt=0），
-        /// 自己按 1x 速度推进：dt = 0.25 * realDt * 倍速，并推进 MapTimeTracker。
-        /// </summary>
+        /// <summary>原版 TickMapTime 在 Coop Pause 下 dt=0；测试服务器须自行推进 MapTimeTracker。</summary>
         private static bool TickMapTimePrefix(Campaign __instance, float realDt)
         {
             try

@@ -8,12 +8,6 @@ using TaleWorlds.Core;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 经验倍率：替换 GenericXpModel / CharacterDevelopmentModel / PartyTrainingModel。
-    ///
-    /// 这里走的是「替换模型」而不是 Harmony 补丁：模型替换在单机和 Coop 里都改过、
-    /// 且失败时游戏仍能正常跑（只是倍率不生效），比补丁安全。
-    /// </summary>
     internal sealed class XpFeature : ModFeature
     {
         // 注意：模型实例必须延迟到战役已经存在的时机再创建。
@@ -22,6 +16,13 @@ namespace MultipleFix
         private static FixGenericXpModel _genericModel;
         private static FixCharacterDevelopmentModel _developmentModel;
         private static FixPartyTrainingModel _trainingModel;
+
+        internal static void ResetSession()
+        {
+            _genericModel = null;
+            _developmentModel = null;
+            _trainingModel = null;
+        }
 
         public override string Id
         {

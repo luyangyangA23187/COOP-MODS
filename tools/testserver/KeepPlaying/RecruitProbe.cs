@@ -14,15 +14,6 @@ using TaleWorlds.Library;
 
 namespace KeepPlaying
 {
-    /// <summary>
-    /// 测试专用探针（只在测试服务器加载，跑完随 KeepPlaying 一起卸载）：
-    ///   · 给原版 RecruitmentCampaignBehavior.CheckRecruiting 挂 prefix/postfix，
-    ///     把玩家家族部队进入聚落时的征兵门槛逐项打出来（哪个条件没过、之后人数有没有涨）；
-    ///   · 给 EncounterManager.StartSettlementEncounter / EnterSettlementAction.ApplyForParty 挂 prefix，
-    ///     看「到村口」和「真的进门」这两步到底有没有发生；
-    ///   · 每个游戏小时把这些部队的人数/金币/位置/目标打一行。
-    /// 只读（不改游戏状态），用来判断「没触发招人」还是「招了没招到」。
-    /// </summary>
     internal static class RecruitProbe
     {
         private static string _logPath;
@@ -50,8 +41,7 @@ namespace KeepPlaying
                 vanilla = null;
             }
 
-            // 专用服务器上 Clan.PlayerClan 指向的不一定是真的玩家家族（实测可能落到 player_faction），
-            // 所以优先按存档里的 StringId 找（这张存档里玩家家族是 Player）。
+            // 专用服务器 Clan.PlayerClan 可能是 player_faction；必须按存档 StringId 找玩家家族。
             Clan named = Clan.All.FirstOrDefault(c => c != null && c.StringId == "Player");
             _playerClan = named ?? vanilla;
 
@@ -145,7 +135,7 @@ namespace KeepPlaying
             }
             catch
             {
-                // 探针不能影响原方法
+                // ignore：探针不能影响原方法。
             }
 
             return true;
@@ -164,7 +154,7 @@ namespace KeepPlaying
             }
             catch
             {
-                // 探针不能影响原方法
+                // ignore：探针不能影响原方法。
             }
 
             return true;
@@ -263,11 +253,10 @@ namespace KeepPlaying
             }
             catch
             {
-                // 探针不能影响原方法
+                // ignore：探针不能影响原方法。
             }
         }
 
-        /// <summary>每个游戏小时打一次状态；行为/所在聚落一有变化就额外记一行。</summary>
         internal static void Tick(Campaign campaign)
         {
             try
@@ -330,7 +319,6 @@ namespace KeepPlaying
             }
         }
 
-        /// <summary>对照组：随便挑 3 支别的家族部队，用来看「是不是整个世界都不动」。</summary>
         private static void LogControls(Clan clan)
         {
             try
@@ -365,7 +353,7 @@ namespace KeepPlaying
             }
             catch
             {
-                // 对照组只是诊断用
+                // ignore
             }
         }
 

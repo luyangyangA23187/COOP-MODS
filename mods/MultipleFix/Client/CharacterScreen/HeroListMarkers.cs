@@ -9,10 +9,7 @@ using TaleWorlds.Localization;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 在现有角色下拉项末尾追加 ●属性/专精、◆待选专长。
-    /// 不新增 prefab，也不替换 SelectorVM 泛型，避免破坏 Coop 的界面数据源。
-    /// </summary>
+    /// <summary>不新增 prefab 或替换 SelectorVM 泛型，避免破坏 Coop 的界面数据源。</summary>
     internal static class HeroListMarkers
     {
         private sealed class State

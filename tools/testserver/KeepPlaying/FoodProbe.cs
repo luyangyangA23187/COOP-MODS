@@ -9,10 +9,6 @@ using TaleWorlds.CampaignSystem.Settlements;
 
 namespace KeepPlaying
 {
-    /// <summary>
-    /// 食物探针（测试专用，只读）：回答“AI 部队为什么饿到 7 人”。
-    /// 每天写一行汇总 + 4 个城镇 + 6 支部队，落 $KEEPPLAYING_LOG_DIR\food_probe.log。
-    /// </summary>
     internal static class FoodProbe
     {
         private static string _logPath;
@@ -20,13 +16,11 @@ namespace KeepPlaying
         private static int _errors;
         private static int _tick;
 
-        // “有没有真的进城”：每 16 帧扫一遍全场，记录当天/累计出现过 CurrentSettlement != null 的部队
         private static readonly HashSet<string> _lordInsideDay = new HashSet<string>();
         private static readonly HashSet<string> _lordInsideEver = new HashSet<string>();
         private static readonly HashSet<string> _villagerInsideDay = new HashSet<string>();
         private static readonly HashSet<string> _villagerInsideEver = new HashSet<string>();
 
-        // 进城事件计数（由 KeepPlayingSubModule 的两个 Harmony 补丁调用，精确到每次调用）
         private static int _entrySetsDay;
         private static int _entrySetsEver;
         private static int _attemptsDay;
@@ -47,7 +41,7 @@ namespace KeepPlaying
             {
                 if (party?.StringId != null) _entryPartiesEver.Add(party.StringId);
             }
-            catch { }
+            catch { /* ignore */ }
         }
 
         private static void SampleInside()
@@ -72,7 +66,7 @@ namespace KeepPlaying
                     }
                 }
             }
-            catch { }
+            catch { /* ignore */ }
         }
 
         private static string LogPath
@@ -82,7 +76,7 @@ namespace KeepPlaying
                 if (_logPath != null) return _logPath;
                 string dir = Environment.GetEnvironmentVariable("KEEPPLAYING_LOG_DIR");
                 if (string.IsNullOrEmpty(dir)) dir = ".";
-                try { Directory.CreateDirectory(dir); } catch { }
+                try { Directory.CreateDirectory(dir); } catch { /* ignore */ }
                 _logPath = Path.Combine(dir, "food_probe.log");
                 return _logPath;
             }
@@ -91,7 +85,7 @@ namespace KeepPlaying
         private static void Write(string line)
         {
             try { File.AppendAllText(LogPath, line + Environment.NewLine, new UTF8Encoding(false)); }
-            catch { }
+            catch { /* ignore */ }
         }
 
         private static string Name(Settlement s)
@@ -168,9 +162,8 @@ namespace KeepPlaying
                 _lordInsideDay.Clear();
                 _villagerInsideDay.Clear();
 
-                // 4 个固定城镇：按 StringId 排序，每天同一批
                 List<Settlement> towns = Settlement.All
-                    .Where(s => s != null && s.IsTown) // 只看城镇（有市场/繁荣度）
+                    .Where(s => s != null && s.IsTown)
                     .OrderBy(s => s.StringId, StringComparer.Ordinal)
                     .Take(4)
                     .ToList();
@@ -183,7 +176,6 @@ namespace KeepPlaying
                         day, Name(t), t.StringId, food, stock, pros));
                 }
 
-                // 6 支领主部队（排除玩家主部队）
                 List<MobileParty> parties = MobileParty.All
                     .Where(p => p != null && p.LeaderHero != null && p.LeaderHero.IsLord && !p.IsMainParty)
                     .OrderBy(p => p.StringId, StringComparer.Ordinal)

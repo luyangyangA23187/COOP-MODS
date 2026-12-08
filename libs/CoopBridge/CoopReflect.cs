@@ -4,14 +4,7 @@ using System.Reflection;
 
 namespace CoopBridge
 {
-    /// <summary>
-    /// 游戏 / Coop 类型的唯一反射入口。
-    ///
-    /// 以前每个模组各自写一份 FindType + 遍历 AppDomain，出过两个问题：
-    ///   1. 每次调用都扫全部程序集（LC 的 PersonalityHooks 每 5 秒扫一次，成了反射风暴）；
-    ///   2. 找不到就永久缓存"没找到"，等 Coop 后来加载了也不会重试。
-    /// 这里：命中永久缓存；未命中缓存 5 秒（够 Coop 懒加载完成），会话切换时整体失效。
-    /// </summary>
+    /// <summary>未命中只缓存 5 秒以等待 Coop 懒加载；会话切换必须 Invalidate()。</summary>
     internal static class CoopReflect
     {
         private static readonly object Gate = new object();
@@ -30,7 +23,6 @@ namespace CoopBridge
             }
         }
 
-        /// <summary>按完整类型名找类型；assemblyHint 只是加速，最终会退到扫已加载程序集。</summary>
         public static Type FindType(string fullName, string assemblyHint = null)
         {
             if (string.IsNullOrEmpty(fullName))
@@ -124,11 +116,7 @@ namespace CoopBridge
             return null;
         }
 
-        /// <summary>
-        /// 创建 Coop 的临时战场装备作用域。克隆/构建任务装备时，客户端不能把临时 Equipment
-        /// 当成新的战役托管对象；调用方必须用 using/finally 释放返回的作用域。
-        /// Coop 未加载、公开类型改名或构造失败时返回 null，调用方应跳过该临时构造。
-        /// </summary>
+        /// <summary>客户端克隆任务装备不能成为战役托管对象；临时 Equipment 作用域必须用 using/finally 释放。</summary>
         public static IDisposable CreateTransientEquipmentScope()
         {
             Type scopeType = FindType("GameInterface.Registry.Auto.TransientEquipmentSyncScope", "GameInterface");
@@ -296,7 +284,6 @@ namespace CoopBridge
             }
         }
 
-        /// <summary>按名读实例属性（含显式接口实现，如 IFoo.Bar，此时按后缀匹配）。</summary>
         public static object Property(object instance, string name)
         {
             if (instance == null || string.IsNullOrEmpty(name))
@@ -374,7 +361,6 @@ namespace CoopBridge
             }
         }
 
-        /// <summary>取字段（含私有 backing field），返回 FieldInfo 以便调用方自己缓存/复用。</summary>
         public static FieldInfo FieldInfoOf(Type type, string name)
         {
             if (type == null || string.IsNullOrEmpty(name))

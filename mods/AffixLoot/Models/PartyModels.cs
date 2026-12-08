@@ -20,7 +20,6 @@ namespace AffixLoot.Models
 
     internal static class ModelMath
     {
-        /// <summary>把结果按 (1 + percent) 放大；percent 为负就是缩小。</summary>
         public static void Scale(ref ExplainedNumber number, float percent)
         {
             if (percent == 0f)
@@ -81,7 +80,6 @@ namespace AffixLoot.Models
         }
     }
 
-    /// <summary>队伍人数上限 / 俘虏上限。</summary>
     public sealed class AffixPartySizeLimitModel : DefaultPartySizeLimitModel
     {
         public override ExplainedNumber GetPartyMemberSizeLimit(PartyBase party, bool includeDescriptions = false)
@@ -121,7 +119,6 @@ namespace AffixLoot.Models
         }
     }
 
-    /// <summary>大地图队伍移速。</summary>
     public sealed class AffixPartySpeedModel : DefaultPartySpeedCalculatingModel
     {
         public override ExplainedNumber CalculateFinalSpeed(MobileParty mobileParty, ExplainedNumber finalSpeed)
@@ -143,7 +140,6 @@ namespace AffixLoot.Models
         }
     }
 
-    /// <summary>工资与招募费。</summary>
     public sealed class AffixPartyWageModel : DefaultPartyWageModel
     {
         public override ExplainedNumber GetTotalWage(MobileParty mobileParty, TroopRoster troopRoster, bool includeDescriptions = false)
@@ -183,7 +179,6 @@ namespace AffixLoot.Models
         }
     }
 
-    /// <summary>队伍士气。</summary>
     public sealed class AffixPartyMoraleModel : DefaultPartyMoraleModel
     {
         public override ExplainedNumber GetEffectivePartyMorale(MobileParty mobileParty, bool includeDescription = false)
@@ -205,7 +200,6 @@ namespace AffixLoot.Models
         }
     }
 
-    /// <summary>治疗速度与兵员存活。</summary>
     public sealed class AffixPartyHealingModel : DefaultPartyHealingModel
     {
         public override ExplainedNumber GetDailyHealingForRegulars(PartyBase party, bool isPrisoners, bool includeDescriptions = false)
@@ -270,7 +264,6 @@ namespace AffixLoot.Models
         }
     }
 
-    /// <summary>食物消耗。</summary>
     public sealed class AffixFoodConsumptionModel : DefaultMobilePartyFoodConsumptionModel
     {
         public override ExplainedNumber CalculateDailyFoodConsumptionf(MobileParty party, ExplainedNumber baseConsumption)
@@ -292,7 +285,6 @@ namespace AffixLoot.Models
         }
     }
 
-    /// <summary>负重。</summary>
     public sealed class AffixInventoryCapacityModel : DefaultInventoryCapacityModel
     {
         public override ExplainedNumber CalculateInventoryCapacity(MobileParty mobileParty, bool isCurrentlyAtSea,
@@ -317,7 +309,6 @@ namespace AffixLoot.Models
         }
     }
 
-    /// <summary>大地图视野。</summary>
     public sealed class AffixMapVisibilityModel : DefaultMapVisibilityModel
     {
         public override ExplainedNumber GetPartySpottingRange(MobileParty party, bool includeDescriptions = false)
@@ -347,7 +338,6 @@ namespace AffixLoot.Models
         }
     }
 
-    /// <summary>英雄生命上限。</summary>
     public sealed class AffixCharacterStatsModel : DefaultCharacterStatsModel
     {
         public override ExplainedNumber MaxHitpoints(CharacterObject character, bool includeDescriptions = false)
@@ -372,7 +362,6 @@ namespace AffixLoot.Models
         }
     }
 
-    /// <summary>战斗经验（练兵）。</summary>
     public sealed class AffixCombatXpModel : DefaultCombatXpModel
     {
         public override ExplainedNumber GetXpFromHit(CharacterObject attackerTroop, CharacterObject captain,
@@ -397,7 +386,6 @@ namespace AffixLoot.Models
         }
     }
 
-    /// <summary>俘虏招降速度。</summary>
     public sealed class AffixPrisonerRecruitmentModel : DefaultPrisonerRecruitmentCalculationModel
     {
         public override ExplainedNumber GetConformityChangePerHour(PartyBase party, CharacterObject troopToBoost)
@@ -419,7 +407,6 @@ namespace AffixLoot.Models
         }
     }
 
-    /// <summary>攻城器械建造速度。</summary>
     public sealed class AffixSiegeEventModel : DefaultSiegeEventModel
     {
         public override float GetConstructionProgressPerHour(SiegeEngineType type, SiegeEvent siegeEvent, ISiegeEventSide side)

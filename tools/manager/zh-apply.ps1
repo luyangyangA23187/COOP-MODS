@@ -1,14 +1,4 @@
-﻿# 汉化「字典重放」：Coop 更新后，把英文重新换成中文（不需要等新补丁）。
-#
-#   powershell -File tools\manager\zh-apply.ps1            # 只检查（推荐先跑）
-#   powershell -File tools\manager\zh-apply.ps1 -Apply     # 写入（自动备份 *.bak-zh）
-#   powershell -File tools\manager\zh-apply.ps1 -Revert    # 从 *.bak-zh 还原
-#
-# 原理：不再整份替换 bundle + SHA 校验，而是拿字典对**当前版本**的文件做字符串字面量替换、
-# 按命令 id 合并指令目录；命中不了会写 zh-missed-*.txt，补词条即可。
-#
-# 注意：这套只管 UI/指令的汉化；模组配置页是我们自己的 tab（apply.ps1 注入），不在这里。
-
+﻿
 param(
     [string]$Install = $env:COOP_MANAGER_ROOT,
     [switch]$Apply,

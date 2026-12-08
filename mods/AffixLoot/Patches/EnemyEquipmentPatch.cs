@@ -7,14 +7,8 @@ using CoopBridge;
 namespace AffixLoot
 {
     /// <summary>
-    /// 敌人装备：战斗里敌方小兵按概率穿带词缀的装备。
-    ///
-    /// 挂 Mission.SpawnAgent 的 Prefix，改 AgentBuildData 里的那套装备（不会动
-    /// CharacterObject.BattleEquipments 这种全局数据，退出战斗就自然恢复）。
-    ///
-    /// 联机说明：每个客户端各自生成本地模拟的小兵，所以队友看到的装备可能不一样——
-    /// 只影响观感和本地伤害计算，不影响服务端结算的战役结果（声望/战利品/伤亡）。
-    /// 属于"能接受的不同步"，所以放行；真正的战场数值（暴击/吸血）不在 v0.2 范围内。
+    /// 只能改 AgentBuildData，不能动 CharacterObject.BattleEquipments 全局数据。
+    /// 联机客户端各自生成本地小兵，装备差异只影响本地观感与伤害计算，不影响服务端战役结算。
     /// </summary>
     internal static class EnemyEquipmentPatch
     {

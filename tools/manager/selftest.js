@@ -1,8 +1,5 @@
 'use strict';
 
-/* 自检：字典重放的替换器只动「UI 文案字面量」。
- * 跑法：node tools\manager\selftest.js
- */
 
 const assert = require('assert');
 const { replaceLiterals } = require('./lib/replace-literals');
@@ -15,48 +12,42 @@ const map = {
   Realistic: '写实',
 };
 
-// 1) 已知 UI 属性后面的文案要替换（双引号/单引号/模板串）
 let out = replaceLiterals('children:"Dashboard",label:"Server Config",children:`Dashboard`', map);
 assert.strictEqual(out.hitKeys, 2, 'Dashboard + Server Config 应命中');
 assert.ok(out.text.includes('children:"仪表盘"') && out.text.includes('label:"服务器配置"') && out.text.includes('`仪表盘`'));
 
-// 2) 非 UI 属性（value:/Del:/46:）一律不替换 —— 枚举值和键盘映射表
+// 枚举、键盘映射、通道名和 ID 都是行为数据，翻译会破坏功能。
 out = replaceLiterals('{value:`Realistic`,label:"写实"},Del:`Delete`,46:`Delete`,x:"Dashboard"', map);
 assert.ok(out.text.includes('value:`Realistic`'), '枚举值不能翻译');
 assert.ok(out.text.includes('Del:`Delete`'), '键盘映射表不能翻译');
 assert.ok(out.text.includes('46:`Delete`'), '键盘映射表不能翻译');
 assert.ok(out.text.includes('x:"Dashboard"'), '非 UI 属性默认不翻译');
 
-// 3) 属性名位置（紧跟冒号）永远不替换
+// 属性名是程序契约，不能翻译。
 out = replaceLiterals('{"Saves":1},children:"Saves"', map);
 assert.ok(out.text.includes('{"Saves":1}'), '属性名不能被替换');
 assert.ok(out.text.includes('children:"存档"'), 'children 值要替换');
 
-// 4) aggressive 模式：长词可以出现在任意位置，但枚举/映射仍不动
 out = replaceLiterals('value:`Realistic`,children:`Realistic`', map, { aggressive: true });
 assert.ok(out.text.includes('value:`写实`'), 'aggressive 下长词任意位置替换（已知风险）');
 out = replaceLiterals('Del:`Delete`', map, { aggressive: true });
 assert.ok(out.text.includes('Del:`Delete`'), 'aggressive 也不动短词映射');
 
-// 5) 通道名/ID（不在字典里）不受影响
 out = replaceLiterals('invoke("mod-config:load"),children:"Dashboard"', map);
 assert.ok(out.text.includes('"mod-config:load"'), '通道名不能变');
 assert.ok(out.text.includes('children:"仪表盘"'), '文案要变');
 
-// 6) 幂等：翻译过再跑一次不会再命中
 const once = replaceLiterals('children:"Dashboard"', map).text;
 const twice = replaceLiterals(once, map).text;
 assert.strictEqual(once, twice, '重复执行应幂等');
 
-// 7) 中文与英文相同的词条直接跳过
 out = replaceLiterals('children:"Game Saves"', { 'Game Saves': 'Game Saves' });
 assert.strictEqual(out.hitCount, 0, '相同值不应算替换');
 
-// 8) 被上下文挡掉的词条要能报出来（skipped）
 out = replaceLiterals('Del:`Delete`', map);
 assert.ok(out.skipped.includes('Delete'), '被挡掉的词条应出现在 skipped');
 
-// 9) MultipleFix 按功能分 6 个内部页签；字段只改展示位置，配置键不丢、不重复
+// MultipleFix 分组只能改展示位置，配置键必须保留且不重复。
 const schema = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'schema.json'), 'utf8'));
 const multipleFix = schema.sections.multipleFix;
 const groupedKeys = multipleFix.groups.flatMap(group => group.fields);
@@ -69,14 +60,14 @@ assert.deepStrictEqual(multipleFix.pages.map(page => page.title),
   ['成长', '家族', '王国', '战斗', '角色', '排障']);
 const multiplePageIds = new Set(multipleFix.pages.map(page => page.id));
 multipleFix.groups.forEach(group => assert.ok(multiplePageIds.has(group.page), '分组缺少有效功能页：' + group.title));
-const expectedMultipleBasic = { growth: 8, clan: 4, kingdom: 2, battle: 4, roles: 4, system: 1 };
+const expectedMultipleBasic = { growth: 9, clan: 5, kingdom: 2, battle: 5, roles: 4, system: 1 };
 for (const [page, expected] of Object.entries(expectedMultipleBasic)) {
   const count = multipleFix.groups.filter(group => group.page === page && !group.advanced)
     .flatMap(group => group.fields).length;
   assert.strictEqual(count, expected, 'MultipleFix ' + page + ' 首页核心项数量不符合约定');
 }
-assert.strictEqual(multipleFix.groups.filter(group => group.advanced).flatMap(group => group.fields).length, 10,
-  'MultipleFix 的 10 个细调项必须进入高级设置');
+assert.strictEqual(multipleFix.groups.filter(group => group.advanced).flatMap(group => group.fields).length, 11,
+  'MultipleFix 的 11 个细调项必须进入高级设置');
 const multipleFields = new Map(multipleFix.fields.map(field => [field.key, field]));
 const minimumLearningRate = multipleFields.get('minimum_learning_rate');
 assert.ok(minimumLearningRate && minimumLearningRate.default === 0.3
@@ -87,7 +78,6 @@ for (const key of ['mastery_enable', 'mastery_companions', 'mastery_ai_lords', '
   assert.ok(multipleFields.has(key), 'MultipleFix 缺少成长/角色字段：' + key);
 }
 
-// 10) LivingCharacters 合并战术后仍按常用/高级分组；旧独立页面必须消失
 const living = schema.sections.livingCharacters;
 const livingKeys = living.groups.flatMap(group => group.fields);
 assert.strictEqual(livingKeys.length, living.fields.length, 'LC 分组字段总数必须一致');
@@ -107,8 +97,7 @@ assert.ok(managerSource.includes('data-subsection-panel') && managerSource.inclu
   'MultipleFix 功能页签必须有独立的显示切换逻辑');
 assert.ok(managerSource.includes('advancedHubs[pageKey]'), '高级设置必须归属当前功能页，不能全模组混放');
 
-// 11) 其余模组也按核心/高级分组；HOI 只有两项，不强造高级入口
-const expectedBasicCounts = { familyRules: 7, affixLoot: 7, livingCharacters: 7, battleImmersion: 12, hoi: 2 };
+const expectedBasicCounts = { familyRules: 7, affixLoot: 7, livingCharacters: 7, battleImmersion: 14, hoi: 2 };
 for (const [sectionKey, expectedBasicCount] of Object.entries(expectedBasicCounts)) {
   const section = schema.sections[sectionKey];
   assert.ok(section.groups && section.groups.length, sectionKey + ' 缺少分组');
@@ -126,4 +115,88 @@ for (const [sectionKey, expectedBasicCount] of Object.entries(expectedBasicCount
 assert.ok(multipleFix.groups.filter(group => group.page === 'battle' && group.advanced).length === 3,
   '战斗页的动画、实验缓存与无人马细则必须分别折叠');
 
-console.log('selftest OK: 11 组断言通过');
+// 必须用真实 .mjs 建立 IPC 桥，避免文本检查漏掉 Electron 运行时错误。
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const { spawnSync } = require('child_process');
+const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'coop-mods-manager-selftest-'));
+try {
+  const preloadDir = path.join(tempRoot, 'preload');
+  const electronDir = path.join(preloadDir, 'node_modules', 'electron');
+  fs.mkdirSync(electronDir, { recursive: true });
+  fs.copyFileSync(path.join(__dirname, 'preload-append.js'), path.join(preloadDir, 'preload-append.mjs'));
+  fs.writeFileSync(path.join(electronDir, 'package.json'), JSON.stringify({ name: 'electron', main: 'index.cjs' }));
+  fs.writeFileSync(path.join(electronDir, 'index.cjs'), `
+exports.contextBridge = { exposeInMainWorld: (name, api) => { globalThis.__cmTestBridge = api; } };
+exports.ipcRenderer = { invoke: (...args) => Promise.resolve(args) };
+`);
+  const preloadRunner = path.join(preloadDir, 'run.mjs');
+  fs.writeFileSync(preloadRunner, `
+import './preload-append.mjs';
+for (let i = 0; i < 100 && !globalThis.__cmTestBridge; i++) await new Promise(r => setTimeout(r, 5));
+if (!globalThis.__cmTestBridge) throw new Error('bridge was not exposed');
+for (const name of ['ping', 'load', 'save', 'openDir', 'log']) {
+  if (typeof globalThis.__cmTestBridge[name] !== 'function') throw new Error('missing API: ' + name);
+}
+const reply = await globalThis.__cmTestBridge.ping();
+if (reply.length !== 1 || reply[0] !== 'coopmods:ping') throw new Error('wrong ping channel');
+`);
+  const preloadResult = spawnSync(process.execPath, [preloadRunner], { encoding: 'utf8' });
+  assert.ifError(preloadResult.error);
+  assert.strictEqual(preloadResult.status, 0, preloadResult.stdout + preloadResult.stderr);
+
+  // --check 必须不改管理器目标但仍写未命中报告；缺目标必须失败。
+  const toolDir = path.join(tempRoot, 'zh-tool');
+  fs.mkdirSync(path.join(toolDir, 'lib'), { recursive: true });
+  fs.copyFileSync(path.join(__dirname, 'zh-replay.js'), path.join(toolDir, 'zh-replay.js'));
+  fs.copyFileSync(path.join(__dirname, 'lib', 'replace-literals.js'), path.join(toolDir, 'lib', 'replace-literals.js'));
+  fs.cpSync(path.join(__dirname, 'zh'), path.join(toolDir, 'zh'), { recursive: true });
+  const replay = path.join(toolDir, 'zh-replay.js');
+  function fixture(name, withTargets) {
+    const root = path.join(tempRoot, name);
+    const app = path.join(root, 'resources', 'app');
+    fs.mkdirSync(path.join(app, 'dist', 'assets'), { recursive: true });
+    fs.mkdirSync(path.join(app, 'dist-electron'), { recursive: true });
+    fs.mkdirSync(path.join(app, 'resources'), { recursive: true });
+    fs.writeFileSync(path.join(app, 'dist', 'index.html'),
+      '<script src="assets/index-fixture.js"></script><link rel="stylesheet" href="assets/index-fixture.css">');
+    fs.writeFileSync(path.join(app, 'resources', 'commands.json'), '{"commands":[]}\n');
+    if (withTargets) {
+      fs.writeFileSync(path.join(app, 'dist', 'assets', 'index-fixture.js'), 'const renderer = true;\n');
+      fs.writeFileSync(path.join(app, 'dist-electron', 'index.js'), 'const main = true;\n');
+      fs.writeFileSync(path.join(app, 'dist', 'assets', 'index-fixture.css'), ':root { --font-inter: Inter; }\n');
+    }
+    return { root, app };
+  }
+  function runReplay(root) {
+    const result = spawnSync(process.execPath, [replay, root, '--check'], { encoding: 'utf8' });
+    assert.ifError(result.error);
+    return result;
+  }
+  const missingResult = runReplay(fixture('missing', false).root);
+  assert.notStrictEqual(missingResult.status, 0, '缺少必需目标必须非零退出');
+  assert.ok((missingResult.stdout + missingResult.stderr).includes('缺少必需文件'));
+
+  const valid = fixture('valid', true);
+  const targetFiles = [
+    'dist/assets/index-fixture.js',
+    'dist-electron/index.js',
+    'dist/assets/index-fixture.css',
+    'resources/commands.json',
+  ];
+  const before = targetFiles.map((file) => fs.readFileSync(path.join(valid.app, file), 'utf8'));
+  const checkResult = runReplay(valid.root);
+  assert.strictEqual(checkResult.status, 0, checkResult.stdout + checkResult.stderr);
+  assert.ok(checkResult.stdout.includes('[只检查，未改管理器文件；未命中报告可能写入 out]'));
+  assert.ok(!checkResult.stdout.includes('[只检查，未写文件]'));
+  targetFiles.forEach((file, i) => {
+    assert.strictEqual(fs.readFileSync(path.join(valid.app, file), 'utf8'), before[i], '--check 不应改管理器目标：' + file);
+  });
+  assert.ok(fs.existsSync(path.join(toolDir, 'out', 'zh-missed-renderer.txt')), '检查模式应明确保留未命中报告');
+  assert.ok(fs.existsSync(path.join(toolDir, 'out', 'zh-missed-main.txt')));
+} finally {
+  fs.rmSync(tempRoot, { recursive: true, force: true });
+}
+
+console.log('selftest OK: 13 组断言通过');

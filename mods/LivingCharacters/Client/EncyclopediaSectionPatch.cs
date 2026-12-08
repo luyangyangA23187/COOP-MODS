@@ -7,19 +7,6 @@ using UiExt = global::CoopUiExtender.CoopUiExtender;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 百科人物页的附加分区（**业务侧**）：
-    ///
-    ///     [▸] 人格倾向 ─────────   ← 性情 + 决策倾向（服务端真会乘的系数）+ 10 维数值
-    ///
-    /// 「近期事件」不在这里：它并进原版右侧的「事件记录」列表，见
-    /// <c>Client\EncyclopediaHistoryPatch.cs</c>（2026-11-28 删掉了早期的自建分区方案——
-    /// 那条路和原版列表显示同一批数据，纯属重复）。
-    ///
-    /// 这里只描述「标题 + 每一行显示什么」。注入钩子、原版控件构造、折叠交互、布局探针、
-    /// 纯文本兜底全部在公共库 <c>libs\CoopUiExtender</c> 里——
-    /// 游戏或 Coop 更新导致 UI 内部变化时，改那边，这个文件不用动。
-    /// </summary>
     internal static class EncyclopediaSectionPatch
     {
         private const string HarmonyId = "LivingCharacters.EncyclopediaSection";
@@ -43,13 +30,11 @@ namespace LivingCharacters
 
         public static string LastError = string.Empty;
 
-        /// <summary>装补丁 + 登记分区。装不上（或配置关掉）返回 false，调用方据此回落纯文本。</summary>
         public static bool TryInstall()
         {
             if (Env.IsServer)
             {
-                // 双端同一份 DLL（运行时按端分流）：专用服务器不加载 Gauntlet，
-                // 客户端 UI 补丁一律不装，避免在服务器上白跑反射。
+                // 双端同一份 DLL（运行时按端分流）：专用服务器不加载 Gauntlet，客户端 UI 补丁一律不装，避免在服务器上白跑反射。
                 return false;
             }
             if (!Config.Current.EncyclopediaSection)
@@ -79,7 +64,6 @@ namespace LivingCharacters
             return true;
         }
 
-        /// <summary>把两个分区交给中间层。分区内容的变化以后只改这里。</summary>
         private static void Register()
         {
             if (Config.Current.PersonalityEnable)
@@ -89,7 +73,7 @@ namespace LivingCharacters
                     Id = TraitsSectionId,
                     Title = TraitsTitle,
                     Order = 10,
-                    // 夹在「信息」和「好友」之间；原版换 Id 时中间层会按笔刷退到"简介之后"。
+                    // 分区夹在「信息」与「好友」之间；原版 Id 变化时由中间层按笔刷退到简介后。
                     Anchor = AnchorSpec.EncyclopediaBetweenInfoAndAllies(),
                     Key = PageKey,
                     CanShow = CanShow,
@@ -102,21 +86,15 @@ namespace LivingCharacters
                 Log.Info("[ui] personality_enable = false，不登记「" + TraitsTitle + "」分区");
             }
 
-            // 「近期事件」不再自建分区：唯一入口是原版右侧的「事件记录」列表
-            // （Client\EncyclopediaHistoryPatch.cs，自带 IpcBridge 请求 + 本地记忆兜底）。
         }
 
-        /// <summary>每帧（游戏线程）：把服务端到了的数据刷进已打开的分区 + 让中间层跑探针。</summary>
         public static void Tick()
         {
             RefreshArrivedEvents();
             UiExt.Tick();
         }
 
-        /// <summary>
-        /// 网络回调在 Coop 的 Poller 线程上只写缓存；这里才碰控件，而且只重画命中的那几个页面。
-        /// 事件只进原版右侧的「事件记录」列表（<see cref="EncyclopediaHistoryPatch"/>）。
-        /// </summary>
+        /// <summary>Coop Poller 线程只写缓存；控件只能在游戏线程这里重画。</summary>
         internal static void RefreshArrivedEvents()
         {
             string[] heroes = IpcBridge.DrainUpdatedHeroes();
@@ -132,7 +110,6 @@ namespace LivingCharacters
                 {
                     continue;
                 }
-                // 事件进的是原版右侧列表，不在我们的分区里。
                 EncyclopediaHistoryPatch.RefreshHero(heroId);
                 refreshed++;
             }
@@ -142,7 +119,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>种子在页面已经打开后才到达时，重画现有分区；不需要玩家关掉再打开。</summary>
         internal static void RefreshPersonality()
         {
             if (!Installed)
@@ -156,7 +132,6 @@ namespace LivingCharacters
             }
         }
 
-        // ---- 内容 ----
 
         private static void BuildTraits(SectionContext ctx)
         {
@@ -175,13 +150,10 @@ namespace LivingCharacters
             }
 
             PersonalityVector v = PersonalityCalculator.Compute(hero);
-            // 从维度反推的性情词（好战/狡诈/慷慨…）。
             ctx.KeyValue("性情", PersonalityFormat.TagText(PersonalityCalculator.GetTags(hero)));
-            // 组合人格（PM `TraitCombinationSystem`）：命中哪些原型 + 它给战斗/守备的乘数。
             ctx.KeyValue("组合人格", PersonalityCalculator.GetCombined(hero));
 
-            // 自定义特质（PM 的 pm_*）：和「性情」里的标签不是一回事——那些是从维度反推的，
-            // 这些是独立来源，真正在参与决策计算。
+            // pm_* 是独立抽取的决策输入，不是由 10 维向量反推的「性情」标签。
             string traits = PersonalityTraits.Describe(HeroId(hero));
             if (!string.IsNullOrEmpty(traits))
             {
@@ -201,13 +173,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 「决策倾向」：直接显示服务端真正会乘的那几个系数（**同一份公式**
-        /// <see cref="PersonalityModifiers"/>），让玩家能预判某个领主会不会宣战 / 议和 /
-        /// 投靠别的王国，而不是只看到一堆没有意义的数字。
-        ///
-        /// 每个域跟着它的配置开关走：服务端没挂那一处，这里也不显示（不会骗人）。
-        /// </summary>
         private static void AppendTendency(SectionContext ctx, PersonalityVector v)
         {
             if (!Config.Current.AiEnable)
@@ -224,8 +189,7 @@ namespace LivingCharacters
                 Config.Current.AiPeace, "对议和",
                     PersonalityFormat.Tendency(PersonalityModifiers.Peace(v, w), "求和", "主战"));
 
-            // 投靠/好感这两项在 PM 里还要算「和对方的关系 / 好感 / 相似度」，
-            // 百科上只有一个人、没有目标王国，所以只显示他自己的那一侧。
+            // 投靠/好感这两项在 PM 里还要算「和对方的关系 / 好感 / 相似度」，百科上只有一个人、没有目标王国，所以只显示他自己的那一侧。
             AddPair(rows, Config.Current.AiJoin, "投靠王国",
                     PersonalityFormat.Tendency(
                         PersonalityModifiers.JoinKingdom(v, 0f, 0f, w), "积极", "冷淡"),
@@ -246,7 +210,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>两个域凑一行；关掉的那个跳过，两个都关就整行不出现。</summary>
         private static void AddPair(List<Cell[]> rows,
             bool on1, string label1, string value1,
             bool on2, string label2, string value2)
@@ -274,7 +237,6 @@ namespace LivingCharacters
                 new Cell(label2, PersonalityFormat.Number(value2)));
         }
 
-        // ---- 页面判定与兜底 ----
 
         private static string PageKey(SectionPage page)
         {
@@ -296,7 +258,6 @@ namespace LivingCharacters
             return page != null && page.Obj is Hero;
         }
 
-        /// <summary>中间层两次探针都说"没渲染出来"时的退路：退回纯文本追加。</summary>
         private static void Fallback(SectionPage page)
         {
             EncyclopediaHeroPageVM vm = page == null ? null : page.ViewModel as EncyclopediaHeroPageVM;

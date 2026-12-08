@@ -1,6 +1,6 @@
 # HOI —— Hearts of Iron 风格的骑砍模组（Bannerlord Coop 兼容）
 
-当前版本：**v0.2.0**（单目标 `netstandard2.0`，客户端与专用服务器**同一份 DLL**，公共基础设施走 `libs\CoopBridge`）。目前只做了一个小功能：
+当前版本：**v0.2.1**（单目标 `netstandard2.0`，客户端与专用服务器**同一份 DLL**，公共基础设施走 `libs\CoopBridge`）。目前只做了一个小功能：
 
 > **任意两个王国进入战争状态时，在大地图上的玩家客户端播放 HOI4 的宣战音效。**
 
@@ -94,6 +94,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File mods\HOI\build.ps1
 - 只触发王国之间的战争；家族战争、叛乱建立王国的战争目前都不触发（要的话加过滤条件即可）。
 - 音效固定 5.54 秒完整播放，没有做「玩家离得远就小声」之类的距离衰减（本来就是 2D UI 音）。
 - 以后做 HOI 的宣战界面 / 战争目标 / 外交系统时，这个监听层可以继续复用。
+- 1.4.8 的 `PlaySound2D` 不能直接播自定义 `module_sound`（rgl_log 报 `Failed: getEventBySystemID 0` / `Could not start_oneshot_event_2d`），所以按 `MBSoundEvent.PlaySound` → `CreateEventFromString + Play` → `CreateEventFromExternalFile + Play` → `PlaySound2D` → `StartOneShotEvent` 依次兜底；判据是 `hoi.log` 里的 `[war] 播放方式: ...`。
+- **还没做真人客户端实测**：战场/城镇里不播、大地图上播这两个行为需要进游戏听一次确认；判据是 `hoi.log` 里的 `| 播放 HOI 宣战音效` / `[war] 播放方式` / `| 玩家不在大地图`。
 
 ## 实现备注：`project.mbproj` 不能省
 
@@ -102,30 +104,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File mods\HOI\build.ps1
 - `ModuleData\module_sounds.xml` 里的 `<module_sound name="hoi/declare_war" ... path="declare_war.wav" />`；
 - `ModuleData\project.mbproj` 里把 `ModuleData/module_sounds.xml` 按 `type="module_sound"` 列进 `<file>`。
 
-实测 1.4.8 专用服务器启动时只会读 `project.mbproj` 里列出的 XML；把 `module_sounds.xml`
-单独放进 `ModuleData`（没有 `project.mbproj`）不会加载，控制台里只有 Native 的那一份。
-补上 `project.mbproj` 后启动日志出现：
-
-```
-file: ModuleData/module_sounds.xml
-Loading xml file: $BASE/Modules/HOI/ModuleData/module_sounds.xml.
-```
-
-## 实测记录（2026-11-27）
-
-- 专用服务器（`BannerlordCoopServer.exe` + 测试存档，9 个王国）加载 HOI：
-  - `[war] 初始快照: 王国=9 交战对=6`
-  - `[war] 音效查询 'hoi/declare_war' -> id=1806` —— 说明 `module_sounds.xml` 已被引擎注册。
-- 用一个只装在测试服的触发器在服务器上执行 `DeclareWarAction.ApplyByDefault`（Northern Empire vs Khuzait）：
-  - HOI 日志：`[war] 新宣战 Northern Empire[empire] vs Khuzait[khuzait] | 专用服务器，不播`
-  - 说明「新战争检测 → 过滤旧战 → 服务器不放音」这条链路是通的。
-- 音量功能离线自检：
-  - `WavVolume.Apply(50%)` 通过，缩放后峰值比 `~0.50`；
-  - `HoiConfig` 能从 `mod-config.json` 的 `hoi` 段读到 `war_sound_enabled=false, war_sound_volume=35`。
-- **2026-11-28 00:30 修复播放 API**：客户端 21:58 的一次大地图宣战尝试里
-  `PlaySound2D` 返回 false，rgl_log 同时出现 `Failed: getEventBySystemID 0` /
-  `Could not start_oneshot_event_2d:1806`。说明 1.4.8 的 `PlaySound2D` 不能直接播自定义
-  `module_sound`。现在按 `MBSoundEvent.PlaySound` → `CreateEventFromString + Play` →
-  `PlaySound2D` → `StartOneShotEvent` 依次兜底，日志写 `[war] 播放方式: ...`。
-- **还没做真人客户端实测**：在战场/城镇里宣战不播、在大地图上播这两个行为需要进游戏听一次确认。
-  第一次实测请盯 `hoi.log` 里的 `| 播放 HOI 宣战音效` / `[war] 播放方式` / `| 玩家不在大地图` 两行。
+根因：1.4.8 专用服务器启动时只读 `project.mbproj` 里列出的 XML，把 `module_sounds.xml` 单独放进 `ModuleData` 不会加载，控制台里只有 Native 的那一份。判据：启动日志出现 `Loading xml file: $BASE/Modules/HOI/ModuleData/module_sounds.xml.`，且 `[war] 音效查询 'hoi/declare_war' -> id=` 不是负数。

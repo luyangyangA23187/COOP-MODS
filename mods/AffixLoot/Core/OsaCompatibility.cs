@@ -8,13 +8,7 @@ using TaleWorlds.ObjectSystem;
 
 namespace AffixLoot
 {
-    /// <summary>
-    /// Open Source Armory / Weaponry / Saddlery 的可选兼容审计。
-    ///
-    /// OSA 始终是独立模块：这里只读它自己的 SubModule.xml 与 Items XML，不拷贝资源、
-    /// 不修改 OSA、不引用 OSA 程序集。实际挂词缀仍走 AffixCatalog 的原生 ItemObject /
-    /// ItemModifierGroup / ItemType 路径；这份审计只负责把缺失与筛选原因写进日志。
-    /// </summary>
+    /// <summary>OSA 兼容审计只读其 SubModule.xml 与 Items XML，不拷贝资源或引用其程序集。</summary>
     internal static class OsaCompatibility
     {
         private static readonly string[] ModuleIds =
@@ -33,7 +27,6 @@ namespace AffixLoot
             public readonly HashSet<string> ItemIds = new HashSet<string>(StringComparer.Ordinal);
         }
 
-        /// <summary>战役初始化完成后调用；OSA 没安装时只写 debug，不影响任何功能。</summary>
         public static void ProbeRuntime()
         {
             try
@@ -110,7 +103,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>读取一个 OSA 模块声明的全部 Items XML；分离出来供离线自检验证。</summary>
         internal static ModuleManifest ReadModule(string moduleRoot)
         {
             if (string.IsNullOrEmpty(moduleRoot))
@@ -203,7 +195,7 @@ namespace AffixLoot
                 }
                 catch
                 {
-                    // 单个坏 id 计入 missing，别中断其余物品的审计。
+                    // ignore
                 }
 
                 if (item == null)

@@ -6,23 +6,12 @@ using TaleWorlds.CampaignSystem.BarterSystem.Barterables;
 
 namespace CoopFamily
 {
-    /// <summary>
-    /// "直接求婚"服务端补丁：
-    ///
-    ///   1) Coop RomanceAuthority.TryValidateMarriage —— 原版要求恋爱等级 == CoupleAgreedOnMarriage(6)，
-    ///      我们没走追求流程，等级是 Untested。这里改成"好感度达标就放行"。
-    ///   2) MarriageBarterable.GetUnitValueForFaction —— 原版对非提议方家族返回 -renown，
-    ///      会让 barter 的"同意"按钮变灰、服务端也直接拒。归零后双方都能接受。
-    /// </summary>
+    /// <summary>原版 RomanceAuthority.TryValidateMarriage 要求 CoupleAgreedOnMarriage(6)；MarriageBarterable 对非提议方返回 -renown 会灰掉同意并被服务端拒绝。</summary>
     internal static class InstantMarriagePatches
     {
         private static bool _installed;
         private static HarmonyHandle _harmony;
 
-        /// <summary>
-        /// true = 这一端（服务端）真的走过安装流程。客户端因为端别门被跳过，保持 false；
-        /// 离线自检用它核对"客户端没有重装服务端那套补丁"。
-        /// </summary>
         public static bool Installed
         {
             get { return _installed && _harmony != null; }
@@ -36,13 +25,8 @@ namespace CoopFamily
             }
             _installed = true;
 
-            // 端别门：这套补丁只在**服务端**有意义。
-            //   · 客户端调 MarriageAction.Apply 会被 Coop 的 RomanceActionPatches prefix 直接吞掉
-            //     （RomanceActionPatches.cs:55-64，客户端不发请求），我们补的东西永远跑不到；
-            //   · MarriageBarterHandler.TryResolveMarriageContext / RomanceAuthority.TryValidateMarriage
-            //     都是服务端解码请求后的入口。
-            // 客户端改走 marry.request / marry.seize 命令（MarryCommand），不再自己落地婚姻；
-            // 所以客户端连 Harmony 都不创建，避免和服务端的补丁同 ID 打架。
+            // 端别门：客户端调 `MarriageAction.Apply` 会被 Coop 的 RomanceActionPatches prefix 吞掉（客户端不发请求），我们补的东西跑不到；
+            // 且 TryResolveMarriageContext / TryValidateMarriage 都是服务端解码请求后的入口。客户端连 Harmony 都不创建，避免和服务端的补丁同 ID 打架。
             if (!Env.IsServer)
             {
                 Log.Info("[directproposal] 仅服务端生效：客户端改走 marry.request / marry.seize 命令，不装本补丁集");
@@ -102,7 +86,6 @@ namespace CoopFamily
                 Log.Error("[directproposal] patch FAILED: TryValidateMarriage", e);
             }
 
-            // 允许"直接向对话对象本人求婚"（对方不是族长也行）
             Type barterHandler = CoopReflect.FindType(
                 "GameInterface.Services.Barters.Handlers.MarriageBarterHandler", "GameInterface");
             MethodInfo resolveContext = barterHandler == null
@@ -128,8 +111,6 @@ namespace CoopFamily
                 Log.Error("[directproposal] patch FAILED: TryResolveMarriageContext", e);
             }
         }
-
-        // ── 把"对话对象本人就是被求婚者"这条路径接管过来 ──────────────
 
         private static bool ResolveContextPrefix(
             Hero playerHero,
@@ -157,7 +138,6 @@ namespace CoopFamily
                     return true;
                 }
 
-                // 只接管"玩家直接向对话对象本人求婚"；替亲属说媒 / 跟族长谈别人 都走原逻辑
                 if (!ReferenceEquals(proposingHero, playerHero)
                     || !ReferenceEquals(heroBeingProposedTo, counterpartyHero))
                 {
@@ -202,8 +182,6 @@ namespace CoopFamily
                 return true;
             }
         }
-
-        // ── 通过 Coop 的 IObjectManager 把 id 还原成 Hero ────────────
 
         private static object _objectManager;
         private static MethodInfo _tryGetObjectHero;
@@ -299,7 +277,6 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>没有追求流程也能过 Coop 的"必须已同意结婚"检查。</summary>
         private static bool ValidateMarriagePrefix(Hero playerHero, Hero targetHero, ref string reason, ref bool __result)
         {
             try
@@ -323,7 +300,7 @@ namespace CoopFamily
                 }
                 if (cfg.ShouldApplyRelationGate && playerHero.GetRelation(targetHero) < cfg.MinRelationForMarriage)
                 {
-                    return true; // 好感度不够：让原版返回自己的理由
+                    return true;
                 }
 
                 reason = null;
@@ -340,7 +317,6 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>聘礼价格归零，免得 AI 因为 -renown 直接拒绝。</summary>
         private static bool UnitValuePrefix(ref int __result)
         {
             Config cfg = Config.Current;

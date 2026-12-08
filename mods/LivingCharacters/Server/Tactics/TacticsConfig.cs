@@ -2,11 +2,7 @@ using System.Globalization;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 战术建议的配置。新配置只认 livingCharacters 段的 ai_tactics_* 键；
-    /// 旧独立 WarCouncil 模组的 warCouncil 段仍作为兼容输入读取，主段有同名语义时优先。
-    /// 数值调参全部属于高级项，日常只需要「启用战术建议」和「基础谨慎度」。
-    /// </summary>
+    /// <summary>主段 ai_tactics_* 优先；旧 warCouncil 段仅作兼容输入。</summary>
     internal sealed class TacticsConfig
     {
         public static TacticsConfig Current = new TacticsConfig();

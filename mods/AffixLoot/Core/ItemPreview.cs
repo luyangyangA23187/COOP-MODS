@@ -8,20 +8,9 @@ using CoopBridge;
 
 namespace AffixLoot
 {
-    /// <summary>
-    /// 附魔台对话框里的「悬停预览」。
-    ///
-    /// 原版 `MBInformationManager.ShowMultiSelectionInquiry` 的每一行本来就有两样东西可用：
-    /// - `InquiryElement.ImageIdentifier` → 行首的图标（prefab 里的 `ImageIdentifierWidget`）；
-    /// - `InquiryElement.Hint` → 鼠标悬停时弹出的提示框（prefab 里的 `HintWidget`，纯文字）。
-    ///
-    /// 所以不画任何 Gauntlet 控件，只把「基础物品 + 词缀 + 数值」拼成多行文字塞进 Hint，
-    /// 再把物品图标挂上，就能像人物界面那样一眼看出选中的到底是什么东西。
-    /// 数值全部走 `EquipmentElement.GetModified*`（已经包含当前词缀加成），跟人物界面口径一致。
-    /// </summary>
+    /// <summary>EquipmentElement.GetModified* 已包含当前词缀，预览必须使用它以保持与人物界面同口径。</summary>
     internal static class ItemPreview
     {
-        /// <summary>行首图标；物品为空时返回 null（对话框会自动不显示图标）。</summary>
         public static ImageIdentifier Icon(ItemObject item)
         {
             try
@@ -34,7 +23,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>多行预览文本。`extraLine` 是尾部额外一行（"拆成：稀有宝石 ×1" 这种）。</summary>
         public static string Build(EquipmentElement element, string extraLine)
         {
             try
@@ -77,7 +65,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>不带前缀的原始物品名（显示名里的「稀有的／练骑强化」都来自词缀）。</summary>
         private static string BaseName(ItemObject item)
         {
             try
@@ -128,7 +115,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>关键数值：护甲 / 伤害 / 弹药 + 词缀带来的增量，和人物界面显示的是同一套 GetModified*。</summary>
         private static string StatLine(EquipmentElement element)
         {
             ItemObject item = element.Item;
@@ -168,7 +154,7 @@ namespace AffixLoot
             }
             catch
             {
-                // 数值取不到就不显示，别影响预览
+                // ignore
             }
 
             try
@@ -211,7 +197,6 @@ namespace AffixLoot
             return sb.ToString();
         }
 
-        /// <summary>「护甲(头) 26（+3）」——括号里是词缀带来的增量，没变化就不写。</summary>
         private static void AddStat(List<string> parts, string label, int modified, int baseValue)
         {
             if (modified == 0 && baseValue == 0)
@@ -230,7 +215,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>物品类型的中文名。游戏里那套 key 是本地化的，这里跟模块其余文案一样直接写中文。</summary>
         private static string TypeName(ItemObject item)
         {
             switch (item.Type)

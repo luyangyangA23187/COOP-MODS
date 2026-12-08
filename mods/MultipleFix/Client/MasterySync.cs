@@ -43,6 +43,7 @@ namespace MultipleFix
                     }
                     return false;
                 }
+                Submitted.Remove(key);
                 if (!quiet)
                 {
                     Notify("已精通：" + hero.Name + " 取得「" + perk.Name + "」。");
@@ -88,9 +89,9 @@ namespace MultipleFix
         private static void Complete(string key, Hero hero, PerkObject perk, bool ok, string reason,
             Action onApplied, bool quiet)
         {
+            Submitted.Remove(key);
             if (!ok)
             {
-                Submitted.Remove(key);
                 Log.Warn("[mastery] 服务端拒绝精通：" + key + " | " + reason);
                 if (!quiet)
                 {
@@ -132,7 +133,7 @@ namespace MultipleFix
             }
             catch
             {
-                // 提示失败不影响已授予的原版 Perk。
+                // ignore
             }
         }
     }

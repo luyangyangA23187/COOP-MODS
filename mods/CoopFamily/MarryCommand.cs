@@ -3,40 +3,35 @@ using CoopBridge;
 using CoopBridge.Sync;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.BarterSystem.Barterables;
 using TaleWorlds.Library;
 
 namespace CoopFamily
 {
-    /// <summary>
-    /// 求婚 / 抢婚（C 车道：client → server 命令）。
-    ///
-    /// 为什么必须走命令：
-    ///   · 客户端直接调 MarriageAction.Apply 会被 Coop 的 RomanceActionPatches 吞掉，
-    ///     而且它根本不会再发请求（只对 ChangeRomanticStateAction 有 client→server 请求）；
-    ///   · Coop 的 PlayerMarriageModelPatches 对「玩家 ↔ 玩家」的同性/近亲直接 __result=false，
-    ///     这条硬否只能由服务端在自己的判定里翻案（FamilyMarriagePatches 的强制配对通道）。
-    ///
-    /// 判定全部在服务端（FamilyRules.EvaluateMarriageRequest），客户端只负责发一条命令、
-    /// 把回执里的中文原因显示出来——客户端不做任何权威判定，也不改任何权威状态。
-    /// </summary>
+    /// <summary>Coop 会吞掉客户端 MarriageAction.Apply 且不发请求，必须走服务端命令；权威判定与状态修改均在服务端。</summary>
     internal static class MarryCommand
     {
         public const string RequestKind = "marry.request";
         public const string SeizeKind = "marry.seize";
 
-        /// <summary>槽位：0=按现状自动（有正妻就纳妾），1=正妻，2=妾室。</summary>
         public const int SlotAuto = 0;
         public const int SlotPrimary = 1;
         public const int SlotConcubine = 2;
 
         private static bool _installed;
+        [ThreadStatic] private static int _applyDepth;
+
+        // 命令落地时由外层唯一发布，避免 MarriageAction.Apply 的 postfix 再发同一份图。
+        internal static bool IsApplyingCommand
+        {
+            get { return _applyDepth > 0; }
+        }
 
         public static bool Installed
         {
             get { return _installed; }
         }
 
-        /// <summary>OnSubModuleLoad 调一次：服务端注册两个命令处理器。</summary>
         public static void Install()
         {
             if (_installed)
@@ -62,8 +57,6 @@ namespace CoopFamily
             }
         }
 
-        // ── 服务端：处理命令 ───────────────────────────────────────
-
         private static void Handle(SyncRequest req)
         {
             try
@@ -84,10 +77,15 @@ namespace CoopFamily
 
                 string targetId = req.Body.Str();
                 int slot = req.Body.Int(SlotAuto);
-                int gold = req.Body.Int(0);
+                int requestedGold = req.Body.Int(0);
                 if (req.Body.Malformed || string.IsNullOrEmpty(targetId))
                 {
                     req.Reply(false, "请求格式损坏，请重试。");
+                    return;
+                }
+                if (requestedGold < 0)
+                {
+                    req.Reply(false, "聘礼金额不合法。");
                     return;
                 }
 
@@ -109,6 +107,8 @@ namespace CoopFamily
                     return;
                 }
 
+                // 聘礼不信客户端金额，由服务端按 Coop 验收口径重算。
+                int gold = CalculateRequiredGold(actor, target);
                 string fail;
                 if (!ApplyMarriage(actor, target, asConcubine, gold, out fail))
                 {
@@ -156,11 +156,31 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>
-        /// 服务端落地：先开强制配对通道（翻案 Coop 对玩家↔玩家的同性/近亲硬否），
-        /// 再调原版入口 MarriageAction.Apply —— 这是 Coop 有补丁的路径，
-        /// 后面的家族/军团/关系变化都会按 Coop 的方式各自复制。
-        /// </summary>
+        /// <summary>Coop 只要求 counterparty 家族 offer value 不小于 0；GoldBarterable 每第纳尔 +1，可复用 MarriageBarterable 在该家族一侧的估值。</summary>
+        internal static int CalculateRequiredGold(Hero actor, Hero target)
+        {
+            Config cfg = Config.Current;
+            if (cfg == null || cfg.InstantMarriageFree)
+            {
+                return 0;
+            }
+            if (actor == null || target == null || target.Clan == null)
+            {
+                return 0;
+            }
+
+            MarriageBarterable marriage = new MarriageBarterable(
+                actor, actor.PartyBelongedTo == null ? null : actor.PartyBelongedTo.Party, target, actor);
+            return GoldRequiredForOffer(marriage.GetUnitValueForFaction(target.Clan));
+        }
+
+        internal static int GoldRequiredForOffer(int offerValue)
+        {
+            long required = offerValue < 0 ? -(long)offerValue : 0L;
+            return required > int.MaxValue ? int.MaxValue : (int)required;
+        }
+
+        /// <summary>必须经 Coop 已补丁的 MarriageAction.Apply，后续家族/军团/关系变化才会复制。</summary>
         private static bool ApplyMarriage(Hero actor, Hero target, bool asConcubine, int gold, out string fail)
         {
             fail = null;
@@ -176,14 +196,15 @@ namespace CoopFamily
             }
 
             // 参数顺序按原版 barter 约定：被求婚的一方在前（MarriageBarterable.cs:118-121）。
-            // 谁是「保留正妻槽位」的那一位由 PolygamyPatches 的 ChooseAnchor 决定，与先后无关。
             FamilyMarriagePatches.BeginForcedPair(actor, target);
+            _applyDepth++;
             try
             {
                 MarriageAction.Apply(target, actor);
             }
             finally
             {
+                _applyDepth--;
                 FamilyMarriagePatches.EndForcedPair();
             }
 
@@ -199,18 +220,10 @@ namespace CoopFamily
                 GiveGoldAction.ApplyBetweenCharacters(actor, target, gold, false);
             }
 
-            // 配偶拓扑变了：整份文档立刻广播（含被影响的对方、前妻、前夫）
             SpouseSync.PublishAll("marry");
             return true;
         }
 
-        // ── 客户端：发命令 ─────────────────────────────────────────
-
-        /// <summary>
-        /// 客户端发起求婚/抢婚。返回 false = 根本没发出去（调用方可以退回别的通道）。
-        /// done(ok, message) 在游戏线程回调：ok 时 message 是服务端的成功文案，
-        /// 失败时是玩家能看懂的中文原因。
-        /// </summary>
         public static bool Request(Hero target, int slot, int gold, Action<bool, string> done)
         {
             try

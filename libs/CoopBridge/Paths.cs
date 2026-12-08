@@ -3,10 +3,8 @@ using System.IO;
 
 namespace CoopBridge
 {
-    /// <summary>路径约定：模块目录、CoopData、日志目录。</summary>
     internal static class Paths
     {
-        /// <summary>本模组 DLL 所在目录（Modules\&lt;Mod&gt;\bin\Win64_Shipping_*）。</summary>
         public static string ModuleDir
         {
             get
@@ -28,7 +26,6 @@ namespace CoopBridge
             }
         }
 
-        /// <summary>模组根目录（Modules\&lt;Mod&gt;）。</summary>
         public static string ModuleRoot
         {
             get
@@ -50,15 +47,15 @@ namespace CoopBridge
             }
         }
 
-        /// <summary>
-        /// 用户数据目录：&lt;Documents&gt;\Mount and Blade II Bannerlord\CoopData。
-        /// 允许用环境变量 COOPDATA_DIR 覆盖（测试服用）。
-        /// </summary>
         public static string DataRoot
         {
             get
             {
                 string env = ReadEnv("COOPDATA_DIR");
+                if (string.IsNullOrEmpty(env))
+                {
+                    env = ReadEnv("COOP_DATA_DIR");
+                }
                 if (!string.IsNullOrEmpty(env))
                 {
                     return env;
@@ -86,7 +83,6 @@ namespace CoopBridge
             get { return Path.Combine(DataRoot, "mod-config.json"); }
         }
 
-        /// <summary>日志文件：优先用 &lt;envPrefix&gt;_LOG_DIR 指定目录（多开测试分流），否则放模块根目录。</summary>
         public static string LogFile(string fileName, string envPrefix)
         {
             string dir = ReadEnv(envPrefix + "_LOG_DIR");

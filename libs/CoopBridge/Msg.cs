@@ -6,38 +6,23 @@ using System.Reflection;
 
 namespace CoopBridge
 {
-    /// <summary>
-    /// Coop 消息通道的反射门面：订阅 / 广播 / 单播。
-    ///
-    /// 为什么必须走这里，而不是各自 copy 一遍：
-    ///   · Coop 的 MessageBroker 用**弱引用**存订阅者，静态方法组订阅等于没订阅
-    ///     （Delegate.Target == null → IsAlive 永远 false，Publish 第一行就当死订阅删掉）。
-    ///     所以本类是**唯一**持有订阅委托的地方，用 KeepAlive 强引用钉死。
-    ///   · 订阅未配对 Unsubscribe 会在重连后重复投递，Reset() 统一清。
-    ///   · protobuf 必须先登记类型，否则某些宿主下序列化直接炸。
-    ///
-    /// 只碰 Coop 的公开类型：Common.Messaging.IMessage（空标记）、MessageBroker.Instance、INetwork。
-    /// </summary>
+    /// <summary>Coop MessageBroker 弱引用订阅者，必须用 KeepAlive 强引用钉住委托；Reset() 统一退订。</summary>
     internal static class Msg
     {
         private static readonly object Gate = new object();
         private static readonly List<object> KeepAlive = new List<object>();
-        private static readonly List<object[]> Live = new List<object[]>(); // { broker, messageType, delegate }
+        private static readonly List<object[]> Live = new List<object[]>();
         private static bool _reportedSubscribe;
         private static bool _reportedSend;
 
         public static string LastError { get; private set; }
 
-        /// <summary>Common 已加载就说明消息通道可用。</summary>
         public static bool Available
         {
             get { return BrokerType() != null; }
         }
 
-        /// <summary>
-        /// 订阅一种消息。handler 收到 (source, message)，source 在服务端是 NetPeer（单播用）。
-        /// 同一个 messageType 重复订阅直接返回 false，避免重连后一份消息处理两次。
-        /// </summary>
+        /// <summary>handler 的 source 在服务端是 NetPeer。</summary>
         public static bool Subscribe(Type messageType, Action<object, object> handler, string tag)
         {
             if (messageType == null || handler == null)
@@ -107,7 +92,7 @@ namespace CoopBridge
             }
         }
 
-        /// <summary>广播给所有对端。0 个对端时 Coop 静默丢弃，返回值只代表"调用到位"。</summary>
+        /// <summary>0 个对端时 Coop 静默丢弃，返回值只代表调用到位。</summary>
         public static bool Send(object message)
         {
             if (message == null)
@@ -133,7 +118,6 @@ namespace CoopBridge
             }
         }
 
-        /// <summary>服务端单播给某个 peer（peer 来自 handler 的 source）。</summary>
         public static bool Send(object peer, object message)
         {
             if (peer == null || message == null)
@@ -180,7 +164,7 @@ namespace CoopBridge
             }
         }
 
-        /// <summary>会话结束/重连：退订全部并清空强引用。由 Session.ResetAll 调用。</summary>
+        /// <summary>会话结束/重连：退订全部并清空强引用。</summary>
         public static void Reset()
         {
             List<object[]> snapshot;
@@ -220,10 +204,7 @@ namespace CoopBridge
             Log.Debug("Msg.Reset: 退订 " + done + "/" + snapshot.Count);
         }
 
-        /// <summary>
-        /// 运行时构造 Action&lt;MessagePayload&lt;T&gt;&gt;：我们用不了编译期泛型（不引用 Common），
-        /// 所以用表达式树把 object 适配器包成 Coop 期望的委托类型。
-        /// </summary>
+        /// <summary>运行时构造 Action&lt;MessagePayload&lt;T&gt;&gt;（不引用 Common，用不了编译期泛型）。</summary>
         private static object BuildSubscription(Type messageType, Action<object, object> handler, string tag)
         {
             Type payloadOpen = CoopReflect.FindType("Common.Messaging.MessagePayload`1", "Common");
@@ -238,11 +219,8 @@ namespace CoopBridge
 
             PayloadAdapter adapter = new PayloadAdapter(handler, messageType.Name, tag);
 
-            // 必须用普通方法 + 反变绑定（Action<in T>），**不能用表达式树**。
-            // Coop 的 WeakDelegate.Invoke 走 MethodInfo.Invoke，而 Expression.Lambda().Compile()
-            // 产出的 Method 是 DynamicMethod+RTDynamicMethod，对它 Invoke 会抛
-            // "MethodInfo must be a runtime MethodInfo object."，异常被 MessageBroker.Publish
-            // 的 catch 吞进 Serilog → 线上表现就是「发送正常、接收 0 行」。
+            // 必须用普通方法 + 反变绑定（Action<in T>），不能用表达式树：Coop 的 WeakDelegate.Invoke 走 MethodInfo.Invoke，
+            // 而 Expression.Lambda().Compile() 产出的 MethodInfo 对它 Invoke 会抛异常，被 Publish 的 catch 吞掉 → 表现为「发送正常、接收 0 行」。
             MethodInfo deliver = typeof(PayloadAdapter).GetMethod("Deliver");
             try
             {
@@ -262,7 +240,6 @@ namespace CoopBridge
             return null;
         }
 
-        /// <summary>把 MessagePayload&lt;T&gt; 拆成 (source, message) 交给各模组的处理函数，异常在这里吞掉。</summary>
         private sealed class PayloadAdapter
         {
             private readonly Action<object, object> _handler;
@@ -276,7 +253,6 @@ namespace CoopBridge
                 _tag = tag;
             }
 
-            /// <summary>Action&lt;MessagePayload&lt;T&gt;&gt; 通过反变绑定到这里（参数类型是 object）。</summary>
             public void Deliver(object payload)
             {
                 try
@@ -372,7 +348,7 @@ namespace CoopBridge
             }
         }
 
-        /// <summary>把 InnerException 链拼成一行：反射调用抛出来的只有一句 "Exception has been thrown by the target of an invocation."。</summary>
+        /// <summary>把 InnerException 链拼成一行：反射调用抛出的只有一句 "Exception has been thrown by the target of an invocation."。</summary>
         private static string Chain(Exception e)
         {
             if (e == null)

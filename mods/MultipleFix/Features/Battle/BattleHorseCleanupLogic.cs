@@ -7,10 +7,7 @@ using TaleWorlds.MountAndBlade;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// Coop 适配的无人马清理：只在当前 host 上淡出闲置坐骑，非 host 与专用服务器不改 Agent。
-    /// 每秒分批扫描，限制交互检查与淡出数量，避免清理功能自己制造每帧性能峰值。
-    /// </summary>
+    /// <summary>只有当前 Coop host 能淡出闲置坐骑，非 host 与专用服务器不得改 Agent。</summary>
     internal sealed class BattleHorseCleanupLogic : MissionLogic
     {
         private const int MaximumFadesPerScan = 32;
@@ -109,7 +106,6 @@ namespace MultipleFix
                 mount.IsActive(), mount.IsMount, mount.Health, mount.RiderAgent != null, mount.IsFadingOut());
         }
 
-        // 纯规则单独保留给离线自检；真实 Mission / Agent 不在 selftest 中构造。
         internal static bool BasicCandidate(bool active, bool isMount, float health, bool hasRider, bool fading)
         {
             return active && isMount && health > 0f && !hasRider && !fading;

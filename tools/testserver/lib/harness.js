@@ -1,13 +1,3 @@
-// 测试服务器启动器：spawn BannerlordCoopServer.exe，接管 stdout/stderr，
-// 把控制台输出写进 console.log，并允许通过 cmd.txt 发命令、stop.txt 正常停服。
-//
-// 路径全部由环境变量给（run-server.ps1 负责准备）：
-//   TEST_SERVER_EXE     BannerlordCoopServer.exe 绝对路径
-//   TEST_SERVER_CWD     服务器安装目录（进程工作目录）
-//   TEST_DATA_DIR       独立的 data-dir（存档/配置/日志都在里面）
-//   TEST_OUT_FILE       console.log 输出路径
-//   TEST_CMD_FILE       cmd.txt（每行一条服务器命令，写入即执行）
-//   TEST_STOP_FILE      写这个文件表示要停服
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');

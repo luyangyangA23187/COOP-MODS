@@ -7,10 +7,8 @@ using CoopBridge;
 
 namespace AffixLoot.Behaviors
 {
-    /// <summary>对 ItemRoster 批量上词缀的公共逻辑。</summary>
     internal static class RosterAffixer
     {
-        /// <summary>上一次 Apply 收集到的候选件数（诊断用）。</summary>
         public static int LastCandidateCount;
 
         public static void ResetCounters()
@@ -18,7 +16,6 @@ namespace AffixLoot.Behaviors
             LastCandidateCount = 0;
         }
 
-        /// <summary>统计货架/战利品里已经有几件词缀物品。</summary>
         public static int CountAffixed(ItemRoster roster)
         {
             if (roster == null)
@@ -49,10 +46,6 @@ namespace AffixLoot.Behaviors
             return count;
         }
 
-        /// <summary>
-        /// 把 roster 里的白板物品换成带词缀的同款，最多换 budget 件。
-        /// 返回实际换成功的件数。
-        /// </summary>
         public static int Apply(ItemRoster roster, Config cfg, float chance, float luck, int budget)
         {
             if (roster == null || budget <= 0)

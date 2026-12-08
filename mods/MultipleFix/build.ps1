@@ -43,10 +43,9 @@ Copy-Item (Join-Path $src 'ModuleTemplate\ModuleData\fix_config.txt') (Join-Path
 # 缺这份 DLL 时同步会静默停用（日志里只有 "消息通道还没就绪"），所以这里必须一起拷，且两端同文件。
 $syncProj = Join-Path $src '..\..\libs\CoopSync\CoopSync.csproj'
 $syncDll  = Join-Path $src '..\..\libs\CoopSync\bin\Release\CoopSync.dll'
-if (-not (Test-Path $syncDll)) {
-    $syncDotnet = & (Join-Path $src '..\..\tools\find-dotnet.ps1')
-    & $syncDotnet build $syncProj -c Release --nologo -v quiet | Out-Null
-}
+$syncDotnet = & (Join-Path $src '..\..\tools\find-dotnet.ps1')
+& $syncDotnet build $syncProj -c Release --nologo -v quiet | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "CoopSync build failed ($LASTEXITCODE)" }
 if (-not (Test-Path $syncDll)) { throw "CoopSync.dll missing: $syncDll" }
 Copy-Item $syncDll (Join-Path (Join-Path $modOut 'bin\Win64_Shipping_Client') 'CoopSync.dll') -Force
 Copy-Item $syncDll (Join-Path (Join-Path $modOut 'bin\Win64_Shipping_Server') 'CoopSync.dll') -Force

@@ -8,10 +8,7 @@ using TaleWorlds.Library;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 技能精通规则：已选二选一专长的一支后，达到更高技能等级可取得另一支。
-    /// 只操作原版 PerkObject，不增加自定义 Perk 或存档字段。
-    /// </summary>
+    /// <summary>只能操作原版 PerkObject，不新增 Perk 或存档字段。</summary>
     internal static class MasteryRules
     {
         private struct TierInfo
@@ -107,10 +104,6 @@ namespace MultipleFix
                 MultipleFixSubModule.Cfg.MasteryDisableSafeguards);
         }
 
-        /// <summary>
-        /// 纯数值入口，供离线自检验证默认阈值与 330 保护。
-        /// disableSafeguards 为 true 时不压缩跨度，门槛可以超过 330。
-        /// </summary>
         public static int RequiredLevel(int topTier, int topPairedIndex, int tierIndex,
             int startingOffset, int levelStep, bool disableSafeguards = false)
         {
@@ -119,6 +112,10 @@ namespace MultipleFix
             int step = levelStep;
             if (!disableSafeguards)
             {
+                if (start > 330)
+                {
+                    start = 330;
+                }
                 int safeguard = (330 - start) / tiers;
                 if (safeguard < 0)
                 {

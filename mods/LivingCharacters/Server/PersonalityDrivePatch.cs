@@ -8,25 +8,8 @@ using TaleWorlds.CampaignSystem.Settlements;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// **H：替 AI 下命令**（对应 PM 的 `PersonalityDrivePatch`）。分两条路走：
-    ///
-    /// * **改 AI 决策**（`Postfix`，挂 `MobilePartyAIModel.GetBestInitiativeBehavior`）：
-    ///   扑杀弱敌 / 追击宿敌 —— 只把 `out AiBehavior` 换成 `EngageParty`。这两档原版拿
-    ///   **活的对象**导航（`MobilePartyAi.cs:1431-1433` → `SetNavigationModeParty`），
-    ///   不吃 `bestTargetPoint` 那个「调模型之前就取好的旧坐标」，所以安全。
-    /// * **自己下移动令**（`OnHourlyTick`，`HourlyTickEvent`）：驰援友军 / 回防老家。
-    ///   2026-11-29 从决策后置里搬出来的，原因写在 `OnHourlyTick` 的注释里 ——
-    ///   简单说：那两档设的是 `GoToPoint` / `GoToSettlement`，而调用方 `GetBehaviors`
-    ///   用的是调用模型**之前**缓存的 `TargetPosition`（`MobilePartyAi.cs:480`），
-    ///   `GoToPoint` 在它的 switch 里没有分支、`GoToSettlement` 也不会刷新坐标（`:571-577`），
-    ///   于是 `UpdateBehavior` 把部队导航回旧点（`:1424-1427`）。实测表现：
-    ///   斯特吉亚一堆领主站在大地图不动（Raganvad 83 次「回防 Balgard」一次没走到），
-    ///   关掉 `ai_drive` 立刻恢复。
-    ///
-    /// 限流照抄 PM：每游戏小时最多 `ai_drive_per_hour` 支（默认 3），同一支部队 6 游戏小时只驱动一次。
-    /// 默认**开**（`ai_drive`）。
-    /// </summary>
+    /// <summary>PM PersonalityDrivePatch：追击/扑弱可后置 GetBestInitiativeBehavior；驰援/回防必须改在 HourlyTick 下令，原因见 OnHourlyTick。
+    /// PM 限流：每游戏小时最多 ai_drive_per_hour 支（默认 3），同一部队 6 小时一次。</summary>
     internal static class PersonalityDrivePatch
     {
         public static bool Installed { get; private set; }
@@ -34,10 +17,8 @@ namespace LivingCharacters
 
         private const string HarmonyId = "LivingCharacters.PersonalityDrive";
 
-        /// <summary>同一支部队两次驱动之间的最小间隔（小时）。</summary>
         private const float CooldownHours = 6f;
 
-        /// <summary>只咬「比我弱这么多」的敌人。</summary>
         private const float WeakEnough = 0.7f;
 
         /// <summary>找敌人的最大地图距离（PM 是 45，我们放宽到 80，因为我们的向量分布不同）。</summary>
@@ -58,7 +39,6 @@ namespace LivingCharacters
         private static long _rateBucket = -1;
         private static int _drivenInBucket;
 
-        // 诊断：postfix 被调用多少次 / 真的驱动了多少次（每小时打一行，跟 debug_log 无关）。
         private static int _checks;
         private static int _hits;
         private static int _reinforceChecked;
@@ -121,7 +101,11 @@ namespace LivingCharacters
                     return false;
                 }
 
-                harmony.Patch(target, postfix: postfix);
+                if (!harmony.Patch(target, postfix: postfix))
+                {
+                    LastError = "Harmony.Patch returned false";
+                    return false;
+                }
                 Installed = true;
                 LastError = string.Empty;
                 Log.Info("[ai] 已挂 drive -> " + type.Name + ".GetBestInitiativeBehavior");
@@ -133,6 +117,25 @@ namespace LivingCharacters
                 Log.Error("[ai] drive 安装失败", e);
                 return false;
             }
+        }
+
+        internal static void ResetSession()
+        {
+            LastDrivenHour.Clear();
+            _rateBucket = -1;
+            _drivenInBucket = 0;
+            _checks = 0;
+            _hits = 0;
+            _reinforceChecked = 0;
+            _reinforceFound = 0;
+            _revengeChecked = 0;
+            _revengeFound = 0;
+            _huntChecked = 0;
+            _noTarget = 0;
+            _defendChecked = 0;
+            _homeFar = 0;
+            _homeBesieged = 0;
+            _heartbeatBucket = -1;
         }
 
         private static void Postfix(MobileParty mobileParty,
@@ -150,8 +153,7 @@ namespace LivingCharacters
                 {
                     return;
                 }
-                // 真人玩家的部队不动。这条后置也会下移动令（TryMoveToParty），
-                // 后果与 OnHourlyTick 那条完全相同：服务端快照把坐标灌回客户端。
+                // 真人部队不能动：TryMoveToParty 也会让服务端快照覆盖客户端坐标。
                 if (PlayerProbe.Of(mobileParty) != PlayerKind.NotPlayer)
                 {
                     return;
@@ -188,12 +190,8 @@ namespace LivingCharacters
                 PersonalityVector v = PersonalityCalculator.Compute(leader);
                 string tag = TagId(leader);
 
-                // 驰援友军（PM ReinforceAlly）**不在这里**：它的目标是 `GoToPoint`，
-                // 走这条路会被 `GetBehaviors` 的旧坐标覆盖成「原地不动」。见 `OnHourlyTick`。
 
-                // 第二档：追击宿敌（PM RevengeRival）。
-                // 条件是「自己记过他的仇」（我们记忆层的 GetHarm）且（pm_vengeful 或 好战 > 0.45）。
-                // 原版 `LogEntry.AsReasonForEnmity` 只把恩怨用在领主对话里，这一档是把它真正接到 AI 上。
+                // PM RevengeRival：GetHarm 且（pm_vengeful 或好战>0.45）；原版 AsReasonForEnmity 只用于对话。
                 if (Config.Current.AiDriveRevenge
                     && (PersonalityTraits.HasTag(tag, "pm_vengeful") || v.Aggression > 0.45f))
                 {
@@ -220,7 +218,6 @@ namespace LivingCharacters
                     }
                 }
 
-                // 第三档：扑弱小
                 if (v.Aggression > 0.5f || v.Raiding > 0.4f)
                 {
                     _huntChecked++;
@@ -249,8 +246,6 @@ namespace LivingCharacters
                     }
                 }
 
-                // 回防老家（PM DefendHomeland）**也不在这里**：`GoToSettlement` 同样会被旧坐标覆盖。
-                // 见 `OnHourlyTick`。注意那条判据：自家的老家 + 离家 > 30 + **老家没被围**。
             }
             catch (Exception e)
             {
@@ -258,12 +253,7 @@ namespace LivingCharacters
             }
         }
 
-        // ---- 判定与动作 ----
 
-        /// <summary>
-        /// 每小时打一行：这一小时后置被调了多少次、真驱动了几次。
-        /// 驰援 / 回防 的计数在 `OnHourlyTick` 的「巡」行里，不在这里（它们不走后置了）。
-        /// </summary>
         private static void Heartbeat(float now)
         {
             long bucket = (long)Math.Floor(now);
@@ -308,26 +298,9 @@ namespace LivingCharacters
             return _drivenInBucket < limit;
         }
 
-        // ================= 驰援 / 回防：自己下移动令（2026-11-29 从决策后置里搬出来） =================
 
-        /// <summary>
-        /// 每小时巡一遍所有部队，跑「驰援友军 / 回防老家」两档。
-        ///
-        /// **为什么不能放在 `GetBestInitiativeBehavior` 的后置里**（2026-11-29 实测事故）：
-        /// 调用方 `MobilePartyAi.GetBehaviors` 在调模型**之前**就把
-        /// `bestTargetPoint = _mobileParty.TargetPosition` 存成了局部变量（`MobilePartyAi.cs:480`）；
-        /// 我们把 `out AiBehavior` 换成 `GoToPoint` / `GoToSettlement` 之后，它那个 switch 里
-        /// **没有 `GoToPoint` 分支**，`GoToSettlement` 也只在「已经在该城」时才刷新目标点（`:571-577`），
-        /// 于是 `SetAiBehavior` 拿到的是**旧坐标**，`UpdateBehavior` 再
-        /// `SetNavigationModePoint(旧坐标)`（`:1424-1427`）—— 部队被导航回自己脚下/上一个点；
-        /// 我们自己调的 `SetMove*` 在几行之后就被这次覆盖冲掉。冷却（6 游戏小时）一到又重下同一道令，
-        /// 表现在大地图上就是「原地卡住不动」。实测：Raganvad 两小时被下 83 次「回防 Balgard」
-        /// 一次没走到，把 `ai_drive` 关掉立刻恢复移动。
-        ///
-        /// 放在 `HourlyTickEvent`（AI 决策**之外**）之后，`SetMove*` 写进去的
-        /// `DefaultBehavior` / `TargetSettlement` / `TargetPosition` 是**配对一致**的，
-        /// 原版下一次决策读到的是我们想要的那个点，不会再被旧坐标覆盖。
-        /// </summary>
+        /// <summary>不能放 GetBestInitiativeBehavior 后置：GetBehaviors 先缓存 bestTargetPoint=TargetPosition（:480），UpdateBehavior 随后用旧坐标覆盖 SetMove*（:1424-1427）。
+        /// GoToPoint 无 switch 分支，GoToSettlement 仅已在城时刷新（:571-577）；必须在 HourlyTickEvent 写 DefaultBehavior/TargetSettlement/TargetPosition。</summary>
         public static void OnHourlyTick()
         {
             if (!Installed || !Config.Current.AiDrive || !Config.Current.AiDriveMove)
@@ -362,7 +335,6 @@ namespace LivingCharacters
                     }
                     catch
                     {
-                        // 单支部队出错不影响别人
                         continue;
                     }
                     if (outcome == 1)
@@ -389,17 +361,14 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>单支部队的驰援/回防判定。返回 1=驰援、2=回防、0=没动。</summary>
         private static int DriveOne(MobileParty party, float now)
         {
             if (!party.IsActive || party.IsMainParty)
             {
                 return 0;
             }
-            // 真人玩家的部队一律不驱动。专用服务器上 IsMainParty 对连进来的玩家恒为 false，
-            // 只查它等于没查：我们一下 SetMoveGoToPoint，Coop 就把这次行为变更转成权威快照广播，
-            // 客户端按快照里那份服务端坐标 ApplyForcedPosition —— 玩家表现为"进事件出来瞬移"。
-            // Unknown（Coop 的 IsPlayerParty 没解析到）也按玩家处理：宁可不驱动，也不能搬走真人。
+            // 真人玩家的部队一律不驱动：专用服务器上 `IsMainParty` 对连进来的玩家恒为 false，只查它等于没查；一下 `SetMoveGoToPoint`，Coop 就把行为变更转成权威快照广播，
+            // 客户端按快照里的服务端坐标 `ApplyForcedPosition`，玩家表现为「进事件出来瞬移」。`IsPlayerParty` 返回 Unknown 也按玩家处理：宁可不驱动，也不能搬走真人。
             if (PlayerProbe.Of(party) != PlayerKind.NotPlayer)
             {
                 return 0;
@@ -416,12 +385,10 @@ namespace LivingCharacters
             {
                 return 0;
             }
-            // 只驱动「自己说了算」的部队：军团长或独立部队（军团成员跟着团长走）。
             if (party.Army != null && party.Army.LeaderParty != party)
             {
                 return 0;
             }
-            // 商队 / 村民 / 民兵 / 守军不归这一层管。
             if (party.IsCaravan || party.IsVillager || party.IsMilitia || party.IsGarrison)
             {
                 return 0;
@@ -438,9 +405,7 @@ namespace LivingCharacters
             PersonalityVector v = PersonalityCalculator.Compute(leader);
             string tag = TagId(leader);
 
-            // 驰援友军（PM ReinforceAlly）。PM 的 Evaluate 只要 忠诚 > 0.35，
-            // 但 CanDrive 还要求「强度 ≥ 0.5」（强度 = max(侠义?0.8:0, 忠诚)），
-            // 所以不带侠义特质时真正的门槛是 忠诚 ≥ 0.5。
+            // 驰援友军（PM ReinforceAlly）：PM 的 Evaluate 只要 忠诚 > 0.35，但 CanDrive 还要求「强度 ≥ 0.5」（强度 = max(侠义?0.8:0, 忠诚)），不带侠义特质时真正门槛是忠诚 ≥ 0.5。
             if (Config.Current.AiDriveReinforce
                 && (PersonalityTraits.HasTag(tag, "pm_chivalrous") || v.Loyalty >= 0.5f))
             {
@@ -449,8 +414,7 @@ namespace LivingCharacters
                 if (ally != null)
                 {
                     _reinforceFound++;
-                    // 已经在往那个点走就别重下（重下会把路径重置，白跑）。
-                    // 不同介质（1.4.8 有海战）也不下：那个坐标陆上部队根本走不到。
+                    // 已经在往那个点走就别重下（重下会重置路径，白跑）；不同介质（1.4.8 有海战）也不下，那个坐标陆上部队走不到。
                     if (!AlreadyGoingToPoint(party, ally.Position)
                         && SameMedium(party, ally)
                         && RateOk(now))
@@ -467,8 +431,7 @@ namespace LivingCharacters
                 return 0;
             }
 
-            // 回防老家（PM DefendHomeland）：自家的老家 + 离家 > 30 + **老家没被围**
-            // （围城自有守城逻辑接管，PM 在同一处也挡了两次）。
+            // 回防老家（PM DefendHomeland）：自家的老家 + 离家 > 30 + 老家没被围（围城自有守城逻辑接管，PM 在同一处也挡了两次）。
             if (v.Defensiveness > 0.45f)
             {
                 _defendChecked++;
@@ -496,14 +459,12 @@ namespace LivingCharacters
             return 0;
         }
 
-        /// <summary>这次驱动记账（冷却 + 本小时额度）。</summary>
         private static void MarkDriven(string id, float now)
         {
             LastDrivenHour[id] = now;
             _drivenInBucket++;
         }
 
-        /// <summary>已经在往这个点走（2 距离内）——重下没有意义，只会重置路径。</summary>
         private static bool AlreadyGoingToPoint(MobileParty party, CampaignVec2 point)
         {
             try
@@ -520,7 +481,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>已经在回这个城（行为 + 目标城都对上）——同上，不重下。</summary>
         private static bool AlreadyGoingToSettlement(MobileParty party, Settlement home)
         {
             try
@@ -533,7 +493,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>1.4.8 有海战：两个不同介质之间的「去那个坐标」基本无路可走，直接不下。</summary>
         private static bool SameMedium(MobileParty party, MobileParty other)
         {
             try
@@ -727,10 +686,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 把战术层的意见写进人格驱动日志。它是有意的越权说明，不是 veto：
-        /// 强烈恩怨仍可追快敌、打强敌，但不能再用“两套系统互不知情”来解释结果。
-        /// </summary>
+        /// <summary>战术分只是建议，不是 veto；强烈恩怨/忠诚可越过战术建议。</summary>
         private static string Advisory(MobileParty party, MobileParty target)
         {
             try

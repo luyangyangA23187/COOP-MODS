@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Reflection;
 using Helpers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.CampaignSystem.GameComponents;
 using TaleWorlds.CampaignSystem.MapEvents;
 using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Roster;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
 using CoopBridge;
@@ -14,12 +16,8 @@ using CoopBridge;
 namespace AffixLoot.Models
 {
     /// <summary>
-    /// 战斗结算：战利品数量/品质、声望、影响力、战败掉钱，以及"真实战利品"的三条规则。
-    ///
-    /// 为什么改 Model 而不是挂补丁：Coop 把原版 MapEvent 的战利品结算整段重写进了
-    /// MapEventResultsInterface，但它仍然调用 Campaign.Current.Models.BattleRewardModel
-    /// 的这几个方法（GetLootCasualtyChances / GetLootedItemFromTroop / CalculateRenownGain …）。
-    /// 所以覆盖 Model 在单机和联机下都生效，零 Harmony，也不会跟别的战利品 mod 抢补丁点。
+    /// Coop 的 MapEventResultsInterface 仍调用 BattleRewardModel，因此改 Model 对单机和联机都生效。
+    /// 每尸件数由 BattleLootCountPatch 单独设置，不能与分配权重混用。
     /// </summary>
     public sealed class AffixBattleRewardModel : DefaultBattleRewardModel
     {
@@ -29,14 +27,8 @@ namespace AffixLoot.Models
         }
 
         /// <summary>
-        /// 战利品份额。原版返回值是"这次尸体掉落归谁的占比"（合计 1），
-        /// Coop 用它算每具尸体给几件（RoundRandomized(占比)）。
-        ///
-        /// 这里修一个联机下的坑：玩家真打的仗，服务端的 MapEventParty.ContributionToBattle
-        /// 常常还是 0（战斗在客户端跑，贡献没同步回服务端），原版就会把玩家从名单里剔掉，
-        /// Coop 的 .Find(...) 拿到默认值 0 → 每具尸体 0 件 → 玩家赢了也一件战利品都没有。
-        /// 所以：玩家队伍不在名单里时，按部队人数补一份权重再归一化。
-        /// 关掉 loot_restore_player_share 就回到原版口径（联机下大概率还是空手）。
+        /// 联机服务端 MapEventParty.ContributionToBattle 常为 0，会剔除玩家；缺席时必须按部队人数补权重并归一化。
+        /// 份额合计 1，不在此处放大件数。
         /// </summary>
         public override MBReadOnlyList<KeyValuePair<MapEventParty, float>> GetLootCasualtyChances(
             MBReadOnlyList<MapEventParty> winnerParties, PartyBase defeatedParty)
@@ -88,13 +80,12 @@ namespace AffixLoot.Models
                         try
                         {
                             weight = Math.Max(1, winner.Party.MemberRoster.TotalManCount);
-                            // 原版在 GetLootItemChancesForWinnerParties 里会给份额乘上流氓习气相关的系数，
-                            // 但我们这条补全分支绕过了那个方法，不补的话联机下这份加成会凭空消失。
+                            // 这条补全分支绕过了原版 GetLootItemChancesForWinnerParties，不补的话联机下流氓习气加成会凭空消失。
                             weight *= RogueryMultiplier(winner.Party, defeatedParty);
                         }
                         catch
                         {
-                            // 拿不到人数就用 1
+                            // ignore
                         }
                         working.Add(new KeyValuePair<MapEventParty, float>(winner, weight));
                         playerWeight += weight;
@@ -102,68 +93,13 @@ namespace AffixLoot.Models
 
                     if (playerWeight > 0f)
                     {
-                        float sum = 0f;
-                        for (int i = 0; i < working.Count; i++)
-                        {
-                            sum += working[i].Value;
-                        }
-                        if (sum > 0f)
-                        {
-                            for (int i = 0; i < working.Count; i++)
-                            {
-                                working[i] = new KeyValuePair<MapEventParty, float>(
-                                    working[i].Key, working[i].Value / sum);
-                            }
-                            Log.Info("[loot] 玩家队伍不在贡献名单里（服务端 ContributionToBattle=0），"
-                                + "按人数补了战利品份额: 玩家权重 " + playerWeight + " / 总权重 " + sum
-                                + "，胜方队伍 " + working.Count + " 支");
-                        }
+                        Log.Info("[loot] 玩家队伍不在贡献名单里（服务端 ContributionToBattle=0），"
+                            + "按人数补了战利品份额: 玩家权重 " + playerWeight
+                            + "，胜方队伍 " + working.Count + " 支");
                     }
                 }
 
-                // 每具尸体的期望件数。原版口径是"所有队伍合计 1 件/具"，这里整体放大。
-                float perBody = Math.Max(1, cfg.LootPerBodyMax);
-                if (perBody > 1f)
-                {
-                    for (int i = 0; i < working.Count; i++)
-                    {
-                        working[i] = new KeyValuePair<MapEventParty, float>(
-                            working[i].Key, working[i].Value * perBody);
-                    }
-                }
-
-                // 至少 1 件护栏（loot_restore_player_share 关掉就回到原版口径）。
-                //
-                // Coop 的 LootDefeatedPartyCasualties 把玩家那一项的值当"每具尸体给几件"：
-                //     playerLootFactors[playerParty] = chances.Find(x => x.Key == playerParty).Value;
-                //     MBRandom.RoundRandomized(playerLootFactors[lootReceiver])
-                // 归一化之后玩家的占比往往 < 0.5（5 人打 1 支 AI 军队时约 0.2），
-                // RoundRandomized(0.2) 恒为 0 → 玩家赢了也一件都拿不到。所以玩家份额保底 1 件。
-                if (cfg.LootRestorePlayerShare && working.Count > 0)
-                {
-                    int clamped = 0;
-                    for (int i = 0; i < working.Count; i++)
-                    {
-                        MapEventParty party = working[i].Key;
-                        if (party == null || !PlayerScope.IsPlayerParty(party.Party))
-                        {
-                            continue;
-                        }
-
-                        if (working[i].Value < 1f)
-                        {
-                            clamped++;
-                            working[i] = new KeyValuePair<MapEventParty, float>(party, 1f);
-                        }
-                    }
-
-                    if (clamped > 0)
-                    {
-                        Log.Info("[loot] 玩家份额保底 1 件/具: " + clamped + " 支玩家队伍（归一化后不足 1，"
-                            + "Coop 的 RoundRandomized 会取整成 0）");
-                    }
-                }
-
+                NormalizeWeights(working);
                 return working;
             }
             catch (Exception e)
@@ -173,15 +109,39 @@ namespace AffixLoot.Models
             }
         }
 
+        internal static void NormalizeWeights(MBList<KeyValuePair<MapEventParty, float>> weights)
+        {
+            if (weights == null || weights.Count == 0)
+            {
+                return;
+            }
+
+            double total = 0.0;
+            for (int i = 0; i < weights.Count; i++)
+            {
+                float value = weights[i].Value;
+                if (value <= 0f || float.IsNaN(value) || float.IsInfinity(value))
+                {
+                    weights[i] = new KeyValuePair<MapEventParty, float>(weights[i].Key, 0f);
+                    continue;
+                }
+                total += value;
+            }
+
+            if (total <= 0.0 || double.IsNaN(total) || double.IsInfinity(total))
+            {
+                return;
+            }
+
+            for (int i = 0; i < weights.Count; i++)
+            {
+                weights[i] = new KeyValuePair<MapEventParty, float>(weights[i].Key, (float)(weights[i].Value / total));
+            }
+        }
+
         /// <summary>
-        /// 复刻原版 `GetLootItemChancesForWinnerParties` 里对"份额"的那几个加成：
-        ///   · 流氓习气技能本身（`RogueryLootBonus`，每点 +0.25%）
-        ///   · `RogueExtraordinaire` 史诗特长
-        ///   · `KnowHow` 特长（打商队/村民时再 ×(1+特长值)）
-        ///
-        /// 只用在"玩家不在贡献名单、我们按人数补份额"那条分支上：那条分支绕过了原版方法，
-        /// 不补的话联机下这份加成会凭空消失（单人/原版路径不受影响，走的是原版代码）。
-        /// 任何一步读失败都退回 1.0，绝不因为技能读取把战利品结算搞坏。
+        /// 复刻原版 GetLootItemChancesForWinnerParties 对份额的加成：RogueryLootBonus、RogueExtraordinaire 史诗特长、KnowHow（打商队/村民时 ×(1+特长值)）。
+        /// 只用在"玩家不在贡献名单、按人数补份额"的分支（那条绕过了原版方法）；任何一步读失败都退回 1.0。
         /// </summary>
         private static float RogueryMultiplier(PartyBase party, PartyBase defeatedParty)
         {
@@ -240,7 +200,7 @@ namespace AffixLoot.Models
             }
         }
 
-        /// <summary>单件战利品价值上限：超过就直接不给（返回空元素，调用方会跳过）。</summary>
+        /// <summary>返回空 EquipmentElement 会让原版调用方跳过这件战利品。</summary>
         public override EquipmentElement GetLootedItemFromTroop(CharacterObject character, float targetValue)
         {
             EquipmentElement result = base.GetLootedItemFromTroop(character, targetValue);
@@ -263,7 +223,6 @@ namespace AffixLoot.Models
             return result;
         }
 
-        /// <summary>"战利品数量"词缀：抬高每具尸体的期望战利品价值。</summary>
         public override float GetExpectedLootedItemValueFromCasualty(Hero winnerPartyLeaderHero, CharacterObject casualtyCharacter)
         {
             float result = base.GetExpectedLootedItemValueFromCasualty(winnerPartyLeaderHero, casualtyCharacter);
@@ -327,7 +286,7 @@ namespace AffixLoot.Models
             return result;
         }
 
-        /// <summary>战败掉钱：比例与上限可配（原版是 min(金币*5%, 10000)）。</summary>
+        /// <summary>原版口径为 min(金币 × 5%, 10000)。</summary>
         public override int CalculateGoldLossAfterDefeat(Hero partyLeaderHero)
         {
             int baseValue = base.CalculateGoldLossAfterDefeat(partyLeaderHero);
@@ -352,6 +311,72 @@ namespace AffixLoot.Models
                 Log.Debug("[model] defeat gold: " + e.Message);
                 return baseValue;
             }
+        }
+    }
+
+    internal static class BattleLootCountPatch
+    {
+        private const string CoopResultsType = "GameInterface.Services.MapEvents.Interfaces.MapEventResultsInterface";
+
+        internal static void Install(HarmonyHandle harmony)
+        {
+            if (harmony == null)
+            {
+                return;
+            }
+
+            int installed = Patch(harmony, typeof(MapEvent));
+            Type coopResults = CoopReflect.FindType(CoopResultsType, "GameInterface");
+            if (coopResults != null)
+            {
+                installed += Patch(harmony, coopResults);
+            }
+
+            if (installed == 0)
+            {
+                Log.Warn("[loot] 每尸件数入口未挂上，战利品权重仍保持归一化");
+            }
+            else
+            {
+                Log.Info("[loot] 每尸件数入口已挂 " + installed + " 个（选择权重与件数分离）");
+            }
+        }
+
+        private static int Patch(HarmonyHandle harmony, Type owner)
+        {
+            try
+            {
+                MethodInfo target = owner.GetMethod("LootCasualtyCharacter",
+                    BindingFlags.Instance | BindingFlags.NonPublic, null,
+                    new[] { typeof(CharacterObject), typeof(MapEventParty), typeof(MapEventParty), typeof(float), typeof(int), typeof(ItemRoster) },
+                    null);
+                MethodInfo prefix = typeof(BattleLootCountPatch).GetMethod("Prefix", BindingFlags.Static | BindingFlags.Public);
+                if (target != null && prefix != null && harmony.Patch(target, prefix: prefix))
+                {
+                    return 1;
+                }
+                Log.Warn("[loot] 找不到每尸件数入口: " + owner.FullName + ".LootCasualtyCharacter");
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[loot] 每尸件数补丁失败: " + owner.FullName + " :: " + e.Message);
+            }
+            return 0;
+        }
+
+        public static void Prefix(ref int maxLootedItemsPerBodyForMainParty)
+        {
+            maxLootedItemsPerBodyForMainParty = ResolveCount(maxLootedItemsPerBodyForMainParty);
+        }
+
+        internal static int ResolveCount(int original)
+        {
+            if (original == int.MinValue)
+            {
+                return original;
+            }
+            Config cfg = AffixLootSubModule.Cfg;
+            return Math.Max(1, cfg == null ? 1 : cfg.LootPerBodyMax);
         }
     }
 }

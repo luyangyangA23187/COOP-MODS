@@ -8,17 +8,7 @@ using CoopBridge;
 
 namespace AffixLoot.Client
 {
-    /// <summary>
-    /// 客户端：把词缀的稀有度和具体数值补进物品 tooltip。
-    ///
-    /// 为什么这样做而不是给物品名染色：
-    ///   染色要挂 Gauntlet 自动生成的 prefab 类型（类型名随游戏版本变，一更新就静默失效）；
-    ///   而物品名本来就已经是"锋锐的长剑"（ItemModifier.Name 自带前缀），
-    ///   真正缺的是"这是第几档、具体加多少"——补在 ItemDescription 上，版本风险小得多。
-    ///
-    /// 专用服务器不加载 CampaignSystem.ViewModelCollection，Install 会一直等不到程序集，
-    /// 于是什么都不做（正常）。
-    /// </summary>
+    /// <summary>专用服务器不加载 CampaignSystem.ViewModelCollection，Install 等不到程序集时必须静默跳过。</summary>
     internal static class ItemDescriptionPatch
     {
         private const string UiAssembly = "TaleWorlds.CampaignSystem.ViewModelCollection";
@@ -142,8 +132,7 @@ namespace AffixLoot.Client
                 return false;
             }
 
-            // HarmonyHandle.Patch 的第一个参数就是 MethodBase，构造函数也能直接挂，
-            // 不用再走"MethodInfo 失败后反射调 Patch(MethodBase,...)"那一套。
+            // HarmonyHandle.Patch 第一个参数就是 MethodBase，构造函数也能直接挂。
             if (_harmony.Patch(method, postfix: postfix))
             {
                 return true;
@@ -180,7 +169,6 @@ namespace AffixLoot.Client
                 string current = ReadDescription(__instance);
                 sb.Append(current);
 
-                // 组合词缀会一次性列出全部组成词缀
                 List<AffixDefinition> defs;
                 RarityTier comboRarity;
                 if (!AffixCatalog.TryIdentifyAll(modifier, out defs, out comboRarity) || defs == null || defs.Count == 0)
@@ -203,9 +191,7 @@ namespace AffixLoot.Client
                 sb.Append(Environment.NewLine);
                 sb.Append("[").Append(rarityName).Append("] ").Append(names);
 
-                // 战役数值（ItemModifier 显示不出来的那部分）。
-                // 按档位解析（BonusAt：队伍上限那种写了档位表的也在这里生效），再先累加后取整，
-                // 免得两条同字段的分别四舍五入、还出两行。
+                // 战役数值必须先累加再取整，避免同字段分别四舍五入并重复成行。
                 CampaignBonus campaign = new CampaignBonus();
                 for (int i = 0; i < defs.Count; i++)
                 {

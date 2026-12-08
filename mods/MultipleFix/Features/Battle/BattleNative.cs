@@ -11,11 +11,8 @@ using TaleWorlds.MountAndBlade;
 namespace MultipleFix
 {
     /// <summary>
-    /// Limitless 原生扩容层的 Coop 适配。
-    ///
-    /// Coop 使用自己的网络会话，不能拿 GameNetwork.IsMultiplayer 把它当成原生多人模式。
-    /// 原生容量必须在第一场战斗前、初始主菜单阶段一次性设置；专用服务器不渲染 Agent，跳过。
-    /// 所有客户端都预留同一份容量，不依赖客户端能否读到服务器的 battle_size。
+    /// Coop 不是原生多人会话，不能用 GameNetwork.IsMultiplayer 判断。
+    /// 原生容量必须在初始主菜单一次性设置；专用服务器跳过，所有客户端预留相同容量。
     /// </summary>
     internal static class BattleNative
     {

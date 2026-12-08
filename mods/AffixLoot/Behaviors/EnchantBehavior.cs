@@ -15,21 +15,8 @@ using CoopBridge;
 namespace AffixLoot
 {
     /// <summary>
-    /// 附魔台（词缀重构台）。
-    ///
-    /// 为什么是"重构"而不是卡拉狄亚那种自由组合：
-    ///   卡拉狄亚在附魔那一刻 new 一个 ItemModifier，把玩家选的几条属性拼进去。
-    ///   我们在 Coop 下不能 new（会被改名、不进 MBObjectManager、反查不到 → 白板），
-    ///   所以组合是构建期枚举好的静态条目（al_c_&lt;组&gt;_r&lt;档&gt;_&lt;词缀…&gt;），
-    ///   玩家做的是"从表里挑"，而不是"现拼一个"。
-    ///
-    /// 材料是**真物品**（al_gem_1..8），不是 CampaignBehavior 里的字典。
-    /// 这样"扣宝石 / 给宝石 / 换词缀"全都是 ItemRoster 的增删，
-    /// 而 ItemRoster 的增删 Coop 本来就会同步——材料层不需要任何自定义网络代码。
-    ///
-    /// 联机时客户端**不写**物品栏（写了也只有本机生效，下一次 roster 对账就回弹）：
-    /// 点确认后只发一条同步命令（EnchantSync），服务端校验归属并一次性提交，
-    /// 客户端收到回执才提示结果并刷新界面。单机仍然在本进程里直接调 EnchantLogic。
+    /// Coop 下 new ItemModifier 会被改名、不进 MBObjectManager，反查不到会变白板；组合词缀只能使用构建期静态条目。
+    /// 联机客户端写物品栏会在下次 roster 对账回弹，必须发 EnchantSync 由服务端校验归属并提交。
     /// </summary>
     internal sealed class EnchantBehavior : CampaignBehaviorBase
     {
@@ -43,7 +30,6 @@ namespace AffixLoot
 
         public override void SyncData(IDataStore dataStore)
         {
-            // 材料是物品，不需要存 behaviour 数据；这里刻意什么都不存。
         }
 
         private void OnSessionLaunched(CampaignGameStarter starter)
@@ -94,7 +80,6 @@ namespace AffixLoot
             Log.Info("[enchant] 附魔台菜单已注册（town/castle → " + WorkshopMenuId + "）");
         }
 
-        /// <summary>当前战役里的实例（AddBehavior 时就记下来，菜单闭包直接用它）。</summary>
         private static EnchantBehavior _active;
 
         private static EnchantBehavior Active
@@ -136,10 +121,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>
-        /// 进附魔台。联机下**可以进**——操作会发到服务端执行（见 Net\AffixNet.cs），
-        /// 客户端不再直接改物品栏（那样 Coop 不会同步，会复制/回滚）。
-        /// </summary>
         private static void EnterWorkshop()
         {
             Log.Info("[enchant] 点了「去附魔台」（联机=" + PlayerScope.CoopAvailable + "）");
@@ -152,7 +133,6 @@ namespace AffixLoot
             return settlement != null && settlement.IsCastle ? "castle" : "town";
         }
 
-        // ── 分解 ───────────────────────────────────────────────────────────
         private void ShowDisenchant()
         {
             try
@@ -166,8 +146,6 @@ namespace AffixLoot
 
                 ItemRoster roster = party.ItemRoster;
                 List<InquiryElement> elements = new List<InquiryElement>();
-                // 以前这里写死 `elements.Count < 60`，背包里词缀装备一多就只显示前 60 件——
-                // 看起来像"东西没给我列全"。现在整包都列（列表本身能滚 + 能搜）。
                 for (int i = 0; i < roster.Count; i++)
                 {
                     ItemRosterElement entry = roster.GetElementCopyAtIndex(i);
@@ -185,7 +163,6 @@ namespace AffixLoot
                     EquipmentElement element = entry.EquipmentElement;
                     int yield = Math.Max(1, AffixLootSubModule.Cfg.EnchantDisenchantYield);
                     string title = ItemName(element) + " ×" + entry.Amount;
-                    // 悬停预览：基础物品 + 词缀 + 数值（见 Core\ItemPreview.cs）
                     string hint = ItemPreview.Build(element,
                         "拆成：" + rarity.Name + "宝石 ×" + yield + "（本次只拆 1 件）");
                     elements.Add(new InquiryElement(element, title, ItemPreview.Icon(element.Item), true, hint));
@@ -260,9 +237,7 @@ namespace AffixLoot
             }
         }
 
-        // ── 一键分解（全部）───────────────────────────────────────────────
-        // 原版多选弹窗只有一个底部按钮（另一个是右上角那个 X），塞不下并排的两个按钮；
-        // 所以「一键」做成附魔台菜单里紧接着「分解词缀装备」的第二项：点一下 + 确认 = 全拆。
+        // 原版多选弹窗只有一个底部按钮（另一个是右上角 X），一键拆解只能放到菜单第二项。
         private void ShowDisenchantAll()
         {
             try
@@ -332,9 +307,6 @@ namespace AffixLoot
             }
         }
 
-        // ── 联机：把操作发给服务端执行（客户端改物品栏不会同步）────────────
-        // 走同步内核的 C 命令（EnchantSync）：客户端只发、**不改本地**，
-        // 服务端校验归属后一次性提交，回执（见 OnServerReply）到了才刷新界面。
 
         private void SendDisenchant(List<EquipmentElement> elements)
         {
@@ -362,7 +334,6 @@ namespace AffixLoot
 
         private void SendDisenchantAll()
         {
-            // 不带物品清单：服务端自己扫背包（几百件也不会把消息撑大）
             Log.Info("[enchant] 准备发送一键分解请求（联机）");
             if (EnchantSync.RequestDisenchantAll())
             {
@@ -372,7 +343,6 @@ namespace AffixLoot
 
         private void SendUpgrade(int level, int times, RarityTier from, RarityTier to)
         {
-            // 只发档位：能合成几颗、扣多少颗，都由服务端按它自己的配置和物品栏算（客户端算的不作数）。
             Log.Info("[enchant] 准备发送合成请求: 档位=" + level + "（联机）");
             if (EnchantSync.RequestUpgrade(level))
             {
@@ -381,7 +351,6 @@ namespace AffixLoot
             }
         }
 
-        // ── 合成宝石 ───────────────────────────────────────────────────────
         private void ShowUpgrade()
         {
             try
@@ -470,14 +439,12 @@ namespace AffixLoot
                     return;
                 }
 
-                // 联机：客户端只发请求，真正的扣/给由服务端用同一个 EnchantLogic.TryUpgrade 做
                 if (PlayerScope.CoopAvailable)
                 {
                     SendUpgrade(level, times, from, to);
                     return;
                 }
 
-                // 单机：与联机服务端走同一段代码（先校验再提交，不会只扣不给）
                 string text;
                 string error;
                 if (!EnchantLogic.TryUpgrade(roster, level, ratio, out text, out error))
@@ -495,7 +462,6 @@ namespace AffixLoot
             }
         }
 
-        // ── 附魔 ───────────────────────────────────────────────────────────
         private void ShowEnchant()
         {
             try
@@ -509,7 +475,6 @@ namespace AffixLoot
 
                 ItemRoster roster = party.ItemRoster;
                 List<InquiryElement> elements = new List<InquiryElement>();
-                // 同分解列表：以前也写死 60 条，背包一满就"只显示一部分"。现在整包都列。
                 for (int i = 0; i < roster.Count; i++)
                 {
                     ItemRosterElement entry = roster.GetElementCopyAtIndex(i);
@@ -703,8 +668,6 @@ namespace AffixLoot
                 ItemRoster roster = party.ItemRoster;
                 int cost = Math.Max(1, AffixLootSubModule.Cfg.EnchantCostGems);
 
-                // 单机与联机服务端走同一个 EnchantLogic.Enchant：它自己会校验档位一致、
-                // 每条词缀都适合这个装备组、装备还在背包、宝石够，然后一次性提交。
                 string group = AffixCatalog.ResolveGroup(target.Item);
                 ItemModifier modifier = AffixCatalog.GetComboModifier(defs, level, group);
                 if (modifier == null)
@@ -759,7 +722,6 @@ namespace AffixLoot
             }
         }
 
-        // ── 小工具 ─────────────────────────────────────────────────────────
         private static MobileParty LocalParty()
         {
             try
@@ -815,7 +777,6 @@ namespace AffixLoot
                     return def.Name;
                 }
 
-                // 多行：每条数值一行，悬停时看得清（单行拼「，」在提示框里会糊成一片）
                 StringBuilder sb = new StringBuilder();
                 sb.Append("【").Append(rarity == null ? "词缀" : rarity.Name).Append("】").Append(def.Name);
                 for (int i = 0; i < lines.Count; i++)
@@ -842,10 +803,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>
-        /// 服务端回执（游戏线程，由同步内核派发）：成功显示服务端摘要，失败显示原因。
-        /// 只做"提示 + 刷新"，不在这里改物品栏 —— 物品栏的权威变更已经在服务端提交过了。
-        /// </summary>
         internal static void OnServerReply(string text, bool ok)
         {
             try
@@ -869,7 +826,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>回执成功后刷新：宝石计数缓存失效 + 重进附魔台菜单（菜单选项是按数量算的可选状态）。</summary>
         private static void RefreshAfterApply()
         {
             try

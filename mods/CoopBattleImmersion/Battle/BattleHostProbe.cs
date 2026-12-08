@@ -5,28 +5,13 @@ using TaleWorlds.MountAndBlade;
 
 namespace CoopBattleImmersion
 {
-    /// <summary>
-    /// 只读探测“本机是不是这场战斗的 host”。
-    ///
-    /// 依据（Coop v0.1.7 源码，只读参考）：
-    ///   · `Missions.Battles.CoopBattleController : CoopMissionController`，由
-    ///     `CoopBattleBehaviorAttacher` 通过 `mission.AddMissionBehavior(controller)` 挂进 mission；
-    ///   · 它有公开属性 `IBattleSession Session`，Session 的 `IsLocalHost` 是 host 判定。
-    ///   · Coop 的 host 是**服务器挑的一个玩家客户端**（不是专用服务器本身），服务器没有玩家的 mission 身份。
-    ///
-    /// 反射一律走 CoopBridge.CoopReflect（模组内不写裸反射），属性用 getter 方法（get_Session /
-    /// get_IsLocalHost）访问。任何一步失败都只写一条“判定不可用，按非 host 处理”的日志，
-    /// 不让依赖它的功能（敌方号角、自动卸马）因为 Coop 改名/没加载而报错。
-    ///
-    /// 测试开关 `force_host`：配置里打开后恒为 true，并在日志里明确标注（正式联机必须关）。
-    /// </summary>
+    /// <summary>Coop host 是服务器选中的玩家客户端，必须读 CoopBattleController.Session.IsLocalHost；探测失败按非 host。</summary>
     internal static class BattleHostProbe
     {
         private const string ControllerTypeName = "Missions.Battles.CoopBattleController";
         private const string ControllerAssemblyHint = "Missions";
         private const int CacheMs = 1000;
 
-        /// <summary>force_host 配置：测试用，恒判 host。正式联机必须 false。</summary>
         public static bool ForceHost;
 
         private static readonly object Gate = new object();
@@ -41,7 +26,6 @@ namespace CoopBattleImmersion
         private static bool _hasLoggedValue;
         private static bool _lastLoggedValue;
 
-        // 每种失败原因只详细写一次（Reset 时清掉，换一场战斗重新报）。
         private static bool _loggedNoType;
         private static bool _loggedNoBehavior;
         private static bool _loggedNoSessionGetter;
@@ -52,7 +36,6 @@ namespace CoopBattleImmersion
         private static bool _loggedForce;
         private static bool _loggedException;
 
-        /// <summary>本机是否是这场战斗的 host；单机 / 探测失败 / 服务器端都返回 false。</summary>
         public static bool IsLocalHost
         {
             get
@@ -90,7 +73,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>换 mission / 换会话时清缓存与“只报一次”的标志。</summary>
         public static void Reset()
         {
             lock (Gate)
@@ -203,8 +185,6 @@ namespace CoopBattleImmersion
 
                 if (!host)
                 {
-                    // 这一条是“判定确实可用、但本机不是 host”的诊断：和“判定不可用”要分得开，
-                    // 否则用户看到 host-only 功能静音时无法判断是 Coop 没选本机，还是类型改名了。
                     object instanceId = CoopReflect.Invoke(session, "get_InstanceId");
                     Log.Once(ref _loggedNotHost, "INFO ",
                         "[host-probe] 已找到 Coop 战斗控制器，但 IsLocalHost=false（instanceId="
@@ -221,10 +201,7 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>
-        /// 先按 CoopReflect 解析出的类型做 IsInstanceOfType；对不上再按类型全名/短名兜底
-        /// （防止同一份 Coop 被加载成两份程序集，或类型来自不同 AssemblyLoadContext）。
-        /// </summary>
+        /// <summary>同一 Coop 可能加载成两份程序集，类型匹配须在 IsInstanceOfType 失败时按全名/短名兜底。</summary>
         private static object FindBehavior(Mission mission, Type controllerType)
         {
             try
@@ -293,7 +270,7 @@ namespace CoopBattleImmersion
             }
             catch
             {
-                // 诊断日志失败不影响判定
+                // ignore
             }
         }
 

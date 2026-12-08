@@ -7,7 +7,6 @@ using TaleWorlds.Library;
 
 namespace AffixLoot
 {
-    /// <summary>一个稀有度档位（蓝色/稀有/紫色/…/神话）。</summary>
     internal sealed class RarityTier
     {
         public int Level;
@@ -18,7 +17,6 @@ namespace AffixLoot
         public float Price;
         public float Weight;
         public string Quality;
-        /// <summary>这一档的组合词缀由几条词缀组成（1 = 就是单条词缀）。附魔台按它决定要选几条。</summary>
         public int Pick;
 
         private Color _color;
@@ -39,7 +37,6 @@ namespace AffixLoot
 
         public static Color ParseColor(string hex)
         {
-            // #RRGGBB；解析失败退回白色，绝不抛异常（颜色只影响观感）
             try
             {
                 if (!string.IsNullOrEmpty(hex) && hex.Length >= 7 && hex[0] == '#')
@@ -123,7 +120,6 @@ namespace AffixLoot
             return ByLevel.TryGetValue(level, out tier) ? tier : null;
         }
 
-        /// <summary>按权重摇一个档位。luck（0~1）会把高档位的权重按档位序号放大。</summary>
         public static RarityTier Roll(float luck)
         {
             int count = Tiers.Count;

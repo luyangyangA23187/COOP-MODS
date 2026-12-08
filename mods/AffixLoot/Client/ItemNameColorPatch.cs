@@ -10,16 +10,8 @@ using CoopBridge;
 namespace AffixLoot.Client
 {
     /// <summary>
-    /// 客户端：给带词缀的物品名染色（背包/战利品列表里的名字 + tooltip 标题）。
-    ///
-    /// 为什么能安全染色：给每个 TextWidget **克隆一份 Brush** 再改 FontColor，
-    /// 而不是改共享 Brush（直接改共享 Brush 会把所有物品名一起染色）。
-    /// 原始 Brush 记在 ConditionalWeakTable 里，物品换回无词条时还原——
-    /// 列表行是复用的，不还原就会出现"上一件的神话物品把这一件也染红"。
-    ///
-    /// 挂的点是 Gauntlet 自动生成的 prefab 类（类型名带 InventoryItemTuple / InventoryTooltip），
-    /// 这些类随游戏版本变化，所以按名字**扫一遍**找，不硬编码完整类名；
-    /// 一个都找不到就只记一条日志，绝不影响游戏。
+    /// 每个 TextWidget 必须克隆 Brush 再改 FontColor；列表行复用时还要还原原 Brush，否则会串色。
+    /// Gauntlet prefab 类型名随版本变化，必须按名字扫描，不能硬编码完整类名。
     /// </summary>
     internal static class ItemNameColorPatch
     {
@@ -132,7 +124,6 @@ namespace AffixLoot.Client
             }
         }
 
-        /// <summary>背包/战利品列表的每一行：数据源是 SPItemVM。</summary>
         private static int PatchTupleType(Type type)
         {
             int patched = 0;
@@ -175,11 +166,7 @@ namespace AffixLoot.Client
             return patched;
         }
 
-        /// <summary>
-        /// 说明栏标题：除了初次绑定，**刷新和属性变更时也要重新染色**——
-        /// 标题文字是随当前物品改的，只在 SetDataSource 里染一次的话，
-        /// 换了物品标题会变回默认颜色（实测就是这样，列表染上了、说明栏没染上）。
-        /// </summary>
+        /// <summary>列表行复用时只在 SetDataSource 染色会掉色，刷新和属性变更入口也必须重染。</summary>
         private static int PatchTooltipType(Type type)
         {
             int patched = 0;
@@ -230,7 +217,6 @@ namespace AffixLoot.Client
             return _harmony.Patch(method, postfix: postfix);
         }
 
-        // ── 背包/战利品列表 ────────────────────────────────────────────────
         private static void TuplePostfix(object __instance, object __0)
         {
             try
@@ -244,7 +230,6 @@ namespace AffixLoot.Client
             }
         }
 
-        // ── tooltip 标题（当前物品 / 对比物品）──────────────────────────────
         private static void TooltipPostfix(object __instance)
         {
             try
@@ -295,7 +280,6 @@ namespace AffixLoot.Client
             return AffixCatalog.TryIdentifyAll(modifier, out defs, out rarity) ? rarity : null;
         }
 
-        /// <summary>给一个 TextWidget 设颜色；color == null 表示还原成原来的 Brush。</summary>
         private static void ApplyBrushColor(object textWidget, Color? color)
         {
             if (textWidget == null)
@@ -334,7 +318,6 @@ namespace AffixLoot.Client
             object target = brush;
             if (ReferenceEquals(brush, original))
             {
-                // 每行复用同一个 widget，第一次染色时克隆一份自己的 Brush
                 MethodInfo clone = brush.GetType().GetMethod("Clone", Type.EmptyTypes);
                 object cloned = clone == null ? null : clone.Invoke(brush, null);
                 if (cloned == null)

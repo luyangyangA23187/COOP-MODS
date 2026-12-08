@@ -3,54 +3,26 @@ using CoopBridge;
 
 namespace CoopFamily
 {
-    /// <summary>
-    /// 全部可调项。默认值取自 MarriageFertility 的实测默认值（它的生育参数就是官方
-    /// DefaultPregnancyModel 的原值），所以「不改配置 = 原版手感」。
-    /// </summary>
     internal sealed class Config
     {
         public static Config Current = new Config();
 
-        // ── 婚姻规则 ───────────────────────────────────────────────
-        /// <summary>
-        /// 同性婚姻：**只对玩家参与的配对生效**（玩家↔同性 NPC、玩家↔玩家）。
-        /// 普通 NPC 之间永远不允许，即使这里打开——见 FamilyRules.AllowsSameGenderPair。
-        /// </summary>
         public bool AllowSameGenderMarriage = false;
-        /// <summary>近亲婚姻（目前对 NPC 之间的通婚也生效，和 allowSameGenderMarriage 不同）。</summary>
         public bool AllowRelatedMarriage = false;
         public int MinMarriageAgeMale = 18;
         public int MinMarriageAgeFemale = 18;
 
-        /// <summary>
-        /// 好感度达到这个值时，对话里出现"求婚"选项（对方直接答应）。
-        /// 注意：它**不再是结婚门槛**——没到 50 也能走原版追求流程结婚。
-        /// 0 = 不显示这个快捷求婚选项。
-        /// </summary>
         public int MinRelationForMarriage = 50;
 
-        /// <summary>
-        /// `familyRules.minRelationForMarriage` 这个键有没有在配置文件里出现过。
-        ///
-        /// 这个 key 只存在于**本机**的 mod-config.json——Coop 只同步 modOptions，
-        /// familyRules 会被丢进 ModConfigData.UnknownKeys 不上网。所以队友的机器上
-        /// 很可能整段 familyRules 都不存在，那就别拿"内置默认 50"去挡人家的选项，
-        /// 否则表现就是"只有主机能看到求婚"。没显式配置 = 不做关系门槛，
-        /// 真正的判定交给服务端（服务端那份配置才是权威的）。
-        /// </summary>
+        /// <summary>familyRules 不同步且队友可能缺整段；未显式配置 minRelationForMarriage 时不得套用内置 50。</summary>
         public bool RelationGateConfigured;
 
-        /// <summary>关系门槛是否真的生效（显式配置过 且 阈值 &gt; 0）。</summary>
         public bool ShouldApplyRelationGate
         {
             get { return RelationGateConfigured && MinRelationForMarriage > 0; }
         }
 
-        /// <summary>
-        /// 客户端没有自己的 familyRules 时用的"宽松显示"默认值：
-        /// 只影响**界面是否显示**，能不能真的结婚由服务端判定。
-        /// 这样客户端配置缺省/过期也不会把选项藏起来。
-        /// </summary>
+        /// <summary>客户端没有自己的 familyRules 时的宽松显示默认值：只影响界面是否显示，能不能结婚由服务端判定。</summary>
         public static Config CreatePermissiveClientDefaults()
         {
             Config c = new Config();
@@ -77,10 +49,9 @@ namespace CoopFamily
             return c;
         }
 
-        /// <summary>关系门槛是否也用于 NPC 之间（已废弃：现在只影响玩家对话，保留键位兼容旧配置）</summary>
+        /// <summary>兼容旧配置键；不参与判定。</summary>
         public bool ApplyRelationGateToNpc = false;
 
-        /// <summary>开启"好感度达标的快捷求婚对话"。</summary>
         public bool EnableDirectProposal = true;
 
         /// <summary>快捷求婚时把聘礼价格归零（否则 AI 会因为 -renown 直接拒绝）。</summary>
@@ -92,7 +63,6 @@ namespace CoopFamily
         public bool OnlyPlayerPolygamy = true;
         public bool AllowMarryMarriedTarget = false;
 
-        /// <summary>娶走别人的妻子时，与前夫的关系变化（默认 -40，0 = 不惩罚）。</summary>
         public int ExHusbandRelationPenalty = -40;
 
         public bool EnableNpcMarriage = false;
@@ -100,7 +70,6 @@ namespace CoopFamily
         public bool EnableNpcAgeDifferenceLimit = false;
         public int NpcMaxAgeDifference = 20;
 
-        // ── 生育规则 ───────────────────────────────────────────────
         public bool EnableCustomPregnancy = false;
         public float ChanceMainHero = 2f;
         public float ChancePlayerClan = 2f;
@@ -118,16 +87,10 @@ namespace CoopFamily
         public int LordMaxChildren = 30;
         public bool ChildJoinsMotherClan = true;
 
-        // ── 成长 ───────────────────────────────────────────────────
         public bool EnableFastGrowth = false;
         public int GrowthDaysPerDay = 30;
         public int GrowthStopAge = 6;
 
-        /// <summary>
-        /// 从 CoopData\mod-config.json 的 familyRules 段读配置（键名与管理器 schema 一致）。
-        /// loaded = false 表示本机根本没有这个段（队友机器上很常见：familyRules 不进 modOptions、
-        /// 不上网），调用方据此决定要不要退回 Config.CreatePermissiveClientDefaults()。
-        /// </summary>
         public static Config Load(out bool loaded)
         {
             Config c = new Config();
@@ -153,7 +116,6 @@ namespace CoopFamily
             c.MinMarriageAgeMale = section.GetInt("minMarriageAgeMale", c.MinMarriageAgeMale, 12, 60);
             c.MinMarriageAgeFemale = section.GetInt("minMarriageAgeFemale", c.MinMarriageAgeFemale, 12, 60);
             c.MinRelationForMarriage = section.GetInt("minRelationForMarriage", c.MinRelationForMarriage, 0, 100);
-            // 这个键在不在，决定「好感门槛」是否真的生效（没配 = 不做门槛，别拿内置 50 挡人）。
             c.RelationGateConfigured = section.Has("minRelationForMarriage");
             c.ApplyRelationGateToNpc = section.GetBool("applyRelationGateToNpc", c.ApplyRelationGateToNpc);
             c.EnableDirectProposal = section.GetBool("enableDirectProposal", c.EnableDirectProposal);

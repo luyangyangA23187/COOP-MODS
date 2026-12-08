@@ -4,13 +4,8 @@ using System.Security.Cryptography;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 一个战役一份的性格世界状态（服务端权威）。
-    ///
-    /// 旧档没有这三个存档字段：明确走 Legacy，结果与 2026-12-05 之前的 StringId 算法逐字一致。
-    /// 新战役由服务端用加密随机数生成一个 64 位种子；之后双端只复算，不逐英雄联网随机。
-    /// 客户端在应答到达前 Ready=false：UI 显示等待同步，自定义特质与抖动不先按旧档算法冒充结果。
-    /// </summary>
+    /// <summary>性格世界状态由服务端权威存档/下发；客户端未收到快照前 Ready=false，不得按旧算法显示另一套性格。
+    /// 旧档缺少字段必须走 Legacy，保持旧 StringId 算法逐字一致。</summary>
     internal static class PersonalityState
     {
         public const int LegacyMode = 0;
@@ -21,8 +16,7 @@ namespace LivingCharacters
 
         private static readonly object Gate = new object();
 
-        // 纯离线自检/不进入战役时不应改变旧算法。OnGameStart 会显式 ResetSession，
-        // 真正的联机客户端因此必须等服务端快照，而不是靠这个初值显示性格。
+        // 初值仅供离线自检；联机客户端必须由 OnGameStart ResetSession 后等待服务端快照。
         private static bool _ready = true;
         private static int _mode = LegacyMode;
         private static ulong _seed;
@@ -38,7 +32,6 @@ namespace LivingCharacters
             get { lock (Gate) { return _ready && _mode == SeededMode; } }
         }
 
-        /// <summary>换服/换档/新开战役的起点：未知，不回退成另一套性格。</summary>
         public static void ResetSession()
         {
             lock (Gate)
@@ -50,7 +43,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>服务端新战役事件调用。只随机这一次，之后存档与双端复算都固定。</summary>
+        /// <summary>新战役只随机一次，之后由存档和双端复算固定。</summary>
         public static void BeginNewCampaign()
         {
             ulong generated = GenerateSeed();
@@ -59,7 +52,6 @@ namespace LivingCharacters
                 + CurrentAlgorithmVersion + " seed=" + SeedText(generated));
         }
 
-        /// <summary>服务端从 SyncData 恢复。旧档缺字段时传入 0 / 空 / 0，精确保留旧性格。</summary>
         public static bool LoadServer(int mode, string seedText, int version)
         {
             bool ok = Apply(mode, seedText, version);
@@ -74,7 +66,6 @@ namespace LivingCharacters
             return ok;
         }
 
-        /// <summary>客户端在游戏线程应用服务端应答。重复应用同一快照是幂等的。</summary>
         public static bool ApplyClient(int mode, string seedText, int version)
         {
             bool ok = Apply(mode, seedText, version);
@@ -101,11 +92,8 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 自定义特质与抖动共用的键材料。
-        /// Legacy 必须原样返回 heroId；Seeded 把世界种子和算法版本混入，但不在每次调用中使用 Random。
-        /// 未就绪返回 null，调用方会得到“无自定义特质、零抖动”，UI 同时显式显示等待同步。
-        /// </summary>
+        /// <summary>Legacy 键必须原样使用 heroId；Seeded 混入世界种子与算法版本，不能每次调用 Random。
+        /// 未就绪必须返回 null，让调用方得到无自定义特质和零抖动，而不是旧算法结果。</summary>
         public static string Material(string heroId)
         {
             if (string.IsNullOrEmpty(heroId))

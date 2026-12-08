@@ -11,11 +11,7 @@ using TaleWorlds.MountAndBlade;
 
 namespace AffixLoot
 {
-    /// <summary>
-    /// 把原版 AgentStatCalculateModel 包一层，只为了加"战旗编队光环"里的
-    /// 移速 / 弹药 / 生命 / 远程伤害这几项；其余成员一律原样转给 _previous。
-    /// 注册方式见 SubModule.WrapModel：追加到模型列表末尾，靠 GetGameModel 取最后一个生效。
-    /// </summary>
+    /// <summary>其余成员必须转交 _previous；GetGameModel 取列表最后一个，包装类必须追加注册。</summary>
     internal sealed class AffixAgentStatCalculateModel : AgentStatCalculateModel
     {
         private readonly AgentStatCalculateModel _previous;
@@ -32,8 +28,7 @@ namespace AffixLoot
 
         public override void InitializeMissionEquipment(Agent agent)
         {
-            // 装备在这一步才真正挂到 agent 上（InitializeAgentStats 时 agent.Equipment 还读不到旗子），
-            // 所以生命/弹药都等这里再给。
+            // 装备在这一步才真正挂到 agent 上（InitializeAgentStats 时 agent.Equipment 还读不到旗子），所以生命/弹药等这里再给。
             _previous.InitializeMissionEquipment(agent);
             try
             {
@@ -65,12 +60,10 @@ namespace AffixLoot
                     agentDrivenProperties.MaxSpeedMultiplier = speed.ResultNumber;
                 }
 
-                // 旗手倒下/换人时光环会变，这里按差值追随（只改一次，不会叠加）。
-                // 弹药也得在这里补：开局 InitializeMissionEquipment 的时候大旗多半还没插上，光环是空的。
+                // 旗手倒下/换人时光环会变，按差值追随（只改一次不叠加）；开局 InitializeMissionEquipment 时大旗多半还没插上，弹药得在这里补。
                 SyncAmmoBonus(agent);
                 SyncHealthBonus(agent);
 
-                // 每编队一次「实测快照」：把引擎实际看到的值读回来打日志（用户 m06874 要求能验证）。
                 if (!bonus.IsEmpty)
                 {
                     DumpProbe(agent, bonus);
@@ -83,8 +76,7 @@ namespace AffixLoot
         }
 
         /// <summary>
-        /// 远程伤害。原版在 InitializeAgentStats 里把倍率写进 AgentDrivenProperties，
-        /// 这里走 GetWeaponDamageMultiplier 是因为它每次命中都会问一次，能吃到"旗手倒下/换人"的变化。
+        /// 远程伤害：走 GetWeaponDamageMultiplier 而非 InitializeAgentStats 里的 AgentDrivenProperties，因为每次命中都会问，能吃到"旗手倒下/换人"的变化。
         /// </summary>
         public override float GetWeaponDamageMultiplier(Agent agent, WeaponComponentData weapon)
         {
@@ -115,9 +107,8 @@ namespace AffixLoot
         }
 
         /// <summary>
-        /// 熟练度光环对伤害的作用：原版 GetWeaponDamageMultiplier 是用 base.GetEffectiveSkill 算的
-        /// （SandboxAgentStatCalculateModel.cs:331-352 里对 `AgentStatCalculateModel.this` 的调用），我们加的那 30 点穿不进这条路径，
-        /// 所以这里按「原版熟练度→伤害」的同一张表（DefaultSkillEffects），把 基础值→基础值+30 的倍率差补回来。
+        /// 熟练度光环对伤害的作用：原版 GetWeaponDamageMultiplier 用 base.GetEffectiveSkill 算，我们加的熟练度穿不进那条路径，
+        /// 所以按 DefaultSkillEffects 同一张表把 基础值→基础值+加成 的倍率差补回来。
         /// </summary>
         private float ApplySkillDamageDelta(Agent agent, WeaponComponentData weapon, FormationBonus bonus, float result)
         {
@@ -150,8 +141,7 @@ namespace AffixLoot
         private static SkillEffect SkillEffectFor(SkillObject skill)
         {
             if (skill == DefaultSkills.Bow) { return DefaultSkillEffects.BowDamage; }
-            // 弩没有伤害类 SkillEffect（DefaultSkillEffects 只有 CrossbowReloadSpeed/Accuracy，
-            // 原版 GetWeaponDamageMultiplier 也没有弩分支），所以弩熟练度只走 GetEffectiveSkill 那条路。
+            // 弩没有伤害类 SkillEffect（DefaultSkillEffects 只有 CrossbowReloadSpeed/Accuracy，原版也没有弩分支），所以弩熟练度只走 GetEffectiveSkill。
             if (skill == DefaultSkills.TwoHanded) { return DefaultSkillEffects.TwoHandedDamage; }
             if (skill == DefaultSkills.OneHanded) { return DefaultSkillEffects.OneHandedDamage; }
             if (skill == DefaultSkills.Polearm) { return DefaultSkillEffects.PolearmDamage; }
@@ -193,8 +183,7 @@ namespace AffixLoot
         private static readonly ConditionalWeakTable<Agent, AppliedHealth> Applied = new ConditionalWeakTable<Agent, AppliedHealth>();
 
         /// <summary>
-        /// 把生命上限加成真正落到血条上（只给士兵，英雄自己另有战役生命加成）。
-        /// 按"已经给过多少"的差值追随：光环变大就补，旗手倒下光环没了就退回去，绝不重复叠加。
+        /// 生命上限加成落到血条上（只给士兵，英雄另有战役生命加成）；按"已经给过多少"的差值追随，绝不重复叠加。
         /// </summary>
         private static void SyncHealthBonus(Agent agent)
         {
@@ -224,7 +213,6 @@ namespace AffixLoot
             state.Value = bonus.Health;
         }
 
-        /// <summary>已经加到这名士兵身上的弹药加成；光环变了就按差值追随（和生命一样只加一次，不叠加）。</summary>
         private sealed class AppliedAmmo
         {
             public float Arrow;
@@ -234,7 +222,6 @@ namespace AffixLoot
 
         private static readonly ConditionalWeakTable<Agent, AppliedAmmo> AmmoApplied = new ConditionalWeakTable<Agent, AppliedAmmo>();
 
-        /// <summary>实测用：这名士兵的弹药「加之前 → 加之后」，由 DumpProbe 打出来。</summary>
         private static readonly ConditionalWeakTable<Agent, string> AmmoRecord = new ConditionalWeakTable<Agent, string>();
 
         /// <summary>有效熟练度的兜底上限：原版技能值上限 330，加上光环最多再 +60，留一点余量防脏数据。</summary>
@@ -244,8 +231,7 @@ namespace AffixLoot
         private static Mission _probeMission;
 
         /// <summary>
-        /// 补弹药：按差值追随。开局 InitializeMissionEquipment 时大旗往往还没插上（光环是空的），
-        /// 插上之后 UpdateAgentStats 会再来这里把差额补上；光环变小也按差值减回去。
+        /// 补弹药：按差值追随。开局 InitializeMissionEquipment 时大旗往往还没插上，UpdateAgentStats 会再来把差额补上；光环变小也按差值减回去。
         /// </summary>
         private static void SyncAmmoBonus(Agent agent)
         {
@@ -290,7 +276,6 @@ namespace AffixLoot
                     continue;
                 }
 
-                // 弹种各走各的差值；武器槽里没有对应弹种就跳过。
                 float delta;
                 switch (weapon.CurrentUsageItem.WeaponClass)
                 {
@@ -344,10 +329,6 @@ namespace AffixLoot
             state.Throwing = bonus.ThrowingAmount;
         }
 
-        /// <summary>
-        /// 每编队一次「实测快照」：数值全部从引擎读回来（熟练度走我们的覆写、弹药读 agent.Equipment、
-        /// 移速读 AgentDrivenProperties、生命读 HealthLimit），用来分辨「日志说加了」与「真的加了」。
-        /// </summary>
         private void DumpProbe(Agent agent, FormationBonus bonus)
         {
             try
@@ -465,11 +446,8 @@ namespace AffixLoot
         {
             return _previous.GetBreatheHoldMaxDuration(agent, baseBreatheHoldMaxDuration);
         }
-        // ---- 以下 7 个是原版非抽象虚方法，SandboxAgentStatCalculateModel 都有重写 ----
-        // 我们是一层包装，必须把它们透传回去，否则会掉回 AgentStatCalculateModel 里的空实现
-        // （表现是准度、环境速度、护甲负重、镜头缩放全都变回默认值）。
+        // 以下 7 个是原版非抽象虚方法，SandboxAgentStatCalculateModel 都有重写；必须透传，否则掉回 AgentStatCalculateModel 的空实现（准度、环境速度、护甲负重、镜头缩放全变默认值）。
 
-        /// <summary>有效熟练度：编队光环的 +熟练度 就加在这里，游戏里所有问「他多少熟练度」的地方都会看到。</summary>
         public override int GetEffectiveSkill(Agent agent, SkillObject skill)
         {
             int result = _previous.GetEffectiveSkill(agent, skill);
@@ -490,9 +468,7 @@ namespace AffixLoot
                 ExplainedNumber number = new ExplainedNumber(result, false, null);
                 bonus.ApplySkill(ref number, extra);
                 float value = number.ResultNumber;
-                // 原版不封顶：SandboxAgentStatCalculateModel.GetEffectiveSkill 最后是 return (int)val.ResultNumber，
-                // 队长 perk 本来就能把有效熟练度顶到 330 以上（SkillEffect.GetSkillEffectValue 自己按 LimitMax 截断效果）。
-                // 2026-12-06 19:45 实机教训：这里曾夹 330，329 熟练的费奥纳冠军只吃到 +1，等于把光环吃了。
+                // 原版不封顶（队长 perk 能把有效熟练度顶到 330 以上）；夹到 330 会把光环吃掉。
                 if (value > SkillCeiling)
                 {
                     value = SkillCeiling;

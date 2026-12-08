@@ -8,14 +8,7 @@ using CoopBridge;
 
 namespace AffixLoot
 {
-    /// <summary>
-    /// 锻造：打造出来的装备按概率换成带词缀的同款。
-    ///
-    /// 注意：打造是客户端行为（打造界面在本地），事件里改的是本地玩家的队伍 roster。
-    /// Coop 下客户端改已登记的 roster 只会本地生效（服务端不会回传），
-    /// 所以这条线**只在单机可靠**；联机时以战利品/商店为主，锻造词缀当作本机惊喜。
-    /// 真要服务端权威，得走 Coop 的服务端请求通道（v0.3 再说）。
-    /// </summary>
+    /// <summary>联机客户端的 roster 改动不会上传，因此这条投放线只能在单机启用。</summary>
     internal sealed class CraftingAffixBehavior : CampaignBehaviorBase
     {
         public override void RegisterEvents()
@@ -33,6 +26,10 @@ namespace AffixLoot
             {
                 Config cfg = AffixLootSubModule.Cfg;
                 if (cfg == null || !cfg.CraftEnabled || !AffixCatalog.Loaded)
+                {
+                    return;
+                }
+                if (PlayerScope.CoopAvailable)
                 {
                     return;
                 }

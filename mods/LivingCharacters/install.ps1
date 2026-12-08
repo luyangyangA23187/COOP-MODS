@@ -91,7 +91,7 @@ try {
 Write-Host ""
 Write-Host '== 安装后核对 ==' -ForegroundColor Cyan
 Write-Host '  注意：客户端是 netstandard2.0、服务端是 net6.0，**两个哈希本来就不同**，别拿哈希互相比较。' -ForegroundColor DarkGray
-Write-Host '  Coop 校验的是 SubModule.xml 里的模块 id + Version（两边必须都是 v0.1.0）。' -ForegroundColor DarkGray
+Write-Host '  Coop 校验的是 SubModule.xml 里的模块 id + Version（两边必须都是 v0.1.1）。' -ForegroundColor DarkGray
 Show-Hash (Join-Path $clientModule 'bin\Win64_Shipping_Client\LivingCharacters.dll') | Write-Host
 Show-Hash (Join-Path $clientModule 'bin\Win64_Shipping_Client\CoopSync.dll') | Write-Host
 Show-Hash (Join-Path $serverModule 'bin\Win64_Shipping_Server\LivingCharacters.dll') | Write-Host

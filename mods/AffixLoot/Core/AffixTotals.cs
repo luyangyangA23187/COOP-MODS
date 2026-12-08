@@ -7,12 +7,7 @@ using CoopBridge;
 
 namespace AffixLoot
 {
-    /// <summary>
-    /// 把"身上这套装备的词缀"汇总成一组战役数值。
-    ///
-    /// 只在服务端/本地算一次缓存 400ms：GameModel 的方法（队伍上限、移速、工资…）
-    /// 每帧、每支队伍都会被问一次，每次都遍历 12 个装备位再查表太浪费。
-    /// </summary>
+    /// <summary>GameModel 会每帧按队伍查询，因此汇总结果必须缓存 400ms。</summary>
     internal static class AffixTotals
     {
         private sealed class Entry
@@ -29,7 +24,6 @@ namespace AffixLoot
             Cache.Clear();
         }
 
-        /// <summary>某个英雄身上装备提供的词缀战役数值（已按上限裁剪）。</summary>
         public static CampaignBonus ForHero(Hero hero)
         {
             if (hero == null || !AffixCatalog.Loaded)
@@ -94,7 +88,6 @@ namespace AffixLoot
             Config cfg = AffixLootSubModule.Cfg;
             if (cfg != null && cfg.PlayerOnly && !PlayerScope.IsPlayerHero(leader))
             {
-                // 全服只提示 3 次（AI 队伍每支都会走到这里，按人头打会刷屏）
                 AffixDiag.Sample("skip", "[totals] 跳过（被判成非玩家队伍，战役数值不生效）: " + SafeName(leader), 3);
                 return Empty;
             }
@@ -149,7 +142,6 @@ namespace AffixLoot
 
             CampaignBonus capped = total.Capped();
 
-            // 每个英雄只打两次：证明"装备上的战役词缀真的被汇总进来了"
             if (!capped.IsZero && applied != null)
             {
                 List<string> lines = new List<string>();

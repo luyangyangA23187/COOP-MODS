@@ -4,21 +4,8 @@ using System.Reflection;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 主 DLL 与 `LivingCharacters.Ipc.dll` 之间的唯一桥。
-    ///
-    /// **为什么主 DLL 不能静态引用那个 IPC 程序集**（2026-11-26 11:09 实测）：
-    /// 专用服务器跑在 .NET 6 上，`TaleWorlds.Library.AssemblyLoader.LoadFrom` 会在加载后
-    /// 按**文件名**预加载被引用程序集，并立刻 `Assembly.GetTypes()` 扫描模块类型。
-    /// 只要我们的 DLL 里有 `: Common.Messaging.IMessage` 这种类型，而那一刻 Coop 的
-    /// `Common.dll` 还没进 AppDomain，扫描就抛 `ReflectionTypeLoadException`，
-    /// 整个服务器启动失败（`0xE0434352`）。
-    ///
-    /// 所以：消息与通道放在独立程序集里，等 Coop 把 `Common` 载入之后（本类轮询
-    /// `Type.GetType("Common.Messaging.IMessage, Common")`）再 `Assembly.LoadFrom` 它。
-    /// 那之后的依赖解析走 TaleWorlds 的 `AssemblyResolve`（按 FullName 返回已加载程序集），
-    /// 正好命中 Coop 已经载入的 `Common` / `protobuf-net`。
-    /// </summary>
+    /// <summary>专用服务器 AssemblyLoader.LoadFrom 会预加载引用并立即 Assembly.GetTypes()；IPC 若静态依赖 Common，会在其未载入时抛 ReflectionTypeLoadException。
+    /// 必须等 Type.GetType("Common.Messaging.IMessage, Common") 命中后再 Assembly.LoadFrom，让 TaleWorlds AssemblyResolve 绑定已载入的 Common/protobuf-net。</summary>
     internal static class IpcBridge
     {
         private const string IpcAssemblyFile = "LivingCharacters.Ipc.dll";
@@ -26,7 +13,6 @@ namespace LivingCharacters
 
         private static readonly object Gate = new object();
         private static bool _failed;
-        /// <summary>临时失败后的下一次重试时刻（`Environment.TickCount`）。文件缺失/形状不符才是硬失败。</summary>
         private static int _retryAtTick;
         private const int RetryBackoffMs = 5000;
         private static Type _bridge;
@@ -44,8 +30,7 @@ namespace LivingCharacters
         private static MethodInfo _tryTakeSeed;
         private static MethodInfo _broadcastAction;
         private static MethodInfo _drainActions;
-        // 会话重建时统一退订（EventsBridge.ResetAll → Transport.Reset → 卫星那份 Msg.Reset）。
-        // 老版本 Ipc.dll 没有这个方法时只是退订不到，不算硬失败。
+        // 卫星没有 ResetAll 时仅跳过卫星退订，不算硬失败。
         private static MethodInfo _reset;
 
         public static bool Available
@@ -59,17 +44,12 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 会话重建（换服 / Coop 重建容器 / 回主菜单重开）时调用：
-        /// 让卫星程序集退订全部 Coop 消息并清空队列，主 DLL 侧只复位重试时钟。
-        /// 补丁本身不撤（Harmony 的 Patch 是幂等的），安装槽由 SubModule 重新武装。
-        /// </summary>
+        /// <summary>会话重建只复位 IPC；Harmony 补丁不撤，安装槽由 SubModule 重新武装。</summary>
         public static void ResetSession()
         {
             MethodInfo reset;
             lock (Gate)
             {
-                // 还没加载成功就没什么可退订的（首次加载会在下一帧按退避重试）。
                 if (!EnsureLoaded())
                 {
                     return;
@@ -105,9 +85,7 @@ namespace LivingCharacters
             {
                 return false;
             }
-            // 2026-11-27 评审修正（P1）：加载异常原来是 `_failed = true` 永久缓存，而调用方
-            // （SubModule 每帧、百科分区的 "harmony == null → 下次再试"）全按可重试设计。
-            // 改成 5 秒退避；只有「文件确实不存在 / 方法形状对不上」才算硬失败。
+            // 加载异常可能是瞬时竞态，必须退避重试；只有文件缺失或方法形状不符才是硬失败。
             if (unchecked(Environment.TickCount - _retryAtTick) < 0)
             {
                 return false;
@@ -115,14 +93,12 @@ namespace LivingCharacters
 
             try
             {
-                // 1) Coop 的 Common 进 AppDomain 了吗？没进就等下一次（客户端/服务端都很早）。
                 Type messageInterface = Type.GetType("Common.Messaging.IMessage, Common", false);
                 if (messageInterface == null)
                 {
                     return false;
                 }
 
-                // 2) 顺手保证 protobuf-net 也在（同一个目录里，通常 Coop 已经载入了）。
                 string coopDir = SafeDirectory(messageInterface.Assembly);
                 if (!string.IsNullOrEmpty(coopDir))
                 {
@@ -130,7 +106,6 @@ namespace LivingCharacters
                     TryLoadSibling(coopDir, "protobuf-net");
                 }
 
-                // 3) 载入我们的 IPC 程序集（和主 DLL 同目录）。
                 string ownDir = SafeDirectory(typeof(IpcBridge).Assembly);
                 string path = string.IsNullOrEmpty(ownDir)
                     ? IpcAssemblyFile
@@ -182,7 +157,6 @@ namespace LivingCharacters
             }
             catch (Exception e)
             {
-                // 可能是瞬时竞态（程序集正在被写入、依赖还没加载完），退避重试。
                 _retryAtTick = unchecked(Environment.TickCount + RetryBackoffMs);
                 Log.Warn("[ipc] 加载 IPC 程序集失败，" + (RetryBackoffMs / 1000) + " 秒后重试："
                     + e.GetType().Name + ": " + e.Message);
@@ -230,9 +204,7 @@ namespace LivingCharacters
             }
         }
 
-        // ---- 服务端 ----
 
-        /// <summary>服务端：订阅请求（可重复调用）。</summary>
         public static bool TryInstallServer()
         {
             lock (Gate)
@@ -259,7 +231,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>服务端游戏线程：广播一条性格行为。只传 ID，不在专用服务器上拼名字或中文。</summary>
         public static bool BroadcastAction(string kind, string actorId, string targetId,
             string extraId, string placeId)
         {
@@ -286,11 +257,9 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>服务端每帧调用：把排队的请求在**游戏线程**上算好并回包。</summary>
         public static void TickServer()
         {
-            // 物品账本同样不依赖 IPC：只处理 `CoopData\LivingCharacters\` 下的文件标记
-            // （导出清单 / 按清单补物品）。
+            // 物品账本只处理文件标记，必须在 IPC Available 判断之前执行。
             ItemLedger.Tick();
             if (!Available)
             {
@@ -366,9 +335,7 @@ namespace LivingCharacters
             }
         }
 
-        // ---- 客户端 ----
 
-        /// <summary>客户端：订阅应答（可重复调用）。</summary>
         public static bool TryInstallClient()
         {
             lock (Gate)
@@ -395,10 +362,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 客户端每帧：先应用已到的世界快照，再在尚未就绪时限频请求。
-        /// 返回 true 表示本帧性格世界发生变化，调用方可刷新已经打开的百科页。
-        /// </summary>
         public static bool TickClient()
         {
             if (!Available)
@@ -448,7 +411,6 @@ namespace LivingCharacters
             return changed;
         }
 
-        /// <summary>客户端：请求某个英雄的全部事件（每个英雄 10 秒一次，有缓存不再要）。</summary>
         public static void Request(string heroId)
         {
             if (!Available)
@@ -460,8 +422,6 @@ namespace LivingCharacters
                 object result = _request.Invoke(null, new object[] { heroId });
                 if (!(result is bool) || !(bool)result)
                 {
-                    // false 有两种含义：① 冷却中（10 秒内刚请求过）② 真的没连上服务端。
-                    // 原来只写「可能还没连上」，排障时会误导（README 还拿这条当断连判据）。
                     Log.Info("[events] 事件请求没发（10 秒冷却中，或还没连上服务端），先用本地记忆");
                 }
             }
@@ -495,7 +455,6 @@ namespace LivingCharacters
             return false;
         }
 
-        /// <summary>客户端每帧调用：返回"数据刚到的英雄 id"（游戏线程）。</summary>
         public static string[] DrainUpdatedHeroes()
         {
             if (!Available)

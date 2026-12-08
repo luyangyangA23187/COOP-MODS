@@ -8,7 +8,6 @@ using TaleWorlds.CampaignSystem.Settlements;
 
 namespace LivingCharacters
 {
-    /// <summary>把 Campaign 层的事件翻译成最小记忆（观察者只到当事人+家族长）。</summary>
     internal static class EventCollector
     {
         public static void OnMapEventEnded(MapEvent mapEvent)
@@ -227,23 +226,14 @@ namespace LivingCharacters
             float salience = kind == "marriage" ? 0.6f : 1.0f;
             MemoryStore.Instance.Record(kind, observer, actor, valence, salience, summary, objectId, victimId);
 
-            // 亲属被处决是原版恩怨里最重的一条（`CharacterKilledLogEntry` 也认这个），
-            // 所以这个观察者很可能当场立誓复仇。
+            // 亲属处决对应原版 CharacterKilledLogEntry 的重恩怨，可能当场触发复仇誓言。
             if (string.Equals(kind, "kin_executed", StringComparison.Ordinal))
             {
                 MaybeSwearVengeance(observer, actor);
             }
         }
 
-        /// <summary>
-        /// 恩怨够了就立一次「复仇誓言」（对应原版 `CharacterInsultedLogEntry` 的
-        /// `ActionNotes.VengeanceQuarrel`，也就是百科里「X 发誓要报复 Y」那条）。
-        ///
-        /// 和原版的差别：原版那几条是 `BackstoryCampaignBehavior` 写死的前史；
-        /// 我们这条是**真的被惹到才发**（输了仗 / 丢了城 / 村子被烧 / 亲属被处决），
-        /// 靠 <see cref="MemoryStore.GetHarm"/> 累积，且每对只发一次（`HasKind`）。
-        /// 立过誓的人之后会被「追击宿敌」那档驱动得更主动（`PersonalityDrivePatch`）。
-        /// </summary>
+        /// <summary>对应原版 CharacterInsultedLogEntry 的 ActionNotes.VengeanceQuarrel；原版 BackstoryCampaignBehavior 只写固定前史。</summary>
         internal static void MaybeSwearVengeance(Hero observer, Hero actor)
         {
             try
@@ -278,7 +268,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>累积多少负面才会立誓（0.35 ≈ 一次丢城、或两次败仗、或一次亲属被处决）。</summary>
+        /// <summary>立誓阈值 0.35，与客户端恩怨对话阈值一致。</summary>
         private const float RevengeOathHarm = 0.35f;
 
         private static string SafeId(Hero hero)

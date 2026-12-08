@@ -11,34 +11,11 @@ using TaleWorlds.ObjectSystem;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 把「近期事件」塞进**原版右侧的「事件记录」列表**，不再自建折叠框。
-    ///
-    /// 原版那块的结构（`Modules\SandBox\GUI\Prefabs\Encyclopedia\EncyclopediaSubPages\EncyclopediaHeroPage.xml`）：
-    /// <code>
-    /// &lt;ListPanel&gt;                                        &lt;!-- Event Log --&gt;
-    ///   &lt;RichTextWidget Text="@LastSeenText" .../&gt;         &lt;!-- 上次出现在… --&gt;
-    ///   &lt;Widget Sprite="Encyclopedia\list_filters_divider"/&gt;  &lt;!-- 横线 --&gt;
-    ///   &lt;ListPanel DataSource="{History}"&gt;                 &lt;!-- 带日期的事件条目 --&gt;
-    ///     &lt;ItemTemplate&gt;&lt;EncyclopediaSubPageHistoryElement/&gt;&lt;/ItemTemplate&gt;
-    ///   &lt;/ListPanel&gt;
-    /// </code>
-    /// `History` 是 `EncyclopediaHeroPageVM.History`（`MBBindingList&lt;EncyclopediaHistoryEventVM&gt;`），
-    /// 每个条目只是一个 <see cref="IEncyclopediaLog"/> 的包装：文本 + `GameTime.ToString()`。
-    ///
-    /// **所以不用碰 prefab、不用碰控件**：后置 `EncyclopediaHeroPageVM.Refresh()`（它开头就 `History.Clear()`、
-    /// 结尾按原版日志填好），我们把自己的 <see cref="IEncyclopediaLog"/> 插进这个列表即可——
-    /// 原版 ItemTemplate 会负责排版、日期、分隔线，样式自动一致。
-    ///
-    /// 为什么不往 `Campaign.Current.LogEntryHistory.GameActionLogs` 里塞真日志：
-    /// 那是**存档对象**（要 `SaveableTypeDefiner`），还会被 Coop 当成战役状态看待；而我们这份数据
-    /// 是「服务端事件流 + 客户端本地记忆」，属于纯显示层，不该进存档。所以只在 ViewModel 里插。
-    /// </summary>
+    /// <summary>只能注入显示用 History，不能写 GameActionLogs：后者是存档对象且会被 Coop 当战役状态同步。</summary>
     internal static class EncyclopediaHistoryPatch
     {
         private const string HarmonyId = "LivingCharacters.EncyclopediaHistory";
 
-        /// <summary>最多插几条（原版那块本身不高，太多会顶掉下面的「好友」）。</summary>
         private const int MaxRows = 8;
 
         private static bool _installed;
@@ -46,7 +23,6 @@ namespace LivingCharacters
 
         public static string LastError = string.Empty;
 
-        /// <summary>已经插进去的 VM（重新注入前要先摘掉，避免越删越多）。</summary>
         private static readonly List<EncyclopediaHistoryEventVM> Injected =
             new List<EncyclopediaHistoryEventVM>();
 
@@ -64,8 +40,7 @@ namespace LivingCharacters
         {
             if (Env.IsServer)
             {
-                // 双端同一份 DLL（运行时按端分流）：专用服务器不加载 Gauntlet，
-                // 客户端 UI 补丁一律不装，避免在服务器上白跑反射。
+                // 双端同一份 DLL（运行时按端分流）：专用服务器不加载 Gauntlet，客户端 UI 补丁一律不装，避免在服务器上白跑反射。
                 return false;
             }
             if (_installed)
@@ -125,7 +100,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>原版每次刷新都会重建 `History`，我们跟着重插一次。</summary>
+        /// <summary>原版 Refresh 会先 Clear 并重建 History，注入必须随每次刷新重跑。</summary>
         private static void Postfix(EncyclopediaHeroPageVM __instance)
         {
             try
@@ -140,7 +115,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>服务端事件到了以后重插（数据变了，文本/条数都可能变）。</summary>
         public static void RefreshHero(string heroId)
         {
             if (!_installed || _lastVm == null || string.IsNullOrEmpty(heroId))
@@ -154,7 +128,6 @@ namespace LivingCharacters
             Inject(_lastVm, heroId);
         }
 
-        /// <summary>事件数据换了一批，让图表重新绑一次（列表项是新建的 VM，Gauntlet 会跟着重排）。</summary>
         private static void Inject(EncyclopediaHeroPageVM vm, string heroId)
         {
             if (vm == null)
@@ -182,7 +155,7 @@ namespace LivingCharacters
                 return;
             }
 
-            // 从最旧的开始插，这样每次 Insert 的位置都是最终位置（原版列表是"新→旧"）。
+            // 原版 History 按新→旧；从最旧开始 Insert 才能保持最终顺序。
             for (int i = entries.Count - 1; i >= 0; i--)
             {
                 try
@@ -220,33 +193,28 @@ namespace LivingCharacters
             Injected.Clear();
         }
 
-        /// <summary>一条待插入的事件：带链接的富文本（拿不到人就退回纯文本）+ 游戏内绝对天数。</summary>
         private sealed class Entry
         {
             public TextObject Text;
             public double Day;
         }
 
-        /// <summary>
-        /// 取这个英雄的事件（优先服务端，拿不到就本地记忆），按时间倒序，最多 <see cref="MaxRows"/> 条。
-        /// 每条优先拼成**带百科链接**的富文本（原版条目就是可点的），拼不出来才退回纯文本。
-        /// </summary>
         private static List<Entry> Collect(string heroId)
         {
             List<Entry> entries = new List<Entry>();
 
+            try
+            {
+                IpcBridge.Request(heroId);
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[ui] 事件请求失败：" + e.GetType().Name + ": " + e.Message);
+            }
+
             string[] lines = null;
             if (!IpcBridge.TryGet(heroId, out lines) || lines == null || lines.Length == 0)
             {
-                // 没有缓存就顺手要一次（内部有 10 秒节流），先用本地记忆垫着。
-                try
-                {
-                    IpcBridge.Request(heroId);
-                }
-                catch (Exception e)
-                {
-                    Log.Warn("[ui] 事件请求失败：" + e.GetType().Name + ": " + e.Message);
-                }
                 int total;
                 lines = HeroEventsLines.BuildLines(heroId, MaxRows, out total);
             }
@@ -276,7 +244,6 @@ namespace LivingCharacters
             return entries;
         }
 
-        /// <summary>按时间找位置：原版列表是「新 → 旧」，插到第一个比我们旧的条目之前。</summary>
         private static int FindInsertIndex(MBBindingList<EncyclopediaHistoryEventVM> history, double day)
         {
             for (int i = 0; i < history.Count; i++)
@@ -290,7 +257,6 @@ namespace LivingCharacters
             return history.Count;
         }
 
-        /// <summary>读原版条目背后的 `IEncyclopediaLog.GameTime`（字段名变了就退化成"插到最前面"）。</summary>
         private static double TimeOf(EncyclopediaHistoryEventVM item)
         {
             try
@@ -314,7 +280,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>只实现原版那个三成员接口，不碰存档、不进日志表。</summary>
         private sealed class MemoryEncyclopediaLog : IEncyclopediaLog
         {
             private readonly CampaignTime _time;

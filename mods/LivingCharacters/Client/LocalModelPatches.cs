@@ -4,17 +4,8 @@ using TaleWorlds.CampaignSystem;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 客户端侧的三个「模型值」补丁：工资 / 带兵上限 / 军团影响力成本。
-    ///
-    /// 为什么客户端也要挂：这三个数字**界面会显示**，而客户端是用自己的
-    /// `Campaign.Current.Models` 现算一遍画出来的。只在服务端改，玩家就会看到
-    /// 「显示 120、实际扣 90」。两边跑同一份 <see cref="ModelPostfixes"/>，结果才一致。
-    ///
-    /// 客户端没有真 Harmony 引用，走中间层 <see cref="CoopBridge.HarmonyHost"/>（和百科纯文本兜底同一套）。
-    /// 服务端不经过这里（服务端由 <c>Server\PersonalityHooks.cs</c> 挂），
-    /// 否则同一方法会被打两次。
-    /// </summary>
+    /// <summary>工资/带兵上限/军团影响力由客户端现算给 UI，双端必须用同一 ModelPostfixes，否则显示与结算不一致。
+    /// 服务端由 PersonalityHooks 挂载，不能在这里重复 patch。</summary>
     internal static class LocalModelPatches
     {
         private const string HarmonyId = "LivingCharacters.LocalModels";
@@ -24,7 +15,6 @@ namespace LivingCharacters
 
         private static bool _logged;
 
-        /// <summary>每帧调：战役和模型就绪后才装，装不上只记一次日志。</summary>
         public static void Tick()
         {
             if (Installed)

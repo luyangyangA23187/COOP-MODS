@@ -1,23 +1,4 @@
-﻿# LivingCharacters GameTexts 兜底离线自检：不启动游戏，只验证「补丁能不能装上」。
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-lcguard.ps1
-#
-# 做的事：
-#   1) 用客户端那套 .NET Framework 4.7.2 运行时（Windows PowerShell 本身就是）加载
-#      游戏程序集 + Coop 的 0Harmony + 我们的 LivingCharacters.dll（netstandard2.0 那一份）；
-#   2) 反射把 Config.Current 打开 guard_game_texts；
-#   3) 调 GameTextsGuard.TryInstall()，看五层是否都挂上（用 Harmony.GetPatchInfo 复核）：
-#      - TaleWorlds.CampaignSystem.Campaign.OnDestroy：1 前缀 + 1 后置
-#      - TaleWorlds.Core.GameTexts.ClearInstance：1 前缀（返回 false，拦掉清空）
-#      - TaleWorlds.Core.GameTexts.FindText：1 前缀（字段空时先重建，再让原版继续）
-#      - TaleWorlds.Core.GameTexts.Initialize：1 后置（取证）
-#      - TaleWorlds.Core.Game.Destroy：1 前缀 + 1 后置（取证）
-#   4) 调一次 WarmupCampaignUIHelper()：本进程 GameTexts 从未初始化、Game.Current 为空，
-#      预期它重建跳过、并且**不去碰** CampaignUIHelper（日志里有『跳过预热』行）
-#      —— 这条验证了「文本表不健康时不会把静态构造永久打成失败」。
-#
-# 不会启动战役、不会改任何文件（日志写到临时目录）。
-
+﻿
 param(
     [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
     [string]$ModDll = ''
@@ -42,10 +23,8 @@ if (-not (Test-Path (Join-Path $gameBin 'TaleWorlds.CampaignSystem.dll'))) {
 $logDir = Join-Path ([System.IO.Path]::GetTempPath()) ('lcguard-selftest-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
-# 让 Log.Init 写到临时目录，别把 LivingCharacters.log 落进 stage\ 被一起打包
 $env:LC_LOG_DIR = $logDir
 
-# 程序集从游戏目录解析（Windows PowerShell 是 .NET Framework 4.7.2，和客户端一致）
 $resolver = [System.ResolveEventHandler] {
     param($sender, $eventArgs)
     $simple = (New-Object System.Reflection.AssemblyName($eventArgs.Name)).Name
@@ -66,7 +45,6 @@ foreach ($name in @('TaleWorlds.Library', 'TaleWorlds.Core', 'TaleWorlds.ObjectS
     if (Test-Path $path) { [void][System.Reflection.Assembly]::LoadFrom($path) }
 }
 
-# 真实游戏里 0Harmony 由 Coop 模块加载；这里手工模拟同样的前提。
 $harmonyPath = Join-Path $coopBin '0Harmony.dll'
 if (-not (Test-Path $harmonyPath)) { throw "0Harmony.dll not found: $harmonyPath" }
 $harmonyAsm = [System.Reflection.Assembly]::LoadFrom($harmonyPath)
@@ -77,8 +55,6 @@ Write-Host ("assembly: " + $asm.GetName().Name + " " + $asm.GetName().Version) -
 
 $flags = [System.Reflection.BindingFlags]'Static,Instance,Public,NonPublic'
 
-# 2026-11-30 重构：模组内 Log.cs 已删除，统一用源码级编进主 DLL 的 CoopBridge.Log
-# （签名变了：Init(tag, filePath, debug)，角色标记 [S]/[C] 由 Env 自动带）
 $logType = $asm.GetType('CoopBridge.Log', $true)
 $guardLogFile = [string](Join-Path ([string]$logDir) 'LivingCharacters.log')
 $logInitArgs = New-Object 'object[]' 3
@@ -101,7 +77,6 @@ $ok = [bool]$guardType.GetMethod('TryInstall', $flags).Invoke($null, @())
 $installed = [bool]$guardType.GetProperty('Installed', $flags).GetValue($null, $null)
 $lastError = [string]$guardType.GetField('LastError', $flags).GetValue($null)
 
-# 用 Harmony 自己的账本复核：Campaign.OnDestroy 上到底有没有我们挂的前缀/后置
 $harmonyType = $harmonyAsm.GetType('HarmonyLib.Harmony', $true)
 $getAll = $harmonyType.GetMethod('GetAllPatchedMethods', [System.Reflection.BindingFlags]'Static,Public')
 $patched = @($getAll.Invoke($null, @()))
@@ -145,7 +120,7 @@ $initCounts = Get-PatchCounts $initialize
 $findCounts = Get-PatchCounts $findText
 $destroyCounts = Get-PatchCounts $gameDestroy
 
-# 崩溃点前的最后一道保险：MapInfoVM 的无参构造
+# MapInfoVM 无参构造会触发 CampaignUIHelper 静态构造，必须预先确认文本健康。
 $vmAsm = [System.AppDomain]::CurrentDomain.GetAssemblies() |
     Where-Object { $_.GetName().Name -eq 'TaleWorlds.CampaignSystem.ViewModelCollection' } | Select-Object -First 1
 $mapInfoCtor = $null
@@ -159,9 +134,7 @@ if ($vmAsm -ne $null) {
     }
 }
 
-# 真刀真枪验证一次终结器：把 _gameTextManager 置空，再查一次文本。
-# 预期：不抛异常（NRE 被终结器吞掉），返回占位文本 "str_party_morale"。
-# 这模拟的正是 20:15 / 20:24 那两次崩溃的现场（字段为空时 CampaignUIHelper 静态构造去查文本）。
+# _gameTextManager 置空后 FindText 必须返回占位文本；CampaignUIHelper 静态构造正是崩溃入口。
 $swallowOk = $false
 $swallowValue = '<未执行>'
 try {
@@ -178,7 +151,7 @@ try {
     $swallowValue = '<threw ' + $_.Exception.GetType().Name + '>'
 }
 
-# 预热：本进程 GameTexts 未初始化，预期被内部 catch（日志里有失败行），不抛到外面
+# GameTexts 未初始化时预热也只能内部捕获，绝不能向外抛。
 $warm = $null
 try {
     $warm = [bool]$guardType.GetMethod('WarmupCampaignUIHelper', $flags).Invoke($null, @())
@@ -187,8 +160,7 @@ try {
     $warm = $null
 }
 
-# 兜底路径：本进程 Game.Current 为空，预期走「跳过重建」分支
-# （能打出这一行就说明 _gameTextManager 字段确实被解析到了、值确实是 null）
+# Game.Current 为 null 必须跳过重建；此分支同时验证字段解析和 null 读取。
 $restore = $null
 try {
     $restore = [bool]$guardType.GetMethod('RestoreIfNeeded', $flags).Invoke($null, [object[]]@([string]'selftest'))

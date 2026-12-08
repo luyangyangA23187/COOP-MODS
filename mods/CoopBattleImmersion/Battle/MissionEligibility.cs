@@ -5,26 +5,7 @@ using TaleWorlds.MountAndBlade;
 
 namespace CoopBattleImmersion
 {
-    /// <summary>
-    /// 判断"这场 mission 是不是我们要挂的野战"。
-    ///
-    /// 关键教训（2026-11-27 实测）：**不能用类型名匹配**。Coop 的野战在
-    /// `Missions\Battles\CoopFieldBattleLauncher` 里自建 mission，部署控制器是
-    /// `CoopBattleDeploymentMissionController : BattleDeploymentMissionController : DeploymentMissionController`，
-    /// 它们的 `GetType().Name` 分别是 `CoopBattleDeploymentMissionController` / `BattleDeploymentMissionController`，
-    /// 按 `Name == "DeploymentMissionController"` 判断的话野战永远匹配不上，模块就一声不响地不干活。
-    /// 所以这里一律用 `is` 判（能命中子类）。
-    ///
-    /// 规则：
-    ///   · CombatType 必须是 Combat（排除竞技场 ArenaCombat / 无战斗 NoCombat）；
-    ///   · 不是海战；
-    ///   · 有 DeploymentMissionController（或其子类）—— 野战才有部署阶段，藏身处/对话场景没有；
-    ///   · 没有 SallyOutMissionController（突围）；攻城部署（SiegeDeploymentMissionController）默认也认，
-    ///     由 `Config.BannerAllowSiege`（`banner_allow_siege`，默认 true）开关 —— RYB 原版在攻城里同样举旗，
-    ///     而且 `SiegeDeploymentMissionController : DeploymentMissionController`，走同一条部署路径。
-    ///     2026-12-06 17:30 之前这里一律排除攻城，实机一连几场都是攻城 `battania_castle_a`，
-    ///     `[mission] 跳过（siege-deployment）` → 一整天一面旗都没生成过。
-    /// </summary>
+    /// <summary>必须用 is：Coop 部署控制器类型名不同；SiegeDeploymentMissionController 继承 DeploymentMissionController，攻城共用部署路径。</summary>
     internal static class MissionEligibility
     {
         public static bool IsFieldBattle(Mission mission, out string reason)
@@ -106,7 +87,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>把 mission 的 logic/behavior 类型名列出来，排障时一眼看出为什么没匹配上。</summary>
         public static string DescribeLogics(Mission mission, int max)
         {
             if (mission == null)

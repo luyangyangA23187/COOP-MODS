@@ -1,12 +1,5 @@
-// 极简 JSON 读取器。
-//
-// 为什么不用现成的：本库是源码级共享库，要同时编进六个模组、双端同一份 DLL，
-// 不能因为一个"读配置文件"的小需求去引 Newtonsoft / System.Text.Json（前者双端版本打架，
-// 后者 netstandard2.0 要额外 NuGet 包）。这里只实现 ui_sections.json 需要的那部分：
-// 对象、数组、字符串（含 \u 转义）、数字、true/false/null，遇到不支持的东西直接报行号。
-//
-// 读出来的形状：对象 → Dictionary<string, object>，数组 → List<object>，
-// 字符串 → string，数字 → double，布尔 → bool，null → null。
+// 不能用 Newtonsoft/System.Text.Json：源码级共享库需双端编译，前者双端版本冲突，后者 netstandard2.0 需额外 NuGet。
+// 仅支持 ui_sections.json 所需子集；不支持的数据必须报出行号。
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -16,7 +9,6 @@ namespace CoopUiExtender
 {
     internal static class JsonLite
     {
-        /// <summary>解析整段 JSON。失败抛 FormatException（带行列号）。</summary>
         public static object Parse(string text)
         {
             if (text == null)
@@ -34,7 +26,6 @@ namespace CoopUiExtender
             return value;
         }
 
-        // ---- 取值小工具（业务解析用，容错、不抛） ----
 
         public static Dictionary<string, object> AsObject(object value)
         {
@@ -101,7 +92,6 @@ namespace CoopUiExtender
             return fallback;
         }
 
-        // ---- 递归下降 ----
 
         private static object ParseValue(string text, ref int index)
         {
@@ -141,7 +131,7 @@ namespace CoopUiExtender
         private static Dictionary<string, object> ParseObject(string text, ref int index)
         {
             Dictionary<string, object> result = new Dictionary<string, object>(StringComparer.Ordinal);
-            index++; // '{'
+            index++;
             SkipWhitespace(text, ref index);
             if (index < text.Length && text[index] == '}')
             {
@@ -187,7 +177,7 @@ namespace CoopUiExtender
         private static List<object> ParseArray(string text, ref int index)
         {
             List<object> result = new List<object>();
-            index++; // '['
+            index++;
             SkipWhitespace(text, ref index);
             if (index < text.Length && text[index] == ']')
             {
@@ -219,7 +209,7 @@ namespace CoopUiExtender
 
         private static string ParseString(string text, ref int index)
         {
-            index++; // '"'
+            index++;
             StringBuilder sb = new StringBuilder();
             while (index < text.Length)
             {

@@ -1,12 +1,4 @@
-﻿# 接线自检：不启动游戏，验证「Install 里点名的后置方法」都真的存在，且配置键与管理器 schema 一致。
-#
-# 为什么需要它（2026-11-27 评审的两个静默失效口）：
-#   1) PersonalityHooks 用**方法名字符串**反射找后置（`typeof(PersonalityHooks).GetMethod(postfixName)`），
-#      改名不会编译报错，只会在运行时变成一行 Warn，那个域就永久不生效；
-#   2) Config 读 43 个键、管理器 schema 只暴露 23 个，两边各自漂移，没人发现。
-# 这两件事都能在源码层面查出来，所以不需要加载 DLL、也不需要战役。
-#
-# 用法：powershell -File tools\selftest-lcwire.ps1
+﻿# PersonalityHooks 以方法名字符串反射；改名只产生 Warn 并永久关闭该域，编译不报错。
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -24,7 +16,6 @@ $postfixPath = Join-Path $mod 'ModelPostfixes.cs'
 $hooksRaw = [System.IO.File]::ReadAllText($hooksPath, [System.Text.Encoding]::UTF8)
 $postfixRaw = [System.IO.File]::ReadAllText($postfixPath, [System.Text.Encoding]::UTF8)
 
-# TryPatch(model, "方法名", "后置名", 开关, "tag")
 $rx = [regex]'(?s)TryPatch\(\s*[A-Za-z_][\w.]*\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*([^,]+?)\s*,\s*"([^"]+)"\s*\)'
 $matches = $rx.Matches($hooksRaw)
 if ($matches.Count -lt 10) {
@@ -54,7 +45,6 @@ foreach ($m in $matches) {
     }
 }
 
-# 两个定制安装器也按名字反射
 foreach ($pair in @(
     @('troop_growth', 'TroopGrowthPostfix'),
     @('vote', 'VotePostfix')
@@ -67,10 +57,8 @@ foreach ($pair in @(
     }
 }
 
-# 第三方介入 / 婚姻补丁：nameof 取名，比字符串稳，还是核一下名字存在
 foreach ($pair in @(
-    @('Server\ThirdPartyIntervention.cs', 'InitializePostfix'),
-    @('Server\MarriagePatch.cs', 'Postfix')
+    @('Server\ThirdPartyIntervention.cs', 'InitializePostfix')
 )) {
     $check++
     $raw = [System.IO.File]::ReadAllText((Join-Path $mod $pair[0]), [System.Text.Encoding]::UTF8)
@@ -79,6 +67,14 @@ foreach ($pair in @(
     } else {
         Bad ($pair[0] + " 里找不到 " + $pair[1])
     }
+}
+
+$check++
+$lcBehaviorRaw = [System.IO.File]::ReadAllText((Join-Path $mod 'Server\LivingCharactersBehavior.cs'))
+if ($lcBehaviorRaw.Contains('CampaignEvents.BeforeHeroesMarried.AddNonSerializedListener')) {
+    Ok '婚姻记忆使用 BeforeHeroesMarried，不再给 Apply 挂拒绝也会执行的后置'
+} else {
+    Bad '婚姻成功事件没有接入 BeforeHeroesMarried'
 }
 
 Write-Host "== 2. Config 的键与管理器 schema 是否一一对应 =="
@@ -99,8 +95,7 @@ if ($idx -lt 0) {
     Bad 'schema.json 里找不到 livingCharacters 段'
     $schemaKeys = @()
 } else {
-    # 切到本段结束：后面还有 hoi / affixLoot 等段，整段尾部一起扫会把别的段的键算进来
-    # （之前就因此把 war_sound_* 误判成「schema 有、Config 不认」）。
+    # 扫描必须止于 livingCharacters 段尾，避免把 hoi/affixLoot 键算进来。
     $rest = $schemaRaw.Substring($idx + 1)
     $next = [regex]::Match($rest, '\r?\n    "[A-Za-z0-9_]+"\s*:\s*\{')
     $end = if ($next.Success) { $idx + 1 + $next.Index } else { $schemaRaw.Length }
@@ -124,7 +119,6 @@ if ($onlyCfg.Count -eq 0 -and $onlySchema.Count -eq 0) {
 
 Write-Host "== 3. 语义一致性抽查 =="
 
-# ai_war_exhaustion 必须真的拦住累积（评审 P1-6）
 $check++
 $exhRaw = [System.IO.File]::ReadAllText((Join-Path $mod 'Server\WarExhaustion.cs'), [System.Text.Encoding]::UTF8)
 if ([regex]::IsMatch($exhRaw, 'AiWarExhaustion\b')) {
@@ -133,7 +127,6 @@ if ([regex]::IsMatch($exhRaw, 'AiWarExhaustion\b')) {
     Bad 'WarExhaustion 只看 AiWarExhaustionScale，不看 ai_war_exhaustion（关掉仍在累积）'
 }
 
-# personality_enable 到底管什么：必须与 schema 文案一致
 $check++
 $personalityReads = @([regex]::Matches($cfgRaw + $hooksRaw, 'PersonalityEnable') |
     ForEach-Object { $_.Value })
@@ -141,6 +134,28 @@ if ($personalityReads.Count -gt 0) {
     Ok 'personality_enable 有读取点（文案已声明它只管目标评分与百科）'
 } else {
     Bad 'personality_enable 没有任何读取点'
+}
+
+# 不只比键名：schema 的 min/max 必须和 Config.GetFloat 的实际 clamp 相同。
+$schemaDoc = $schemaRaw | ConvertFrom-Json
+foreach ($key in @('personality_weight', 'ai_max_delta')) {
+    $check++
+    $field = $schemaDoc.sections.livingCharacters.fields | Where-Object { $_.key -eq $key } | Select-Object -First 1
+    $match = [regex]::Match($cfgRaw, 'case\s+"' + $key + '"\s*:\s*cfg\.\w+\s*=\s*s\.GetFloat\(key,\s*cfg\.\w+,\s*(?<min>\d+(?:\.\d+)?)f,\s*(?<max>\d+(?:\.\d+)?)f\)')
+    $same = $null -ne $field -and $match.Success
+    if ($same) {
+        $runtimeMin = [double]::Parse($match.Groups['min'].Value, [System.Globalization.CultureInfo]::InvariantCulture)
+        $runtimeMax = [double]::Parse($match.Groups['max'].Value, [System.Globalization.CultureInfo]::InvariantCulture)
+        $same = $runtimeMin -eq [double]$field.min -and $runtimeMax -eq [double]$field.max
+    }
+    if ($same) { Ok ("$key schema/runtime 范围一致") } else { Bad ("$key schema/runtime 范围不一致") }
+}
+$modifiersRaw = [System.IO.File]::ReadAllText((Join-Path $mod 'PersonalityModifiers.cs'))
+$check++
+if ($modifiersRaw -match 'DefaultMaxDelta\s*=\s*2\.5f' -and ($schemaDoc.sections.livingCharacters.fields | Where-Object { $_.key -eq 'ai_max_delta' }).default -eq 2.5) {
+    Ok 'ai_max_delta 默认 2.5 在公式表与 schema 一致'
+} else {
+    Bad 'ai_max_delta 默认值漂移'
 }
 
 Write-Host "== 4. 对话层接线（2026-11-27 从 CoopFamily 搬过来）=="
@@ -195,6 +210,13 @@ if (-not (Test-Path $entryPath)) {
             Ok '求婚选项用 BlockedBy（置灰 + 悬停提示），不再整条藏掉'
         } else {
             Bad '求婚选项没有 BlockedBy —— 门槛不满足时又会"选项直接消失"'
+        }
+
+        $check++
+        if ($marriageRaw.Contains('此事且待回音') -and -not $marriageRaw.Contains('.Outcome(')) {
+            Ok '异步求婚只有中性等待结局，不读取旧 LastBarterIsAccepted'
+        } else {
+            Bad '异步求婚仍可能按上一次 barter 结果显示成功/失败'
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using CoopBridge;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.GameComponents;
 using TaleWorlds.CampaignSystem.Party;
@@ -9,7 +10,6 @@ namespace MultipleFix
 {
     internal static class XpScale
     {
-        /// <summary>玩家家族判定：主角、其家族成员与同伴都算。</summary>
         public static bool IsPlayerSide(Hero hero)
         {
             if (hero == null)
@@ -19,8 +19,7 @@ namespace MultipleFix
 
             try
             {
-                Clan playerClan = Clan.PlayerClan;
-                if (playerClan != null && hero.Clan == playerClan)
+                if (PlayerProbe.Of(hero.Clan) == PlayerKind.Player)
                 {
                     return true;
                 }
@@ -105,32 +104,19 @@ namespace MultipleFix
             return (int)Math.Round(scaled, MidpointRounding.AwayFromZero);
         }
 
-        /// <summary>
-        /// ExplainedNumber 的结果 = (基数 + 加法项) * (1 + 因子之和)。
-        /// 往加法项里补 当前结果*(倍数-1)，结果就精确等于 原结果*倍数，且原有的说明行全部保留。
-        /// </summary>
+        /// <summary>ExplainedNumber 的结果 = (基数 + 加法项) * (1 + 因子之和)，所以追加倍率因子即可保留原有基数、加法项与说明。</summary>
         public static void ScaleExplained(ref ExplainedNumber number, float multiplier)
         {
-            if (multiplier <= 0f || multiplier == 1f)
+            if (multiplier <= 0f || multiplier == 1f || number.ResultNumber == 0f)
             {
                 return;
             }
 
-            float current = number.ResultNumber;
-            if (current == 0f)
-            {
-                return;
-            }
-
-            number.Add(current * (multiplier - 1f), null, null);
+            number.AddFactor(multiplier - 1f, null);
         }
     }
 
-    /// <summary>
-    /// 英雄技能经验倍率。
-    /// HeroDeveloper.AddSkillXp 内部会乘上 GenericXpModel.GetXpMultiplier(hero)，
-    /// 而全游戏所有英雄技能经验最终都走这条路径。
-    /// </summary>
+    /// <summary>`HeroDeveloper.AddSkillXp` 内部会乘 `GenericXpModel.GetXpMultiplier(hero)`，全游戏所有英雄技能经验都走这条路径。</summary>
     public class FixGenericXpModel : DefaultGenericXpModel
     {
         public override float GetXpMultiplier(Hero hero)
@@ -147,17 +133,9 @@ namespace MultipleFix
         }
     }
 
-    /// <summary>
-    /// 角色等级速度。
-    /// HeroDeveloper.CheckLevel 用 CharacterDevelopmentModel.SkillsRequiredForLevel 判断升到下一级所需经验，
-    /// 把它按倍数下调即可加快升级；技能本身的等级曲线不受影响，不会重复加成。
-    /// </summary>
+    /// <summary>`HeroDeveloper.CheckLevel` 用 `SkillsRequiredForLevel` 判断升级所需经验，按倍数下调即可加快升级；技能等级曲线不受影响。</summary>
     public class FixCharacterDevelopmentModel : DefaultCharacterDevelopmentModel
     {
-        /// <summary>
-        /// 最低学习效率：默认 0.30，对所有英雄生效，包括 AI 领主。
-        /// 这是独立保底，不受 player_only 限制；0 可恢复原版学习衰减。
-        /// </summary>
         public override ExplainedNumber CalculateLearningRate(
             IReadOnlyPropertyOwner<CharacterAttribute> characterAttributes,
             int focusValue,
@@ -185,8 +163,7 @@ namespace MultipleFix
                 return required;
             }
 
-            // 等级超过上限时原版返回 GetMaxSkillPoint() 作为“到此为止”的哨兵值，
-            // CheckLevel 靠 == 它来停止升级。这里必须原样返回，否则会无限升级。
+            // 原版在等级上限返回 `GetMaxSkillPoint()` 作哨兵，`CheckLevel` 靠 `==` 它停止升级；必须原样返回，否则无限升级。
             int maxSkillPoint = GetMaxSkillPoint();
             if (required >= maxSkillPoint)
             {
@@ -198,10 +175,7 @@ namespace MultipleFix
         }
     }
 
-    /// <summary>
-    /// 兵种经验倍率：战斗结算、每日训练、队长共享经验。
-    /// Coop 重写过的 MapEventParty.CommitXpGain 内部同样调用这几个模型方法，所以对 Coop 有效。
-    /// </summary>
+    /// <summary>Coop 的 MapEventParty.CommitXpGain 仍调用这些模型方法。</summary>
     public class FixPartyTrainingModel : DefaultPartyTrainingModel
     {
         public override ExplainedNumber CalculateXpGainFromBattles(

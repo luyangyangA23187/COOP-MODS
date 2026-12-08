@@ -4,12 +4,7 @@ using TaleWorlds.CampaignSystem.Settlements;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 服务端性格行为播报的唯一出口。
-    ///
-    /// 这里只提取 StringId 并转交 IPC；专用服务器没有客户端语言包，也不应碰 InformationManager。
-    /// 文案、名字解析、颜色和限频全部在 <see cref="ClientNotifierBehavior"/>。
-    /// </summary>
+    /// <summary>专用服务器只传 StringId，不能拼本地化文案或调用 InformationManager；表现层全在客户端。</summary>
     internal static class ActionBroadcast
     {
         public static void Publish(string kind, Hero actor, Hero target = null,

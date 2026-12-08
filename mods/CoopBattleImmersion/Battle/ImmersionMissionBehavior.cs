@@ -8,23 +8,7 @@ using TaleWorlds.MountAndBlade;
 
 namespace CoopBattleImmersion
 {
-    /// <summary>
-    /// 战场沉浸的 mission 行为：听原版公开事件，播号角 / 播报 / 呐喊，选择性自动卸马。
-    ///
-    /// **一个 Harmony 补丁都不打**，所以和 Coop 的 `OrderVoiceContextPatch`
-    /// （prefix Enter / finalizer Exit 维护 contextDepth）以及 `AgentVoicePatch`
-    /// 完全不冲突 —— Coop 的口令语音同步该怎么工作还怎么工作。
-    ///
-    /// 事件来源：
-    ///   · 我方下令：OrderController.OnOrderIssued（原版 public 事件，在 AfterSetOrder 之后触发）
-    ///   · AI / 敌方：Formation.OnBeforeMovementOrderApplied、OnAfterArrangementOrderApplied
-    ///   · 新编队（援军）：Team.OnFormationsChanged
-    ///
-    /// 联机语义：
-    ///   · 号角/呐喊/播报都是本机音画，不写同步状态；
-    ///   · 敌方 AI 只在 host 上跑（见 BattleHostProbe），默认只在 host 播敌方号角；
-    ///   · 自动卸马会改 agent 状态，默认关，且只在 host 上做。
-    /// </summary>
+    /// <summary>不得用 Harmony 补丁抢占 Coop OrderVoiceContextPatch/AgentVoicePatch；音画仅本机，自动卸马改 Agent 状态只能 host 执行。</summary>
     internal sealed class ImmersionMissionBehavior : MissionBehavior
     {
         private readonly Config _cfg;
@@ -40,7 +24,7 @@ namespace CoopBattleImmersion
         private Team _playerTeam;
         private OrderController _playerOrderController;
         private bool _attached;
-        /// <summary>服务器端：不执行任何本机音画，挂载时直接短路；色板与颜色存档行为仍由服务端加载。</summary>
+        /// <summary>服务端不挂本机音画；色板与颜色存档行为仍须加载。</summary>
         private bool _server;
         private static bool _serverLogged;
         private float _lastStatsAt = -999f;
@@ -114,10 +98,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>
-        /// 部署阶段结束的瞬间吹开战号角（对齐原 mod：MissionMode 从 Deployment 切走时，
-        /// 对我方队与友军队各吹一次，人数取全队 agent 数）。
-        /// </summary>
         public override void OnMissionModeChange(MissionMode oldMissionMode, bool atStart)
         {
             base.OnMissionModeChange(oldMissionMode, atStart);
@@ -155,6 +135,7 @@ namespace CoopBattleImmersion
                 }
                 catch
                 {
+                    // ignore
                 }
 
                 if (allyTeam != null && allyTeam != mission.PlayerTeam)
@@ -186,6 +167,7 @@ namespace CoopBattleImmersion
             }
             catch
             {
+                // ignore
             }
 
             if (units <= 0)
@@ -209,6 +191,7 @@ namespace CoopBattleImmersion
             }
             catch
             {
+                // ignore
             }
 
             try
@@ -221,15 +204,12 @@ namespace CoopBattleImmersion
             }
             catch
             {
+                // ignore
             }
 
             return Vec3.Zero;
         }
 
-        /// <summary>
-        /// 选中编队时让该编队队长喊一声兵种名（原版只会让发令者本人喊）。
-        /// 对齐原 mod 的 FormationSelectVoice：只对“新选中”的编队生效，且跳过玩家操控的队长。
-        /// </summary>
         private void OnSelectedFormationsChanged()
         {
             try
@@ -266,6 +246,7 @@ namespace CoopBattleImmersion
                     }
                     catch
                     {
+                        // ignore
                     }
 
                     if (listening)
@@ -311,7 +292,6 @@ namespace CoopBattleImmersion
                     return;
                 }
 
-                // SkinVoiceType 是 struct，没有 null 语义；FormationVoice 必有返回值
                 captain.MakeVoice(FormationVoice(formation.LogicalClass),
                     SkinVoiceManager.CombatVoiceNetworkPredictionType.NoPrediction);
                 Log.Debug("[select-voice] " + formation.LogicalClass + " 队长喊话");
@@ -365,13 +345,12 @@ namespace CoopBattleImmersion
             }
             catch
             {
-                // 拆场景时忽略
+                // ignore：拆场景时释放会抛。
             }
 
             base.OnRemoveBehavior();
         }
 
-        // ── 挂 / 摘 ──────────────────────────────────────────────
 
         private void Attach()
         {
@@ -380,7 +359,6 @@ namespace CoopBattleImmersion
                 return;
             }
 
-            // 服务器上没有本机音画：不播任何音效、不订阅任何事件、不自动卸马。
             if (Env.IsServer)
             {
                 _server = true;
@@ -465,6 +443,7 @@ namespace CoopBattleImmersion
                 }
                 catch
                 {
+                    // ignore
                 }
                 _playerOrderController = null;
             }
@@ -480,6 +459,7 @@ namespace CoopBattleImmersion
                 }
                 catch
                 {
+                    // ignore
                 }
             }
             _hookedTeams.Clear();
@@ -544,6 +524,7 @@ namespace CoopBattleImmersion
             }
             catch
             {
+                // ignore
             }
         }
 
@@ -559,7 +540,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        // ── 我方下令 ─────────────────────────────────────────────
 
         private void OnPlayerOrderIssued(
             OrderType orderType,
@@ -580,8 +560,7 @@ namespace CoopBattleImmersion
                     return;
                 }
 
-                // 注意：这里**不**因为 IsFastForward 就静音。原 mod 单机会挡，但联机里快进是常用操作，
-                // 一旦挡掉玩家会觉得"号角时有时无"。音效本身是本地播放，快进不受影响。
+                // 不因 IsFastForward 静音：联机里快进是常用操作，音效本地播放不受影响。
                 float now = mission.CurrentTime;
                 OrderKind kind = OrderCatalog.Classify(orderType);
                 int units = OrderCatalog.TotalUnits(appliedFormations);
@@ -625,7 +604,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        // ── AI / 敌方编队 ────────────────────────────────────────
 
         private void OnFormationMovementOrder(Formation formation, MovementOrder.MovementOrderEnum movementOrder)
         {
@@ -778,7 +756,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        // ── 具体动作 ─────────────────────────────────────────────
 
         private bool TryPlayRateLimited(Formation formation, string path, float now, string tag, float cooldown = -1f)
         {
@@ -802,11 +779,6 @@ namespace CoopBattleImmersion
             return played;
         }
 
-        /// <summary>
-        /// 「小队长报告」：AI 编队冲锋/撤退时，以该编队队长的名义弹一条左侧播报。
-        /// 原 mod 对 AI 编队也会弹（PopUpMessage(..., speaker=captain)），我们之前只对玩家自己的命令弹，
-        /// 所以看起来"小队长没有战场报告"。
-        /// </summary>
         private void MaybeCaptainReport(Formation formation, OrderKind kind)
         {
             if (!_cfg.CaptainReport || !_cfg.Popup || formation == null)
@@ -833,17 +805,18 @@ namespace CoopBattleImmersion
             }
             catch
             {
+                // ignore
             }
 
             if (speaker == null)
             {
                 try
                 {
-                    // 没有正式队长就退而取"中位士兵"，至少播报里有个具体的人
                     speaker = formation.GetMedianAgent(false, false, formation.CurrentPosition);
                 }
                 catch
                 {
+                    // ignore
                 }
             }
 
@@ -863,6 +836,7 @@ namespace CoopBattleImmersion
             }
             catch
             {
+                // ignore
             }
 
             if (!string.IsNullOrEmpty(speakerName))
@@ -900,6 +874,7 @@ namespace CoopBattleImmersion
             }
             catch
             {
+                // ignore
             }
 
             if (formations != null && formations.Count > 0 && formations[0] != null)
@@ -910,7 +885,6 @@ namespace CoopBattleImmersion
             return Vec3.Zero;
         }
 
-        /// <summary>编队的三维位置：优先取中位士兵的坐标（含高度），拿不到就退回编队平面位置。</summary>
         private static Vec3 FormationPosition(Formation formation)
         {
             try
@@ -923,6 +897,7 @@ namespace CoopBattleImmersion
             }
             catch
             {
+                // ignore
             }
 
             try
@@ -973,6 +948,7 @@ namespace CoopBattleImmersion
                 }
                 catch
                 {
+                    // ignore
                 }
 
                 if (!string.IsNullOrEmpty(speakerName))

@@ -3,11 +3,7 @@ using TaleWorlds.CampaignSystem;
 
 namespace CoopDialogue
 {
-    /// <summary>
-    /// 现成的"给谁加"谓词。Coop 里判断"玩家英雄"很麻烦（见 CoopFamily 的 FamilyRules），
-    /// 所以这里只提供基于 Hero 自身属性的筛选；"对方是不是另一个玩家"必须由各 mod 自己
-    /// 用 CoopPlayerBridge/FamilyRules 判断后放进 <see cref="Custom"/>。
-    /// </summary>
+    /// <summary>对方是否为另一玩家必须由各 mod 用 CoopPlayerBridge/FamilyRules 判断，不能只看 Hero 属性。</summary>
     public static class DialogueTarget
     {
         public static readonly Func<DialogueContext, bool> Any =

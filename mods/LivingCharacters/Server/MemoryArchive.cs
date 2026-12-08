@@ -7,24 +7,8 @@ using System.Text;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 记忆库的外部存储（服务端权威）。
-    ///
-    /// 为什么不再把记忆库塞进存档：
-    ///   原版存档格式 `TaleWorlds.SaveSystem.ArchiveSerializer.SerializeEntry` 用
-    ///   `WriteShort((short)entry.Data.Length)` 写每个条目的长度 —— 单个条目超过 32767 字节，
-    ///   长度前缀就变成负数，读档时 `BinaryReader.ReadBytes(负数)` 抛 OverflowException，
-    ///   整份存档直接读不开（2026-11-28 的事故：689 条记录导出成 64,532 字节的单个字符串）。
-    ///   现在存档里只留一个很小的引用（`LC_MemRef`），数据本体落在
-    ///   `CoopData\LivingCharacters\store\<campaign>\<revision>.lcmem`。
-    ///
-    /// 一致性（这是外部存储唯一的真风险，所以每一步都写死）：
-    ///   · 引用里带 `rev`（修订号）+ `digest`（内容摘要）+ 记录数；
-    ///   · 读到 `rev` 对应的文件后，**重新算摘要**，和引用里的不一致就拒绝；
-    ///   · 文件缺失/摘要不符 → 返回 false，调用方明确降级并打 WARN，绝不静默挂错数据；
-    ///   · 每次存档写一个新修订，原子落盘（.tmp + Move），只保留最近 24 个修订；
-    ///   · 回滚到 backup1/backup2 时，旧存档里带的是它当年写的 rev，仍然指向正确的时间线。
-    /// </summary>
+    /// <summary>原版 ArchiveSerializer 用 int16 写条目长度，超过 32767 会使 ReadBytes 负数并毁档；LC_MemRef 只存 rev+digest+count，正文放外部存储。
+    /// 读取必须重算摘要，缺失或不符返回 false；每次保存写新修订并原子落盘，旧 backup 的 rev 才能回到对应时间线。</summary>
     internal static class MemoryArchive
     {
         public const string Prefix = "LCS1";
@@ -32,7 +16,6 @@ namespace LivingCharacters
         private const int KeepRevisions = 24;
         private const int HeaderLines = 8;
 
-        /// <summary>`CoopData\LivingCharacters\store`；测试可用 `LC_STORE_DIR` 改到别处。</summary>
         public static string RootDir
         {
             get
@@ -46,7 +29,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>写一个新修订，返回引用串；失败返回空串（调用方据此打 WARN）。</summary>
         public static string TrySave(string campaignId, string payload, int records)
         {
             if (string.IsNullOrEmpty(campaignId))
@@ -81,9 +63,7 @@ namespace LivingCharacters
                 string tmp = path + ".tmp";
                 string text = sb.ToString();
 
-                // 写失败**立即重试一次**（2026-11-29 评审 P1）：以前只打一行 Error 就返回空串，
-                // 存档里于是留下空引用，而内存里那批记忆还在 —— 下次读档就当"没有记忆"用，
-                // 用户看到的是"人格/恩怨全忘了"。这里重试一次，两次都失败才算失败。
+                // 写失败必须立即重试一次；直接返回空引用会让下次读档丢弃仍在内存中的记忆。
                 for (int attempt = 1; attempt <= 2; attempt++)
                 {
                     try
@@ -120,7 +100,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>按引用读回记忆库正文；引用为空/文件缺失/摘要不符都返回 false 并给原因。</summary>
         public static bool TryLoad(string token, out string payload, out string why)
         {
             payload = null;
@@ -182,10 +161,7 @@ namespace LivingCharacters
                     return false;
                 }
 
-                // 条数校验（2026-11-29 评审 P1）：引用里记的 records 与正文实际行数不一致时
-                // **不丢记忆**——正文摘要已经验过，说明内容本身是好的，只是表头/索引漂了。
-                // 记忆库的索引（_byPair/_byObserver）由 MemoryStore.Import 按正文整份重建，
-                // 所以这里只落一条 WARN，让日志里能看出是哪份修订漂了。
+                // 摘要正确但条数不符时仍接受正文；Import 会重建索引，只记 WARN。
                 int expectedRecords;
                 if (int.TryParse(parts[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out expectedRecords))
                 {
@@ -207,7 +183,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>正文里非空行的条数（记忆库一行一条记录）。</summary>
         private static int CountRecords(string body)
         {
             if (string.IsNullOrEmpty(body))
@@ -233,7 +208,6 @@ namespace LivingCharacters
             return count;
         }
 
-        /// <summary>删临时文件；删不掉只记日志，不影响主流程。</summary>
         private static void TryDelete(string path)
         {
             try
@@ -249,7 +223,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>日志用的一句话描述（不含正文）。</summary>
         public static string Describe(string token)
         {
             if (string.IsNullOrEmpty(token))
@@ -293,6 +266,11 @@ namespace LivingCharacters
                 index = eol + 1;
                 line++;
             }
+            // 空正文也是合法修订：八行表头结束时 index 恰好等于文本长度。
+            if (line == HeaderLines)
+            {
+                return index;
+            }
             return index < text.Length ? index : -1;
         }
 
@@ -325,7 +303,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>文件名安全化：只保留文件系统允许的字符，再加内容摘要防碰撞。</summary>
         private static string Slug(string campaignId)
         {
             char[] bad = Path.GetInvalidFileNameChars();

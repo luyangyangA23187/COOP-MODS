@@ -4,7 +4,6 @@ using System.Xml;
 
 namespace AffixLoot
 {
-    /// <summary>读 XML 属性的一点点封装：一律 InvariantCulture，取不到就用默认值。</summary>
     internal static class XmlUtil
     {
         public static string ReadString(XmlNode node, string name)

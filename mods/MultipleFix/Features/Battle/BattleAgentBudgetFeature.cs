@@ -5,20 +5,8 @@ using TaleWorlds.MountAndBlade;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 把 Coop 的 BattleAgentBudget 同屏上限从写死的 2000 抬到本机原生容量。
-    ///
-    /// Coop（GameInterface.Services.MapEvents.BattleAgentBudget）里 <c>MaxRenderedAgents</c> 硬编码 2000，
-    /// 所有 Coop 生成路径都先问它：原生 drip 的 MissionSpawnCapacityPatch 用
-    /// <c>ClampToCapacity</c>/<c>RemainingCapacity</c> 把每次请求钳到「2000 - 当前存活 agent」，
-    /// puppet 与增援同理。而我们把原生 Agent 池扩到 6750 这件事它并不知道，于是出现一边先落地、
-    /// 另一边被直接算成 0 的现象（2026-12-06 03:19 的 2000v2000 实测：守方先出 2000，攻方请求被压成 0，
-    /// 玩家只剩英雄一个人）。
-    ///
-    /// 这里把四个容量成员一次性对齐：MaxRenderedAgents / RemainingCapacity / HasCapacityFor / ClampToCapacity，
-    /// 上限取 min(battle_max_live_agents, 本机原生容量)；原生容量拿不到就保持 Coop 原值不动。
-    /// 服务端没有 Mission，mission 为 null 的路径保持 Coop 原语义（不设上限）。
-    /// </summary>
+    /// <summary>Coop BattleAgentBudget.MaxRenderedAgents 硬编码 2000，各生成路径都先检查它；它不知道原生池已扩到 6750，会把后落地一侧算成 0。
+    /// MaxRenderedAgents / RemainingCapacity / HasCapacityFor / ClampToCapacity 必须一起对齐；容量未知保持 Coop 原值，mission==null 不限。</summary>
     internal sealed class BattleAgentBudgetFeature : ModFeature
     {
         private const string AssemblyName = "GameInterface";
@@ -127,10 +115,8 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// 当前上限；原生容量可能晚于补丁安装（BattleNative 在 OnApplicationTick 里初始化），
-        /// 所以每次调用都重新解析一次，拿不到容量就返回 0，让补丁放行、保持 Coop 原行为。
-        /// </summary>
+        /// <summary>原生容量可能晚于补丁安装（BattleNative 在 OnApplicationTick 里初始化），所以每次调用都重新解析一次；
+        /// 拿不到容量就返回 0，让补丁放行、保持 Coop 原行为。</summary>
         private static int CurrentLimit()
         {
             int cached = _limit;

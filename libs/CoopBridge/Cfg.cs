@@ -6,19 +6,6 @@ using System.Text;
 
 namespace CoopBridge
 {
-    /// <summary>
-    /// 统一配置读取：CoopData\mod-config.json 里的一个段（管理器「模组配置」写的就是它）。
-    ///
-    /// 以前每个模组各写一份 Config.cs，行为已经漂了（有的认旧段名、有的不认注释、
-    /// 有的不重启不重读）。这里只做一件事：把「段 → 键值表」读出来；各模组的 Config 类
-    /// 保留自己的默认值和说明文案，但不再自己解析 JSON。
-    ///
-    /// 设计要点：
-    ///   · JSONC 安全：// 行注释、/* */ 块注释、尾随逗号都容错（这是人手编辑的文件）；
-    ///   · 按文件修改时间缓存，管理器改完不用重启游戏；
-    ///   · 缺段/缺键/类型不对一律返回默认值，绝不抛；
-    ///   · 段缺失时退回到模块自己的 ModuleData\*config.txt（key=value）。
-    /// </summary>
     internal static class Cfg
     {
         private static readonly object Gate = new object();
@@ -31,22 +18,16 @@ namespace CoopBridge
             get { return Paths.ConfigFile; }
         }
 
-        /// <summary>读取 mod-config.json 的一个段。段不存在时返回空表（不是 null）。</summary>
         public static CfgSection Load(string section)
         {
             return Load(section, null);
         }
 
-        /// <summary>段缺失或为空时，退回到 key=value 文本文件（模块自带默认配置）。</summary>
         public static CfgSection Load(string section, string fallbackFile)
         {
             return Load(section, fallbackFile, null);
         }
 
-        /// <summary>
-        /// 带旧段名兼容的读取：主段胜出，别名段只补主段没有的键。
-        /// 改名过的配置段（如 xpMultiplier → multipleFix）靠它读旧档，不需要用户手改文件。
-        /// </summary>
         public static CfgSection Load(string section, string fallbackFile, params string[] aliases)
         {
             Dictionary<string, object> root = Root();
@@ -211,7 +192,6 @@ namespace CoopBridge
             return dict;
         }
 
-        /// <summary>极小 JSONC 读取器：对象/字符串/数字/布尔/null，够读配置用。</summary>
         private sealed class JsonReader
         {
             private readonly string _text;
@@ -471,7 +451,6 @@ namespace CoopBridge
         }
     }
 
-    /// <summary>一个配置段。所有取值方法都有默认值，键缺失/类型不对时安静返回默认值。</summary>
     internal sealed class CfgSection
     {
         private readonly Dictionary<string, object> _dict;
@@ -485,7 +464,6 @@ namespace CoopBridge
 
         public string Name { get; private set; }
 
-        /// <summary>段缺失时用的 key=value 文件（可能为 null）。</summary>
         public string FallbackFile { get; private set; }
 
         public int Count

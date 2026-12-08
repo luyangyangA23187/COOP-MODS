@@ -1,14 +1,5 @@
-// ui_sections.json 的读取与渲染：把「分区 / 行 / 单元格」从编译期搬到数据文件，
-// 于是改布局、改文案、调顺序不用重编译，配合 CoopUiExtender.Reload() 就是游戏内热更新。
-//
-// 设计约束（很重要）：
-//   * JSON 只描述**显示什么、排成什么样**，不描述"怎么算" —— 数值来自业务方通过
-//     ExtenderOptions.ResolveValue 注册的占位符（{traits}、{aggression} …），
-//     条件来自 ResolveCondition（aiEnabled、showNumbers …）。计算逻辑仍然在 C# 里，
-//     所以改坏了 JSON 最多是显示不对，不会把模组/存档弄坏。
-//   * 本文件不引用任何 TaleWorlds 类型：可以在离线自检里直接调 ParseFile/ParseText。
-//   * 占位符取不到值（resolver 返回 null）= 整行隐藏。这是有意的：JSON 可以写
-//     "有就显示、没有就不占地方"，不用为每一种空态再写一个条件。
+// JSON 只能描述显示与布局；计算必须留在 C#。
+// 本文件不得引用 TaleWorlds 类型，离线自检依赖此边界。
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,18 +8,14 @@ using System.Text;
 
 namespace CoopUiExtender
 {
-    /// <summary>一份 ui_sections.json 的解析结果。<see cref="Error"/> 为 null 表示成功。</summary>
     public sealed class UiSectionFile
     {
         public string Path = string.Empty;
 
-        /// <summary>解析失败的原因（带行列号）。成功时为 null。</summary>
         public string Error;
 
-        /// <summary>解析出来的分区（已经是可以直接交给 <see cref="CoopUiExtender.Add"/> 的 SectionSpec）。</summary>
         public List<SectionSpec> Sections = new List<SectionSpec>();
 
-        /// <summary>不致命的问题（某个键拼错、未知的 page/anchor/kind），会进日志但不影响其它分区。</summary>
         public List<string> Warnings = new List<string>();
 
         public bool Ok
@@ -42,36 +29,12 @@ namespace CoopUiExtender
         }
     }
 
-    /// <summary>
-    /// ui_sections.json 的解析入口。schema 见 <c>libs\CoopUiExtender\README.md</c>「界面热更新」。
-    ///
-    /// 例子：
-    /// <code>
-    /// {
-    ///   "sections": [{
-    ///     "id": "living.traits", "title": "人格倾向", "page": "hero", "order": 10,
-    ///     "anchor": "encyclopedia.betweenInfoAndAllies",
-    ///     "rows": [
-    ///       { "kind": "kv", "label": "性情", "value": "{traits}" },
-    ///       { "kind": "row", "cells": [
-    ///           { "label": "攻", "value": "{aggression}", "when": "showNumbers" }]},
-    ///       { "kind": "subheader", "text": "决策倾向", "when": "aiEnabled" },
-    ///       { "kind": "line", "text": "…" },
-    ///       { "kind": "hint", "text": "没有数据" },
-    ///       { "kind": "spacer" }
-    ///     ]
-    ///   }]
-    /// }
-    /// </code>
-    /// </summary>
     public static class UiSections
     {
-        // ---- 锚点别名（写 JSON 时用短名） ----
 
         public const string AnchorBetweenInfoAndAllies = "encyclopedia.betweenInfoAndAllies";
         public const string AnchorAfterIntro = "encyclopedia.afterIntro";
 
-        // ---- 页面别名 ----
 
         public const string PageHero = "hero";
 
@@ -81,7 +44,6 @@ namespace CoopUiExtender
         private const string ClanManagementVm =
             "TaleWorlds.CampaignSystem.ViewModelCollection.ClanManagement.ClanManagementVM";
 
-        /// <summary>从文件读。文件不存在/读不出来 → <see cref="UiSectionFile.Error"/> 有值，不抛。</summary>
         public static UiSectionFile ParseFile(string path, ExtenderOptions options)
         {
             string json;
@@ -103,7 +65,6 @@ namespace CoopUiExtender
             return result;
         }
 
-        /// <summary>从字符串读（自检 / 测试用）。</summary>
         public static UiSectionFile ParseText(string json, ExtenderOptions options)
         {
             UiSectionFile result = new UiSectionFile();
@@ -158,7 +119,6 @@ namespace CoopUiExtender
             return result;
         }
 
-        // ---- 建 spec ----
 
         private static SectionSpec CreateSpec(Dictionary<string, object> section, ExtenderOptions options,
             List<string> warnings, int index)
@@ -251,7 +211,6 @@ namespace CoopUiExtender
                 return AnchorSpec.EncyclopediaBetweenInfoAndAllies();
             }
 
-            // 显式四级退让：{"after": [...], "before": [...], "brush": [...], "containers": [...]}
             Dictionary<string, object> custom = JsonLite.AsObject(value);
             if (custom == null)
             {
@@ -293,7 +252,6 @@ namespace CoopUiExtender
             return result.Count == 0 ? null : result.ToArray();
         }
 
-        // ---- 把 JSON 行翻译成 SectionContext ----
 
         private static void BuildRows(Dictionary<string, object> section, SectionContext context, ExtenderOptions options)
         {
@@ -324,7 +282,6 @@ namespace CoopUiExtender
                 Dictionary<string, object> row = JsonLite.AsObject(rows[i]);
                 if (row == null)
                 {
-                    // "rows": ["纯文本"] 这种简写。
                     string plain = rows[i] as string;
                     if (plain != null)
                     {
@@ -373,7 +330,7 @@ namespace CoopUiExtender
                     string value = ResolveText(JsonLite.Str(row, "value"), page, options);
                     if (value == null)
                     {
-                        return true; // 值取不到 = 整行隐藏
+                        return true;
                     }
                     context.KeyValue(label ?? string.Empty, value);
                     return true;
@@ -487,9 +444,7 @@ namespace CoopUiExtender
             }
         }
 
-        // ---- 占位符与条件 ----
 
-        /// <summary>把 "性情：{traits}" 这类模板里的 {token} 换成 resolver 给的值；任何一个 token 取不到就返回 null。</summary>
         private static string ResolveText(string template, SectionPage page, ExtenderOptions options)
         {
             if (template == null)

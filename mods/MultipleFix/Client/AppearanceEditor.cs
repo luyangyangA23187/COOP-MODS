@@ -16,25 +16,8 @@ using TaleWorlds.ScreenSystem;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 「改外观」的编辑器：直接复用原版 FaceGen（理发师/创建角色用的那一套）。
-    ///
-    /// 走的是**原版理发师那条路**：`GameStateManager` 里推一个 `BarberState`，
-    /// 由原版 `GauntletBarberScreen` 负责界面/场景/缩放。不自己写 `ScreenBase`——
-    /// 2026-11-29 试过自己推 `ScreenBase`，界面布局整个塌掉（字挤成一团、取景不对），
-    /// 因为那套 GauntletLayer 的尺寸/焦点是 GameState 那条路替它弄好的。
-    ///
-    /// 但 `GauntletBarberScreen` 的构造函数把角色写死成 `Hero.MainHero.CharacterObject`
-    /// （`BarberState.Character` 被忽略），所以这里补两个补丁：
-    ///   1. `BodyGeneratorView` 构造函数前缀：把 `character` 换成我们正在编辑的那个人；
-    ///   2. `BodyGenerator.SaveCurrentCharacter` 前缀：原版在这里写回（对 NPC 是空操作，
-    ///      见 `CharacterObject.cs:474` 的 `IsPlayerCharacter` 判断），我们把
-    ///      `CurrentBodyProperties` 抓下来，下一帧交给 <see cref="AppearanceSync"/>。
-    ///
-    /// 写回：**不放出 `Body` 阶段**（种族/性别/年龄都在那一段，改了会牵动婚姻、怀孕、装备
-    /// 和 Coop 的同步），只放脸 / 眼 / 鼻 / 嘴 / 发型 / 面纹。
-    /// 联机时客户端不自己写，交给服务端（见 `Client\AppearanceSync.cs`）。
-    /// </summary>
+    /// <summary>GauntletBarberScreen 必须由 BarberState 托管且写死主英雄；自推 ScreenBase 会坏布局，NPC 写回为空操作。
+    /// 必须用 BodyGeneratorView 前缀换人、SaveCurrentCharacter 前缀抓 CurrentBodyProperties；Body 阶段不能开放，会牵动婚姻、怀孕、装备与 Coop。</summary>
     internal static class AppearanceEditor
     {
         private const string HarmonyId = "LivingCharacters.AppearanceBarber";
@@ -44,14 +27,12 @@ namespace MultipleFix
         private static bool _failed;
         private static bool _shapeWarned;
 
-        /// <summary>正在编辑的人（推了 BarberState、还没保存/取消）。</summary>
         private static Hero _pendingHero;
         private static Action _pendingApplied;
         private static int _pendingAtTick;
         private static bool _sawBarberState;
         private static bool _nudged;
 
-        /// <summary>完成时抓到的外观。</summary>
         private static BodyProperties _captured;
         private static bool _capturedReady;
 
@@ -60,14 +41,22 @@ namespace MultipleFix
             get { return _installed; }
         }
 
-        // ---- 安装补丁 ----
+        internal static void ResetSession()
+        {
+            _pendingHero = null;
+            _pendingApplied = null;
+            _pendingAtTick = 0;
+            _sawBarberState = false;
+            _nudged = false;
+            _captured = default(BodyProperties);
+            _capturedReady = false;
+        }
 
         public static bool TryInstall()
         {
             if (Env.IsServer)
             {
-                // 双端同一份 DLL（运行时按端分流）：专用服务器不加载 Gauntlet，
-                // 客户端 UI 补丁一律不装，避免在服务器上白跑反射。
+                // 专用服务器不加载 Gauntlet，客户端 UI 补丁一律不装。
                 return false;
             }
             if (_installed || _failed)
@@ -85,7 +74,7 @@ namespace MultipleFix
                 ConstructorInfo viewCtor = FindViewConstructor();
                 if (viewCtor == null)
                 {
-                    // 程序集还没加载（客户端早期 tick）或形状变了：**不能**标成永久失败，下次再来。
+                    // 程序集未加载或形状变了：不能标成永久失败，下次再来。
                     WarnOnce("[appearance] BodyGeneratorView 还没就绪（程序集未加载或构造函数形状变了），稍后重试");
                     return false;
                 }
@@ -128,7 +117,6 @@ namespace MultipleFix
             }
             catch (Exception e)
             {
-                // 同上：可能是瞬时（程序集正在加载），退避重试，不设 _failed。
                 WarnOnce("[appearance] 安装捏脸补丁失败（稍后重试）：" + e.GetType().Name + ": " + e.Message);
                 return false;
             }
@@ -136,9 +124,7 @@ namespace MultipleFix
 
         private static ConstructorInfo FindViewConstructor()
         {
-            // 用 Type.GetType 按名解析：类型所在的 `TaleWorlds.MountAndBlade.GauntletUI.dll` 在
-            // `Modules\Native\bin`，客户端早期 tick 可能还没加载；静态引用 `typeof(BodyGeneratorView)`
-            // 会直接抛 FileNotFoundException。
+            // 用 Type.GetType 按名解析：静态引用 `typeof(BodyGeneratorView)` 在 GauntletUI.dll 未加载时会抛 FileNotFoundException。
             Type viewType = Type.GetType(
                 "TaleWorlds.MountAndBlade.GauntletUI.BodyGenerator.BodyGeneratorView, TaleWorlds.MountAndBlade.GauntletUI",
                 false);
@@ -159,12 +145,6 @@ namespace MultipleFix
             return null;
         }
 
-        // ---- 补丁本体 ----
-
-        /// <summary>
-        /// `BodyGeneratorView(..., BasicCharacterObject character, ...)` 的前缀：
-        /// 原版理发师界面把角色写死成主英雄，这里换成我们正在编辑的人。
-        /// </summary>
         private static void BodyGeneratorViewPrefix(ref BasicCharacterObject character)
         {
             Hero hero = _pendingHero;
@@ -174,7 +154,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>`BodyGenerator.SaveCurrentCharacter` 的前缀：完成时把外观抓下来（原版写回对 NPC 无效）。</summary>
         private static void SaveCurrentCharacterPrefix(BodyGenerator __instance)
         {
             if (_pendingHero == null || __instance == null)
@@ -186,8 +165,6 @@ namespace MultipleFix
             Log.Info("[appearance] 捏脸完成，抓到外观：" + Describe(_pendingHero));
         }
 
-        // ---- 打开 / 收尾 ----
-
         public static void Open(Hero hero, Action onApplied)
         {
             if (hero == null || !MultipleFixSubModule.Cfg.AppearanceEnable)
@@ -196,9 +173,7 @@ namespace MultipleFix
             }
             if (_pendingHero != null)
             {
-                // 正常情况是「捏脸界面还开着」；异常情况是上一次没收尾（保存后没提交、界面没起来）。
-                // 以前两种都只写一行日志就 return，玩家看到的就是「按钮点了没反应」，所以这里
-                // 既要给提示，也要把卡住的待办自愈掉。
+                // 界面还开着就只提示；上一次没收尾时要自愈，否则玩家只看到「按钮点了没反应」。
                 if (IsBarberActive())
                 {
                     Notify("捏脸界面已经开着了，直接在窗口里操作就行。");
@@ -264,7 +239,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>客户端每帧调用（游戏线程）：抓到的外观在这里真正提交；取消/超时在这里收尾。</summary>
         public static void Tick()
         {
             if (_pendingHero == null)
@@ -299,7 +273,6 @@ namespace MultipleFix
             }
             if (_sawBarberState)
             {
-                // 界面被关掉（取消 / ESC），没有保存。
                 Log.Info("[appearance] 捏脸界面关闭（没有保存）");
                 ClearPending();
                 return;
@@ -311,7 +284,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>理发师界面是不是当前活动状态（捏脸窗口由它托管）。异常时按「不是」处理。</summary>
         private static bool IsBarberActive()
         {
             try
@@ -327,15 +299,7 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// 捏脸界面开着时每 2 秒打一行现场信息。排查「界面能开、但 3D 人物没出来」用：
-        /// 看 `character=`（是不是被我们换成了目标英雄）、`visual=`（AgentVisuals 有没有建出来）、
-        /// `screen=`（顶层界面是不是理发师界面）。
-        /// </summary>
-        /// <summary>
-        /// 界面刚开时 3D 预览常常是空的，随便拖一下滑条才出来（原版建好 AgentVisuals 后资源没进队列）。
-        /// 这里替玩家"拖一下"：把队列里 entity 的资源入队，再让界面重建一次。
-        /// </summary>
+        /// <summary>界面刚开时 3D 预览常是空的（原版建好 AgentVisuals 后资源没进队列），这里替玩家入队资源并让界面重建一次。</summary>
         private static void NudgePreview()
         {
             try
@@ -407,13 +371,7 @@ namespace MultipleFix
             _nudged = false;
         }
 
-        // ---- 写回（单机兜底） ----
-
-        /// <summary>
-        /// 本地写回。**联机时不该走这里**（客户端写不会被 Coop 广播，队友看不到）——
-        /// 联机走 <see cref="AppearanceSync.Submit"/>，由服务端写、Coop 自动广播回所有客户端。
-        /// 这里只给单机（没装 Coop）用。
-        /// </summary>
+        /// <summary>客户端写外观不会被 Coop 广播，联机必须走 AppearanceSync.Submit。</summary>
         internal static void ApplyLocal(Hero hero, BodyProperties body)
         {
             StaticBodyProperties before = hero.StaticBodyProperties;
@@ -445,7 +403,7 @@ namespace MultipleFix
             }
             catch
             {
-                // 事件派发失败不影响主流程。
+                // ignore
             }
 
             Log.Info("[appearance] 外观已写回（本地）：" + Describe(hero)
@@ -484,7 +442,6 @@ namespace MultipleFix
 
         internal static void Notify(string text)
         {
-            // 统一走中间层的提示封装（主菜单阶段自动忽略异常）。
             CoopBridge.Notify.Warn(text);
         }
 
@@ -510,10 +467,6 @@ namespace MultipleFix
             Log.Warn(message);
         }
 
-        /// <summary>
-        /// 只放出「脸」相关的阶段。发型/胡须的候选索引照原版理发师的做法，
-        /// 从 `BodyPropertiesModel` 按种族/性别/年龄取（取所有文化并集，选择多一点）。
-        /// </summary>
         private sealed class AppearanceStages : IFaceGeneratorCustomFilter
         {
             private static readonly FaceGeneratorStage[] Allowed =

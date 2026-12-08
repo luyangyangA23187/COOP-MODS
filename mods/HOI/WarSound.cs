@@ -9,9 +9,7 @@ using TaleWorlds.MountAndBlade;
 
 namespace HOI
 {
-    /// <summary>
-    /// 一对交战王国。以 StringId 判等，避免 Coop 同步后对象引用不同导致 Hash 对不上。
-    /// </summary>
+    /// <summary>一对交战王国：以 StringId 判等，避免 Coop 同步后对象引用不同导致 Hash 对不上。</summary>
     internal readonly struct WarPair : IEquatable<WarPair>
     {
         public readonly Kingdom First;
@@ -61,25 +59,11 @@ namespace HOI
         }
     }
 
-    /// <summary>
-    /// HOI 宣战音效：轮询大地图上所有王国两两之间的战争状态，
-    /// 发现「新进入战争」的一对就放 HOI4 的 player_declare_war_01。
-    ///
-    /// 为什么用轮询而不是 CampaignEvents.WarDeclared：
-    ///   · Coop 客户端收到 NetworkDeclareWar 后会重放 DeclareWarAction，事件确实会触发；
-    ///   · 但客户端读档/加入服务器时也可能把「早就存在的战争」重放一遍，
-    ///     直接挂事件会一次性响一串。轮询的第一帧只建立快照，不会补响历史战争；
-    ///   · 再用 StanceLink.WarStartDate 兜底：warStart 是几分钟/几天前的，按旧战同步处理。
-    ///
-    /// 播放条件（用户要求）：只有玩家人在大地图上才放；战场/城镇场景里不放，也不补放。
-    /// 专用服务器只记日志、不放音。
-    /// </summary>
+    /// <summary>Coop 读档/加入会重放旧 WarDeclared，必须轮询并用 WarStartDate 过滤旧战；服务端不放音，非大地图不补放。</summary>
     internal static class WarWatcher
     {
-        /// <summary>ModuleData\module_sounds.xml 里注册的名字。</summary>
         private const string SoundEventName = "hoi/declare_war";
 
-        /// <summary>超过这个天数（游戏时间）的战争视为读档/同步回放，不当成新宣战。</summary>
         private const float StaleWarDays = 0.05f;
 
         private const int PollIntervalMs = 250;
@@ -94,6 +78,15 @@ namespace HOI
         private static int _soundId = int.MinValue;
         private static bool _playFailedLogged;
 
+        private sealed class PlayingSound
+        {
+            public DateTime ReleaseAt;
+            public SoundEvent Event;
+        }
+
+        private static readonly List<PlayingSound> PlayingSounds = new List<PlayingSound>();
+        private static readonly TimeSpan SoundLifetime = TimeSpan.FromSeconds(8);
+
         public static bool IsRunning
         {
             get { return _running; }
@@ -106,9 +99,6 @@ namespace HOI
             _lastPollTick = 0;
             Log.Info("[war] 宣战监听已启动（每 " + PollIntervalMs + "ms 扫描一次王国战争状态）");
 
-            // 启动时探一次音效注册情况：只写日志，不缓存、不播放。
-            // 服务器上也能看到 module_sounds.xml 是否真的被加载。
-            // 没有战役时（例如离线自检）不碰引擎音频接口。
             if (Campaign.Current == null)
             {
                 return;
@@ -134,13 +124,10 @@ namespace HOI
             }
             _running = false;
             _previous = null;
+            ReleaseAllSounds();
         }
 
-        /// <summary>
-        /// 兜底启动：Coop 读档/重连时 OnGameInitializationFinished 可能在
-        /// Campaign.Current 还没赋值时就被调用（客户端日志里实际出现过），
-        /// 那一帧会跳过启动；这里等战役对象和王国列表就绪后再补启动。
-        /// </summary>
+        /// <summary>Coop 读档/重连时 `OnGameInitializationFinished` 可能在 `Campaign.Current` 还没赋值时就被调用，那一帧会跳过启动；这里等战役和王国列表就绪后补启动。</summary>
         private static void TryLateStart()
         {
             try
@@ -178,9 +165,9 @@ namespace HOI
             }
         }
 
-        /// <summary>每帧调用；内部自己按 PollIntervalMs 节流。</summary>
         public static void Tick()
         {
+            ReleaseFinishedSounds();
             if (!_running)
             {
                 TryLateStart();
@@ -241,7 +228,6 @@ namespace HOI
             }
         }
 
-        /// <summary>扫描当前所有王国两两之间的交战状态。</summary>
         internal static HashSet<WarPair> BuildSnapshot()
         {
             HashSet<WarPair> result = new HashSet<WarPair>();
@@ -306,7 +292,6 @@ namespace HOI
             return added;
         }
 
-        /// <summary>玩家是否在大地图上：战役存在、不在任何 Mission（战场/城镇/竞技场）里。</summary>
         internal static bool IsOnMap()
         {
             if (Campaign.Current == null)
@@ -396,15 +381,7 @@ namespace HOI
             }
         }
 
-        /// <summary>
-        /// 播放 module_sound。PlaySound2D 在 1.4.8 上对自定义 module_sound 会报
-        /// "getEventBySystemID 0 / Could not start_oneshot_event_2d"，所以按优先级依次尝试：
-        ///   1) MBSoundEvent.PlaySound：module_sound 的标准播法；
-        ///   2) CreateEventFromString + Play：显式创建事件；
-        ///   3) PlaySound2D：只对原生 event:/ 事件可靠；
-        ///   4) StartOneShotEvent：最后兜底。
-        /// 每次只尝试下一种，成功就停，避免重复播放。
-        /// </summary>
+        /// <summary>PlaySound2D 在 1.4.8 播不了自定义 module_sound，不能把它作为唯一播放路径。</summary>
         private static bool PlayDeclareWarSound(int soundId)
         {
             Vec3 listener = Vec3.Zero;
@@ -431,51 +408,35 @@ namespace HOI
                 Log.Warn("[war] MBSoundEvent.PlaySound 异常: " + e.Message);
             }
 
+            SoundEvent created = null;
             try
             {
-                SoundEvent ev = SoundEvent.CreateEventFromString(SoundEventName, null);
-                if (ev != null && ev.IsValid)
-                {
-                    bool ok = ev.Play();
-                    Log.Info("[war] 播放方式: CreateEventFromString valid=" + ev.IsValid + " play=" + ok);
-                    if (ok)
-                    {
-                        return true;
-                    }
-                }
-                else
-                {
-                    Log.Warn("[war] CreateEventFromString valid=false");
-                }
+                created = SoundEvent.CreateEventFromString(SoundEventName, null);
             }
             catch (Exception e)
             {
                 Log.Warn("[war] CreateEventFromString 异常: " + e.Message);
             }
+            if (created != null && PlayOwnedSound(created, "CreateEventFromString"))
+            {
+                return true;
+            }
 
-            // 直接拿模块里的 wav 建外部事件，绕开 module_sound 的事件表；作为倒数第二兜底。
+            // 外部文件事件绕开 module_sound 事件表。
+            SoundEvent external = null;
+            string wavPath = HoiPaths.SoundFile;
             try
             {
-                string wavPath = HoiPaths.SoundFile;
-                SoundEvent ev = SoundEvent.CreateEventFromExternalFile(
+                external = SoundEvent.CreateEventFromExternalFile(
                     "hoi_declare_war_ext", wavPath, null, false, false);
-                if (ev != null && ev.IsValid)
-                {
-                    bool ok = ev.Play();
-                    Log.Info("[war] 播放方式: CreateEventFromExternalFile valid=" + ev.IsValid + " play=" + ok);
-                    if (ok)
-                    {
-                        return true;
-                    }
-                }
-                else
-                {
-                    Log.Warn("[war] CreateEventFromExternalFile valid=false path=" + wavPath);
-                }
             }
             catch (Exception e)
             {
                 Log.Warn("[war] CreateEventFromExternalFile 异常: " + e.Message);
+            }
+            if (external != null && PlayOwnedSound(external, "CreateEventFromExternalFile " + wavPath))
+            {
+                return true;
             }
 
             try
@@ -512,6 +473,75 @@ namespace HOI
             }
 
             return false;
+        }
+
+        private static bool PlayOwnedSound(SoundEvent soundEvent, string method)
+        {
+            bool retained = false;
+            try
+            {
+                if (!soundEvent.IsValid)
+                {
+                    Log.Warn("[war] " + method + " valid=false");
+                    return false;
+                }
+
+                bool ok = soundEvent.Play();
+                Log.Info("[war] 播放方式: " + method + " valid=True play=" + ok);
+                if (!ok)
+                {
+                    return false;
+                }
+
+                PlayingSounds.Add(new PlayingSound
+                {
+                    Event = soundEvent,
+                    ReleaseAt = DateTime.UtcNow + SoundLifetime,
+                });
+                retained = true;
+                return true;
+            }
+            catch (Exception e)
+            {
+                Log.Warn("[war] " + method + " 异常: " + e.Message);
+                return false;
+            }
+            finally
+            {
+                if (!retained)
+                {
+                    ReleaseSound(soundEvent);
+                }
+            }
+        }
+
+        private static void ReleaseFinishedSounds()
+        {
+            DateTime now = DateTime.UtcNow;
+            for (int i = PlayingSounds.Count - 1; i >= 0; i--)
+            {
+                if (PlayingSounds[i].ReleaseAt > now)
+                {
+                    continue;
+                }
+                ReleaseSound(PlayingSounds[i].Event);
+                PlayingSounds.RemoveAt(i);
+            }
+        }
+
+        private static void ReleaseAllSounds()
+        {
+            for (int i = 0; i < PlayingSounds.Count; i++)
+            {
+                ReleaseSound(PlayingSounds[i].Event);
+            }
+            PlayingSounds.Clear();
+        }
+
+        private static void ReleaseSound(SoundEvent soundEvent)
+        {
+            try { soundEvent.Release(); }
+            catch { /* ignore */ }
         }
 
         private static bool IsStaleWar(WarPair pair)

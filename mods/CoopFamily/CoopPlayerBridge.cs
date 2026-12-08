@@ -9,15 +9,7 @@ using TaleWorlds.Library;
 
 namespace CoopFamily
 {
-    /// <summary>
-    /// 判断"这个英雄是不是某个玩家控制的角色"。
-    ///
-    /// 不能只看 Hero.MainHero：专用服务器上 MainHero 只会指向其中一个玩家
-    /// （实测 伦敦战役 存档里 MainHero 是玩家 A，而千早爱音是玩家 B 的英雄）。
-    /// 所以这里向 Coop 自己的 IPlayerManager 查询，只要英雄属于任一玩家就算玩家英雄。
-    ///
-    /// 全部走反射：本模组不引用 GameInterface.dll（避免程序集重复加载）。
-    /// </summary>
+    /// <summary>专用服务器的 Hero.MainHero 只代表一个玩家，必须查 Coop IPlayerManager；反射是为避免重复加载 GameInterface.dll。</summary>
     internal static class CoopPlayerBridge
     {
         private static object _playerManager;
@@ -27,12 +19,10 @@ namespace CoopFamily
         private static HashSet<string> _savePlayerHeroIds;
         private static DateTime _saveIdsStamp;
 
-        // 「玩家英雄」列表缓存（IsPlayerClan / 怀孕概率会每天调用几百次）
         private static List<Hero> _heroCache;
         private static string _heroCacheSignature;
         private static DateTime _heroCacheTime;
 
-        /// <summary>Coop 不在或还没加载时返回 false，调用方退回旧判定。</summary>
         public static bool TryIsPlayerHero(Hero hero, out bool isPlayer)
         {
             isPlayer = false;
@@ -45,7 +35,6 @@ namespace CoopFamily
                 return false;
             }
 
-            // 1) Coop 的正式接口（依赖"在线玩家控制表"）
             if (_tryGetPlayerForHero != null)
             {
                 try
@@ -53,8 +42,7 @@ namespace CoopFamily
                     object[] args = new object[] { hero, null };
                     if ((bool)_tryGetPlayerForHero.Invoke(_playerManager, args))
                     {
-                        // 玩家表给出了结论就采信，不再往存档 json 兜底——
-                        // 否则一份过期的 json 会把根本不是玩家的英雄认成玩家。
+                        // 玩家表有结论就采信，不往存档 json 兜底：过期的 json 会把非玩家英雄认成玩家。
                         isPlayer = args[1] != null;
                         return true;
                     }
@@ -65,7 +53,7 @@ namespace CoopFamily
                 }
             }
 
-            // 2) 直接比对玩家表里的 HeroId（存档里写 "Hero_Player2863"，Hero.StringId 是 "Player2863"）
+            // 存档 HeroId 带 "Hero_" 前缀，Hero.StringId 不带。
             List<string> ids;
             if (TryGetPlayerHeroIds(out ids) && ids != null && ids.Count > 0)
             {
@@ -77,10 +65,6 @@ namespace CoopFamily
             return false;
         }
 
-        /// <summary>
-        /// 列出"当前属于玩家的英雄"。玩家表优先，离线时退回存档 json 里的 HeroId。
-        /// 结果按 id 集合缓存 60 秒——它会被 IsPlayerClan / 怀孕概率这类每天跑几百次的地方调用。
-        /// </summary>
         public static bool TryGetPlayerHeroes(out List<Hero> heroes)
         {
             heroes = null;
@@ -128,11 +112,6 @@ namespace CoopFamily
             return true;
         }
 
-        /// <summary>
-        /// 玩家英雄的 id 列表（已归一化）。
-        /// 玩家表非空时**不再**退回存档 json：只要有人在线，玩家表就是权威的，
-        /// 退回 json 会把上一份存档里的玩家当成"现在还是玩家"。
-        /// </summary>
         private static bool TryGetPlayerHeroIds(out List<string> ids)
         {
             ids = null;
@@ -185,8 +164,6 @@ namespace CoopFamily
                 return true;
             }
 
-            // 3) 离线兜底：专用服务器没人连时玩家表是空的，
-            //    存档目录里的 <saveName>.json 记录了每个玩家的 HeroId。
             HashSet<string> saveIds = SavePlayerHeroIds();
             if (saveIds != null && saveIds.Count > 0)
             {
@@ -213,11 +190,6 @@ namespace CoopFamily
             return false;
         }
 
-        /// <summary>
-        /// 离线兜底：专用服务器没人连时 Coop 的玩家表是空的（实测 players=0），
-        /// 但存档目录里的 &lt;saveName&gt;.json 记录了每个玩家的 HeroId，
-        /// 直接读它就能知道哪些英雄属于玩家。
-        /// </summary>
         private static HashSet<string> SavePlayerHeroIds()
         {
             try
@@ -279,7 +251,6 @@ namespace CoopFamily
             return id.StartsWith("Hero_", StringComparison.OrdinalIgnoreCase) ? id.Substring(5) : id;
         }
 
-        /// <summary>诊断用：玩家表里现在有哪些 HeroId。</summary>
         public static string Describe()
         {
             if (!EnsureResolved() || _playersProperty == null)
@@ -324,9 +295,7 @@ namespace CoopFamily
 
         private static bool EnsureResolved()
         {
-            // 只有"真的拿到 IPlayerManager"才算解析成功。
-            // 早先的写法在 GameInterface 还没加载时就把 _resolved 置 true，
-            // 结果整个进程周期都退回旧判定（MainHero）——伦敦战役里就踩到了。
+            // 只有真的拿到 IPlayerManager 才算解析成功：GameInterface 未加载时就置成功，会让整个进程周期退回 MainHero 判定。
             if (_playerManager != null && _tryGetPlayerForHero != null)
             {
                 return true;

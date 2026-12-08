@@ -4,9 +4,7 @@ using TaleWorlds.ObjectSystem;
 
 namespace CoopBattleImmersion
 {
-    /// <summary>
-    /// 大旗必须引用真实的 BannerEffect；零增益效果在旗帜物品 XML 加载前注册。
-    /// </summary>
+    /// <summary>大旗必须引用真实的 BannerEffect；零增益效果要在旗帜物品 XML 加载前注册。</summary>
     internal static class BannerVisualEffect
     {
         internal const string Id = "CoopVisualOnly";

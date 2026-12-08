@@ -11,16 +11,8 @@ using TaleWorlds.Library;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 玩家家族新建 AI 部队时，使用和 AI 领主相同的家族模板生成初始士兵。
-    ///
-    /// 原版 LordPartyComponent.InitializationArgs.InitializeLordPartyProperties 对玩家家族
-    /// 特意走 InitializeMobilePartyAtPosition：只加入英雄，不读取 DefaultPartyTemplate；
-    /// 其他家族则走 InitializeMobilePartyAroundPosition，由 PartySizeLimitModel 生成初始编队。
-    ///
-    /// 这里只替换前者中「非玩家英雄带队」的新建分支。英雄、粮食和进城目标保持原版顺序，
-    /// 兵种、数量与船只全部复用原版初始化模型，不另外发明一套配兵规则。
-    /// </summary>
+    /// <summary>原版玩家家族走 InitializeMobilePartyAtPosition，不读 DefaultPartyTemplate；其他家族走 InitializeMobilePartyAroundPosition。
+    /// 接管后必须保持英雄、粮食与进城目标的原版顺序，并复用原版初始化模型。</summary>
     internal sealed class ClanPartyInitialTroopsFeature : ModFeature
     {
         private static bool _installed;
@@ -85,8 +77,7 @@ namespace MultipleFix
             PartyTemplateObject template;
             try
             {
-                // 战役创建由服务端权威执行。客户端仍跑原版初始化，等 Coop 同步服务端 roster，
-                // 不在本地再生成一套随机部队。
+                // 战役创建由服务端权威执行；客户端仍跑原版初始化，等 Coop 同步服务端 roster。
                 if (!Env.IsServer || __instance == null || mobileParty == null || owner == null
                     || owner.Clan == null || owner.CharacterObject == null)
                 {
@@ -102,8 +93,6 @@ namespace MultipleFix
                 if (!ShouldUseTemplate(
                         mobileParty == MobileParty.MainParty, heroKind, clanKind, template != null))
                 {
-                    // 专用服务器上 Coop 的玩家家族判定偶尔会拿不到（返回 Unknown），
-                    // 静默放行时看不到任何日志，很难区分「没建队」和「没判定出来」。
                     if (clanKind == PlayerKind.Unknown && heroKind == PlayerKind.NotPlayer
                         && mobileParty != MobileParty.MainParty)
                     {
@@ -123,7 +112,6 @@ namespace MultipleFix
 
             try
             {
-                // 与原版 AI 领主分支保持相同顺序；只是不再把玩家家族排除在模板初始化之外。
                 mobileParty.AddElementToMemberRoster(owner.CharacterObject, 1, insertAtFront: true);
                 mobileParty.InitializeMobilePartyAroundPosition(
                     template, __instance.Position, __instance.SpawnRadius);
@@ -152,11 +140,6 @@ namespace MultipleFix
             return false;
         }
 
-        /// <summary>
-        /// 给新建的玩家家族部队加一批六阶精锐：从六种文化里等概率随机挑一种
-        /// （与原版一致，每种文化只有一个 Tier 6 兵），按配置数量写入部队名册。
-        /// 与玩家家族文化无关；只影响以后新建的部队。
-        /// </summary>
         private static void AddEliteTroops(MobileParty party)
         {
             Config cfg = MultipleFixSubModule.Cfg;
@@ -180,6 +163,11 @@ namespace MultipleFix
         }
 
         private static readonly List<CharacterObject> TierSixTroops = new List<CharacterObject>();
+
+        internal static void ResetSession()
+        {
+            TierSixTroops.Clear();
+        }
 
         private static CharacterObject PickRandomTierSixTroop()
         {
@@ -210,8 +198,7 @@ namespace MultipleFix
                 return null;
             }
 
-            // 先随机文化，再随机该文化的一种六阶兵，避免文化之间兵种数量不同
-            // 导致某些文化被抽中的概率偏高。
+            // 先随机文化再随机该文化的一种六阶兵，避免各文化兵种数量不同导致概率偏斜。
             string cultureId = TierSixTroops[MBRandom.RandomInt(0, TierSixTroops.Count)].Culture.StringId;
             List<CharacterObject> sameCulture = new List<CharacterObject>();
             foreach (CharacterObject candidate in TierSixTroops)
@@ -225,10 +212,6 @@ namespace MultipleFix
             return sameCulture[MBRandom.RandomInt(0, sameCulture.Count)];
         }
 
-        /// <summary>
-        /// 只有「已确认是玩家家族 + 已确认不是玩家英雄 + 非本机主队 + 有模板」才接管。
-        /// Unknown 一律保持原版，避免 Coop 尚未就绪时误改 AI 或玩家主队。
-        /// </summary>
         internal static bool ShouldUseTemplate(
             bool isMainParty,
             PlayerKind heroKind,

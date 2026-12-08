@@ -8,11 +8,6 @@ using TaleWorlds.CampaignSystem.Settlements;
 
 namespace CoopFamily
 {
-    /// <summary>
-    /// 一次性诊断：统计现存各家族的「在世血缘子女数」分布，
-    /// 用来确认 playerMaxChildren / lordMaxChildren 的默认值不会把老存档里的
-    /// 家族集体绝育。只在加载战役后打印一行，不做任何修改。
-    /// </summary>
     internal static class Diagnostics
     {
         public static void DumpClanChildStats()
@@ -48,7 +43,6 @@ namespace CoopFamily
                         playerClanChildren = children;
                     }
 
-                    // 多玩家：每个玩家家族都记一笔（服务端上不止一个）
                     if (FamilyRules.IsPlayerClan(clan))
                     {
                         playerClans.Add(clan.Name + "=" + children);
@@ -165,10 +159,6 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>
-        /// 多玩家诊断：列出每个玩家英雄、所属家族、是否被识别为玩家家族，
-        /// 以及多配偶状态。排"第二个玩家看不到求婚 / 家族算成 NPC 家族"这类问题时先看这一行。
-        /// </summary>
         public static void DumpPlayerState()
         {
             try
@@ -220,23 +210,11 @@ namespace CoopFamily
             }
         }
 
-        // ── 生育诊断 ────────────────────────────────────────────────
-        //
-        // 排「配偶一直不怀孕」时，光看配置没用：原版每天只对**有配偶的存活女性**跑一次
-        // `RefreshSpouseVisit`，而它先过 `CheckAreNearby`（`&&` 短路），不通过连
-        // `PregnancyModel.GetDailyChanceOfPregnancyForHero` 都不会被调用。专用服务器上
-        // `CheckAreNearby` 还被 Coop 换成了它自己的实现（同聚落/同队伍，或"母亲不是玩家家族"
-        // 才再掷 20%）。所以真正要看的不是概率，而是：她在哪、你俩算不算"在一起"、
-        // 有没有卡在逃亡/无聚落状态、家族子女上限还剩多少。
-        //
-        // 触发方式：
-        //   1) 服务器启动/读档后自动打一次（DumpPregnancyState）；
-        //   2) `CoopData\CoopFamily.preglog` 存在时，每个游戏日再打一次（LogPregnancyDaily）。
-        // 只读，不改任何状态。
+        // 原版每天只对有配偶的存活女性调用 RefreshSpouseVisit，且先过 CheckAreNearby；
+        // Coop 实现要求同聚落/同队伍，或母亲非玩家家族时再掷 20%，不通过就不会调用概率模型。
 
         private const string PregnancyLogFlag = "CoopFamily.preglog";
 
-        /// <summary>读档后打一次所有玩家配偶的生育状态。</summary>
         public static void DumpPregnancyState(string tag)
         {
             if (!Env.IsServer)
@@ -258,7 +236,6 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>每日一行（需要 CoopData\CoopFamily.preglog 这个标记文件）。</summary>
         public static void LogPregnancyDaily()
         {
             if (!Env.IsServer || !PregnancyLogEnabled())
@@ -300,8 +277,7 @@ namespace CoopFamily
                 return;
             }
 
-            // 女女夫妻两边都会各自掷骰（原版对每个"有配偶的女性"都跑一次），
-            // 所以玩家本人也要打一行。
+            // 原版对每个「有配偶的女性」各跑一次，女女夫妻两边都掷骰，所以玩家本人也要打一行。
             if (player.IsFemale)
             {
                 Hero spouse = player.Spouse;
@@ -332,8 +308,7 @@ namespace CoopFamily
                 bool sameSettlement = a.Settlement != null && a.Settlement == b.Settlement;
                 bool sameParty = a.Party != null && a.Party == b.Party;
 
-                // 只读地问一次模型：真实概率是它给的（注意原版只在 CheckAreNearby 通过后
-                // 才会调用它；这里无条件调用是为了让日志能显示"如果在一起会是几 %"）。
+                // 无条件调一次模型只为日志能显示「如果在一起会是几 %」；原版只在 CheckAreNearby 通过后才调它。
                 float chance = 0f;
                 try
                 {
@@ -396,10 +371,7 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>
-        /// 原版/Coop 的生育判定会跳过「有人在打仗」的那天：Coop 的
-        /// `CheckAreNearby` 只要发现父母任一方在 MapEvent / SiegeEvent 里就直接返回 false。
-        /// </summary>
+        /// <summary>Coop 的 `CheckAreNearby` 只要发现父母任一方在 MapEvent / SiegeEvent 里就返回 false，这天不算在一起。</summary>
         private static bool IsBusy(Hero hero)
         {
             try
@@ -478,9 +450,8 @@ namespace CoopFamily
                 sb.Append("队伍=").Append(Party == null ? "<none>" : Party.Name.ToString());
                 sb.Append("/聚落=").Append(Settlement == null ? "<none>" : Settlement.Name.ToString());
 
-                // StayingInSettlement 只有"无队伍、寄住在城里"的英雄才会填；
-                // 逃亡（Fugitive）状态下通常是 null —— 那就是"没有位置"，
-                // 原版的"同聚落"判定永远不成立，等于永远不会怀孕。
+                // StayingInSettlement 只在「无队伍、寄住城里」时填；逃亡（Fugitive）下通常是 null，
+                // 此时原版的「同聚落」判定永不成立 = 永远不会怀孕。
                 sb.Append("/寄住=").Append(Staying == null ? "<none>" : Staying.Name.ToString());
                 return sb.ToString();
             }

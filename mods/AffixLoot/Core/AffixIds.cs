@@ -5,20 +5,8 @@ using System.Text.RegularExpressions;
 namespace AffixLoot
 {
     /// <summary>
-    /// 词缀 ItemModifier 的 id 约定。两种形态：
-    ///
-    ///   单条  al_&lt;词缀id&gt;_r&lt;稀有度&gt;_&lt;物品组&gt;
-    ///         例：al_sharp_r3_sword、al_command_r8_cloth_unarmoured
-    ///   组合  al_c_&lt;物品组&gt;_r&lt;稀有度&gt;_&lt;词缀1&gt;_&lt;词缀2&gt;…
-    ///         例：al_c_sword_r5_balanced_fine_sharp = 橙色的平衡·精良·锋锐
-    ///         词缀的顺序固定按 affix_defs.xml 里出现的先后，不按玩家的点击顺序，
-    ///         否则同一个组合会有多个 id，调池子顺序时还会让老存档的词缀变白板。
-    ///
-    /// 为什么不用随机 id：存档里只存这个字符串，双端也靠它对齐；id 必须是纯函数，
-    /// 构建脚本和运行时算出来要一模一样。
-    ///
-    /// 解析时物品组名里有下划线（cloth_unarmoured / cheap_weapon / spear_dart_throwing），
-    /// 从右往左切会切错，从左往右遇到第一个 "_r数字_" 才是边界。
+    /// id 形状：单条 al_&lt;词缀id&gt;_r&lt;稀有度&gt;_&lt;物品组&gt;，组合 al_c_&lt;物品组&gt;_r&lt;稀有度&gt;_&lt;词缀…&gt;。
+    /// 组合顺序按 affix_defs.xml，解析只能以第一个 "_r数字_" 为界（组名含下划线）；存档、双端与构建脚本必须算出相同 id。
     /// </summary>
     internal static class AffixIds
     {
@@ -55,7 +43,6 @@ namespace AffixLoot
                 && modifierId.StartsWith(ComboPrefix, StringComparison.Ordinal);
         }
 
-        /// <summary>解析单条 id（组合 id 一律返回 false，交给 TryParseCombo）。</summary>
         public static bool TryParse(string modifierId, out string affixId, out int rarityLevel, out string group)
         {
             affixId = null;
@@ -83,7 +70,6 @@ namespace AffixLoot
             return !string.IsNullOrEmpty(affixId) && !string.IsNullOrEmpty(group);
         }
 
-        /// <summary>解析组合 id → 参与组合的词缀 id 列表 + 档位 + 物品组。</summary>
         public static bool TryParseCombo(string modifierId, out string[] affixIds, out int rarityLevel, out string group)
         {
             affixIds = null;

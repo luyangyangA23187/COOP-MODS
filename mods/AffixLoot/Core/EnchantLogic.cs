@@ -8,13 +8,7 @@ using CoopBridge;
 
 namespace AffixLoot
 {
-    /// <summary>
-    /// 附魔台的三种操作（分解 / 合成 / 附魔）的**纯物品栏实现**。
-    ///
-    /// 单机：`EnchantBehavior` 直接调这里。
-    /// 联机：客户端只发请求，`AffixServer` 在服务端调这里 → Coop 的 `ItemRosterPatch` 自动广播。
-    /// 两边共用同一份代码，避免"线上和单机行为不一样"。
-    /// </summary>
+    /// <summary>Coop 的 ItemRosterPatch 会广播这里的物品栏增删，单机与联机服务端必须共用此实现。</summary>
     internal static class EnchantLogic
     {
         public static string GemId(int level)
@@ -33,6 +27,22 @@ namespace AffixLoot
             {
                 return null;
             }
+        }
+
+        internal static string CheckGemLevels(IEnumerable<int> levels)
+        {
+            if (levels == null)
+            {
+                return "宝石档位为空。";
+            }
+            foreach (int level in levels)
+            {
+                if (GemItem(level) == null)
+                {
+                    return "找不到宝石物品 " + GemId(level) + "（affix_items.xml 没加载？），未改动物品栏。";
+                }
+            }
+            return null;
         }
 
         public static int CountGems(ItemRoster roster, int level)
@@ -94,14 +104,7 @@ namespace AffixLoot
             return AffixCatalog.TryIdentifyAll(modifier, out defs, out rarity) ? rarity : null;
         }
 
-        /// <summary>
-        /// 分解（原子）。单机与服务端共用这一份。
-        ///
-        /// 旧版是"边遍历边扣装备"，中途任一件不合法（已经被拆掉/被卖掉/数量不够）时，
-        /// 前面几件已经变了、后面几件没变 —— 玩家看到的是"部分生效"，复盘也说不清到底拆了几件。
-        /// 现在分两步：先只读地把每一件都校验一遍（含同一格子被选两次的聚合件数），
-        /// 任何一件不合法就整笔拒绝、物品栏一个字都不改；全部通过才一次性扣装备 + 加宝石。
-        /// </summary>
+        /// <summary>同一格子可被重复选择，必须先聚合数量并全量校验；任何失败都不能部分扣物。</summary>
         public static bool TryDisenchant(ItemRoster roster, IList<EquipmentElement> elements, int yieldPerItem,
             out string text, out string error)
         {
@@ -121,9 +124,6 @@ namespace AffixLoot
 
             yieldPerItem = Math.Max(1, yieldPerItem);
 
-            // ── 第一步：校验（只读，绝不改物品栏）──
-            // 同一格子可能被选中两次（重复点击 / 列表里出现两行），所以按背包下标聚合请求件数，
-            // 再跟背包里的实际件数比，避免"删两次删成负数"。
             List<int> order = new List<int>();
             Dictionary<int, EquipmentElement> elementAt = new Dictionary<int, EquipmentElement>();
             Dictionary<int, int> levelAt = new Dictionary<int, int>();
@@ -175,7 +175,13 @@ namespace AffixLoot
                 }
             }
 
-            // ── 第二步：提交（校验全过，这里不再做判断）──
+            string gemError = CheckGemLevels(levelAt.Values);
+            if (gemError != null)
+            {
+                error = gemError;
+                return false;
+            }
+
             Dictionary<int, int> gained = new Dictionary<int, int>();
             int count = 0;
             for (int i = 0; i < order.Count; i++)
@@ -195,7 +201,6 @@ namespace AffixLoot
             return true;
         }
 
-        /// <summary>旧接口（只要一句话）：成功给摘要，失败给错误文本。</summary>
         public static string Disenchant(ItemRoster roster, IList<EquipmentElement> elements, int yieldPerItem)
         {
             string text;
@@ -203,10 +208,6 @@ namespace AffixLoot
             return TryDisenchant(roster, elements, yieldPerItem, out text, out error) ? text : error;
         }
 
-        /// <summary>
-        /// 背包里一共有多少件带词缀的装备（叠放的按件数累加，不是按格子数）。
-        /// 一键分解的确认框用它算"要拆多少件"。
-        /// </summary>
         public static int CountDisenchantable(ItemRoster roster)
         {
             if (roster == null)
@@ -231,14 +232,7 @@ namespace AffixLoot
             return total;
         }
 
-        /// <summary>
-        /// 一键分解：把背包里**所有**带词缀的装备（叠放的全部件数）都拆成对应档位的宝石。
-        /// 联机下这条由服务端执行（op=4，不带任何物品清单）——几百件也不会把消息撑爆，
-        /// 而且不用客户端先枚举一遍再发过去。
-        ///
-        /// 也是两段式：先把整包扫一遍收集目标（边遍历边 AddToCounts 会让下标错乱），
-        /// 收集阶段确认至少有一件，提交阶段一次性扣装备、最后一次加宝石。
-        /// </summary>
+        /// <summary>遍历与 AddToCounts 必须分两阶段，否则物品栏下标会在遍历中变化。</summary>
         public static bool TryDisenchantAll(ItemRoster roster, int yieldPerItem, out string text, out string error)
         {
             text = null;
@@ -252,7 +246,6 @@ namespace AffixLoot
 
             yieldPerItem = Math.Max(1, yieldPerItem);
 
-            // ── 第一步：只读扫描，收集目标与档位 ──
             List<EquipmentElement> targets = new List<EquipmentElement>();
             List<int> amounts = new List<int>();
             List<int> levels = new List<int>();
@@ -287,7 +280,13 @@ namespace AffixLoot
                 return false;
             }
 
-            // ── 第二步：提交 ──
+            string gemError = CheckGemLevels(gained.Keys);
+            if (gemError != null)
+            {
+                error = gemError;
+                return false;
+            }
+
             int count = 0;
             for (int i = 0; i < targets.Count; i++)
             {
@@ -304,7 +303,6 @@ namespace AffixLoot
             return true;
         }
 
-        /// <summary>旧接口（只要一句话）：成功给摘要，失败给错误文本。</summary>
         public static string DisenchantAll(ItemRoster roster, int yieldPerItem)
         {
             string text;
@@ -312,7 +310,6 @@ namespace AffixLoot
             return TryDisenchantAll(roster, yieldPerItem, out text, out error) ? text : error;
         }
 
-        /// <summary>物品名（读不到就退回 StringId，绝不因为取名失败把整笔操作搞挂）。</summary>
         private static string SafeName(EquipmentElement element)
         {
             try
@@ -332,7 +329,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>「分解 N 件，获得 稀有宝石 ×3 史诗宝石 ×1」——档位从小到大排。</summary>
         private static string Summary(int count, Dictionary<int, int> gained)
         {
             StringBuilder sb = new StringBuilder();
@@ -348,10 +344,7 @@ namespace AffixLoot
             return sb.ToString();
         }
 
-        /// <summary>
-        /// 合成宝石：把这一档所有够数的都合掉。单机与服务端共用。
-        /// 先算清"要扣多少、给多少"，再一次扣、一次给；扣失败就不给（不会出现只扣不给）。
-        /// </summary>
+        /// <summary>扣宝石失败时不得发放产物。</summary>
         public static bool TryUpgrade(ItemRoster roster, int level, int ratio, out string text, out string error)
         {
             text = null;
@@ -369,6 +362,13 @@ namespace AffixLoot
             if (from == null || to == null)
             {
                 error = "宝石档位不对（第 " + level + " 档不存在）。";
+                return false;
+            }
+
+            string gemError = CheckGemLevels(new[] { level, level + 1 });
+            if (gemError != null)
+            {
+                error = gemError;
                 return false;
             }
 
@@ -391,7 +391,6 @@ namespace AffixLoot
             return true;
         }
 
-        /// <summary>旧接口（只要一句话）：成功给摘要，失败给错误文本。</summary>
         public static string Upgrade(ItemRoster roster, int level, int ratio)
         {
             string text;
@@ -399,10 +398,6 @@ namespace AffixLoot
             return TryUpgrade(roster, level, ratio, out text, out error) ? text : error;
         }
 
-        /// <summary>
-        /// 附魔：把背包里的（itemId + oldModifierId）换成（itemId + newModifierId），扣 cost 颗同档宝石。
-        /// 服务端和单机都走这里，所以校验只写一份。
-        /// </summary>
         public static bool Enchant(ItemRoster roster, string itemId, string oldModifierId, string newModifierId,
             int level, int cost, out string text, out string error)
         {
@@ -463,6 +458,11 @@ namespace AffixLoot
             ItemModifier oldModifier = string.IsNullOrEmpty(oldModifierId)
                 ? null
                 : manager.GetObject<ItemModifier>(oldModifierId);
+            if (!string.IsNullOrEmpty(oldModifierId) && oldModifier == null)
+            {
+                error = "装备的旧词缀无法解析，请重新打开附魔台后再试：" + oldModifierId;
+                return false;
+            }
             EquipmentElement target = new EquipmentElement(item, oldModifier);
 
             if (roster.FindIndexOfElement(target) < 0)
@@ -473,6 +473,12 @@ namespace AffixLoot
 
             cost = Math.Max(1, cost);
             RarityTier tier = RarityTable.Get(level);
+            string gemError = CheckGemLevels(new[] { level });
+            if (gemError != null)
+            {
+                error = gemError;
+                return false;
+            }
             if (CountGems(roster, level) < cost)
             {
                 error = "宝石不足（需要 " + cost + " 颗" + (tier == null ? "?" : tier.Name) + "宝石）。";

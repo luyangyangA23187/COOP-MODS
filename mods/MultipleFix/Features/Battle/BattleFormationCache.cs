@@ -7,7 +7,6 @@ using TaleWorlds.MountAndBlade;
 
 namespace MultipleFix
 {
-    /// <summary>默认关闭的编队伤亡缓存实验；只在 Coop 战斗 host 上跳过重复立即重算。</summary>
     internal sealed class BattleFormationCacheFeature : ModFeature
     {
         public override string Id
@@ -27,10 +26,8 @@ namespace MultipleFix
     }
 
     /// <summary>
-    /// 原版 OnUnitAddedOrRemoved 会在每次增删单位时重算位置、速度、完整性，并重置三个周期计时器。
-    /// 这里只在缓存已初始化且编队仍有至少两个单位时跳过这些立即重算；原版 Formation.Tick
-    /// 的周期计时器不被重置，因此会按原有节奏补算。阵型命令、查询失效、单位增删事件和
-    /// OnUnitCountChanged 均保留。非 host 或任何异常都执行完整原版方法。
+    /// 原版 OnUnitAddedOrRemoved 会立即重算位置、速度、完整性并重置周期计时器；缓存只在已初始化且至少两人时跳过立即重算。
+    /// 阵型命令、查询失效、单位增删事件、OnUnitCountChanged 与 Formation.Tick 周期补算必须保留；非 host 或异常走完整原方法。
     /// </summary>
     internal static class BattleFormationCache
     {

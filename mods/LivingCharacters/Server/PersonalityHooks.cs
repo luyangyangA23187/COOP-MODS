@@ -11,16 +11,7 @@ using TaleWorlds.Localization;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 性格 → 原版决策评分的挂点（**只在服务端**）。
-    ///
-    /// 每一处都是「后置 × 一个系数」的纯函数形状：公式全在 <see cref="PersonalityModifiers"/>，
-    /// 这里只负责接线、开关、日志。这样加一个决策域 = 在公式表加一个方法 + 在
-    /// <see cref="Install"/> 里加一行，不用碰别的。
-    ///
-    /// 为什么全都 gated 在服务端：Coop 客户端跑的是同一份 DLL、也在本地跑战役模拟。
-    /// 只让服务端算，客户端显示以服务端同步下来的结果为准，避免两份系数各自生效。
-    /// </summary>
+    /// <summary>只在服务端改评分：Coop 客户端也跑本地战役模拟，必须以其同步结果为准。</summary>
     internal static class PersonalityHooks
     {
         public static bool Installed { get; private set; }
@@ -28,7 +19,6 @@ namespace LivingCharacters
 
         private const string HarmonyId = "LivingCharacters.PersonalityHooks";
 
-        /// <summary>本次装上的域数量（给 selftest / 启动日志用）。</summary>
         public static int PatchedCount { get; private set; }
 
         private static readonly string[] PatchedTags = new string[24];
@@ -37,8 +27,11 @@ namespace LivingCharacters
         /// <summary>已经成功挂上的域（重试时跳过，避免同一个后置被 Harmony 挂两遍、系数乘两次）。</summary>
         private static readonly HashSet<string> PatchedSet = new HashSet<string>(StringComparer.Ordinal);
 
-        /// <summary>这次没挂上、下次还要重试的域（配置关掉的**不算**失败）。</summary>
+        /// <summary>仅记录需重试的失败域；配置关闭不算失败。</summary>
         private static readonly HashSet<string> FailedTags = new HashSet<string>(StringComparer.Ordinal);
+
+        // 投票可以部分失败后重试；按具体方法去重，不能把已成功的决策再乘一次。
+        private static readonly HashSet<string> VotePatchedTargets = new HashSet<string>(StringComparer.Ordinal);
 
         public static bool Install()
         {
@@ -70,7 +63,6 @@ namespace LivingCharacters
 
                 _tagCount = 0;
 
-                // 第一批：外交与目标评分
                 TryPatch(diplomacy, "GetScoreOfDeclaringWar", "WarPostfix",
                     Config.Current.AiWar, "war");
                 TryPatch(diplomacy, "GetScoreOfDeclaringPeaceForClan", "PeacePostfix",
@@ -80,7 +72,6 @@ namespace LivingCharacters
                 TryPatch(diplomacy, "GetRelationIncreaseFactor", "RelationPostfix",
                     Config.Current.AiRelation, "relation");
 
-                // 第二批：巡逻 / 联盟 / 贸易 / 投票 / 自动战斗 / AI 补兵
                 TryPatch(target, "CalculateOffensivePatrollingScoreForSettlement",
                     "PatrolOffensivePostfix", true, "patrol_off");
                 TryPatch(target, "CalculateDefensivePatrollingScoreForSettlement",
@@ -96,7 +87,6 @@ namespace LivingCharacters
                 InstallTroopGrowth();
                 InstallVote();
 
-                // 第三批：界面可见的三个数字（**双端都要挂**，客户端见 Client\LocalModelPatches.cs）
                 TryPatch(wage, "GetTotalWage", "WagePostfix",
                     Config.Current.AiWage, "wage");
                 TryPatch(size, "GetPartyMemberSizeLimit", "SizeLimitPostfix",
@@ -104,14 +94,11 @@ namespace LivingCharacters
                 TryPatch(army, "CalculatePartyInfluenceCost", "InfluenceCostPostfix",
                     Config.Current.AiInfluenceCost, "influence_cost");
 
-                // 越线项：拉军团否决（默认关）
                 TryPatch(army, "CanLordCreateArmy", "ArmyBanPostfix",
                     Config.Current.AiArmyBan, "army_ban");
 
                 PatchedCount = _tagCount;
-                // 2026-11-27 评审修正（P1）：只有「所有启用域都挂上了」才算装完，否则外层
-                // 5 秒后重试（原来 `_tagCount > 0` 就算成功，一个域挂失败就永久放弃）。
-                // 重试是安全的：`PatchedSet` 让已经挂上的域直接跳过，不会重复 patch。
+                // 只有「所有启用域都挂上了」才算装完，否则外层 5 秒后重试；重试安全（`PatchedSet` 让已挂上的域跳过，不会重复 patch）。
                 Installed = _tagCount > 0 && FailedTags.Count == 0;
                 LastError = Installed
                     ? string.Empty
@@ -135,13 +122,11 @@ namespace LivingCharacters
         {
             if (!enabled)
             {
-                // 配置关掉是**有意的**，不算失败，也不影响「全部装完」的判定。
                 Log.Info("[ai] 域 " + tag + " 已关闭（配置）");
                 return true;
             }
             if (PatchedSet.Contains(tag))
             {
-                // 上一轮已经挂上了（重试路径），不要重复 patch。
                 return true;
             }
             if (model == null)
@@ -166,7 +151,6 @@ namespace LivingCharacters
                     postfixName, BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
                 if (postfix == null)
                 {
-                    // 工资 / 带兵上限 / 影响力成本三个后置放在共享的 ModelPostfixes 里（客户端也要用）。
                     postfix = typeof(ModelPostfixes).GetMethod(
                         postfixName, BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
                 }
@@ -185,7 +169,12 @@ namespace LivingCharacters
                     return false;
                 }
 
-                harmony.Patch(target, postfix: postfix);
+                if (!harmony.Patch(target, postfix: postfix))
+                {
+                    FailedTags.Add(tag);
+                    Log.Warn("[ai] 域 " + tag + " 挂载返回 false");
+                    return false;
+                }
                 PatchedSet.Add(tag);
                 FailedTags.Remove(tag);
                 if (_tagCount < PatchedTags.Length)
@@ -207,7 +196,7 @@ namespace LivingCharacters
             }
         }
 
-        // ---- 后置：每个域一个，参数一律用 object[] 取，避免原版改参数名后绑定失败 ----
+        // 每个域一个后置，参数一律用 object[] 取，避免原版改参数名后绑定失败。
 
         private static void WarPostfix(object[] __args, ref float __result)
         {
@@ -341,8 +330,7 @@ namespace LivingCharacters
 
                 PersonalityVector va = PersonalityCalculator.Compute(a);
                 PersonalityVector? vb = b == null ? (PersonalityVector?)null : PersonalityCalculator.Compute(b);
-                // PM 还会乘「原版特质修正」——那是 PM 自己外加的一层，原版
-                // DefaultDiplomacyModel 里并没有（评审 D4）。每人 0.68~1.38，成对最高 ×1.9。
+                // PM 还会乘「原版特质修正」——那是 PM 自己外加的一层，原版 `DefaultDiplomacyModel` 里并没有；每人 0.68~1.38，成对最高 ×1.9。
                 Apply(a, "好感", PersonalityModifiers.RelationGain(
                     va, vb, VanillaRelation(a), b == null ? 1f : VanillaRelation(b),
                     Config.Current.PersonalityWeight), ref __result);
@@ -353,11 +341,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 原版特质层的好感乘子（PM `RelationIncreasePatch.GetVanillaRelationModifier`）。
-        /// 用**原版特质等级**做输入，不用性格向量——这样它不受向量层任何缩放影响，
-        /// 双端也必然一致（特质是 Coop 同步过的）。
-        /// </summary>
+        /// <summary>原版特质层的好感乘子（PM `RelationIncreasePatch.GetVanillaRelationModifier`）。用原版特质等级做输入、不用性格向量：不受向量层缩放影响，双端也必然一致（特质是 Coop 同步过的）。</summary>
         private static float VanillaRelation(Hero h)
         {
             if (h == null)
@@ -377,7 +361,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>越线项：只把 true 改 false，永不反过来。开了才生效。</summary>
+        /// <summary>拉军团否决只能把 true 改 false，不能反向允许。</summary>
         private static void ArmyBanPostfix(object[] __args, ref bool __result)
         {
             if (!__result || !Ready(Config.Current.AiArmyBan))
@@ -410,7 +394,6 @@ namespace LivingCharacters
             }
         }
 
-        // ---- 第二批后置：巡逻 / 联盟 / 贸易 / 投票 / 自动战斗 / 补兵 ----
 
         private static void PatrolOffensivePostfix(object[] __args, ref float __result)
         {
@@ -594,8 +577,7 @@ namespace LivingCharacters
                 if (attacker != null)
                 {
                     PersonalityVector va = PersonalityCalculator.Compute(attacker);
-                    // 组合人格（PM `TraitCombinationSystem.GetCombatBonus`）：乘在「战斗指挥」上，
-                    // 最高 ×2（战神+天选之人+有勇有谋…），是 PM 战斗数值里最大的单一杠杆。
+                    // PM TraitCombinationSystem.GetCombatBonus 乘在战斗指挥上，组合 clamp 最高 ×2。
                     float comboA = PersonalityCombos.CombatBonus(attacker);
                     float mod = PersonalityModifiers.BattleAdvantage(va, true, weight, comboA);
                     // 背叛率：PM `BetrayalSystem` 让该方自动战斗算得更弱（−背叛率 × 0.3 × 权重）。
@@ -730,7 +712,12 @@ namespace LivingCharacters
                     Log.Warn("[ai] 域 troop_growth 跳过：Harmony/postfix 未就绪");
                     return;
                 }
-                harmony.Patch(target, postfix: postfix);
+                if (!harmony.Patch(target, postfix: postfix))
+                {
+                    FailedTags.Add("troop_growth");
+                    Log.Warn("[ai] 域 troop_growth 挂载返回 false");
+                    return;
+                }
                 Mark("troop_growth");
                 Log.Info("[ai] 已挂 troop_growth -> " + type.Name + ".OnDailyTickParty");
             }
@@ -741,7 +728,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>投票：反射把所有 `KingdomDecision` 子类的 `DetermineSupport` 都挂上（PM 的做法）。</summary>
         private static void InstallVote()
         {
             if (!Config.Current.AiVote)
@@ -775,7 +761,8 @@ namespace LivingCharacters
                 }
 
                 Type[] signature = { typeof(Clan), typeof(DecisionOutcome) };
-                int patched = 0;
+                int matched = 0;
+                int failed = 0;
                 Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
                 for (int i = 0; i < assemblies.Length; i++)
                 {
@@ -799,25 +786,38 @@ namespace LivingCharacters
                             {
                                 continue;
                             }
-                            harmony.Patch(target, postfix: postfix);
-                            patched++;
+
+                            matched++;
+                            string key = (target.DeclaringType == null ? type.FullName : target.DeclaringType.FullName)
+                                + "." + target.Name;
+                            if (VotePatchedTargets.Contains(key))
+                            {
+                                continue;
+                            }
+                            if (!harmony.Patch(target, postfix: postfix))
+                            {
+                                failed++;
+                                continue;
+                            }
+                            VotePatchedTargets.Add(key);
                         }
                         catch
                         {
-                            // 单个决策类挂不上不影响其它
+                            failed++;
                         }
                     }
                 }
 
-                if (patched > 0)
+                if (matched > 0 && failed == 0)
                 {
                     Mark("vote");
-                    Log.Info("[ai] 已挂 vote -> " + patched + " 个 KingdomDecision 子类");
+                    Log.Info("[ai] 已挂 vote -> " + VotePatchedTargets.Count + " 个 KingdomDecision 子类");
                 }
                 else
                 {
                     FailedTags.Add("vote");
-                    Log.Warn("[ai] 域 vote 跳过：没有匹配到任何 KingdomDecision 子类");
+                    Log.Warn("[ai] 域 vote 尚未装全：matched=" + matched + " failed=" + failed
+                        + " patched=" + VotePatchedTargets.Count);
                 }
             }
             catch (Exception e)
@@ -894,12 +894,8 @@ namespace LivingCharacters
             }
         }
 
-        // ---- 战斗结束：按性格设战场主动性（PM `ApplyPersonalityBattleStance`） ----
 
-        /// <summary>
-        /// 战斗结束后给双方统领设「攻击意向 / 避战意向」，24 游戏小时后原版自动恢复。
-        /// 由 <see cref="LivingCharactersBehavior.RegisterEvents"/> 挂在 `CampaignEvents.MapEventEnded`（服务端）。
-        /// </summary>
+        /// <summary>战斗结束后给双方统领设「攻击意向 / 避战意向」，24 游戏小时后原版自动恢复。由 <see cref="LivingCharactersBehavior.RegisterEvents"/> 挂在 `CampaignEvents.MapEventEnded`（服务端）。</summary>
         public static void OnMapEventEndedStance(MapEvent mapEvent)
         {
             if (mapEvent == null || !Ready(Config.Current.AiBattleStance))
@@ -926,11 +922,7 @@ namespace LivingCharacters
             ApplyPersonalityStance(side.LeaderParty.MobileParty, side.LeaderParty.LeaderHero);
         }
 
-        /// <summary>
-        /// 按性格给一支部队设「攻击意向 / 避战意向」（PM `ApplyPersonalityBattleStance`）。
-        /// 战斗结束时给双方统领用（<see cref="OnMapEventEndedStance"/>）；
-        /// 第三方介入把部队开进战场时也用它（PM 在 `ExecuteIntervention` 里就是调这个）。
-        /// </summary>
+        /// <summary>按性格给一支部队设「攻击意向 / 避战意向」（PM `ApplyPersonalityBattleStance`）；战斗结束时给双方统领用，第三方介入把部队开进战场时也用它（PM 在 `ExecuteIntervention` 里就是调这个）。</summary>
         public static void ApplyPersonalityStance(MobileParty party, Hero hero)
         {
             if (party == null || hero == null)
@@ -959,7 +951,6 @@ namespace LivingCharacters
             }
         }
 
-        // ---- 小工具 ----
 
         /// <summary>给公式表用的 id：拿不到就返回空串（`HasTag` 对空串一律 false），不能拿 "?" 去哈希。</summary>
         private static string TagId(Hero hero)

@@ -6,7 +6,6 @@ using TaleWorlds.CampaignSystem;
 
 namespace LivingCharacters
 {
-    /// <summary>一条待写入的记忆事件（MVP 只用于 Record，不落盘）。</summary>
     public sealed class MemoryEvent
     {
         public string Id;
@@ -18,14 +17,11 @@ namespace LivingCharacters
         public double Day;
         public string Summary;
 
-        /// <summary>事件里的地点（掠村/易主的聚落 id），给客户端查本地化名字用。</summary>
         public string ObjectId;
 
-        /// <summary>事件里的第三方角色（`kin_executed` 的被处决者 id）。</summary>
         public string VictimId;
     }
 
-    /// <summary>观察者-对象-类型的聚合记录；落盘主体。</summary>
     public sealed class MemoryRecord
     {
         public string ObserverId;
@@ -37,17 +33,12 @@ namespace LivingCharacters
         public double LastDay;
         public string LastSummary;
 
-        /// <summary>
-        /// 事件里出现的**地点**（`raid` 的村子 / `fief` 的城镇）的 StringId。
-        /// 只给客户端显示用：服务端拼的句子是英文名，客户端拿 id 自己查本地化名字。
-        /// </summary>
+        /// <summary>只传聚落 StringId；客户端自行本地化，不能使用服务端拼出的英文名。</summary>
         public string ObjectId;
 
-        /// <summary>事件里出现的**第三个人**（`kin_executed` 的被处决者）的 StringId，同上。</summary>
         public string VictimId;
     }
 
-    /// <summary>查询结果；MVP 只算 Affinity。</summary>
     public struct Impression
     {
         public float Affinity;
@@ -58,9 +49,7 @@ namespace LivingCharacters
         }
     }
 
-    /// <summary>
-    /// 服务端权威的成对记忆。只在主线程使用；MVP 不做见证人/传播。
-    /// </summary>
+    /// <summary>服务端权威；只能在主线程访问。</summary>
     internal sealed class MemoryStore
     {
         public static readonly MemoryStore Instance = new MemoryStore();
@@ -169,18 +158,13 @@ namespace LivingCharacters
             {
                 return;
             }
-            // 2026-11-27 评审：这个重载会把 `ObjectId` / `VictimId` 丢掉（地点与第三方角色静默消失），
-            // 也不按 `e.Id` 去重（同一事件回放两次会 Count++ 两次）。目前全仓没有调用者，
-            // 保留一个「会丢字段」的入口迟早被误用，所以直接把字段一起传下去。
+            // 此重载必须转发 ObjectId/VictimId 并按 e.Id 去重，否则地点/第三人会丢且回放会重复计数。
             Record(e.Kind, observer, subject, e.Valence, e.Salience, e.Summary,
                 e.ObjectId, e.VictimId);
         }
 
-        /// <summary>
-        /// 观察者对对象的**负面**积累（0~1）：只算负记录、只取衰减后的绝对值，
-        /// 不和好感混在一起（`GetImpression` 是平均值，恩怨会被好事冲淡，这里不会）。
-        /// 对应原版 `LogEntry.AsReasonForEnmity` / PM 的 `HasHarmRecord` 那个概念。
-        /// </summary>
+        /// <summary>观察者对对象的负面积累（0~1）：只算负记录、只取衰减后的绝对值，不和好感混在一起（`GetImpression` 是平均值，恩怨会被好事冲淡，这里不会）。
+        /// 对应原版 `LogEntry.AsReasonForEnmity` / PM 的 `HasHarmRecord` 那个概念。</summary>
         public float GetHarm(Hero observer, Hero subject)
         {
             if (observer == null || subject == null || observer == subject)
@@ -217,17 +201,14 @@ namespace LivingCharacters
             return -sum;
         }
 
-        /// <summary>恩怨是否够深（默认 0.15 ≈ 一次小败 / 一次掠村）。</summary>
+        /// <summary>用衰减后的 harm ≥ 0.15 替代 PM HasHarmRecord 的「是否有记录」。</summary>
         public bool HasHarm(Hero observer, Hero subject, float minMagnitude = 0.15f)
         {
             return GetHarm(observer, subject) >= minMagnitude;
         }
 
-        /// <summary>
-        /// 观察者对对象的**正面**积累（0~1）：只算正记录、只取衰减后的值。
-        /// 对应 PM `NPCRevenueSystem.HasHelpRecord`「这人帮过我」——第三方介入里
-        /// 「报恩增援 / 背刺倒戈」两个分支全靠它（`GetImpression` 是平均值，一次大恩会被别的记录冲淡）。
-        /// </summary>
+        /// <summary>观察者对对象的正面积累（0~1）：只算正记录、只取衰减后的值。对应 PM `NPCRevenueSystem.HasHelpRecord`「这人帮过我」——
+        /// 第三方介入里「报恩增援 / 背刺倒戈」两个分支全靠它（`GetImpression` 是平均值，一次大恩会被别的记录冲淡）。</summary>
         public float GetGratitude(Hero observer, Hero subject)
         {
             if (observer == null || subject == null || observer == subject)
@@ -259,13 +240,12 @@ namespace LivingCharacters
             return sum > 1f ? 1f : sum;
         }
 
-        /// <summary>对方是否真的帮过我（默认 0.15 ≈ 一次释放 / 一次赠城）。</summary>
+        /// <summary>用衰减后的 help ≥ 0.15 替代 PM HasHelpRecord。</summary>
         public bool HasHelp(Hero observer, Hero subject, float minMagnitude = 0.15f)
         {
             return GetGratitude(observer, subject) >= minMagnitude;
         }
 
-        /// <summary>有没有某一类记录（给「复仇誓言只发一次」用）。</summary>
         public bool HasKind(Hero observer, Hero subject, string kind)
         {
             if (observer == null || subject == null || string.IsNullOrEmpty(kind))
@@ -287,7 +267,6 @@ namespace LivingCharacters
             return false;
         }
 
-        /// <summary>谁对谁恨得最深（给「领主解释为何敌对」用）。返回 harm 值，找不到返回 0。</summary>
         public float GetStrongerHarm(Hero a, Hero b, out bool aHatesB)
         {
             float ab = GetHarm(a, b);
@@ -326,28 +305,18 @@ namespace LivingCharacters
             {
                 return result;
             }
-            // 2026-11-27 评审修正（D5）：PM `PersonalityMemorySystem.GetAffinity`（`:163-178`）是
-            // `sum / max(1, 权重和 * 0.35)`，**不是算术平均**。原来的 `sum / n` 让「1 条」与
-            // 「3 条同向」给出同一个数（0.28），而 PM 里 3 条 0.28 的恩情是 0.80——
-            // 重复事件在 PM 里是累积的。所有吃 affinity 的门槛（结盟 ≥0.12、投靠、增援、
-            // 攻击偏向）都因此被系统性压到 1/3 左右。
-            // 另外 PM 不过滤「衰减到很小」的条目（它全加），所以这里也去掉 0.02 阈值，
-            // 保持分子分母口径一致。
+            // 好感必须是 PM `PersonalityMemorySystem.GetAffinity`（`:163-178`）的 `sum / max(1, 权重和 * 0.35)`，不是算术平均：算术平均让「1 条」与「3 条同向」给出同一个数，而 PM 里重复事件是累积的。
+            // 所有吃 affinity 的门槛（结盟 ≥0.12、投靠、增援、攻击偏向）都因此被系统性压到 1/3 左右。另外 PM 不过滤「衰减到很小」的条目，所以这里也不设 0.02 阈值，保持分子分母口径一致。
             result.Affinity = Clamp(sum / Math.Max(1f, weightSum * 0.35f), -1f, 1f);
             return result;
         }
 
-        /// <summary>
-        /// 好感计算里的单条权重。PM `PersonalityMemorySystem.cs:170`：
-        /// `背叛` 与 `亲属遇害` 记 1.5 倍，其余 1.0。
-        /// 我们这边对应的 kind 是 `tp_betray`（第三方倒戈背刺）与 `kin_executed`（亲属被处决）。
-        /// </summary>
+        /// <summary>好感计算里的单条权重。PM `PersonalityMemorySystem.cs:170`：`背叛` 与 `亲属遇害` 记 1.5 倍，其余 1.0；我们这边对应的 kind 是 `tp_betray`（第三方倒戈背刺）与 `kin_executed`（亲属被处决）。</summary>
         private static float AffinityWeight(string kind)
         {
             return (kind == "tp_betray" || kind == "kin_executed") ? 1.5f : 1f;
         }
 
-        /// <summary>百科/调试用：取与 hero 和 local 相关、按最近时间排序的记录。</summary>
         public List<MemoryRecord> GetRecent(Hero hero, Hero local, int max)
         {
             List<MemoryRecord> result = new List<MemoryRecord>();
@@ -410,7 +379,7 @@ namespace LivingCharacters
                   .Append(r.Count.ToString(CultureInfo.InvariantCulture)).Append('|')
                   .Append(r.LastDay.ToString("R", CultureInfo.InvariantCulture)).Append('|')
                   .Append(Clean(r.LastSummary)).Append('|')
-                  // 8/9 两列是 2026-11-26 加的（地点 / 第三人），老存档读到 7 列就按空处理。
+                  // 旧 7 列存档没有 ObjectId/VictimId；第 8/9 列缺失时按空处理。
                   .Append(Clean(r.ObjectId)).Append('|')
                   .Append(Clean(r.VictimId)).Append('\n');
             }
@@ -463,6 +432,10 @@ namespace LivingCharacters
                 AddIndex(_byPair, PairKey(r.ObserverId, r.SubjectId), r);
                 AddIndex(_byObserver, r.ObserverId, r);
             }
+
+            TrimIndexes(_byPair, MaxPerPair);
+            TrimIndexes(_byObserver, MaxPerObserver);
+            TrimGlobal();
         }
 
         public void Clear()
@@ -511,10 +484,24 @@ namespace LivingCharacters
 
         private void RemoveWeakest(List<MemoryRecord> list, int count)
         {
-            list.Sort(CompareStrength);
-            for (int i = 0; i < count && i < list.Count; i++)
+            // Remove 会同步修改 list，必须遍历独立快照，否则递增下标会隔项跳过。
+            List<MemoryRecord> weakest = new List<MemoryRecord>(list);
+            weakest.Sort(CompareStrength);
+            for (int i = 0; i < count && i < weakest.Count; i++)
             {
-                Remove(list[i]);
+                Remove(weakest[i]);
+            }
+        }
+
+        private void TrimIndexes(Dictionary<string, List<MemoryRecord>> index, int max)
+        {
+            List<List<MemoryRecord>> lists = new List<List<MemoryRecord>>(index.Values);
+            for (int i = 0; i < lists.Count; i++)
+            {
+                if (lists[i].Count > max)
+                {
+                    RemoveWeakest(lists[i], lists[i].Count - max);
+                }
             }
         }
 

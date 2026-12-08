@@ -5,10 +5,8 @@ using TaleWorlds.MountAndBlade;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 只读解析本场 Coop 战斗的 host。host 可能迁移，因此每次低频扫描重新读取，不长期缓存布尔值。
-    /// 专用服务器不是玩家 mission 的 host；探测失败时一律按非 host 处理。
-    /// </summary>
+    /// <summary>host 可能迁移，低频扫描必须重新读取，不能长期缓存布尔值。
+    /// 专用服务器不是玩家 mission 的 host；探测失败时一律按非 host 处理。</summary>
     internal static class BattleAuthority
     {
         private const string ControllerTypeName = "Missions.Battles.CoopBattleController";
@@ -20,7 +18,6 @@ namespace MultipleFix
         private static bool _loggedUnavailable;
         private static bool _loggedFailure;
 
-        // 高频查询只在 Mission 时间片变化时重新读取 Coop host；不在每次空间查询里跑反射。
         private static Mission _tickMission;
         private static float _tickTime = float.NaN;
         private static bool _tickHost;

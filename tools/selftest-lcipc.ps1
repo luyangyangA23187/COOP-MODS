@@ -1,19 +1,4 @@
-﻿# LivingCharacters 事件与性格世界状态通道离线自检：不启动游戏，只验证「消息能序列化 / 订阅收得到」。
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-lcipc.ps1
-#
-# 测的是 **LivingCharacters.Ipc.dll**（不是主 DLL）：消息类型与通道都在那个程序集里，
-# 主 DLL 只在 Coop 的 Common 就绪后用 Assembly.LoadFrom 动态加载它。
-#
-# 做的事：
-#   1) 加载游戏程序集 + Coop 的 Common/protobuf-net + LivingCharacters.Ipc.dll；
-#   2) protobuf 往返 HeroEventsResponse、PersonalitySeedResponse 与 CharacterActionBroadcast；
-#   3) 用 EventsBridge.StartClient()/StartServer() 订阅，再经 MessageBroker.Publish()
-#      验证事件应答缓存、行为播报队列，以及种子请求按 peer 排队、Drain、应答缓存和单次消费；
-#   4) 打印五个消息类型的 wire id（Coop 用类型全名哈希，双端必须一致）。
-#
-# 不启动游戏、不碰网络、不改任何文件（日志不写文件）。
-
+﻿
 param(
     [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
     [string]$IpcDll = '',
@@ -60,13 +45,12 @@ $protoAsm = [System.Reflection.Assembly]::LoadFrom((Join-Path $coopBin 'protobuf
 [void][System.Reflection.Assembly]::LoadFrom((Join-Path $coopBin 'protobuf-net.Core.dll'))
 Write-Host ("Common: " + $commonAsm.GetName().Version + "   protobuf-net: " + $protoAsm.GetName().Version) -ForegroundColor DarkGray
 
-# 主 DLL 只是为了确认它已经不引用 Coop（服务端模块扫描才不会炸）；这个测试不调用它。
+# 主 DLL 不得引用 Coop；服务端模块扫描会在依赖就绪前失败。
 $mainAsm = [System.Reflection.Assembly]::LoadFrom($ModDll)
 $mainRefs = @($mainAsm.GetReferencedAssemblies() | ForEach-Object { $_.Name })
 $mainClean = ($mainRefs -notcontains 'Common') -and ($mainRefs -notcontains 'protobuf-net')
 Write-Host ("主 DLL 是否还引用 Coop 程序集：Common=" + ($mainRefs -contains 'Common') + "  protobuf-net=" + ($mainRefs -contains 'protobuf-net') + "  -> " + $(if ($mainClean) { "干净" } else { "有问题" }))
 
-# 客户端文案表：批准的十类行为都必须有完整文本；间谍明确不播，不能偷跑一条空消息。
 $notifierType = $mainAsm.GetType('LivingCharacters.ClientNotifierBehavior', $true)
 $serverActionType = $mainAsm.GetType('LivingCharacters.ClientNotifierBehavior+ServerAction', $true)
 $formatAction = $notifierType.GetMethod('TryFormatAction', [System.Reflection.BindingFlags]'Static,NonPublic')
@@ -134,16 +118,13 @@ $seedRespType = $ipcAsm.GetType('LivingCharacters.Ipc.PersonalitySeedResponse', 
 $seedReqType = $ipcAsm.GetType('LivingCharacters.Ipc.PersonalitySeedRequest', $true)
 $actionType = $ipcAsm.GetType('LivingCharacters.Ipc.CharacterActionBroadcast', $true)
 
-# 2026-11-30 重构后的结构断言（只加不减）：
-#   1) 卫星里的收发门面叫 Transport（转调 CoopBridge.Msg），旧的 CoopIpc 必须已删除；
-#   2) 卫星不得再引用 LiteNetLib / GameInterface（原来那份「反射取 INetwork + SendAll」就是从这里来的）。
+# 卫星只能通过 Transport 转调 CoopBridge.Msg；引用 LiteNetLib/GameInterface 会绕过中间层。
 $transport = $ipcAsm.GetType('LivingCharacters.Ipc.Transport', $true)
 $legacyGone = ($null -eq $ipcAsm.GetType('LivingCharacters.Ipc.CoopIpc', $false))
 $ipcRefs = @($ipcAsm.GetReferencedAssemblies() | ForEach-Object { $_.Name })
 $noBareNet = ($ipcRefs -notcontains 'LiteNetLib') -and ($ipcRefs -notcontains 'GameInterface')
 Write-Host ('卫星结构：Transport=' + ($null -ne $transport) + '  CoopIpc 已删=' + $legacyGone + '  无 LiteNetLib/GameInterface=' + $noBareNet) -ForegroundColor DarkGray
 
-# ---- 1) protobuf 往返 ----
 $resp = [Activator]::CreateInstance($respType)
 $resp.HeroId = 'hero_test_1'
 $resp.Lines = [string[]]@('· 处决了某人。', '· 打赢了一场仗。')
@@ -156,7 +137,7 @@ $back = $model.Deserialize((New-Object System.IO.MemoryStream(,$bytes)), $null, 
 $roundTrip = ($back.HeroId -eq 'hero_test_1') -and (@($back.Lines).Count -eq 2) -and ($back.Total -eq 7)
 Write-Host ("protobuf 往返：" + $(if ($roundTrip) { "OK" } else { "FAIL" }) + "  bytes=" + $bytes.Length)
 
-# 世界种子也只有三个基础字段；高位 1 的 64 位种子必须按十六进制字符串无损往返。
+# 高位为 1 的 64 位种子必须按十六进制字符串无损往返。
 $seedResp = [Activator]::CreateInstance($seedRespType)
 $seedResp.Mode = 1
 $seedResp.Seed = 'fedcba9876543210'
@@ -168,7 +149,7 @@ $seedBack = $model.Deserialize((New-Object System.IO.MemoryStream(,$seedBytes)),
 $seedRoundTrip = ($seedBack.Mode -eq 1) -and ($seedBack.Seed -eq 'fedcba9876543210') -and ($seedBack.Version -eq 1)
 Write-Host ("种子 protobuf 往返：" + $(if ($seedRoundTrip) { "OK" } else { "FAIL" }) + "  bytes=" + $seedBytes.Length)
 
-# 行为播报只带五个字符串字段；客户端据此查本地名字，绝不能要求服务端发送拼好的中文。
+# 服务端不得发送拼好的中文；客户端必须按本地 id 查名拼句。
 $action = [Activator]::CreateInstance($actionType)
 $action.Kind = 'tp_betray'
 $action.ActorId = 'hero_third'
@@ -184,13 +165,12 @@ $actionRoundTrip = ($actionBack.Kind -eq 'tp_betray') -and ($actionBack.ActorId 
     -and ($actionBack.PlaceId -eq '')
 Write-Host ("行为播报 protobuf 往返：" + $(if ($actionRoundTrip) { "OK" } else { "FAIL" }) + "  bytes=" + $actionBytes.Length)
 
-# ---- 2) 走一遍客户端订阅链路 ----
 $infoLog = New-Object System.Collections.ArrayList
 $infoAction = [Action[string]] { param($m) [void]$infoLog.Add($m); Write-Host ("  [ipc] " + $m) -ForegroundColor DarkGray }
 $errorAction = [Action[string]] { param($m) Write-Host ("  [ipc][ERR] " + $m) -ForegroundColor Red }
 $startOk = [bool]$bridge.GetMethod('StartClient').Invoke($null, @($infoAction, $errorAction))
 # 服务端那条也订上：订阅本身就会把 HeroEventsRequest 登记进 protobuf 模型（Msg.Subscribe 内部做），
-# 原来这步靠 CoopIpc.EnsureSerializable 手调，现在由真实订阅路径覆盖，断言更强。
+# 所以这里走真实订阅路径而不是手调注册。
 $startServerEvents = [bool]$bridge.GetMethod('StartServer').Invoke($null, @($infoAction, $errorAction))
 
 $brokerType = $commonAsm.GetType('Common.Messaging.MessageBroker', $true)
@@ -203,7 +183,7 @@ $gotOk = [bool]$bridge.GetMethod('TryGet').Invoke($null, $gotArgs)
 $lineCount = if ($null -ne $gotArgs[1]) { @($gotArgs[1]).Count } else { 0 }
 Write-Host ("StartClient() -> " + $startOk + "   DrainUpdatedHeroes=" + (@($updated) -join ',') + "   TryGet=" + $gotOk + "（" + $lineCount + " 行）")
 
-# 种子请求：Poller 回调只排队；主线程 Drain 后按 peer 回答。应答也只进缓存，TryTake 才消费。
+# Poller 只排队，主线程 Drain 按 peer 应答；应答必须由 TryTake 单次消费。
 $seedPeer = New-Object object
 $seedReq = [Activator]::CreateInstance($seedReqType)
 $seedReq.Protocol = 1
@@ -229,7 +209,31 @@ $actionRowsSecond = [string[][]]$bridge.GetMethod('DrainActions').Invoke($null, 
 $actionDrainOnce = $actionRowsSecond.Length -eq 0
 Write-Host ("行为播报订阅/Drain：fields=" + $actionDrainOk + " 只消费一次=" + $actionDrainOnce)
 
-# ---- 3) wire id ----
+$bridge.GetMethod('ResetAll').Invoke($null, $null)
+$startClientAgain = [bool]$bridge.GetMethod('StartClient').Invoke($null, @($infoAction, $errorAction))
+$startServerAgain = [bool]$bridge.GetMethod('StartServer').Invoke($null, @($infoAction, $errorAction))
+$reconnectPeer = New-Object object
+$reconnectReq = [Activator]::CreateInstance($reqType)
+$reconnectReq.HeroId = 'hero_second_session'
+$brokerType.GetMethod('Publish').MakeGenericMethod($reqType).Invoke($broker, @($reconnectPeer, $reconnectReq))
+$reconnectDrainArgs = [object[]]@($null, $null)
+$reconnectCount = [int]$bridge.GetMethod('DrainRequests').Invoke($null, $reconnectDrainArgs)
+$bootstrapRaw = [System.IO.File]::ReadAllText((Join-Path $repo 'mods\LivingCharacters\Server\ServerBootstrap.cs'))
+$subModuleRaw = [System.IO.File]::ReadAllText((Join-Path $repo 'mods\LivingCharacters\SubModule.cs'))
+$ipcIndex = $bootstrapRaw.IndexOf('bool ipcOk = IpcBridge.TryInstallServer();')
+$installedIndex = $bootstrapRaw.IndexOf('if (Installed)')
+$bootstrapReconnectOk = $ipcIndex -ge 0 -and $installedIndex -gt $ipcIndex `
+    -and $bootstrapRaw.Contains('if (!ipcOk)') -and $subModuleRaw.Contains('_bootstrap.Rearm()')
+$reconnectOk = $startClientAgain -and $startServerAgain -and $reconnectCount -eq 1 -and $bootstrapReconnectOk
+Write-Host ("第二会话 IPC：客户端=" + $startClientAgain + " 服务端=" + $startServerAgain +
+    " 单请求入队=" + $reconnectCount + " bootstrap 接线=" + $bootstrapReconnectOk)
+
+$historyRaw = [System.IO.File]::ReadAllText((Join-Path $repo 'mods\LivingCharacters\Client\EncyclopediaHistoryPatch.cs'))
+$requestIndex = $historyRaw.IndexOf('IpcBridge.Request(heroId);')
+$cacheIndex = $historyRaw.IndexOf('IpcBridge.TryGet(heroId, out lines)')
+$cacheRefreshOk = $requestIndex -ge 0 -and $cacheIndex -gt $requestIndex
+Write-Host ('百科有缓存时也先进入桥内冷却请求=' + $cacheRefreshOk)
+
 $mapperType = $commonAsm.GetType('Common.Serialization.SerializableTypeMapper', $true)
 $mapper = [Activator]::CreateInstance($mapperType)
 $tryGetId = $mapperType.GetMethod('TryGetId')
@@ -240,7 +244,6 @@ foreach ($type in @($reqType, $respType, $seedReqType, $seedRespType, $actionTyp
     Write-Host ("wire id(" + $type.Name + ") -> " + $(if ($ok) { $idArgs[1] } else { '<未注册>' }))
 }
 
-# ---- 4) 旧角色状态桥必须已删除，装备/外观/洗点命令不再归 LivingCharacters ----
 $legacyTypes = @('LivingCharacters.Ipc.AppearanceBridge', 'LivingCharacters.Ipc.AppearanceRequest',
                  'LivingCharacters.Ipc.AppearanceResponse', 'LivingCharacters.Ipc.EquipmentBridge',
                  'LivingCharacters.Ipc.EquipmentRequest', 'LivingCharacters.Ipc.EquipmentResponse',
@@ -264,7 +267,7 @@ Write-Host ('旧桥已删除=' + $bridgeGone + '；角色状态写命令已全�
 $pass = $roundTrip -and $seedRoundTrip -and $actionRoundTrip -and $mainClean -and $actionTextOk -and $actionSpacingOk -and $defendTextOk -and $spyBlocked -and $actionScopeOk -and ($null -ne $transport) -and $legacyGone -and $noBareNet `
     -and $startOk -and $startServerEvents -and ($updated -contains 'hero_test_1') -and $gotOk `
     -and ($lineCount -eq 2) -and $seedRequestOk -and $seedTakeOk -and (-not $seedTakeSecond) `
-    -and $actionDrainOk -and $actionDrainOnce -and $bridgeGone -and $movedTypesGone
+    -and $actionDrainOk -and $actionDrainOnce -and $bridgeGone -and $movedTypesGone -and $reconnectOk -and $cacheRefreshOk
 if ($pass) {
     Write-Host 'PASS: 主 DLL 无 Coop 依赖；事件、世界状态与行为播报的序列化、订阅、排队和缓存链路可用；旧角色状态写功能已迁出。' -ForegroundColor Green
     exit 0

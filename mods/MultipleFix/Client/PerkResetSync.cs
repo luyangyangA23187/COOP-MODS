@@ -7,16 +7,11 @@ using TaleWorlds.Library;
 namespace MultipleFix
 {
     /// <summary>
-    /// 「洗点」的联机那一半（客户端）：发一条 C 命令 perk.reset，服务端校验归属后在游戏线程里
-    /// 调 `Hero.ClearPerks()`（Coop 的前缀接管 `ClearPerksForSkill` 并广播给所有客户端）。
-    /// 客户端**不洗**——Coop 在客户端把 `ClearPerksForSkill` 直接 `return false` 了，
-    /// 本地调用只会"看起来什么都没发生"。
-    ///
-    /// 单机（没装 Coop）：本地就是权威，直接本地洗，行为一致。
+    /// Coop 客户端的 ClearPerksForSkill 被 prefix 直接 return false，必须发 perk.reset 由服务端清理。
+    /// 服务端 ClearPerks 后由 Coop 广播；单机本地直接执行。
     /// </summary>
     internal static class PerkResetSync
     {
-        /// <summary>提交一次洗点。返回 true 表示已经交给服务端（或单机已经洗完）。</summary>
         public static bool Submit(Hero hero, Action onApplied)
         {
             if (hero == null || string.IsNullOrEmpty(hero.StringId))
@@ -57,7 +52,6 @@ namespace MultipleFix
             return true;
         }
 
-        /// <summary>服务端回执（游戏线程）。成功时专长/属性点/专精/技能都已被服务端改好并广播到本机。</summary>
         private static void Complete(string heroId, bool ok, string reason, Action onApplied)
         {
             if (ok)
@@ -96,7 +90,7 @@ namespace MultipleFix
             }
             catch
             {
-                // 提示发不出去不影响洗点本身。
+                // ignore
             }
         }
     }

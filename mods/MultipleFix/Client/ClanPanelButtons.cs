@@ -11,33 +11,8 @@ using CoopUiExtender;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 家族界面（`ClanManagementVM`）右侧「成员详情」里加两个按钮：「改外观」和「洗点」。
-    /// 两个按钮同一行、同一套锚点与笔刷，各自有开关（`appearance_enable` / `perk_reset_enable`）。
-    ///
-    /// 做法：钩 `GauntletLayer.LoadMovieAux` 的后置（和 `CoopUiExtender` 同一个钩子，各用各的
-    /// Harmony id），认到数据源是 `ClanManagementVM` 之后，往它控件树里**运行时插控件**。
-    /// 插哪、多大，全部交给 `CoopUiExtender.UiActionRow`（2026-11-29 重做）：
-    ///
-    ///     LastSeenLocationParent（右侧详情栏已有的按钮条）
-    ///       ├ 地点文字 / 看位置 / 传送 / 召回 / 对话
-    ///       └ ← 这里追加「改外观」（同一水平线，不压名字/关系文字）
-    ///
-    /// 第一版插在 `HeroNameParent`（名字行）之后、尺寸写死 120×32，结果按钮压在「关系」
-    /// 文字上、按钮文字还竖排三行（`_scratch\clan-crop.png`）。
-    ///
-    /// 为什么不覆写 `GUI\Prefabs\Clan\ClanMembers.xml`：新按钮要绑 `@IsVisible` /
-    /// `Command.Click="ExecuteChangeAppearance"`，而 `ClanLordItemVM` 是原版类型，
-    /// **运行期加不了属性和方法**，prefab 里的绑定会在加载时找不到目标。运行时插控件只依赖
-    /// 控件树（`HeroNameParent` / `TalkToHeroButton` 这些 Id），不依赖 VM 成员。
-    ///
-    /// 成员是谁在点的时候才取（`ClanManagementVM.ClanMembers.CurrentSelectedMember.GetHero()`），
-    /// 因为 `ClanMembersVM` 每次刷新都会重建 `ClanLordItemVM`。
-    ///
-    /// **认数据源要按基类判**：Coop 把家族界面的数据源换成了自己的子类
-    /// `GameInterface.Services.Clans.CoopClanManagementVM : ClanManagementVM`
-    /// （`ClanManagementVMPatches.CreateDataSourcePrefix`），按「类型全名相等」判在联机里永远认不到。
-    /// </summary>
+    /// <summary>ClanLordItemVM 是原版类型，运行期不能添加 Command.Click 成员，不能靠覆写 prefab 加按钮。
+    /// ClanMembersVM 每次刷新都重建 ClanLordItemVM，成员必须在点击时再取。</summary>
     internal static class ClanPanelButtons
     {
         private const string HarmonyId = "MultipleFix.ClanPanelButtons";
@@ -52,10 +27,8 @@ namespace MultipleFix
         private static bool _shapeWarned;
         private static bool _anchorWarned;
 
-        /// <summary>当前家族界面那个 movie 的数据源（`ClanManagementVM` 或 Coop 的子类）；点按钮时用它找选中成员。</summary>
         private static object _clanVm;
 
-        /// <summary>数据源类型只解析一次（Coop 下实际类型是 `CoopClanManagementVM`，见下）。</summary>
         private static Type _clanVmType;
         private static bool _clanVmTypeResolved;
         private static bool _loggedUnknownClanMovie;
@@ -63,6 +36,11 @@ namespace MultipleFix
         public static bool Installed
         {
             get { return _installed; }
+        }
+
+        internal static void ResetSession()
+        {
+            _clanVm = null;
         }
 
         public static bool TryInstall()
@@ -119,8 +97,6 @@ namespace MultipleFix
             }
         }
 
-        // ---- 钩子 ----
-
         /// <summary>`GauntletLayer.LoadMovieAux(string, ViewModel) : IGauntletMovie` 的后置。</summary>
         private static void OnMovieLoaded(ViewModel dataSource, IGauntletMovie __result)
         {
@@ -160,8 +136,6 @@ namespace MultipleFix
             }
         }
 
-        // ---- 注入 ----
-
         private static void InjectAppearanceButton(Widget root)
         {
             if (root.FindChild(ButtonId, true) != null)
@@ -176,17 +150,13 @@ namespace MultipleFix
                     Id = ButtonId,
                     Text = "改外观",
 
-                    // ① 右侧「成员详情」本来就有按钮条：地点文字 + 看位置 + 传送 + 召回 + 对话。
-                    //    追加到它末尾 = 和这些图标同一条水平线，绝不会压到名字/关系文字。
                     RowWidgetIds = new[] { "LastSeenLocationParent", "TalkToHeroButton" },
 
-                    // ② 游戏改了这个按钮条的 Id 时：退回到「名字行之后新建一行」，
-                    //    新建的是独立的横向 ListPanel，同样不压字。
+                    // 按钮条 Id 变了就退回到「名字行之后新建一行」。
                     AnchorWidgetIds = new[] { "HeroNameParent", "ChangeNameButton" },
 
                     TextBrush = "Clan.RightPanel.SubName.Text",
 
-                    // 至少放得下三个汉字（24 号字 ≈ 72）；文字更宽按文字算，窄面板再按可用宽度压缩。
                     MinWidth = 84f
                 };
 
@@ -204,16 +174,11 @@ namespace MultipleFix
             }
             catch (Exception e)
             {
-                // 按钮插不上只是少一个入口，绝不能把整个家族页拖垮。
                 Log.Warn("[appearance] 家族界面按钮注入失败（家族页其它功能不受影响）："
                     + e.GetType().Name + ": " + e.Message);
             }
         }
 
-        /// <summary>
-        /// 同一行「改外观」旁边的「洗点」按钮。位置、笔刷、行/锚点都和「改外观」一样，
-        /// 所以家族页换了控件树 Id 时两个按钮一起失灵、一起修。
-        /// </summary>
         private static void InjectPerkResetButton(Widget root)
         {
             if (root.FindChild(PerkButtonId, true) != null)
@@ -231,7 +196,6 @@ namespace MultipleFix
                     AnchorWidgetIds = new[] { "HeroNameParent", "ChangeNameButton" },
                     TextBrush = "Clan.RightPanel.SubName.Text",
 
-                    // 「洗点」两个字比「改外观」窄，内边距收一点，尽量别再挤压同一行里已有的按钮。
                     MinWidth = 64f,
                     PaddingHorizontal = 8f
                 };
@@ -279,10 +243,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// 「洗点」要先弹确认框：清空的是这个英雄**全部**已选专长，而且要他自己去角色界面重选，
-        /// 误点一下代价太大。确认之后再发命令（联机）/ 本地洗（单机）。
-        /// </summary>
         private static void OnPerkResetClick(Widget widget)
         {
             try
@@ -335,8 +295,6 @@ namespace MultipleFix
             PerkResetSync.Submit(hero, RefreshMemberList);
         }
 
-        // ---- 取选中成员 / 刷新 ----
-
         private static Hero CurrentMember()
         {
             object clanVm = _clanVm;
@@ -375,8 +333,6 @@ namespace MultipleFix
                 Log.Warn("[appearance] 刷新家族成员列表失败（RefreshMembersList 不在或抛异常）");
             }
         }
-
-        // ---- 反射小工具 ----
 
         private static readonly System.Collections.Generic.Dictionary<Type, PropertyInfo> Properties =
             new System.Collections.Generic.Dictionary<Type, PropertyInfo>();
@@ -453,8 +409,6 @@ namespace MultipleFix
             }
         }
 
-        // ---- 形状校验与日志 ----
-
         private static bool IsClanManagement(object dataSource)
         {
             if (dataSource == null)
@@ -462,10 +416,7 @@ namespace MultipleFix
                 return false;
             }
 
-            // 一定要按「基类」判：Coop 把家族界面的数据源换成了自己的子类
-            // `GameInterface.Services.Clans.CoopClanManagementVM : ClanManagementVM`
-            // （`ClanManagementVMPatches.CreateDataSourcePrefix` 直接 `return false` 并替换返回值）。
-            // 2026-11-29 第一版就是按「类型全名相等」判的，所以在联机里永远认不到。
+            // 必须按基类判：Coop 换成子类 `CoopClanManagementVM`（`ClanManagementVMPatches.CreateDataSourcePrefix`），按全名相等判在联机里永远认不到。
             if (!_clanVmTypeResolved)
             {
                 _clanVmTypeResolved = true;
@@ -482,7 +433,7 @@ namespace MultipleFix
                 }
                 catch
                 {
-                    // 忽略：下面按名字兜底。
+                    // ignore
                 }
             }
 
@@ -491,7 +442,6 @@ namespace MultipleFix
             return name == "ClanManagementVM" || name == "CoopClanManagementVM";
         }
 
-        /// <summary>认不出来、但名字里带 Clan 的 movie 打一行日志（游戏/Coop 换类名时靠它定位）。</summary>
         private static void MaybeLogUnknownClanMovie(object dataSource)
         {
             if (_loggedUnknownClanMovie)
@@ -536,7 +486,7 @@ namespace MultipleFix
                     }
                     catch
                     {
-                        // 个别程序集读元数据会抛，跳过。
+                        // ignore
                     }
                 }
             }

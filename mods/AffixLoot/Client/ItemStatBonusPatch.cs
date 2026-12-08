@@ -9,17 +9,7 @@ using CoopBridge;
 
 namespace AffixLoot.Client
 {
-    /// <summary>
-    /// 客户端：在物品说明的数值行后面标出"这一截是词缀加上去的"，
-    /// 例如「臂防 6（+4）」。
-    ///
-    /// 用的是原版自带的通道：`ItemMenuTooltipPropertyVM.ModifierBonusText` +
-    /// `IsModifierBeneficial`，prefab `InventoryTooltipInnerContent.xml` 本来就有这个
-    /// TextWidget（Positive/Negative 两种颜色），所以不需要自绘任何控件。
-    ///
-    /// 只处理 ItemModifier 能表达的那几项（护甲/伤害/攻速/弹速/耐久/弹药）；
-    /// 马的倍率类数值和战役数值走 tooltip 底部的文字块（ItemDescriptionPatch）。
-    /// </summary>
+    /// <summary>必须使用原版 ItemMenuTooltipPropertyVM.ModifierBonusText / IsModifierBeneficial 通道，InventoryTooltipInnerContent.xml 已有对应 TextWidget。</summary>
     internal static class ItemStatBonusPatch
     {
         private const string UiAssembly = "TaleWorlds.CampaignSystem.ViewModelCollection";
@@ -30,7 +20,6 @@ namespace AffixLoot.Client
         private static HarmonyHandle _harmony;
         private static readonly HashSet<string> Patched = new HashSet<string>();
 
-        /// <summary>装备元素上的数值 → 说明栏里对应的标签字段名。</summary>
         private static readonly string[] ArmorLabels =
         {
             "_headArmorText", "_bodyArmorText", "_legArmorText", "_armArmorText", "_horseArmorText"
@@ -214,7 +203,6 @@ namespace AffixLoot.Client
             }
         }
 
-        /// <summary>把 delta 写到这些标签对应的那一行的 ModifierBonusText 上。</summary>
         private static void Mark(object menu, List<object> lines, string[] labelFields, int delta)
         {
             if (delta == 0)
@@ -266,7 +254,6 @@ namespace AffixLoot.Client
             return string.IsNullOrEmpty(text) ? null : Normalize(text);
         }
 
-        /// <summary>去掉标签末尾的冒号（中英文）和空白，方便对比。</summary>
         private static string Normalize(string text)
         {
             if (text == null)

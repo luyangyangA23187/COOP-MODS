@@ -11,25 +11,8 @@ using TaleWorlds.Core;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 装备的客户端补丁（只剩两个点，全部只读、不做任何本地写入）：
-    ///
-    ///   · InventoryLogic.InitializeRosters 后置：记下"开界面那一刻"队伍里每个英雄的三套装备；
-    ///   · InventoryScreenHelper.CloseScreen 前置：把"关界面时与那一刻不同"的英雄，用一条
-    ///     equip.set 提交给服务端（服务端校验归属后再写）。
-    ///
-    /// 为什么客户端不自己写：Coop 对 Equipment 的每个方法都做了 transpile
-    /// （GenericPatches.ArrayAssignIntercept 拦 _itemSlots 的赋值），客户端分支直接 return，
-    /// 本地写会被丢掉，然后由 Coop 自己的交易消息（TradeAttempted / UpdateEquipmentClients）
-    /// 在服务端应用并广播回来。所以这里**不做乐观写、不做回滚重套、不做周期对账**：
-    /// 客户端界面显示的就是 Coop 同步下来的权威值。
-    ///
-    /// 常规联机里这个提交多数时候是空操作：客户端"换装"的槽位写入被 Coop 丢掉了，装备根本
-    /// 没变（变的是物品栏与 Coop 的交易基线），关界面时的现场与开界面时一致，于是不发请求；
-    /// 真正落地的是 Coop 自己那条路。留着这个点是为了 Coop 那条路没生效时（它的补丁没装、
-    /// 或者某次交易的装备数据被静默跳过）我们还能用一条 C 命令把现场补上去，
-    /// 而不是像旧实现那样在客户端写、再靠对账互相打架。
-    /// </summary>
+    /// <summary>Coop 未应用装备数据时才补交 equip.set；本地修改只是预览，权威值在服务端。
+    /// 打开至关闭期间必须 Hold equip.auth，避免其他英雄整包覆盖未提交预览。</summary>
     internal static class EquipmentHook
     {
         private const string HarmonyId = "MultipleFix.EquipmentHook";
@@ -38,20 +21,22 @@ namespace MultipleFix
         private static bool _failed;
         private static int _lastWarnTick;
 
-        /// <summary>开界面那一刻的现场：heroId → 三套装备的整份编码。</summary>
         private static readonly Dictionary<string, string> AtOpen =
             new Dictionary<string, string>(StringComparer.Ordinal);
+        private static bool _authorityHeld;
 
         internal static void ResetSession()
         {
             AtOpen.Clear();
+            // SyncKernel.ResetSession 会清 Holds；这里不能在旧会话 Release 后应用旧文档。
+            _authorityHeld = false;
         }
 
         public static bool TryInstall()
         {
             if (Env.IsServer)
             {
-                // 双端同一份 DLL（运行时按端分流）：专用服务器不加载 Gauntlet，客户端补丁一律不装。
+                // 专用服务器不加载 Gauntlet，客户端补丁一律不装。
                 return false;
             }
             if (_installed || _failed)
@@ -109,12 +94,8 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// 开界面（InitializeRosters 后置）记一次现场。
-        ///
-        /// 只在没有基准时记：Coop 收到 roster 更新会调 Reset + InitializeRosters，
-        /// 每次都重记的话，基准被一路刷新，关界面时就永远看不出玩家改了什么。
-        /// </summary>
+        /// <summary>只在没有基准时记：Coop 收到 roster 更新会调 Reset + InitializeRosters，每次都重记的话基准被一路刷新，
+        /// 关界面时就永远看不出玩家改了什么。</summary>
         private static void AfterInitializeRosters(InventoryLogic __instance)
         {
             try
@@ -127,11 +108,12 @@ namespace MultipleFix
             }
             catch (Exception e)
             {
+                AtOpen.Clear();
+                ReleaseAuthorityHold();
                 WarnThrottled("[equip] 记录开界面时的装备失败：" + e.GetType().Name + ": " + e.Message);
             }
         }
 
-        /// <summary>关界面（非取消）时提交差异；取消就把基准丢掉。两种情况都要清基准。</summary>
         private static void BeforeCloseScreen(object[] __args)
         {
             bool cancel = __args != null && __args.Length > 0 && __args[0] is bool && (bool)__args[0];
@@ -150,7 +132,18 @@ namespace MultipleFix
             finally
             {
                 AtOpen.Clear();
+                ReleaseAuthorityHold();
             }
+        }
+
+        private static void ReleaseAuthorityHold()
+        {
+            if (!_authorityHeld)
+            {
+                return;
+            }
+            _authorityHeld = false;
+            SyncKernel.Release(EquipmentAuthoritySync.DocKey);
         }
 
         private static void SubmitChanged()
@@ -161,7 +154,6 @@ namespace MultipleFix
             }
             if (!Env.IsCoopLoaded)
             {
-                // 单机：本地写就是权威，装备界面已经生效，不需要提交。
                 return;
             }
 
@@ -200,12 +192,17 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>把队伍里每个英雄当前的装备抄成基准。</summary>
         private static void Capture(MobileParty party)
         {
             if (party == null)
             {
                 return;
+            }
+
+            if (!_authorityHeld)
+            {
+                SyncKernel.Hold(EquipmentAuthoritySync.DocKey);
+                _authorityHeld = true;
             }
 
             TroopRoster roster = party.MemberRoster;
@@ -239,10 +236,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// 从 CharacterObject 拿英雄 id。HeroObject 为空时退回 CharacterObject 自己的 StringId
-        /// （两边同名），再确认本机确实能找到这个英雄，避免把普通兵种也发上去。
-        /// </summary>
         private static string ResolveHeroId(CharacterObject character)
         {
             if (character.HeroObject != null && !string.IsNullOrEmpty(character.HeroObject.StringId))
@@ -258,7 +251,6 @@ namespace MultipleFix
             return HeroLookup.Find(id) != null ? id : null;
         }
 
-        /// <summary>按全名在已加载的程序集里找类型（InventoryScreenHelper 之类版本间会挪位置）。</summary>
         private static Type FindType(string fullName)
         {
             try

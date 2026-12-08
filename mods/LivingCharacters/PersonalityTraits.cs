@@ -3,17 +3,8 @@ using System.Collections.Generic;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 自定义性格特质（对应 PersonalityMatters 的 28 个 `pm_*`）。
-    ///
-    /// **和 PM 的差别只有一个：分配方式。**
-    /// - PM：随机抽完存进它自己的存档，一生命运固定，还能被事件增删；
-    /// - 我们：旧档沿用 `Hero.StringId` 哈希；新档由服务端保存并下发一个世界种子，
-    ///   再用 `世界种子 + StringId + 算法版本` 确定性抽取。只同步几个字段，不逐英雄传数据。
-    ///
-    /// 数值逐条照抄 PM 的 `TraitVectorSystem.CustomVectors`，一位没改。
-    /// 一个人通常 2~4 个，单维最高 ±0.45 —— 这一层才是 PM 性格范围能到 ±0.8 的主因。
-    /// </summary>
+    /// <summary>PM 的 28 个 pm_*，数值照抄 TraitVectorSystem.CustomVectors；通常 2~4 个，单维最高 ±0.45。
+    /// 分配与 PM 不同：Legacy 哈希 Hero.StringId，Seeded 哈希世界种子 + StringId + 算法版本，双端确定性复算。</summary>
     internal static class PersonalityTraits
     {
         private struct Entry
@@ -88,11 +79,7 @@ namespace LivingCharacters
             return new Entry { Id = id, Name = name, Vector = vector };
         }
 
-        /// <summary>
-        /// 稀有度权重，照抄 PM `CustomTraits` 里的 `Rarity`（`pm_legend` 只有 0.01、叛徒/谍王 0.05）。
-        /// PM 用的是「累加后和随机数比」，总和超过 1 时尾部永远抽不到；
-        /// 我们改成**归一化加权抽样**（同一个意图，但分布不会失真）。
-        /// </summary>
+        /// <summary>稀有度权重，照抄 PM `CustomTraits` 里的 `Rarity`（`pm_legend` 只有 0.01、叛徒/谍王 0.05）。PM 用的是「累加后和随机数比」，总和超过 1 时尾部永远抽不到；我们改成归一化加权抽样（同一个意图，但分布不会失真）。</summary>
         private static readonly Dictionary<string, float> Rarity =
             new Dictionary<string, float>(StringComparer.Ordinal)
             {
@@ -119,7 +106,6 @@ namespace LivingCharacters
             get { return All.Length; }
         }
 
-        /// <summary>这一组标签对该英雄性格向量的合计偏移。</summary>
         public static void AddTo(ref PersonalityVector v, string heroId)
         {
             List<string> ids = GetIds(heroId);
@@ -133,7 +119,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>百科上显示的「特质」行文本（中文名，顿号分隔）。</summary>
         public static string Describe(string heroId)
         {
             List<string> ids = GetIds(heroId);
@@ -154,11 +139,6 @@ namespace LivingCharacters
             return result;
         }
 
-        /// <summary>
-        /// 确定性抽取：同一战役内结果固定。Legacy 只用 StringId；Seeded 混入服务端世界种子。
-        /// 数量照 PM 的思路：基准 2 个，再按哈希掷两次，最终 2~4 个。
-        /// </summary>
-        /// <summary>最多抽 4 个标签（PM 是 2~4）。</summary>
         private const int MaxPicks = 4;
 
         public static List<string> GetIds(string heroId)
@@ -173,10 +153,7 @@ namespace LivingCharacters
             return result;
         }
 
-        /// <summary>
-        /// 这个英雄有没有某个标签。给公式表用（决策后置每 tick 都会问几次），
-        /// 所以走定长缓冲，不建 List；结果和 <see cref="GetIds"/> 完全一致。
-        /// </summary>
+        /// <summary>决策后置每 tick 高频调用，必须用定长缓冲且结果与 GetIds 一致。</summary>
         public static bool HasTag(string heroId, string id)
         {
             if (string.IsNullOrEmpty(id))
@@ -195,7 +172,6 @@ namespace LivingCharacters
             return false;
         }
 
-        /// <summary>确定性抽签的实现：填进 buffer，返回个数（buffer 长度须 ≥ MaxPicks）。</summary>
         private static int FillIds(string heroId, string[] buffer)
         {
             if (string.IsNullOrEmpty(heroId) || All.Length == 0 || buffer == null)
@@ -248,7 +224,6 @@ namespace LivingCharacters
             return false;
         }
 
-        /// <summary>按稀有度归一化抽一个没抽过的标签（确定性：同一个 h/i 永远同一个结果）。</summary>
         private static string PickWeighted(int h, int round, string[] used, int usedCount)
         {
             float total = 0f;
@@ -264,7 +239,6 @@ namespace LivingCharacters
                 return null;
             }
 
-            // 用哈希派生一个 [0,1) 的确定性随机数
             uint bits = (uint)(h + round * 0x9E3779B1);
             bits ^= bits << 13;
             bits ^= bits >> 17;

@@ -6,155 +6,81 @@ using CoopBridge;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 本模组的配置：默认值写在代码里，取值走 CoopBridge.Cfg（mod-config.json 的 multipleFix 段），
-    /// 段缺失时退回 ModuleData\fix_config.txt（首次自动生成）。
-    ///
-    /// 可配置项都是独立开关；物品归一与装备防吞属于数据安全修复，不提供关闭开关。
-    ///
-    /// 注意：键名是管理器 schema（tools\manager\schema.json）的契约，改名会让面板写不进来。
-    /// </summary>
+    /// <summary>multipleFix 段缺失时退回 fix_config.txt；物品归一与装备防吞恒开。
+    /// 键名是 tools\manager\schema.json 的契约，改名会让管理面板写不进来。</summary>
     internal sealed class Config
     {
         public const float DefaultMultiplier = 3f;
 
-        /// <summary>段缺失时用的兜底文本配置（相对模块根目录）。</summary>
         internal const string FallbackRelativePath = "ModuleData\\fix_config.txt";
 
-        // ── 经验倍率（原 XpMultiplier）──────────────────────────────
         public float SkillXpMultiplier = DefaultMultiplier;
         public float TroopXpMultiplier = DefaultMultiplier;
         public float LevelSpeedMultiplier = DefaultMultiplier;
 
-        /// <summary>true 时只加速玩家所在家族，AI 领主/商队保持原版速度。</summary>
         public bool PlayerOnly = false;
 
-        /// <summary>所有英雄的最低学习效率；默认 0.30，不受 PlayerOnly 限制，0 为原版。</summary>
         public float MinimumLearningRate = 0.3f;
 
-        /// <summary>技能精通：取得二选一专长的另一分支。</summary>
         public bool MasteryEnable = true;
         public bool MasteryCompanions = true;
         public bool MasteryAiLords = true;
         public bool MasteryAutoCompanions = true;
 
-        /// <summary>主角也自动取得精通专长（每日结算 + 角色界面刷新时）；false 时主角手动点击。</summary>
         public bool MasteryAutoPlayer = true;
 
         public int MasteryStartOffset = 0;
         public int MasteryLevelStep = 20;
 
-        /// <summary>
-        /// true 时关掉 330 级保护：精通跨度不再自动压缩，门槛可以超过 330。
-        /// 超过软上限后仍要继续成长，得靠 minimum_learning_rate（默认 0.30）维持学习效率。
-        /// </summary>
+        /// <summary>true 时关掉 330 级保护：精通跨度不再压缩，门槛可超过 330；此时需 minimum_learning_rate > 0 才能继续成长。</summary>
         public bool MasteryDisableSafeguards = false;
 
-        /// <summary>角色界面的技能保底位置提示与英雄列表未分配提醒。</summary>
         public bool SkillLimitDisplay = true;
         public bool HeroListMarkers = true;
 
-        // ── 家族部队新建与就近征兵 ──────────────────────────────────
-        /// <summary>true 时玩家家族新建 AI 部队使用与 AI 领主相同的原版初始兵种模板。</summary>
         public bool ClanPartyInitialTroops = true;
 
-        /// <summary>
-        /// 玩家家族新建 AI 部队时额外加入的六阶精锐数量：随机挑一种主文化，
-        /// 再从该文化的 Tier 6 兵里随机取一种，按这个数量加进新部队。0 = 不加。
-        /// </summary>
         public int ClanPartyEliteTroops = 20;
 
-        /// <summary>true 时玩家家族的 AI 部队在人数未满时，会考虑附近任何非交战势力的聚落。</summary>
         public bool ClanPartyLocalRecruit = true;
 
         /// <summary>搜索半径，单位「行军天数」（按领主部队平均速度折算）。</summary>
         public float ClanRecruitRadiusDays = 1.5f;
 
-        /// <summary>填充率低于该值才算「人数没满」。</summary>
         public float ClanRecruitMaxFill = 0.95f;
 
-        /// <summary>true 时把每个追加的候选聚落都写进日志（测试/调半径时用，日志量很大）。</summary>
         public bool ClanRecruitVerbose = false;
 
-        // ── 玩家家族部队保护 ────────────────────────────────────────
-        /// <summary>
-        /// true 时玩家家族的 AI 部队进要塞不再把士兵捐给驻军
-        /// （原版 GarrisonTroopsCampaignBehavior 会按驻军缺口抽领主部队的兵）。
-        /// </summary>
         public bool PlayerClanNoGarrisonDonate = true;
 
-        /// <summary>
-        /// true 时 NPC 领主创建军团不会把玩家家族的部队征召进去
-        /// （原版 AiPartyThinkBehavior 建军团时会把同王国领主部队拉进 Army.Gather 的名单）。
-        /// </summary>
         public bool NpcNoConscriptPlayerParties = true;
 
-        // ── 军团 ───────────────────────────────────────────────────
-        /// <summary>
-        /// true 时玩家家族在雇佣兵服务期间也能创建/管理军团（原版这条被硬禁）。
-        /// 征召自己的家族部队本来就不花影响力（原版同家族返回 0），
-        /// 所以 0 影响力的雇佣兵正好能把自己的家族部队拉起来。
-        /// </summary>
         public bool MercenaryCanCreateArmy = true;
 
-        // ── 王国决策 ───────────────────────────────────────────────
-        /// <summary>
-        /// true 时围城中也能打开王国决策界面投票。原版在围城期间直接禁止参与王国决策
-        /// （CampaignUIHelper.GetMapScreenActionIsEnabledWithReason 里的两条围城判断），
-        /// 而围城常常要几十个游戏小时、联机投票轮又很短，等于每次决策都丢票。
-        /// 只解除「围城」这一条：被俘、在战斗/任务里、在地图战团里仍然照原版拦。
-        /// </summary>
         public bool KingdomDecisionDuringSiege = true;
 
-        // ── 战场人数与性能 ─────────────────────────────────────────
-        /// <summary>
-        /// true 时由服务端覆盖 Coop 的战场人数，范围 200~6750。
-        /// 客户端始终预留 6750 个 Agent 槽位（含坐骑），不依赖客户端读取到服务端配置。
-        /// </summary>
         public bool BattleSizeOverride = false;
 
-        /// <summary>期望的两边初始上场兵力之和；实际数量还会受总兵力和坐骑槽位约束。</summary>
         public int BattleSize = 1000;
 
-        /// <summary>
-        /// Coop 的 BattleAgentBudget 同屏上限（Coop 写死 2000）。0 = 自动取本机原生容量（6750）；
-        /// 大于 0 时取 min(配置值, 原生容量)。它管的是 Coop 各生成路径的实时容量判断，
-        /// 不改初始人数；两侧同时上场时不够大会把后落地的一侧直接压成 0。
-        /// </summary>
         public int BattleMaxLiveAgents = 0;
 
-        /// <summary>原生动画采样、Agent 查询、导航网格与目标惩罚优化；独立于人数开关。</summary>
         public bool BattlePerformance = true;
 
-        /// <summary>远处动画采样间隔，仅 BattlePerformance 开启时使用。</summary>
         public float BattleAnimationIntervalMs = 350f;
 
-        /// <summary>实验：只在 Coop 战斗 host 用托管空间网格替换附近/最近敌我查询；不管按索引查找。</summary>
         public bool BattleManagedQueryCache = false;
 
-        /// <summary>实验：只在 Coop 战斗 host 合并编队伤亡的立即统计，保留事件并等待原版周期补算。</summary>
         public bool BattleFormationCasualtyCache = false;
 
-        /// <summary>只在 Coop 战斗 host 客户端淡出闲置无人马；独立于原生性能开关。</summary>
         public bool BattleHorseCleanup = true;
 
-        /// <summary>无人马闲置多久后可淡出；附近有人或正在上马时继续保护。</summary>
         public float BattleHorseCleanupDelaySeconds = 30f;
 
-        // ── 家族界面按钮（客户端）────────────────────────────────
-        /// <summary>
-        /// 客户端专用：家族界面「成员详情」里加「改外观」按钮，点开原版捏脸界面。
-        /// 真正的写入在服务端校验归属后执行再同步回来，客户端只发命令。
-        /// </summary>
         public bool AppearanceEnable = true;
 
-        /// <summary>
-        /// 客户端专用：家族界面「成员详情」里再加一个「洗点」按钮：清空该成员已选的专长，
-        /// 属性归 1、专精归 0，未分配点数按当前等级完整重建，技能等级与技能经验归零；角色等级不变。
-        /// </summary>
         public bool PerkResetEnable = true;
 
-        // ── 诊断 ───────────────────────────────────────────────────
         public bool DebugLog = false;
 
         private const string DefaultText =
@@ -173,8 +99,8 @@ namespace MultipleFix
             "# 角色等级升级速度（等级所需经验按此倍数下调）\r\n" +
             "level_speed = 3.0\r\n" +
             "\r\n" +
-            "# true = 只加速玩家家族（自己和同伴）；false = 全场所有领主一起加速。\r\n" +
-            "# 注意：设为 false 时敌方领主和 AI 队伍也会同步变强，等于抵消了优势。\r\n" +
+            "# true = 技能/兵种经验只加速真人玩家家族；false = 全场所有领主一起加速。\r\n" +
+            "# 注意：level_speed 是全局等级曲线，不受 player_only 限制；false 时 AI 也会同步变强。\r\n" +
             "player_only = false\r\n" +
             "\r\n" +
             "# 所有英雄（含 AI 领主）的最低学习效率；0 = 原版，默认 0.30，不受 player_only 限制。\r\n" +
@@ -325,10 +251,6 @@ namespace MultipleFix
                     MasteryDisableSafeguards, SkillLimitDisplay, HeroListMarkers);
         }
 
-        /// <summary>
-        /// 从 mod-config.json 的 multipleFix 段读取；段缺失时（旧配置可能还在用 xpMultiplier 段名）
-        /// 退回 ModuleData\fix_config.txt，文件不存在就按代码里的默认值写一份出来。
-        /// </summary>
         public static Config Load(out bool createdDefaultFile)
         {
             createdDefaultFile = false;
@@ -359,7 +281,6 @@ namespace MultipleFix
                 string source = "mod-config.json 的 multipleFix 段（管理器可调）";
                 if (section.Count == 0)
                 {
-                    // 旧段名兼容：早期版本用的是 xpMultiplier
                     CfgSection legacy = Cfg.Load("xpMultiplier");
                     if (legacy.Count > 0)
                     {
@@ -385,7 +306,7 @@ namespace MultipleFix
             return config;
         }
 
-        /// <summary>把一个配置段套到本对象上；范围钳制由 CfgSection.Get* 负责。</summary>
+        /// <summary>范围钳制由 CfgSection.Get* 负责。</summary>
         private void Apply(CfgSection section)
         {
             SkillXpMultiplier = section.GetFloat("skill_xp", SkillXpMultiplier, 0.1f, 100f);

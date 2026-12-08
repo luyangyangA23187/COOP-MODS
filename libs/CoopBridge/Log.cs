@@ -4,15 +4,7 @@ using System.Text;
 
 namespace CoopBridge
 {
-    /// <summary>
-    /// 统一日志。每个模组（= 每个程序集，因为本库是源码级编译进去的）持有自己的一份。
-    ///
-    /// 设计要点（都是踩过的坑）：
-    ///   · 行首带角色标记 [S]/[C]，联机排障时一眼看出这行来自哪一端；
-    ///   · 写盘加锁，避免 Harmony 回调与主线程交叉写文件；
-    ///   · 超过 4 MB 自动轮转成 .1（只保留一代），长期挂着不会把盘写满；
-    ///   · Debug 级别受模组自己的开关控制，默认关；失败路径只写一次（需要调用的地方自己节流）。
-    /// </summary>
+    /// <summary>源码级共享库按程序集各持有一份静态日志状态。</summary>
     internal static class Log
     {
         private const long MaxBytes = 4L * 1024 * 1024;
@@ -48,27 +40,7 @@ namespace CoopBridge
                             Directory.CreateDirectory(dir);
                         }
 
-                        if (File.Exists(filePath))
-                        {
-                            FileInfo fi = new FileInfo(filePath);
-                            if (fi.Length > MaxBytes)
-                            {
-                                string old = filePath + ".1";
-                                try
-                                {
-                                    if (File.Exists(old))
-                                    {
-                                        File.Delete(old);
-                                    }
-                                    File.Move(filePath, old);
-                                }
-                                catch
-                                {
-                                    // 轮转失败不影响继续写
-                                }
-                            }
-                        }
-
+                        RotateIfNeeded(filePath);
                         _path = filePath;
                     }
                     catch
@@ -118,7 +90,6 @@ namespace CoopBridge
             Write("ERROR", message + (e == null ? string.Empty : " :: " + e));
         }
 
-        /// <summary>只在第一次命中时写一条，用来给高频失败路径降噪。</summary>
         public static void Once(ref bool flag, string level, string message)
         {
             if (flag)
@@ -128,6 +99,35 @@ namespace CoopBridge
 
             flag = true;
             Write(level, message + "（后续同类信息不再记录）");
+        }
+
+        // 调用方必须持有 Gate；初始化和运行中追加共用同一条轮转路径。
+        private static void RotateIfNeeded(string filePath)
+        {
+            try
+            {
+                if (!File.Exists(filePath))
+                {
+                    return;
+                }
+
+                FileInfo info = new FileInfo(filePath);
+                if (info.Length <= MaxBytes)
+                {
+                    return;
+                }
+
+                string old = filePath + ".1";
+                if (File.Exists(old))
+                {
+                    File.Delete(old);
+                }
+                File.Move(filePath, old);
+            }
+            catch
+            {
+                // 轮转失败不影响继续写
+            }
         }
 
         private static void Write(string level, string message)
@@ -144,6 +144,7 @@ namespace CoopBridge
 
                 try
                 {
+                    RotateIfNeeded(_path);
                     File.AppendAllText(_path, line + Environment.NewLine, Encoding.UTF8);
                 }
                 catch

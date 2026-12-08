@@ -8,11 +8,8 @@ using TaleWorlds.MountAndBlade.ComponentInterfaces;
 namespace AffixLoot
 {
     /// <summary>
-    /// 把原版 AgentApplyDamageModel 包一层，只为了加"战旗编队减伤"这一条。
-    /// 为什么要整份委托：原版基类有 32 个 abstract 成员，少实现一个编译就过不去；
-    /// 每个成员都原样转给 _previous，保证除减伤外的行为和原版完全一致。
-    /// 注册方式是追加（和卡拉狄亚词缀同款）：GameModelsManager.GetGameModel 取列表里最后一个，
-    /// 所以后加的包装类生效，原版实例留在链尾。
+    /// 其余 32 个 abstract 成员必须原样转交 _previous。
+    /// GameModelsManager.GetGameModel 取列表最后一个，包装类必须追加注册。
     /// </summary>
     internal sealed class AffixAgentApplyDamageModel : AgentApplyDamageModel
     {
@@ -24,8 +21,7 @@ namespace AffixLoot
         }
 
         /// <summary>
-        /// 编队减伤：只改"落在士兵身上"的那一步（ApplyDamageReductions），
-        /// 与原版 DecreasedRangedAttackDamage / DecreasedMeleeAttackDamage 同一层。
+        /// 编队减伤：只改"落在士兵身上"的那一步（ApplyDamageReductions），与原版 DecreasedRangedAttackDamage / DecreasedMeleeAttackDamage 同一层。
         /// </summary>
         public override float ApplyDamageReductions(in AttackInformation attackInformation, in AttackCollisionData collisionData, float baseDamage)
         {
@@ -44,8 +40,7 @@ namespace AffixLoot
                     return result;
                 }
 
-                // 原版 DecreasedRangedAttackDamage / DecreasedMeleeAttackDamage 走的是 ExplainedNumber 上的负 AddFactor
-                // （SandboxAgentApplyDamageModel.cs:547/562），这里用同一套语义，不自己乘系数。
+                // 减伤走 ExplainedNumber 上的负 AddFactor，与原版 DecreasedRanged/MeleeAttackDamage 同一套语义，不自己乘系数。
                 ExplainedNumber damage = new ExplainedNumber(result, false, null);
                 bonus.ApplyDamageTaken(ref damage);
                 return damage.ResultNumber;

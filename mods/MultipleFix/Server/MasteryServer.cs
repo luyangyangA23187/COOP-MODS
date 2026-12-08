@@ -6,10 +6,7 @@ using TaleWorlds.CampaignSystem.CharacterDevelopment;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 服务端权威授予精通专长。客户端只提交 hero/perk id；资格、归属和实际写入都在这里重查。
-    /// HeroDeveloper.AddPerk 走原版入口，Coop 的 SetPerkValueInternal 补丁负责广播并触发专长事件。
-    /// </summary>
+    /// <summary>HeroDeveloper.AddPerk 必须走原版入口，Coop 的 SetPerkValueInternal 补丁才负责广播并触发专长事件。</summary>
     internal static class MasteryServer
     {
         private static bool _installed;
@@ -61,9 +58,16 @@ namespace MultipleFix
                 && ReferenceEquals(player.PartyBelongedTo, target.PartyBelongedTo);
             bool otherPlayer = !string.Equals(playerHeroId, heroId, StringComparison.Ordinal)
                 && PlayerProbe.IsPlayer(target);
-            if (!PerkResetRules.CanReset(playerHeroId, heroId, sameClan, clanLeader, sameParty, otherPlayer))
+            bool targetInOtherPlayerParty = !sameParty && target.PartyBelongedTo != null
+                && PlayerProbe.Of(target.PartyBelongedTo) == PlayerKind.Player;
+            if (!PerkResetRules.CanReset(playerHeroId, heroId, sameClan, clanLeader, sameParty,
+                otherPlayer, targetInOtherPlayerParty))
             {
-                request.Reply(false, otherPlayer ? "不能替别的玩家选择精通。" : "只能给自己或可管理的家族成员精通。");
+                request.Reply(false, otherPlayer
+                    ? "不能替别的玩家选择精通。"
+                    : (targetInOtherPlayerParty
+                        ? "那个英雄在其他玩家的部队里，不能精通。"
+                        : "只能给自己或可管理的家族成员精通。"));
                 return;
             }
 
@@ -87,11 +91,6 @@ namespace MultipleFix
             request.Reply(true);
         }
 
-        /// <summary>
-        /// 每日自动精通与单机入口也走这里；返回 null 表示已经取得。
-        /// 谁会被自动分配由 <see cref="MasteryRules.IsAutoMasteryHero"/> 决定：
-        /// 主角看 mastery_auto_player，家族成员看 mastery_auto_companions，AI 领主看 mastery_ai_lords。
-        /// </summary>
         public static string Apply(Hero hero, PerkObject perk)
         {
             if (hero == null || perk == null)
@@ -136,7 +135,6 @@ namespace MultipleFix
         }
     }
 
-    /// <summary>只在服务端或纯单机注册；联机客户端不跑每日自动授予。</summary>
     internal sealed class MasteryBehavior : CampaignBehaviorBase
     {
         public override void RegisterEvents()

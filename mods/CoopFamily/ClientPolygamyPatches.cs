@@ -7,20 +7,7 @@ using TaleWorlds.Localization;
 
 namespace CoopFamily
 {
-    /// <summary>
-    /// 客户端（表现层）跟着放宽：原版求婚对话有两个选项条件写着
-    /// 「Hero.MainHero.Spouse == null」，第一次结婚之后选项就直接消失了。
-    /// 服务端已经允许再娶，客户端也得让这个选项重新出现。
-    ///
-    /// 只改这几条对话条件，不动 Hero.get_Spouse —— 别的界面（百科、家族栏）
-    /// 仍然按真实配偶显示，不会出现"全世界都以为你没结婚"。
-    ///
-    /// 另外附一条**纯文案**补丁：原版那句调情台词（「大人，我注意到你还没有娶妻」）
-    /// 是按**玩家自己的性别**挑的，隐含"对面一定是异性"（见
-    /// RomanceCampaignBehavior.conversation_player_can_open_courtship_on_condition）。
-    /// 我们放行了玩家参与的同性配对之后，女玩家 × 女 NPC 会冒出男性视角的求婚词。
-    /// 这里改成按**对面**的性别挑原版词条（见 <see cref="FlirtationLinePostfix"/>）。
-    /// </summary>
+    /// <summary>原版求婚条件直接读 Hero.MainHero.Spouse；调情台词只按玩家性别选词，同性配对必须改按对面性别。</summary>
     internal static class ClientPolygamyPatches
     {
         private const string ConditionMainHero =
@@ -34,7 +21,6 @@ namespace CoopFamily
 
         private static bool _installed;
 
-        /// <summary>三条原版对话条件补丁是否都挂上了（自检读这个）。</summary>
         public static bool Installed { get; private set; }
 
         public static void Install()
@@ -50,10 +36,8 @@ namespace CoopFamily
                 return;
             }
 
-            // 不再用本机的 allowMultipleSpouses 决定要不要挂补丁：
-            // familyRules 不随 Coop 同步，队友机器上很可能整段缺失（默认 false），
-            // 那样第一次结婚之后，他客户端的原版求婚/完婚选项就会全部消失，
-            // 但服务端其实是允许再娶的。挂上补丁、条件里再判断，才不会被配置拖累。
+            // familyRules 不随 Coop 同步，队友机器上可能整段缺失（默认 false）；按本机配置决定挂不挂会让队友的求婚选项全部消失。
+            // 所以无条件挂上，具体条件在补丁里判。
             if (!HarmonyHost.Available)
             {
                 Log.Info("[client] 0Harmony 不可用，求婚选项不会放宽（不影响服务端多配偶）");
@@ -142,15 +126,7 @@ namespace CoopFamily
             }
         }
 
-        // ── 前缀 ────────────────────────────────────────────────────
-
-        /// <summary>
-        /// "跟眼前这位对话英雄求婚"——原版要求玩家未婚。
-        /// 这里**只**做「按钮该不该亮」的本地提示：活着、非在押、不同势力交战、不是已有配偶。
-        /// 真正的判定（同性/近亲/子女上限/对方已婚/聘礼/是否玩家）全在服务端
-        /// FamilyRules.EvaluateMarriageRequest 里做，最终以服务端回执为准；
-        /// 客户端不再调 MarriageModel.IsCoupleSuitableForMarriage 自己跑一遍规则。
-        /// </summary>
+        /// <summary>客户端只粗筛按钮；最终条件由服务端 FamilyRules.EvaluateMarriageRequest 判定。</summary>
         private static bool MainHeroConditionPrefix(RomanceCampaignBehavior __instance, ref bool __result)
         {
             if (!IsActive())
@@ -173,7 +149,6 @@ namespace CoopFamily
 
             try
             {
-                // 本地"能不能点"的提示：只做不需要权威状态就能确定的粗筛。
                 bool possible = main.IsAlive
                     && other.IsAlive
                     && !main.IsPrisoner
@@ -191,7 +166,6 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>"替家族里的亲属求婚"——原版同样要求玩家未婚。</summary>
         private static bool RelativeConditionPrefix(ref bool __result)
         {
             if (!IsActive())
@@ -209,20 +183,6 @@ namespace CoopFamily
             return false;
         }
 
-        // ── 后缀 ────────────────────────────────────────────────────
-
-        /// <summary>
-        /// 原版挑这句调情台词时只看**玩家自己的性别**：
-        ///   玩家女 → 「大人，我注意到你还没有娶妻。」（bjJs0eeB）
-        ///   玩家男 → 「女士，我是你最热忱的倾慕者。」（v1hC6Aem）
-        /// 原版异性婚配下"玩家女 ⇒ 对面男"恒成立，所以从没出过问题；
-        /// 我们放行「玩家参与」的同性配对之后，女玩家 × 女 NPC 就会拿到男性视角的求婚词，
-        /// 男玩家 × 男 NPC 反过来会把对面叫成「女士」。
-        ///
-        /// 改成按**对面**的性别挑词：四句全部复用原版词条（不用新加翻译），
-        /// 异性场景（= 原版的全部场景）逐字不变，同性场景立刻通顺。
-        /// 这条只改界面文案，不动任何状态，服务端权威判定不受影响。
-        /// </summary>
         private static void FlirtationLinePostfix(bool __result)
         {
             // 条件不成立时原版根本没设这个变量，这里也别乱写。
@@ -253,13 +213,6 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>
-        /// 选词规则（纯函数，自检直接调，不用进战役）：
-        ///   对面女 + 初次开口 → v1hC6Aem「女士，我是你最热忱的倾慕者。」
-        ///   对面男 + 初次开口 → bjJs0eeB「大人，我注意到你还没有娶妻。」
-        ///   对面女 + 再给一次机会 → 4iTaEZKg「我的女士，你能再给我一次证明自己的机会吗？」
-        ///   对面男 + 再给一次机会 → 2WnhUBMM「大人，你能再给我一次证明自己的机会吗？」
-        /// </summary>
         internal static string PickFlirtationLine(bool npcIsFemale, bool anotherChance)
         {
             if (anotherChance)
@@ -274,7 +227,6 @@ namespace CoopFamily
                 : "{=bjJs0eeB}My lord, I note that you have not yet taken a wife.";
         }
 
-        /// <summary>客户端只负责"让选项出现"，能不能真的结婚由服务端判定。</summary>
         private static bool IsActive()
         {
             return Config.Current != null;

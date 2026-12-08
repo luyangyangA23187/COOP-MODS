@@ -1,20 +1,4 @@
-﻿# LivingCharacters「性格 → 决策」离线自检：不启动游戏、不建战役。
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-lcai.ps1
-#
-# 做的事：
-#   1) 加载原版 CampaignSystem 程序集，反射确认服务端 PersonalityHooks 要挂的五个方法
-#      还在、返回类型没变（游戏更新改名 → 这里先红灯，别等服务器起不来）；
-#   2) 加载 netstandard2.0 那份 LivingCharacters.dll，直接调共享公式表
-#      PersonalityModifiers，验证它和 PersonalityMatters 的档位一致：
-#        - 每个域的乘数都落在 PM 自己的 clamp 区间里（宣战 0.3~2.5、议和 0.4~2.0、
-#          进攻/防守 0.4~2.5、劫掠 0.2~3.0）；
-#        - personality_weight = 0 时恒为 1.0（等于关掉）；
-#        - 极端向量能顶到 PM 的上下限，不会溢出；
-#   3) 打印几个典型向量的实际系数，方便和百科上显示的「激进 +80%」对照。
-#
-# 注意：这里验的是「公式」和「方法还在」，不验 Harmony 是否真挂上——
-# 后者要战役在跑，看服务端日志里的 `[ai] 已挂 <域> -> <类型>.<方法>`。
+﻿# PM clamp：宣战 [0.3, 2.5]、议和 [0.4, 2.0]、进攻/防守 [0.4, 2.5]、劫掠 [0.2, 3.0]。
 
 param(
     [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
@@ -142,7 +126,6 @@ else {
         return @($vector, $weight)
     }
 
-    # 一人全高、一人全低，看能不能顶到 PM 的上下限。
     $high = New-Vector 1 1 1 1 1 1 1 1 1 1
     $low = New-Vector -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
     $aggressive = New-Vector 1 -1 1 -1 -1 -1 1 1 -1 -1
@@ -190,7 +173,6 @@ else {
         }
     }
 
-    # 第二批公式的区间
     $extra = @(
         @('TroopGrowth', 0.5, 1.5),
         @('Wage', 0.7, 1.2),
@@ -216,7 +198,7 @@ else {
         }
     }
 
-    # 结盟是「加分」不是乘数：全高应接近 +25，全低接近 -25。
+    # 结盟是 PM 的加项，不是乘数；范围为 ±25。
     $allianceHi = Invoke-Mod 'AllianceSupport' @($high, [single]1.0, [single]1.0, [single]1.0)
     $allianceLow = Invoke-Mod 'AllianceSupport' @($low, [single]-1.0, [single]-1.0, [single]1.0)
     Write-Host ("  AllianceSupport 全高={0:0.0}  全低={1:0.0}  期望 ±25 内" -f $allianceHi, $allianceLow)
@@ -224,7 +206,6 @@ else {
         $failures.Add('AllianceSupport range')
     }
 
-    # 目标评分三档都要落在 PM 的区间里。
     $targets2 = @(
         @('Besieger', 0.4, 2.5),
         @('Defender', 0.4, 2.5),
@@ -241,7 +222,6 @@ else {
         }
     }
 
-    # 安全上限：SafetyClamp(5.0, 2.5) 必须收口到 3.5。
     $clamped = Invoke-Mod 'SafetyClamp' @([single]5.0, [single]2.5)
     Write-Host ("  SafetyClamp(5.0, 2.5) = {0:0.000}（期望 3.500）" -f $clamped)
     if ([math]::Abs($clamped - 3.5) -gt 0.0005) {
@@ -252,7 +232,6 @@ else {
 Write-Host ''
 Write-Host '== 3. 第三方介入（PM 的 8 档动作）==' -ForegroundColor Cyan
 
-# 3a) 这一层靠的原版成员：改名/改签名就先在这里红灯。
 $tpShapes = @(
     @('TaleWorlds.CampaignSystem.MapEvents.MapEvent', 'Position', 'P', '战场坐标（扫半径用）'),
     @('TaleWorlds.CampaignSystem.MapEvents.MapEvent', 'AttackerSide', 'P', '攻方'),
@@ -288,7 +267,6 @@ foreach ($s in $tpShapes) {
     }
 }
 
-# 3b) 决策函数：给定确定性的掷骰值，8 档动作都要能命中，且优先级顺序和 PM 一致。
 $inputsType = $asm.GetType('LivingCharacters.PersonalityModifiers+ThirdPartyInputs')
 $decisionType = $asm.GetType('LivingCharacters.PersonalityModifiers+ThirdPartyDecision')
 if ($null -eq $inputsType -or $null -eq $decisionType) {
@@ -319,7 +297,6 @@ else {
     }
 
     $tpCases = @(
-        # 标签, 输入, 掷骰, 期望动作, 期望站队
         @('什么都不是', @{}, 0.5, 'Watch', 'None'),
         @('怯懦（掷中）', @{ Coward = $true }, 0.5, 'Flee', 'None'),
         @('怯懦（掷不中）', @{ Coward = $true }, 0.9, 'Watch', 'None'),
@@ -370,7 +347,6 @@ $describe = $comboType.GetMethod('Describe', [type[]]@($comboEnum))
 $script:__tags = @()
 $tagLookup = [System.Func[string, bool]] { param($t) return ($script:__tags -contains $t) }
 
-# 名称/输入/期望战斗/期望守备
 $comboCases = @(
     @('凡人',           @(0, 0, 0, 0, 0),                    @(),                        1.00, 1.00),
     @('有勇有谋',        @(1, 0, 0, 0, 1),                    @(),                        1.20, 1.15),
@@ -404,7 +380,7 @@ Write-Host ("  range 满配 -> 战斗 x{0:0.00}（clamp 到 2.00）守备 x{1:0.
 if ([math]::Abs($maxCombat - 2.0) -gt 0.001) { $failures.Add('combo combat clamp') }
 if ([math]::Abs($maxDefense - 1.65) -gt 0.001) { $failures.Add('combo defense clamp') }
 
-# CombatCommand 必须「乘完再夹」（PM 顺序）：传 2.0 时应顶到 2.2 上限
+# CombatCommand 必须按 PM 顺序先乘后夹，上限 2.2。
 $cc = $modType.GetMethod('CombatCommand')
 $vType = $asm.GetType('LivingCharacters.PersonalityVector', $true)
 $hv = [System.Activator]::CreateInstance($vType)
@@ -416,8 +392,7 @@ if ([math]::Abs($boosted - 2.2) -gt 0.001) { $failures.Add('combo combatcommand 
 if ($boosted -le $plain) { $failures.Add('combo combatcommand order') }
 
 Write-Host '== 3c. 背刺到场结算接线 =='
-# 这里验的是时序契约：Execute 不再提前结算背刺；正常入场和小时核单都必须走同一完成口。
-# 不伪造 MapEvent / PartyBase，也不拿“方法存在”冒充行为验证，直接锁定实际调用点。
+# 背刺必须经正常入场与小时核单共用的完成口；自检必须锁定实际调用点，不能只验方法存在。
 $tpSourcePath = Join-Path $repo 'mods\LivingCharacters\Server\ThirdPartyIntervention.cs'
 $tpSource = Get-Content -LiteralPath $tpSourcePath -Raw
 $arrivalContracts = @(
@@ -436,6 +411,43 @@ foreach ($contract in $arrivalContracts) {
 $spySilent = $tpSource -match 'case PersonalityModifiers\.ThirdPartyAction\.Spy:\s*break;'
 Write-Host ('  ' + $(if ($spySilent) { 'OK  ' } else { 'FAIL' }) + ' 间谍不发送到站播报') -ForegroundColor $(if ($spySilent) { 'DarkGray' } else { 'Red' })
 if (-not $spySilent) { $failures.Add('arrival spy silent') }
+
+Write-Host '== 3d. 会话 Reset / Pending 去重 / 补丁失败 =='
+$privateFlags = [System.Reflection.BindingFlags]'Static,Instance,Public,NonPublic'
+$driveType = $asm.GetType('LivingCharacters.PersonalityDrivePatch', $true)
+$lastDriven = $driveType.GetField('LastDrivenHour', $privateFlags).GetValue($null)
+$lastDriven.Add('party_old', [float]1000)
+$driveType.GetMethod('ResetSession', $privateFlags).Invoke($null, $null)
+if ($lastDriven.Count -ne 0) { $failures.Add('drive reset') }
+Write-Host ('  人格驱动旧时间戳清理：remaining=' + $lastDriven.Count)
+
+$tpType = $asm.GetType('LivingCharacters.ThirdPartyIntervention', $true)
+$pending = [System.Collections.IDictionary]$tpType.GetField('Pending', $privateFlags).GetValue($null)
+$handled = $tpType.GetField('Handled', $privateFlags).GetValue($null)
+$pending.Add('party_old', $null)
+[void]$handled.Add('battle_old')
+$tpType.GetMethod('ResetSession', $privateFlags).Invoke($null, $null)
+if ($pending.Count -ne 0 -or $handled.Count -ne 0) { $failures.Add('third-party reset') }
+if (-not $tpSource.Contains('Pending.ContainsKey(PartyId(party))')) { $failures.Add('third-party pending dedup') }
+Write-Host ('  第三方 Pending/Handled 清理=' + ($pending.Count -eq 0 -and $handled.Count -eq 0) + '；候选 Pending 去重接线=' + $tpSource.Contains('Pending.ContainsKey(PartyId(party))'))
+
+$behaviorRaw = Get-Content -LiteralPath (Join-Path $repo 'mods\LivingCharacters\Server\LivingCharactersBehavior.cs') -Raw
+$bootstrapRaw = Get-Content -LiteralPath (Join-Path $repo 'mods\LivingCharacters\Server\ServerBootstrap.cs') -Raw
+$marriageEventOk = $behaviorRaw.Contains('CampaignEvents.BeforeHeroesMarried.AddNonSerializedListener') `
+    -and -not $bootstrapRaw.Contains('MarriagePatch.Install') `
+    -and -not (Test-Path (Join-Path $repo 'mods\LivingCharacters\Server\MarriagePatch.cs'))
+if (-not $marriageEventOk) { $failures.Add('marriage success event') }
+Write-Host ('  婚姻只经 BeforeHeroesMarried 成功事件=' + $marriageEventOk)
+
+$patchChecks = @(
+    'Server\TargetScorePatch.cs', 'Server\PersonalityDrivePatch.cs', 'Server\ThirdPartyIntervention.cs',
+    'Server\SaveLoadShim.cs', 'Server\PersonalityHooks.cs')
+foreach ($relative in $patchChecks) {
+    $raw = Get-Content -LiteralPath (Join-Path (Join-Path $repo 'mods\LivingCharacters') $relative) -Raw
+    $ok = $raw.Contains('if (!harmony.Patch')
+    if (-not $ok) { $failures.Add('patch false ' + $relative) }
+    Write-Host ('  Patch=false 不记成功：' + $relative + '=' + $ok)
+}
 
 Write-Host ''
 if ($failures.Count -eq 0) {

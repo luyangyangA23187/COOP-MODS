@@ -11,24 +11,8 @@ using TaleWorlds.CampaignSystem.Siege;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 性格 → 厌战（照抄 PM 的 `WarExhaustionBehavior`，只保留**公式层**）。
-    ///
-    /// 「厌战」不是一个英雄的属性，而是**一对交战国之间、按「受影响的国 → 对手」分桶累积的数值**（0~100）：
-    ///   · 打仗、被掠村、领主被杀、被俘、丢城、商队被毁、被围城，都会给"吃亏的那一方"加；
-    ///   · 每天每对交战国再 +2.5；
-    ///   · 加多少要乘**该国统治者的性格系数**（好战的慢慢才厌战，仁慈的很快就受不了）。
-    /// 然后这个数只做两件事：让这个国**更不想开新战**（宣战分 ×(1 − 厌战/100 × 0.5)）、
-    /// **更想议和**（议和分 ×(1 + 厌战/100 × 0.8)）。
-    ///
-    /// 为什么只在服务端：它是纯累积状态，客户端算不出同样的值（要靠事件流），
-    /// 而且它只影响服务端的 AI 决策。**没有同步，也不需要同步**。
-    ///
-    /// 和 PM 的差别：
-    ///   · 里程碑播报（IsCritical / 通知横幅）属表现层，没接 → 归档表里记的是"核心已搬"；
-    ///   · 存档走 <see cref="Export"/>/<see cref="Import"/>，挂在 LivingCharactersBehavior.SyncData 的
-    ///     `LC_WarExhaustion` 键上（PM 用 SyncData 存字典，这里用字符串更省事，读档不兼容也无所谓）。
-    /// </summary>
+    /// <summary>照抄 PM WarExhaustionBehavior：厌战按「受影响国→对手」累积 0~100，影响宣战 ×(1-厌战/100×0.5) 与议和 ×(1+厌战/100×0.8)。
+    /// 仅在服务端累积并挂 LC_WarExhaustion 存档键；客户端无法复算，不做同步。</summary>
     internal static class WarExhaustion
     {
         /// <summary>PM 的 IsCritical 阈值：两国平均厌战 ≥ 70 就算"打不下去了"。</summary>
@@ -71,7 +55,6 @@ namespace LivingCharacters
             return GetAverage(a, b) >= CriticalThreshold;
         }
 
-        // ---- 累积 ----
 
         private static string Key(Kingdom affected, Kingdom opponent)
         {
@@ -87,10 +70,7 @@ namespace LivingCharacters
             {
                 return;
             }
-            // 2026-11-27 评审修正（P1-6）：原来只查缩放，不查总开关。
-            // `ai_war_exhaustion=false` 时 9 个事件源照常订阅、字典照涨、`Export()` 照写进存档，
-            // 重新打开开关旧值立刻生效 —— 这就是「关掉后仍留残迹」。
-            // 文档与 schema 都写的是「连状态都不记」，所以这里必须真的拦住累积。
+            // ai_war_exhaustion=false 必须同时停事件、累积和 Export；否则重开开关会让旧值复活，违反配置契约。
             if (!Config.Current.AiWarExhaustion)
             {
                 return;
@@ -169,9 +149,9 @@ namespace LivingCharacters
             }
         }
 
-        // ---- 事件源（PM 的 9 个挂点） ----
+        // 事件源（PM 的 9 个挂点）
 
-        /// <summary>战斗结束：按每支队伍的伤亡给「吃亏方」加，攻城额外 +2。</summary>
+        /// <summary>PM：按双方伤亡给吃亏方加厌战，攻城额外 +2。</summary>
         public static void OnMapEventEnded(MapEvent mapEvent)
         {
             try
@@ -269,7 +249,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>村庄被掠：给村子所属国 +8（对每个交战方）。</summary>
+        /// <summary>PM：掠村给所属国 +8（对每个交战方）。</summary>
         public static void OnVillageLooted(Village village)
         {
             try
@@ -297,7 +277,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>领主被杀：给被杀方 +12。</summary>
+        /// <summary>PM：领主被杀给被杀方 +12。</summary>
         public static void OnHeroKilled(Hero victim, Hero killer,
             KillCharacterAction.KillCharacterActionDetail detail, bool showNotification)
         {
@@ -324,7 +304,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>领主被俘：给被俘方 +8。</summary>
+        /// <summary>PM：领主被俘给被俘方 +8。</summary>
         public static void OnHeroPrisonerTaken(PartyBase capturer, Hero prisoner)
         {
             try
@@ -347,7 +327,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>丢城：原主 +18。</summary>
+        /// <summary>PM：丢城给原主 +18。</summary>
         public static void OnSettlementOwnerChanged(Settlement settlement, bool openToClaim,
             Hero newOwner, Hero previousOwner, Hero captor,
             ChangeOwnerOfSettlementAction.ChangeOwnerOfSettlementDetail detail)
@@ -375,7 +355,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>商队被毁：给商队所属国 +7（只算商队，PM 也是如此）。</summary>
+        /// <summary>PM：商队被毁给所属国 +7，只算商队。</summary>
         public static void OnMobilePartyDestroyed(MobileParty mobileParty, PartyBase destroyerParty)
         {
             try
@@ -402,7 +382,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>围城开始：攻方 +4、守方 +8（守方更难受）。</summary>
+        /// <summary>PM：围城开始攻方 +4、守方 +8。</summary>
         public static void OnSiegeStarted(SiegeEvent siegeEvent)
         {
             try
@@ -443,7 +423,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>每日：每对交战国 +2.5（双方各乘自己的统治者系数）。</summary>
+        /// <summary>PM：每日每对交战国 +2.5，双方各乘统治者系数。</summary>
         public static void OnDailyTick()
         {
             try
@@ -504,7 +484,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>每日一行摘要（debug_log 才打）：桶数 + 最高的一对，用来判断这套到底有没有在动。</summary>
         private static void LogDailySummary()
         {
             try
@@ -533,17 +512,9 @@ namespace LivingCharacters
             }
         }
 
-        // ---- 存档 ----
 
-        /// <summary>
-        /// 导出成存档里的一个字符串条目。
-        ///
-        /// **必须带上界**（2026-11-28 的事故）：原版存档单条目长度是 int16，
-        /// 超过 32767 字节长度前缀变负数 → 整份存档读不开。
-        /// 这里按「桶数 + UTF-8 字节数」双上限裁剪，丢弃**最不重要**的桶
-        /// （厌战值最低的那批：它们既不影响宣战/议和评分，也最可能是历史残留），
-        /// 裁剪时落 WARN，别让它无声长大。上限见 Config.MaxWarExhaustionBuckets / MaxWarExhaustionBytes。
-        /// </summary>
+        /// <summary>原版存档条目 int16 上限 32767；Export 必须按桶数和 UTF-8 字节双上限裁剪，超限会毁档。
+        /// 优先保留高厌战桶，裁剪落 WARN；上限见 Config.MaxWarExhaustionBuckets / MaxWarExhaustionBytes。</summary>
         public static string Export()
         {
             int maxBuckets = Config.MaxWarExhaustionBuckets;
@@ -619,8 +590,7 @@ namespace LivingCharacters
                 _exhaustion[key] = value;
             }
 
-            // 旧存档里可能存着没有上界时代的超大字典：读回来也要收口，
-            // 否则下一次存档又会写出超长条目。
+            // 读入外部/旧存档后也必须收口，否则下次保存仍会写出超长条目。
             int maxBuckets = Config.MaxWarExhaustionBuckets;
             if (maxBuckets > 0 && _exhaustion.Count > maxBuckets)
             {

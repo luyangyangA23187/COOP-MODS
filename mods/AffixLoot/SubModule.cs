@@ -13,15 +13,7 @@ using TaleWorlds.MountAndBlade.ComponentInterfaces;
 
 namespace AffixLoot
 {
-    /// <summary>
-    /// 词缀战利品。
-    ///
-    /// 设计原则（与工作区其它模组一致）：
-    ///   · 双端同一份 netstandard2.0 DLL；服务端权威，客户端只做显示；
-    ///   · 词缀 ItemModifier 全部来自构建期生成的静态 XML，运行时绝不 new ItemModifier；
-    ///   · 公共基础设施（日志/配置/路径/反射/Harmony）一律用 libs\CoopBridge，模组内不再自建；
-    ///   · 任何功能失败只写日志，绝不让游戏或服务器起不来。
-    /// </summary>
+    /// <summary>词缀 ItemModifier 只能来自构建期静态 XML，运行时绝不 new。</summary>
     public class AffixLootSubModule : MBSubModuleBase
     {
         internal static Config Cfg = new Config();
@@ -33,11 +25,9 @@ namespace AffixLoot
         {
             base.OnSubModuleLoad();
 
-            // 日志最前面：后面任何一步炸了都要能看到。
             try
             {
                 Log.Init("AffixLoot", Paths.LogFile("affix_loot.log", "AFFIXLOOT"), false);
-                // 崩溃守卫：0xe0434352 这类"只有 WER 没有栈"的退出，靠它把异常原文落盘。
                 CrashGuard.Install("AffixLoot");
                 Env.Refresh();
 
@@ -55,14 +45,13 @@ namespace AffixLoot
                 // 断线重连后 Coop 的容器会重建，玩家判定缓存/反射句柄都得作废。
                 Session.OnReset("AffixLoot", OnSessionReset);
 
-                // 兜底配置文件：mod-config.json 里没有 affixLoot 段时退回 ModuleData\affix_config.txt。
                 Config.SaveDefaultIfMissing(ModPaths.ConfigFile);
                 // 注意：字段名也叫 Cfg，直接用 `Cfg.Load` 会解析成 Config 实例 → 必须写全名
                 Cfg = Config.Load(global::CoopBridge.Cfg.Load("affixLoot", ModPaths.ConfigFile));
                 Log.SetDebug(Cfg.DebugLog);
 
                 AffixCatalog.Load(ModPaths.DefsFile);
-                // 把「玩家附魔旗的词缀」接到 CBI 造旗那条路上（跨模组只走 CoopBridge 的委托，不互相引用）。
+                // 跨模组只走 CoopBridge 委托，不直接互相引用。
                 BannerAffixSource.Install();
 
                 Log.Info("AffixLoot " + VersionString() + " loaded from " + Paths.ModuleRoot
@@ -117,6 +106,7 @@ namespace AffixLoot
                 {
                     AddCampaignModels(starter);
                 }
+                AddBattleAndAgentModels(starter);
             }
             catch (Exception e)
             {
@@ -144,7 +134,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>每帧驱动同步内核：心跳、超时、命令派发（单机自动空转，不产生开销）。</summary>
         protected override void OnApplicationTick(float dt)
         {
             base.OnApplicationTick(dt);
@@ -187,7 +176,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>会话重置（Coop 断线重连会重建容器）：只清缓存，不碰配置。</summary>
         private static void OnSessionReset()
         {
             try
@@ -226,6 +214,8 @@ namespace AffixLoot
 
                 _patchesInstalled = true;
 
+                BattleLootCountPatch.Install(_harmony);
+
                 if (Cfg.ArenaEnabled)
                 {
                     InstallArenaPatch();
@@ -235,7 +225,6 @@ namespace AffixLoot
                     InstallEnemyEquipmentPatch();
                 }
 
-                // 客户端才有的染色/tooltip：同一份 DLL 编进来，服务端跑这段只会被 Env.IsClient 挡掉。
                 if (Env.IsClient)
                 {
                     InstallClientPatches();
@@ -293,25 +282,50 @@ namespace AffixLoot
                     null,
                     new[] { typeof(TournamentGame), typeof(Hero), typeof(bool) },
                     null);
-                if (target == null)
-                {
-                    Log.Warn("[patch] 找不到 TournamentManager.GivePrizeToWinner，竞技场奖品词缀跳过");
-                    return;
-                }
-
                 MethodInfo prefix = typeof(ArenaPrizePatch).GetMethod("Prefix", BindingFlags.Static | BindingFlags.Public);
-                if (prefix != null && _harmony.Patch(target, prefix: prefix))
+                if (target != null && prefix != null && _harmony.Patch(target, prefix: prefix))
                 {
                     Log.Info("[patch] 竞技场奖品词缀已挂上");
                 }
                 else
                 {
-                    Log.Warn("[patch] 竞技场奖品词缀挂载失败");
+                    Log.Warn("[patch] 原版竞技场奖品词缀挂载失败");
                 }
             }
             catch (Exception e)
             {
                 Log.Error("[patch] 竞技场补丁失败: " + e.Message);
+            }
+
+            InstallCoopArenaPatch();
+        }
+
+        private void InstallCoopArenaPatch()
+        {
+            try
+            {
+                Type handler = CoopReflect.FindType(
+                    "GameInterface.Services.Tournaments.Handlers.TournamentSessionHandler", "GameInterface");
+                if (handler == null)
+                {
+                    return;
+                }
+                MethodInfo target = CoopReflect.Method(handler, "RunCompletionTransactions");
+                MethodInfo prefix = CoopReflect.Method(typeof(ArenaPrizePatch), "CoopPrefix");
+                MethodInfo postfix = CoopReflect.Method(typeof(ArenaPrizePatch), "CoopPostfix");
+                if (target != null && prefix != null && postfix != null
+                    && _harmony.Patch(target, prefix: prefix, postfix: postfix))
+                {
+                    Log.Info("[patch] Coop 真人竞技场权威发奖已接上");
+                }
+                else
+                {
+                    Log.Warn("[patch] Coop 真人竞技场权威发奖挂载失败");
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[patch] Coop 竞技场补丁失败: " + e.Message);
             }
         }
 
@@ -362,16 +376,20 @@ namespace AffixLoot
             installed += ReplaceModel<CombatXpModel>(starter, new AffixCombatXpModel());
             installed += ReplaceModel<PrisonerRecruitmentCalculationModel>(starter, new AffixPrisonerRecruitmentModel());
             installed += ReplaceModel<SiegeEventModel>(starter, new AffixSiegeEventModel());
-            installed += ReplaceModel<BattleRewardModel>(starter, new AffixBattleRewardModel());
+            Log.Info("[model] 战役数值模型已装 " + installed + " 个（队伍上限/移速/工资/士气/治疗/食物/负重/"
+                + "视野/生命上限/战斗经验/招降/攻城）");
+        }
+
+        private static void AddBattleAndAgentModels(CampaignGameStarter starter)
+        {
+            int installed = ReplaceModel<BattleRewardModel>(starter, new AffixBattleRewardModel());
             installed += WrapModel<AgentStatCalculateModel>(starter,
                 delegate(AgentStatCalculateModel previous) { return new AffixAgentStatCalculateModel(previous); });
             installed += WrapModel<AgentApplyDamageModel>(starter,
                 delegate(AgentApplyDamageModel previous) { return new AffixAgentApplyDamageModel(previous); });
-            Log.Info("[model] 战役数值模型已装 " + installed + " 个（队伍上限/移速/工资/士气/治疗/食物/负重/"
-                + "视野/生命上限/战斗经验/招降/攻城/战利品/编队光环×2）");
+            Log.Info("[model] 战利品与编队光环模型已装 " + installed + " 个");
         }
 
-        /// <summary>在 starter 的模型列表里原地替换同类模型；找不到就追加。</summary>
         private static int ReplaceModel<TBase>(CampaignGameStarter starter, GameModel replacement) where TBase : GameModel
         {
             try
@@ -390,7 +408,6 @@ namespace AffixLoot
                     {
                         if (model.GetType().Namespace != null && model.GetType().Namespace.StartsWith("AffixLoot", StringComparison.Ordinal))
                         {
-                            // 已经是我们自己的模型（重复注入），不要套娃
                             return 0;
                         }
                         models[i] = replacement;
@@ -409,10 +426,7 @@ namespace AffixLoot
         }
 
         /// <summary>
-        /// 在 starter 模型列表末尾"追加"一个包装类，让它包住原版实例。
-        /// 为什么是追加而不是替换：GameModelsManager.GetGameModel&lt;T&gt; 从列表末尾往前找，
-        /// 后加的那个才是实际生效的那个；原版留在链尾，包装类每个方法再转调它。
-        /// 这样既不用改原版文件，也不用 Harmony 去补 in / ref 参数的方法。
+        /// 追加而不是替换：GameModelsManager.GetGameModel&lt;T&gt; 从列表末尾往前找，后加的包装类才是生效的那个，原版留在链尾由它转调。
         /// </summary>
         private static int WrapModel<TBase>(CampaignGameStarter starter, Func<TBase, GameModel> factory) where TBase : GameModel
         {
@@ -427,7 +441,6 @@ namespace AffixLoot
                 string ns = previous.GetType().Namespace;
                 if (!string.IsNullOrEmpty(ns) && ns.StartsWith("AffixLoot", StringComparison.Ordinal))
                 {
-                    // 已经是我们自己的包装类（重复注入），不要套娃
                     return 0;
                 }
 

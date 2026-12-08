@@ -3,16 +3,7 @@ using System.Collections.Generic;
 
 namespace LivingCharacters.Ipc
 {
-    /// <summary>
-    /// 主 DLL 通过反射调用的唯一入口（这个程序集只被动态加载，主 DLL 不静态引用它）。
-    ///
-    /// 服务端：<see cref="StartServer"/> 订阅请求，请求**先排队**，由主 DLL 在游戏线程里
-    /// 用 `DrainRequests` 取走、用 MemoryStore 生成文本，再 `Respond` 回包
-    /// （网络回调在 Coop 的 Poller 线程上，不能直接读游戏状态）。
-    ///
-    /// 客户端：<see cref="StartClient"/> 订阅应答，应答只写缓存 + 记脏；
-    /// 主 DLL 在游戏线程里用 `DrainUpdatedHeroes` 取"哪些英雄的数据到了"，再 `TryGet` 拿内容。
-    /// </summary>
+    /// <summary>Coop 网络回调在 Poller 线程，不能读游戏状态或 UI；请求与应答都必须排队，由主 DLL 游戏线程 Drain。</summary>
     public static class EventsBridge
     {
         private const int RequestCooldownMs = 10000;
@@ -22,13 +13,11 @@ namespace LivingCharacters.Ipc
         private static readonly object Gate = new object();
         private static Action<string> _info;
 
-        // 服务端：待处理请求（peer + heroId）
         private static readonly List<object> PendingPeers = new List<object>();
         private static readonly List<string> PendingHeroIds = new List<string>();
         private static readonly List<object> PendingSeedPeers = new List<object>();
         private static bool _serverInstalled;
 
-        // 客户端：缓存 + 脏列表
         private static readonly Dictionary<string, string[]> Cache =
             new Dictionary<string, string[]>(StringComparer.Ordinal);
         private static readonly Dictionary<string, int> RequestedAt =
@@ -39,11 +28,9 @@ namespace LivingCharacters.Ipc
         private static int _seedRequestedAt;
         private static bool _clientInstalled;
 
-        // 客户端：网络回调只缓存行为；主 DLL 下一帧 Drain 后在游戏线程查名字、拼文案、播消息。
         private static readonly List<CharacterActionBroadcast> PendingActions =
             new List<CharacterActionBroadcast>();
 
-        // ---- 服务端 ----
 
         public static bool StartServer(Action<string> info, Action<string> error)
         {
@@ -92,7 +79,6 @@ namespace LivingCharacters.Ipc
             }
         }
 
-        /// <summary>游戏线程：取走待处理的世界种子请求（按 peer 去重）。</summary>
         public static int DrainSeedRequests(out object[] peers)
         {
             lock (Gate)
@@ -103,7 +89,6 @@ namespace LivingCharacters.Ipc
             }
         }
 
-        /// <summary>游戏线程：取走待处理的请求。返回条数。</summary>
         public static int DrainRequests(out object[] peers, out string[] heroIds)
         {
             lock (Gate)
@@ -137,7 +122,6 @@ namespace LivingCharacters.Ipc
             });
         }
 
-        /// <summary>服务端游戏线程：向全服广播已经发生的行为；0 个客户端时由 Coop 安全丢弃。</summary>
         public static bool BroadcastAction(string kind, string actorId, string targetId,
             string extraId, string placeId)
         {
@@ -155,7 +139,6 @@ namespace LivingCharacters.Ipc
             });
         }
 
-        // ---- 客户端 ----
 
         public static bool StartClient(Action<string> info, Action<string> error)
         {
@@ -209,7 +192,6 @@ namespace LivingCharacters.Ipc
             }
             lock (Gate)
             {
-                // 网络回调只写纯数据；主 DLL 下一帧在游戏线程里应用并刷新 UI。
                 _seedCache = new PersonalitySeedResponse
                 {
                     Mode = response.Mode,
@@ -240,9 +222,6 @@ namespace LivingCharacters.Ipc
             }
         }
 
-        /// <summary>
-        /// 游戏线程：取走行为队列。主 DLL 不引用本程序集，所以用五行 string[] 传值而不是暴露消息类型。
-        /// </summary>
         public static string[][] DrainActions()
         {
             lock (Gate)
@@ -265,7 +244,6 @@ namespace LivingCharacters.Ipc
             }
         }
 
-        /// <summary>客户端每 2 秒可请求一次，直到主 DLL 接受快照；丢包不需要重启。</summary>
         public static bool RequestSeed()
         {
             int now = Environment.TickCount;
@@ -283,7 +261,6 @@ namespace LivingCharacters.Ipc
             });
         }
 
-        /// <summary>游戏线程：取走最新种子快照。无效载荷也交给主状态机明确拒绝并继续重试。</summary>
         public static bool TryTakeSeed(out int mode, out string seed, out int version)
         {
             lock (Gate)
@@ -325,11 +302,7 @@ namespace LivingCharacters.Ipc
             int now = Environment.TickCount;
             lock (Gate)
             {
-                // 2026-11-27 评审修正（P1-3）：原来这里先判 `Cache.ContainsKey(heroId)` 并有缓存就
-                // `return false`，于是每个英雄第一次打开百科拿到数据后，此后再也不发请求——
-                // 之后发生的掠村 / 处决 / 第三方介入永远不会出现在这个英雄的「近期事件」里，
-                // 直到重启客户端。README 写的「每英雄 10 秒一次」其实只对没缓存过的英雄生效。
-                // 现在只按 RequestedAt 做冷却；旧数据由新应答覆盖（`OnResponse` 会置脏触发重绘）。
+                // 请求冷却只能看 RequestedAt，不能因有缓存而停发；否则首次应答后，后续新事件永不刷新。
                 int last;
                 if (RequestedAt.TryGetValue(heroId, out last) && unchecked(now - last) < RequestCooldownMs)
                 {
@@ -340,7 +313,6 @@ namespace LivingCharacters.Ipc
             return Transport.TrySendToServer(new HeroEventsRequest { HeroId = heroId });
         }
 
-        /// <summary>游戏线程：取走"数据到了"的英雄 id（取完即清空）。</summary>
         public static string[] DrainUpdatedHeroes()
         {
             lock (Gate)
@@ -355,10 +327,7 @@ namespace LivingCharacters.Ipc
             }
         }
 
-        /// <summary>
-        /// 会话重建（换服 / 重连）时由主 DLL 调：卫星全体退订 → 清队列与缓存 → 允许重新订阅。
-        /// 原来没有这个入口，旧订阅一直留在 broker 里，重连后同一条消息会被处理两次。
-        /// </summary>
+        /// <summary>换服/重连必须退订并清队列；否则 broker 旧订阅会让同一消息处理两次。</summary>
         public static void ResetAll()
         {
             Transport.Reset();
@@ -371,7 +340,6 @@ namespace LivingCharacters.Ipc
             }
         }
 
-        /// <summary>只清本 Bridge 的状态（订阅标记 + 队列 + 缓存）。</summary>
         public static void Reset()
         {
             lock (Gate)

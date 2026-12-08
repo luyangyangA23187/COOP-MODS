@@ -7,20 +7,10 @@ using TaleWorlds.Core;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 「改外观」的联机那一半（客户端）：发一条 C 命令 appearance.set，服务端校验归属后在
-    /// 游戏线程里写 Hero.StaticBodyProperties / Weight / Build，Coop 的受管属性前缀随后把这些
-    /// 值广播给所有客户端。客户端**不写**权威状态，也没有本地预览。
-    ///
-    /// 2026-12 改造删掉的东西：Pending/PendingAt 双缓冲 + 20 秒超时兜底。回执现在直接挂在
-    /// SyncKernel.Send 的回调上（内核在游戏线程派发，重发请求也不会重跑业务），
-    /// 不需要自己维护"等谁的回包"。
-    ///
-    /// 单机（没装 Coop）：本地就是权威，直接本地写，行为和第一版一致。
-    /// </summary>
+    /// <summary>Coop 受管属性必须由服务端在游戏线程写入后广播，客户端不得写权威状态或做本地预览。
+    /// SyncKernel 在游戏线程派发回执且重发不重复业务；单机无 Coop 时本地直接写。</summary>
     internal static class AppearanceSync
     {
-        /// <summary>提交一次外观修改。返回 true 表示已经交给服务端（或单机已经写完）。</summary>
         public static bool Submit(Hero hero, BodyProperties body, Action onApplied)
         {
             if (hero == null || string.IsNullOrEmpty(hero.StringId))
@@ -40,7 +30,7 @@ namespace MultipleFix
 
             string heroId = hero.StringId;
 
-            // 8 段面部 key 一段都不能少：老实现只传了 Key1..Key6，每改一次外观就把第 7/8 段擦成 0。
+            // 8 段面部 key 必须完整传输，缺段会把尾部清零。
             string[] keyTexts =
             {
                 body.KeyPart1.ToString(CultureInfo.InvariantCulture),
@@ -80,7 +70,6 @@ namespace MultipleFix
             return true;
         }
 
-        /// <summary>服务端回执（游戏线程）。成功时 Coop 的受管属性同步会把新外观送到本机。</summary>
         private static void Complete(string heroId, bool ok, string reason, Action onApplied)
         {
             if (ok)

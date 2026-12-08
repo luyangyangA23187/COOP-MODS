@@ -4,15 +4,8 @@ using System.Reflection;
 namespace CoopBridge
 {
     /// <summary>
-    /// Coop 网络侧的唯一入口：拿容器里的服务、发消息。
-    ///
-    /// 关键事实（踩过的坑）：
-    ///   · Coop 每个会话重建容器（退出时 ContainerProvider.Clear()），所以本类
-    ///     不缓存实例，失败就 Invalidate() 重新解析；
-    ///   · INetwork.SendAll 在 0 个对端时静默丢弃（不抛异常），所以"没抛异常"
-    ///     不等于"发出去了"——TrySendAll 的返回值只代表"调用到位"；
-    ///   · 订阅消息必须用实例方法（弱引用会回收静态方法组），订阅逻辑仍放在
-    ///     各模组的 *Coop 卫星程序集里（那里能编译期引用 Common，避免表达式树反射）。
+    /// Coop 每个会话重建容器（退出时 ContainerProvider.Clear()），所以不能缓存实例，失败必须 Invalidate() 重解析。
+    /// INetwork.SendAll 在 0 个对端时静默丢弃（不抛异常），所以"没抛异常"不等于"发出去了"。
     /// </summary>
     internal static class CoopNet
     {
@@ -26,7 +19,6 @@ namespace CoopBridge
             LastError = null;
         }
 
-        /// <summary>从 Coop 容器里解析一个服务（按完整类型名）。</summary>
         public static object Resolve(string typeName)
         {
             Type serviceType = CoopReflect.FindType(typeName);
@@ -80,7 +72,7 @@ namespace CoopBridge
             }
         }
 
-        /// <summary>广播一条 IMessage。返回 false 只表示"没调到位"，不代表对端收到。</summary>
+        /// <summary>返回值只表示调用到位，不代表对端收到。</summary>
         public static bool TrySendAll(object message)
         {
             if (message == null)
@@ -111,7 +103,6 @@ namespace CoopBridge
                         continue;
                     }
 
-                    // 跳过 IPacket 重载（两者都只有一个参数，靠 IsInstanceOfType 已经区分）
                     m.Invoke(network, new[] { message });
                     return true;
                 }

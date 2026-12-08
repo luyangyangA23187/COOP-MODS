@@ -10,40 +10,8 @@ using TaleWorlds.Localization;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 围城中也能参与王国决策（原版直接禁止）。
-    ///
-    /// 原版把「打开地图界面」的动作统一交给 CampaignUIHelper.GetMapScreenActionIsEnabledWithReason：
-    ///
-    ///     Hero.MainHero.IsPrisoner                      -> false
-    ///     MainParty.IsInRaftState                       -> false
-    ///     CampaignMission.Current != null               -> false（在任务/战斗里）
-    ///     PlayerEncounter.Current（普通遭遇/劫掠村庄）   -> false
-    ///     EncounterSettlement.IsUnderSiege              -> false   ← 围城
-    ///     PlayerSiege.PlayerSiegeEvent != null          -> false   ← 围城
-    ///     MainParty.MapEvent != null                    -> false（地图战团里）
-    ///
-    /// 王国决策的两个入口都撞在这上面：
-    ///   · 点地图上的「投票」通知 -> KingdomVoteNotificationItemVM.OnInspect 弹“你现在不能参与王国决策”
-    ///   · 决策面板 -> KingdomDecisionsVM.HandleDecision 直接 return，界面根本不出来
-    ///
-    /// 围城往往要几十个游戏小时，而联机（Coop）的投票轮只有几十秒，所以围城中的人必然丢掉
-    /// 每一次决策的投票权。
-    ///
-    /// 做法：只在「唯一挡住你的原因就是围城」时放行，而且只在这两个入口的执行期间放行：
-    ///   · ScopePrefix/ScopeFinalizer 包住 OnInspect 和 HandleDecision，期间 _scope > 0；
-    ///   · GetMapScreenActionIsEnabledWithReason 的 prefix 只有在 _scope > 0 且
-    ///     OnlySiegeBlocks() 为真时才把结果改写成 true；
-    ///   · 被俘、在 mission 里、在地图战团里、普通遭遇、劫掠村庄这些原因仍然照原版拦。
-    ///
-    /// 为什么不用 prefix 直接把整个 helper 改成「围城也放行」：同一条 gate 还护着
-    /// 谈心、家族部队调动、军团管理、退国、提议停战/宣战…… 全局放行会把那些一起打开，
-    /// 可能造出坏状态。这里只放开「王国决策」两个入口，其余保持原版。
-    ///
-    /// 只对客户端有意义：三个目标类型都在 TaleWorlds.CampaignSystem.ViewModelCollection，
-    /// 专用服务器不加载这个程序集，TryEnable 会一直返回 false，SubModule 会在
-    /// OnApplicationTick 里重试到 UI 加载为止——服务器上就是永远等不到，静默跳过。
-    /// </summary>
+    /// <summary>原版 CampaignUIHelper.GetMapScreenActionIsEnabledWithReason 把围城列为禁用原因；只能给 OnInspect / HandleDecision 临时放行。
+    /// 必须保留被俘、mission、地图战团、遭遇与劫掠等阻塞；该 gate 还保护谈心、部队调动、军团、退国与外交，不能全局改。</summary>
     internal sealed class SiegeDecisionFeature : ModFeature
     {
         internal const string UiAssemblyName = "TaleWorlds.CampaignSystem.ViewModelCollection";
@@ -62,7 +30,6 @@ namespace MultipleFix
         private static bool _failed;
         private static int _missingAttempts;
 
-        /// <summary>只在 OnInspect / HandleDecision 执行期间大于 0。</summary>
         private static int _scope;
 
         private static int _bypassCount;
@@ -73,7 +40,6 @@ namespace MultipleFix
             get { return "kingdom_decision_during_siege"; }
         }
 
-        /// <summary>依赖的 UI 程序集比本模块晚加载，SubModule 会定时重试。</summary>
         public override bool WaitsForLateAssembly
         {
             get { return true; }
@@ -186,11 +152,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// 原版这条 gate 返回 false 的所有原因里，是不是「只剩围城」这一条。
-        /// 只要还有别的阻塞原因（被俘、在海上、在任务、在地图战团、普通遭遇、劫掠村庄），就返回 false，
-        /// 让原版照常拦。
-        /// </summary>
         internal static bool OnlySiegeBlocks()
         {
             try
@@ -233,7 +194,6 @@ namespace MultipleFix
                     Settlement settlement = PlayerEncounter.EncounterSettlement;
                     if (settlement == null)
                     {
-                        // 普通遭遇：原版同样拦着，不属于「围城」
                         return false;
                     }
 
@@ -254,11 +214,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// 替换 CampaignUIHelper.GetMapScreenActionIsEnabledWithReason 的结果。
-        /// 只有在我们自己两个入口的执行期间（_scope > 0）且唯一阻塞原因是围城时才放行；
-        /// 其余情况返回 true，让原版方法照常跑。
-        /// </summary>
         private static bool HelperPrefix(ref bool __result, ref TextObject disabledReason)
         {
             try
@@ -298,7 +253,6 @@ namespace MultipleFix
             return __exception;
         }
 
-        /// <summary>放行日志：每 5 秒最多一条，避免面板每帧刷新时刷屏。</summary>
         private static void LogBypass()
         {
             int now = Environment.TickCount;
@@ -348,9 +302,7 @@ namespace MultipleFix
                 // ignore
             }
 
-            // 不主动 Assembly.Load / LoadFrom：那会把 UI 程序集加载进另一个上下文，
-            // 拿到的是另一份 Type，补丁就挂到游戏不用的那一个上去了（而且专用服务器也不需要它）。
-            // 游戏自己会加载这一份，我们只是等它出现。
+            // 不能主动 Assembly.Load：那会拿到另一份 Type，补丁挂到游戏不用的那一个上。
             return null;
         }
     }

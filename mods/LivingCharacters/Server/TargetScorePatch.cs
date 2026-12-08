@@ -8,10 +8,7 @@ using TaleWorlds.CampaignSystem.Settlements;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// MVP 唯一的 AI 影响：按"领主对目标家族的印象"微调目标评分。
-    /// 实际模型可能被其它 mod 替换，所以按运行时类型取方法，不写死 Default 类型。
-    /// </summary>
+    /// <summary>实际模型可能被其它 mod 替换，必须按运行时类型取方法，不能写死 Default 类型。</summary>
     internal static class TargetScorePatch
     {
         public static bool Installed { get; private set; }
@@ -57,7 +54,11 @@ namespace LivingCharacters
                 HarmonyHandle harmony = HarmonyHost.Create(HarmonyId);
                 MethodInfo postfix = typeof(TargetScorePatch).GetMethod(
                     nameof(Postfix), BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
-                harmony.Patch(target, postfix: postfix);
+                if (!harmony.Patch(target, postfix: postfix))
+                {
+                    LastError = "Harmony.Patch returned false";
+                    return false;
+                }
                 Installed = true;
                 LastError = string.Empty;
                 Log.Info("[patch] target-score patched: " + modelType.FullName);
@@ -71,7 +72,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>给 selftest 用：只验证目标方法存在，不需要战役。</summary>
         public static bool VerifyTarget()
         {
             try
@@ -117,22 +117,17 @@ namespace LivingCharacters
                 float weight = Config.Current.PersonalityWeight;
                 PersonalityVector v = PersonalityCalculator.Compute(leader);
 
-                // 性格项（乘数，1 = 不改）：公式照抄 PM 的 offensive/defensive/raiding 三档。
                 float persFactor = 1f;
                 if (Config.Current.PersonalityEnable)
                 {
-                    // 组合人格（PM `TraitCombinationSystem`）：进攻档乘 GetCombatBonus、守备档乘 GetDefenseBonus，
-                    // 劫掠档没有（PM 的 GetRaidingModifier 不含组合加成）。
+                    // 组合人格（PM `TraitCombinationSystem`）：进攻档乘 `GetCombatBonus`、守备档乘 `GetDefenseBonus`，劫掠档没有（PM 的 `GetRaidingModifier` 不含组合加成）。
                     persFactor = PersonalityModifiers.Target(v, missionType, weight,
                         PersonalityCombos.CombatBonus(leader), PersonalityCombos.DefenseBonus(leader));
                 }
 
-                // 好感高 → 更不愿意动手（降低目标分）；怨恨（Affinity < 0）→ 提高。见需求 §5.7。
-                // 记忆层目前只做记录，这里是它少数影响行为的地方；把 ai_weight 设 0 就彻底断开。
                 float affFactor = 1f - Config.Current.AiWeight * imp.Affinity;
 
-                // 恩怨偏向（PM `GrudgeSystem`）：打谁 / 救谁。只对「围城+劫掠」「守城」两档生效，
-                // 和 PM 的 missionType 判断完全一致。
+                // 恩怨偏向（PM `GrudgeSystem`）：打谁 / 救谁。只对「围城+劫掠」「守城」两档生效，和 PM 的 missionType 判断完全一致。
                 float relation = SafeRelation(leader, targetLeader);
                 float grudgeFactor = 1f;
                 if (missionType == Army.ArmyTypes.Besieger || missionType == Army.ArmyTypes.Raider)

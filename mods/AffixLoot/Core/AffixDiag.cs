@@ -4,12 +4,7 @@ using CoopBridge;
 
 namespace AffixLoot
 {
-    /// <summary>
-    /// 少量、带节流的信息级日志，专门回答「这条词缀到底生效了吗」。
-    ///
-    /// 战役模型（队伍上限/视野/战利品数量…）每帧、每支队伍都会被问很多次，
-    /// 直接打日志会刷屏，所以同一个 tag 只打 times 次，之后静默；重置只在读档/新战役时做。
-    /// </summary>
+    /// <summary>战役模型会每帧按队伍调用，同 tag 日志必须限次。</summary>
     internal static class AffixDiag
     {
         private static readonly Dictionary<string, int> Budget =
@@ -44,7 +39,7 @@ namespace AffixLoot
             }
             catch
             {
-                // 诊断日志绝不能影响游戏
+                // ignore
             }
         }
 

@@ -1,22 +1,4 @@
-﻿# MultipleFix 离线自检：不启动游戏，只验证「补丁能不能装上」。
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-multiplefix.ps1
-#
-# 做的事：
-#   1) 用客户端的那套 .NET Framework 4.7.2 运行时（Windows PowerShell 本身就是）加载
-#      游戏程序集 + Coop 的 0Harmony + 我们的 MultipleFix.dll；
-#   2) 反射构造 Config（打开 clan_party_local_recruit），塞进 SubModule.Cfg；
-#   3) 调 ClanRecruitFeature.TryEnable()，看 Harmony 是否真的把 postfix 挂到了
-#      AiVisitSettlementBehavior.FillSettlementsToVisitWithDistancesAsDays 上；
-#   4) 调 MercenaryArmyFeature.TryEnable()，确认 DefaultArmyManagementCalculationModel.CanPlayerCreateArmy
-#      也挂上了，并用一个「没有构造函数」的假 Clan 验证雇佣兵判定；
-#   5) 调部队保护两个功能：确认 GarrisonTroopsCampaignBehavior.LeaveTroopsToGarrison /
-#      Army.Gather 真的挂上，并用假 Clan / 假 MobileParty + TestPlayerClanOverride 钩子
-#      验证「玩家家族部队被拦下 / 被征收名单剔除」；
-#   6) 打印 multiple_fix.log。
-#
-# 不会启动战役、不会改任何文件（日志写到临时目录）。
-
+﻿
 param(
     [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
     [string]$ModDll = ''
@@ -42,10 +24,8 @@ if (-not (Test-Path (Join-Path $gameBin 'TaleWorlds.CampaignSystem.dll'))) {
 $logDir = Join-Path ([System.IO.Path]::GetTempPath()) ('multiplefix-selftest-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
-# 让后面 OnSubModuleLoad 里的 Log.Init 也写到这里，别把 multiple_fix.log 落进 stage\ 被一起打包
 $env:MULTIPLEFIX_LOG_DIR = $logDir
 
-# 让程序集从游戏目录解析（Windows PowerShell 是 .NET Framework 4.7.2，和客户端一致）
 $resolver = [System.ResolveEventHandler] {
     param($sender, $eventArgs)
     $simple = (New-Object System.Reflection.AssemblyName($eventArgs.Name)).Name
@@ -59,22 +39,19 @@ $resolver = [System.ResolveEventHandler] {
 }
 [System.AppDomain]::CurrentDomain.add_AssemblyResolve($resolver)
 
-# 先按游戏自己的顺序把要用到的程序集加载好
 foreach ($name in @('TaleWorlds.Library', 'TaleWorlds.Core', 'TaleWorlds.ObjectSystem',
                     'TaleWorlds.Localization', 'TaleWorlds.MountAndBlade', 'TaleWorlds.CampaignSystem')) {
     [void][System.Reflection.Assembly]::LoadFrom((Join-Path $gameBin ($name + '.dll')))
 }
 
-# 真实游戏里 0Harmony 由 Coop 模块加载；这里手工模拟同样的前提。
-# 不预加载也能跑（MultipleFix 会自己从 Coop 模块目录找），但那测的不是实际加载顺序。
+# 必须预加载 Coop 的 0Harmony，否则验证不到真实加载顺序。
 $harmonyPath = Join-Path $coopBin '0Harmony.dll'
 if (Test-Path $harmonyPath) {
     [void][System.Reflection.Assembly]::LoadFrom($harmonyPath)
     Write-Host ("0Harmony: " + $harmonyPath) -ForegroundColor DarkGray
 }
 
-# 尽量把 Coop 的 GameInterface 也加载进来，好验证「玩家家族判定」走的是 Coop 而不是单机兜底。
-# 加载失败不算错：那说明这台机器的 Coop 程序集版本不兼容本脚本，只是少验证一条路径。
+# 加载 GameInterface 才能覆盖 Coop 玩家判定；版本不兼容时只能跳过该路径。
 $gameInterfacePath = Join-Path $coopBin 'GameInterface.dll'
 if (Test-Path $gameInterfacePath) {
     try {
@@ -89,7 +66,6 @@ Write-Host ("assembly: " + $asm.GetName().Name + " " + $asm.GetName().Version) -
 
 $flags = [System.Reflection.BindingFlags]'Static,Instance,Public,NonPublic'
 
-# 日志类已经搬到 CoopBridge（源码级编进本模组）：签名是 Log.Init(tag, filePath, debug)。
 $logFile = Join-Path $logDir 'multiple_fix.log'
 $logType = $asm.GetType('CoopBridge.Log', $true)
 $logType.GetMethod('Init', $flags).Invoke($null, [object[]]@([string]'MultipleFix', [string]$logFile, [bool]$true)) | Out-Null
@@ -128,7 +104,6 @@ if (Test-Path $logFile) {
     Get-Content $logFile -Encoding UTF8
 }
 
-# 再独立确认一次：方法上确实挂着我们的 postfix
 $campaign = [System.Reflection.Assembly]::LoadFrom((Join-Path $gameBin 'TaleWorlds.CampaignSystem.dll'))
 $behaviorType = $campaign.GetType('TaleWorlds.CampaignSystem.CampaignBehaviors.AiBehaviors.AiVisitSettlementBehavior', $true)
 $target = $behaviorType.GetMethod('FillSettlementsToVisitWithDistancesAsDays', $flags)
@@ -157,7 +132,6 @@ foreach ($m in $patchedMethods) {
 Write-Host ""
 Write-Host ("target patched: " + $isPatched + "  ->  " + $target.DeclaringType.FullName + "." + $target.Name)
 
-# ── 雇佣兵建军团 ──────────────────────────────────────────────
 $modelType = $campaign.GetType('TaleWorlds.CampaignSystem.GameComponents.DefaultArmyManagementCalculationModel', $true)
 $canCreateArmy = $modelType.GetMethod('CanPlayerCreateArmy', $flags)
 $armyPatched = $false
@@ -174,7 +148,6 @@ if ($null -eq $mercenaryField) {
     Write-Host ("Clan 雇佣兵字段: " + $mercenaryField.Name + " : " + $mercenaryField.FieldType.Name)
 }
 
-# 用一个「没有构造函数」的假 Clan 验证判定：有王国 + 雇佣兵 -> true；没有王国 / null -> false
 $clanType = $campaign.GetType('TaleWorlds.CampaignSystem.Clan', $true)
 $kingdomType = $campaign.GetType('TaleWorlds.CampaignSystem.Kingdom', $true)
 $fakeClan = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject($clanType)
@@ -195,9 +168,7 @@ if ($null -ne $mercenaryFlagField) {
 $mercNull = -not [bool]$isMercenary.Invoke($null, [object[]]@($null))
 Write-Host ("IsMercenaryClan: 雇佣兵->true? " + $mercTrue + " / 非雇佣兵->false? " + $mercFalse + " / null->false? " + $mercNull)
 
-# ── 围城中参与王国决策 ────────────────────────────────────────
-# 目标在 TaleWorlds.CampaignSystem.ViewModelCollection（客户端 UI 程序集，专用服务器不加载）。
-# 这台机器有游戏本体，能加载就顺带验证；加载不了只报警告，不判定失败。
+# 目标在客户端 ViewModelCollection；专用服务器无此程序集时只能跳过。
 $vmAssembly = $null
 try {
     $vmAssembly = [System.Reflection.Assembly]::LoadFrom((Join-Path $gameBin 'TaleWorlds.CampaignSystem.ViewModelCollection.dll'))
@@ -250,7 +221,6 @@ if ($null -ne $vmAssembly) {
     Write-Host ("OnlySiegeBlocks() 无战役时安全返回 false: " + $siegePredicate)
 }
 
-# ── 玩家家族部队：不捐兵 / 不被 NPC 军团征召 ────────────────────
 $noDonateFeatureType = $asm.GetType('MultipleFix.PlayerClanNoGarrisonDonateFeature', $true)
 $noDonateFeature = [Activator]::CreateInstance($noDonateFeatureType, $true)
 $noDonateOk = $noDonateFeatureType.GetMethod('TryEnable', $flags).Invoke($noDonateFeature, [object[]]@())
@@ -272,7 +242,6 @@ foreach ($m in $armyType.GetMethods($flags)) {
     }
 }
 
-# GetAllPatchedMethods 是快照，必须在装完这批补丁之后重新取一次
 if ($null -ne $all) { $patchedMethods = $all.Invoke($null, [object[]]@()) }
 $leavePatched = $false
 $gatherPatched = $false
@@ -289,20 +258,17 @@ $gatherPrefix = $noConscriptFeatureType.GetMethod('Prefix', $flags)
 $leaveSafe = $false
 $gatherSafe = $false
 try {
-    # __args = null（空数组/PowerShell 装箱问题不在这里测）
     $leaveSafe = [bool]$leavePrefix.Invoke($null, [object[]]@($null))
 } catch {
     Write-Host ("LeaveTroopsToGarrison.Prefix 抛异常: " + $_.Exception.InnerException.Message) -ForegroundColor Red
 }
 try {
-    # __instance = null
     $gatherSafe = [bool]$gatherPrefix.Invoke($null, [object[]]@($null, $null))
 } catch {
     Write-Host ("Army.Gather.Prefix 抛异常: " + $_.Exception.InnerException.Message) -ForegroundColor Red
 }
 Write-Host ("prefix 空参数安全返回 true: 捐兵=" + $leaveSafe + " / 征召=" + $gatherSafe)
 
-# ── 逻辑自检：假 Clan / 假 MobileParty + 自检钩子，验证两个前缀真的会拦 ──
 $clanType2 = $campaign.GetType('TaleWorlds.CampaignSystem.Clan', $true)
 $partyType = $campaign.GetType('TaleWorlds.CampaignSystem.Party.MobileParty', $true)
 $coopPlayerClanType = $asm.GetType('MultipleFix.CoopPlayerClan', $true)
@@ -318,17 +284,14 @@ $partyType.GetProperty('ActualClan').SetValue($fakePlayerParty, $fakePlayerClan)
 # 没有 Coop 玩家表时不能认成玩家家族（测试宿主没有战役）
 $defaultJudge = [bool]$isPlayerClanPartyMethod.Invoke($null, [object[]]@([object]$fakePlayerParty))
 
-# 自检钩子：强制这个家族 = 玩家家族
 $overrideField.SetValue($null, $fakePlayerClan)
 $overrideJudge = [bool]$isPlayerClanPartyMethod.Invoke($null, [object[]]@([object]$fakePlayerParty))
 $otherJudge = [bool]$isPlayerClanMethod.Invoke($null, [object[]]@([object]$fakeOtherClan))
 
-# 捐兵前缀：玩家家族队伍必须返回 false（跳过捐兵）
 $donateArgs = [object[]]::new(1)
 $donateArgs[0] = [object[]]@([object]$fakePlayerParty)
 $donateBlocked = -not [bool]$leavePrefix.Invoke($null, $donateArgs)
 
-# 征召名单过滤：玩家家族队伍必须被剔掉
 $callList = [System.Collections.Generic.List[TaleWorlds.CampaignSystem.Party.MobileParty]]::new()
 $callList.Add($fakePlayerParty)
 $removeMethod = $noConscriptFeatureType.GetMethod('RemovePlayerClanParties', $flags)
@@ -343,7 +306,6 @@ $overrideField.SetValue($null, $null)
 Write-Host ("玩家家族判定：默认=" + $defaultJudge + " / 强制后=" + $overrideJudge + " / 别的家族=" + $otherJudge)
 Write-Host ("捐兵前缀拦住玩家家族部队: " + $donateBlocked + " / 征召名单剔除数: " + $removedCount + " / 名单清空: " + $conscriptFiltered)
 
-# ── 玩家家族新建 AI 部队：使用原版初始兵种模板 ──────────────────
 Write-Host ""
 Write-Host "== 新建家族部队补兵 ==" -ForegroundColor Cyan
 $initialTroopsType = $asm.GetType('MultipleFix.ClanPartyInitialTroopsFeature', $true)
@@ -381,7 +343,6 @@ Write-Host ("补丁安装=" + $initialTroopsInstalled + " / 目标已挂=" + $in
     + " / 玩家主队、玩家英雄、NPC、Unknown、无模板均跳过=" + $initialGateOk + " / 空参数安全=" + $initialPrefixSafe `
     + " / 六阶精锐方法形状=" + $eliteShapeOk + " / 默认键写入配置模板=" + $eliteCfgFileOk + " / 管理器 schema=" + $eliteSchemaOk)
 
-# ── 战场人数覆盖（Coop BattleSizeProvider）──────────────────────
 Write-Host ""
 Write-Host "== 战场人数覆盖 ==" -ForegroundColor Cyan
 $bsType = $asm.GetType('MultipleFix.BattleSizeFeature', $true)
@@ -392,9 +353,7 @@ $clampMid  = [int]$clampMethod.Invoke($null, [object[]]@([int]1500))
 $bsClampOk = ($clampLow -eq 200 -and $clampHigh -eq 6750 -and $clampMid -eq 1500)
 Write-Host ("Clamp: 150->$clampLow / 9000->$clampHigh / 1500->$clampMid")
 
-# 配置解析（打补丁的人最容易在这写错上下界）
-# 新签名是 Config.Load(out bool createdDefaultFile)：读 CoopData\mod-config.json 的 multipleFix 段。
-# 用 COOPDATA_DIR 把 DataRoot 指到临时目录，再写一份 JSON 进去 —— 绝不碰真实 CoopData。
+# COOPDATA_DIR 必须指到临时目录，绝不触碰真实 CoopData。
 $env:COOPDATA_DIR = $logDir
 $tmpModConfig = Join-Path $logDir 'mod-config.json'
 $tmpModJson = '{"multipleFix":{"clan_party_initial_troops":false,"clan_party_elite_troops":33,"battle_size_override":true,"battle_size":5000,"battle_performance":false,"battle_animation_interval_ms":5000,"battle_managed_query_cache":true,"battle_formation_casualty_cache":true,"battle_horse_cleanup":false,"battle_horse_cleanup_delay_seconds":1000,"minimum_learning_rate":0.75,"mastery_enable":false,"mastery_companions":false,"mastery_ai_lords":false,"mastery_auto_companions":false,"mastery_auto_player":false,"mastery_start_offset":120,"mastery_level_step":0,"mastery_disable_safeguards":true,"skill_limit_display":false,"hero_list_markers":false}}'
@@ -424,7 +383,6 @@ $bsCfgOk = ($bsParsedValue -eq 5000 -and $bsParsedSwitch -and (-not $bsParsedPer
     -and $bsParsedQueryCache -and $bsParsedFormationCache -and $bsDefaultExperimentsOff `
     -and (-not $bsParsedHorseCleanup) -and $bsParsedHorseDelay -eq 300)
 
-# 新增成长/角色键：默认值、JSON 读取与上下界必须和 Config.cs 一致。
 $growthDefaultsOk = [float]$cfgType.GetField('MinimumLearningRate', $flags).GetValue($cfg) -eq [float]0.3 `
     -and [bool]$cfgType.GetField('MasteryEnable', $flags).GetValue($cfg) `
     -and [bool]$cfgType.GetField('MasteryCompanions', $flags).GetValue($cfg) `
@@ -450,7 +408,6 @@ $growthParsedOk = [float]$cfgType.GetField('MinimumLearningRate', $flags).GetVal
 $growthCfgOk = $growthDefaultsOk -and $growthParsedOk
 Write-Host ("成长配置: 默认 0.30/精通/主角自动/UI=" + $growthDefaultsOk + " / JSON 与范围钳制=" + $growthParsedOk)
 
-# 纯预算算法：6750 人数支持与全骑兵双槽位；再用真实 Harmony 安装三条原版生成补丁。
 $slotType = $asm.GetType('MultipleFix.BattleSlotBudget', $true)
 $costsMethod = $slotType.GetMethod('CompositionCosts', $flags)
 $mountedCosts = [int[]]$costsMethod.Invoke($null, [object[]]@([int]2, [int]2))
@@ -463,8 +420,7 @@ $footFit = [int]$findSize.Invoke($null, [object[]]@([int]4, [int]2, [int]2, [int
 $slotLogicOk = $costShapeOk -and $mountedFit -eq 2 -and $footFit -eq 4
 Write-Host ("槽位预算: 全骑兵 4 槽->$mountedFit 人 / 全步兵 4 槽->$footFit 人 / 成本表=" + $costShapeOk)
 
-# 跨端供兵回归（2026-12-06 01:24 事故）：攻方整侧 979（本机 reserve 只有 497、其中 100 带马）+ 守方 68。
-# 旧实现把成本表截到本机的 497 人，FindBattleSize 会把“另一端的兵”当成越界，battleSize 从 1047 被压成 532。
+# 跨端供兵成本必须按整侧人数外推，不能截到本机 reserve，否则 FindBattleSize 会压低 battleSize。
 $defenderCosts68 = [int[]]$costsMethod.Invoke($null, [object[]]@([int]68, [int]0))
 $attackerCosts497 = [int[]]$costsMethod.Invoke($null, [object[]]@([int]497, [int]100))
 $scaledMethod = $slotType.GetMethod('ScaledCompositionCosts', $flags)
@@ -476,7 +432,6 @@ $crossSideOk = $scaledCosts.Length -eq 980 -and $scaledCosts[979] -eq 1176 `
     -and $incidentSize -eq 1047 -and $truncatedSize -eq 1047 -and $limitedSize -eq 500
 Write-Host ("跨端供兵: 整侧 979 -> battleSize=" + $incidentSize + "（应 1047）/ 截短成本表 -> " + $truncatedSize + "（应 1047）/ 容量 600 -> " + $limitedSize + "（应 500）/ 外推成本[979]=" + $scaledCosts[979])
 
-# 只给 selftest 进程提供容量读数，不加载原生补丁、不启动游戏；Harmony 与目标方法都是真实的。
 $nativeType = $asm.GetType('MultipleFix.BattleNative', $true)
 $capacityDelegateType = $nativeType.GetNestedType('CapacityDelegate', [System.Reflection.BindingFlags]'NonPublic')
 $dynamicCapacity = [Activator]::CreateInstance([System.Reflection.Emit.DynamicMethod], [object[]]@('SelftestCapacity', [uint32], [Type[]]@(), $nativeType.Module, $true))
@@ -505,8 +460,6 @@ foreach ($spawnTarget in $spawnTargets) {
 $spawnBudgetOk = $spawnBudgetInstalled -and $spawnPatchCount -eq 3
 Write-Host ("真实生成补丁安装=" + $spawnBudgetInstalled + " / 已挂目标=" + $spawnPatchCount + "/3")
 
-# 无人马清理：验证候选真值表、MissionLogic 类型、host 判定入口和模块挂载覆盖。
-# 不构造真实 Mission / Agent；实战仍需验证 Coop host 选举与淡出复制。
 $horseLogicType = $asm.GetType('MultipleFix.BattleHorseCleanupLogic', $true)
 $horseAuthorityType = $asm.GetType('MultipleFix.BattleAuthority', $true)
 $basicCandidate = $horseLogicType.GetMethod('BasicCandidate', $flags)
@@ -523,7 +476,6 @@ $horseWiringOk = $horseLogicType.IsSubclassOf([TaleWorlds.MountAndBlade.MissionL
 $horseOk = $horseRulesOk -and $horseWiringOk
 Write-Host ("无人马清理: 候选规则=" + $horseRulesOk + " / Mission 与 host 接线=" + $horseWiringOk)
 
-# 两项默认关闭的托管战斗实验：真实安装 Harmony，并确认空间缓存没有碰按索引查找。
 Write-Host ""
 Write-Host "== 托管空间查询与编队伤亡缓存 ==" -ForegroundColor Cyan
 $queryCacheType = $asm.GetType('MultipleFix.BattleAgentQueryCache', $true)
@@ -562,7 +514,6 @@ $initialTroopsOk = $initialTroopsOk -and $initialTroopsRegistered
 Write-Host ("功能已注册: " + $bsRegistered + " / 托管实验=" + $managedRegistered `
     + " / 新建部队补兵=" + $initialTroopsRegistered + " | features: " + ($featureIds -join ', '))
 
-# Coop 的 Missions.dll 里确实有这两个名字（本脚本不加载 Coop 程序集，只看元数据字符串）
 $missionsDll = Join-Path $coopBin 'Missions.dll'
 $bsTargetExists = $false
 if (Test-Path $missionsDll) {
@@ -571,8 +522,7 @@ if (Test-Path $missionsDll) {
 }
 Write-Host ("Coop 目标存在（Missions.dll 元数据）: " + $bsTargetExists)
 
-# 尝试真的装一次：能加载 Missions.dll 时，人数与容量 getter 都必须真挂上。
-# 这里沿用 Coop 已加载的那一份程序集；不读取或反编译其实现。
+# 人数与容量 getter 必须真实安装到 Coop 已加载的同一份 Missions.dll。
 $missionsLoaded = $false
 if (Test-Path $missionsDll) {
     try {
@@ -595,16 +545,11 @@ if ($bsInstalled) {
 } else {
     Write-Host "SKIP: 本机 selftest 未加载 Coop 的 Missions.dll，实机仍须检查 [battle-size] 与 [battle-native] 日志" -ForegroundColor DarkYellow
 }
-# 4) 走一遍真实的模块加载入口 OnSubModuleLoad：读配置 + 启用功能 + 写日志
 Write-Host ""
 Write-Host "== OnSubModuleLoad ==" -ForegroundColor Cyan
 $sub = [Activator]::CreateInstance($subType, $true)
 $subType.GetMethod('OnSubModuleLoad', [System.Reflection.BindingFlags]'Instance,NonPublic,Public').Invoke($sub, [object[]]@()) | Out-Null
 Get-Content $logFile -Encoding UTF8 | Select-Object -Last 12
-# 5) 家族界面「改外观 / 洗点」（2026-12-05 从 LivingCharacters 整体搬过来）
-# 这一段只验「入口与规则还在、名字没被改掉」：真挂 LoadMovieAux 需要 GauntletUI 与
-# CoopUiExtender 的程序集，本脚本不加载它们，实机接线由 selftest-lcsection 的剩余部分和
-# 测试服冒烟覆盖。
 Write-Host ""
 Write-Host "== 家族界面按钮（改外观 / 洗点） ==" -ForegroundColor Cyan
 $clanOk = $false
@@ -666,30 +611,29 @@ try {
         $appearCanEdit = $appearRules.GetMethod('CanEdit', $flags)
         $perkCanReset = $perkRules.GetMethod('CanReset', $flags)
         $rulesOk = ($null -ne $appearCanEdit) -and ($null -ne $perkCanReset) `
+            -and (@($perkCanReset.GetParameters()).Count -eq 7) `
             -and ([bool]$appearCanEdit.Invoke($null, @('hero_a', 'hero_a', $false)) -eq $true) `
             -and ([bool]$appearCanEdit.Invoke($null, @('hero_a', 'hero_b', $true)) -eq $true) `
             -and ([bool]$appearCanEdit.Invoke($null, @('hero_a', 'hero_b', $false)) -eq $false) `
             -and ([bool]$appearCanEdit.Invoke($null, @('', 'hero_b', $true)) -eq $false) `
-            -and ([bool]$perkCanReset.Invoke($null, @('hero_a', 'hero_a', $false, $false, $false, $false)) -eq $true) `
-            -and ([bool]$perkCanReset.Invoke($null, @('hero_a', 'hero_b', $true, $false, $true, $false)) -eq $true) `
-            -and ([bool]$perkCanReset.Invoke($null, @('hero_a', 'hero_b', $true, $true, $false, $false)) -eq $true) `
-            -and ([bool]$perkCanReset.Invoke($null, @('hero_a', 'hero_b', $false, $true, $true, $false)) -eq $false) `
-            -and ([bool]$perkCanReset.Invoke($null, @('hero_a', 'hero_b', $true, $true, $true, $true)) -eq $false) `
-            -and ([bool]$perkCanReset.Invoke($null, @('', 'hero_b', $true, $true, $true, $false)) -eq $false)
+            -and ([bool]$perkCanReset.Invoke($null, @('hero_a', 'hero_a', $false, $false, $false, $false, $false)) -eq $true) `
+            -and ([bool]$perkCanReset.Invoke($null, @('hero_a', 'hero_b', $true, $false, $true, $false, $false)) -eq $true) `
+            -and ([bool]$perkCanReset.Invoke($null, @('hero_a', 'hero_b', $true, $true, $false, $false, $false)) -eq $true) `
+            -and ([bool]$perkCanReset.Invoke($null, @('hero_a', 'hero_b', $false, $true, $true, $false, $false)) -eq $false) `
+            -and ([bool]$perkCanReset.Invoke($null, @('hero_a', 'hero_b', $true, $true, $true, $true, $false)) -eq $false) `
+            -and ([bool]$perkCanReset.Invoke($null, @('', 'hero_b', $true, $true, $true, $false, $false)) -eq $false) `
+            -and (-not [bool]$perkCanReset.Invoke($null, @('hero_a', 'hero_b', $true, $true, $false, $false, $true))) `
+            -and ([bool]$perkCanReset.Invoke($null, @('hero_a', 'hero_a', $false, $false, $false, $false, $true)) -eq $true)
     }
 
-    # 配置键：两个开关都要能读（默认 true），并且 Describe() 能打到日志里
     $cfgFieldAppear = $cfgType.GetField('AppearanceEnable', $flags)
     $cfgFieldPerk = $cfgType.GetField('PerkResetEnable', $flags)
     $cfgOk = ($null -ne $cfgFieldAppear) -and ($null -ne $cfgFieldPerk) `
         -and ([bool]$cfgFieldAppear.GetValue($cfg)) -and ([bool]$cfgFieldPerk.GetValue($cfg))
 
-    # 功能注册：ClanPanelFeature 必须在 AllFeatures 里，否则配置写了也不会装
     $clanRegistered = $featureIds -contains 'clan-panel-buttons'
 
-    # Tick 接线：ClanPanelFeature 必须重写 OnApplicationTick 并真的调用 AppearanceEditor.Tick。
-    # 2026-12-05 从 LivingCharacters 搬过来时漏了 SubModule 里的 SafeTick("appearance-editor", …)，
-    # 结果保存后不提交、待办不清，玩家看到「外观没变、再点按钮静默无效」，这里直接查 IL 里的调用。
+# ClanPanelFeature.OnApplicationTick 必须调用 AppearanceEditor.Tick；漏接会导致保存不提交且按钮静默失效。
     $tickOk = $false
     if ($null -ne $featureType -and $null -ne $editorType) {
         $tickMethod = $featureType.GetMethod('OnApplicationTick', $flags)
@@ -721,7 +665,6 @@ try {
     Write-Host ("  FAIL 家族界面按钮自检异常：" + $_.Exception.Message) -ForegroundColor Red
 }
 
-# 6) 装备：整条 equip.set 链、整包入口防护与最终守恒都归 MultipleFix。
 Write-Host ""
 Write-Host "== 装备同步与防吞 ==" -ForegroundColor Cyan
 $equipOk = $false
@@ -779,14 +722,43 @@ try {
         if ($m -eq $updateEquipment) { $packetPatched = $true }
     }
 
-    # 用真实 Equipment 验证整包数据：异常空槽改回旧物，非空替换不被误改。
     $item = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject([TaleWorlds.Core.ItemObject])
     $replacement = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject([TaleWorlds.Core.ItemObject])
     $element = [Activator]::CreateInstance([TaleWorlds.Core.EquipmentElement], @($item, $null, $null, $false))
     $replacementElement = [Activator]::CreateInstance([TaleWorlds.Core.EquipmentElement], @($replacement, $null, $null, $false))
+
     $battleType = [TaleWorlds.Core.Equipment+EquipmentType]::Battle
     $liveBattle = [Activator]::CreateInstance([TaleWorlds.Core.Equipment], @($battleType))
     $incomingBattle = [Activator]::CreateInstance([TaleWorlds.Core.Equipment], @($battleType))
+
+    $specText = [string]$equipSpec.GetMethod('Build', $flags).Invoke($null, @($liveBattle, $null, $null))
+    $parseSpec = $equipSpec.GetMethod('Parse', $flags, $null,
+        [type[]]@([string], [bool].MakeByRefType()), $null)
+    $roundTripArgs = @($specText, $null)
+    $roundTrip = $parseSpec.Invoke($null, $roundTripArgs)
+    $shortArgs = @($specText.Substring(0, $specText.Length - 2), $null)
+    $duplicateParts = $specText.Split(';')
+    $duplicateParts[1] = $duplicateParts[0]
+    $duplicateArgs = @([string]::Join(';', $duplicateParts), $null)
+    $extraArgs = @($specText + ';0:0:-:', $null)
+    $emptyParts = $specText.Split(';')
+    $emptyParts[1] = ''
+    $emptyArgs = @([string]::Join(';', $emptyParts), $null)
+    $specShapeOk = ($null -ne $roundTrip) -and ($roundTripArgs[1].Length -eq 36) `
+        -and ($null -eq $parseSpec.Invoke($null, $shortArgs)) `
+        -and ($null -eq $parseSpec.Invoke($null, $duplicateArgs)) `
+        -and ($null -eq $parseSpec.Invoke($null, $extraArgs)) `
+        -and ($null -eq $parseSpec.Invoke($null, $emptyArgs))
+    $serverSource = Get-Content (Join-Path $repo 'mods\MultipleFix\Server\EquipmentServer.cs') -Raw
+    $rejectBroadcast = [regex]::IsMatch($serverSource,
+        'if \(changed == 0 && kept > 0\).*?BroadcastAuthoritativeEquipment\(hero, "equip.set.rejected"\)',
+        [Text.RegularExpressions.RegexOptions]::Singleline)
+    $hookSource = Get-Content (Join-Path $repo 'mods\MultipleFix\Client\EquipmentHook.cs') -Raw
+    $holdWired = $hookSource.Contains('SyncKernel.Hold(EquipmentAuthoritySync.DocKey);') `
+        -and $hookSource.Contains('SyncKernel.Release(EquipmentAuthoritySync.DocKey);') `
+        -and $hookSource.Contains('_authorityHeld = false;')
+    $shapeOk = $shapeOk -and $specShapeOk -and $rejectBroadcast -and $holdWired
+
     $equipmentFlags = [System.Reflection.BindingFlags]::Instance -bor [System.Reflection.BindingFlags]::NonPublic
     $slotsField = [TaleWorlds.Core.Equipment].GetField('_itemSlots', $equipmentFlags)
     $liveSlots = $slotsField.GetValue($liveBattle)
@@ -803,6 +775,131 @@ try {
         -and [object]::ReferenceEquals($incomingSlots[0].Item, $replacement)
     $packetRuleOk = $clearBlocked -and $replacementAllowed
 
+    # 槽到槽移动不经过背包：总数不变时不得把源槽补回去形成双份。
+    $incomingSlots[0] = [TaleWorlds.Core.EquipmentElement]::new()
+    $incomingSlots[1] = $element
+    $moveKept = [int]$conservePacket.Invoke($null, @($null, $live, $incoming))
+    $moveWithoutDuplication = ($moveKept -eq 0) -and ($incomingSlots[0].Item -eq $null) `
+        -and [object]::ReferenceEquals($incomingSlots[1].Item, $item)
+    $packetRuleOk = $packetRuleOk -and $moveWithoutDuplication
+    $protectionSourceForMoves = Get-Content (Join-Path $repo 'mods\MultipleFix\Features\Equipment\EquipmentProtectionFeature.cs') -Raw
+    $occupancyMoveGuard = $protectionSourceForMoves.Contains('CountElement(occupancy.Slots, previous) <= CountElement(live, previous)')
+    $packetRuleOk = $packetRuleOk -and $occupancyMoveGuard
+
+    # equip.set 在写槽前验证完整槽位、原版槽位和真实卸下；移动不算真正卸下。
+    if ($null -eq [TaleWorlds.ObjectSystem.MBObjectManager]::Instance) {
+        [TaleWorlds.ObjectSystem.MBObjectManager]::Init()
+    }
+    $weaponA = [TaleWorlds.Core.ItemObject]::new('mf_selftest_weapon_a')
+    $weaponB = [TaleWorlds.Core.ItemObject]::new('mf_selftest_weapon_b')
+    $headArmor = [TaleWorlds.Core.ItemObject]::new('mf_selftest_head')
+    $itemTypeProperty = [TaleWorlds.Core.ItemObject].GetProperty('ItemType', $flags)
+    $itemTypeProperty.SetValue($weaponA, [TaleWorlds.Core.ItemObject+ItemTypeEnum]::OneHandedWeapon, $null)
+    $itemTypeProperty.SetValue($weaponB, [TaleWorlds.Core.ItemObject+ItemTypeEnum]::OneHandedWeapon, $null)
+    $itemTypeProperty.SetValue($headArmor, [TaleWorlds.Core.ItemObject+ItemTypeEnum]::HeadArmor, $null)
+    $weaponElementA = [Activator]::CreateInstance([TaleWorlds.Core.EquipmentElement], @($weaponA, $null, $null, $false))
+    $weaponElementB = [Activator]::CreateInstance([TaleWorlds.Core.EquipmentElement], @($weaponB, $null, $null, $false))
+    $headElement = [Activator]::CreateInstance([TaleWorlds.Core.EquipmentElement], @($headArmor, $null, $null, $false))
+
+    $validationBattle = [TaleWorlds.Core.Equipment]::new($battleType)
+    $validationCivilian = [TaleWorlds.Core.Equipment]::new([TaleWorlds.Core.Equipment+EquipmentType]::Civilian)
+    $validationStealth = [TaleWorlds.Core.Equipment]::new([TaleWorlds.Core.Equipment+EquipmentType]::Stealth)
+    $validationLive = [TaleWorlds.Core.Equipment[]]@($validationBattle, $validationCivilian, $validationStealth)
+    $validationSlots = $slotsField.GetValue($validationBattle)
+    $desired = [TaleWorlds.Core.EquipmentElement[][]]::new(3)
+    for ($kindIndex = 0; $kindIndex -lt 3; $kindIndex++) {
+        $desired[$kindIndex] = [TaleWorlds.Core.EquipmentElement[]]::new([TaleWorlds.Core.Equipment]::EquipmentSlotLength)
+    }
+    $requestResolved = [bool[]]::new(3 * [TaleWorlds.Core.Equipment]::EquipmentSlotLength)
+    for ($index = 0; $index -lt $requestResolved.Length; $index++) { $requestResolved[$index] = $true }
+    $validateRequest = $equipServer.GetMethod('ValidateRequest', $flags)
+    $resetValidation = {
+        [Array]::Clear($validationSlots, 0, $validationSlots.Length)
+        for ($kindIndex = 0; $kindIndex -lt 3; $kindIndex++) {
+            [Array]::Clear($desired[$kindIndex], 0, $desired[$kindIndex].Length)
+        }
+    }
+    $requestError = {
+        param($bag)
+        $callArgs = [object[]]::new(4)
+        $callArgs[0] = $validationLive
+        $callArgs[1] = $desired
+        $callArgs[2] = $requestResolved
+        $callArgs[3] = $bag
+        return $validateRequest.Invoke($null, $callArgs)
+    }
+
+    & $resetValidation
+    $bag = [TaleWorlds.CampaignSystem.Roster.ItemRoster]::new()
+    [void]$bag.AddToCounts($weaponElementA, 1)
+    $desired[0][0] = $weaponElementA
+    $equipBeforeRosterAllowed = $null -eq (& $requestError $bag)
+
+    & $resetValidation
+    $desired[0][0] = $weaponElementA
+    $equipAfterRosterAllowed = $null -eq (& $requestError ([TaleWorlds.CampaignSystem.Roster.ItemRoster]::new()))
+
+    & $resetValidation
+    $bag = [TaleWorlds.CampaignSystem.Roster.ItemRoster]::new()
+    [void]$bag.AddToCounts($headElement, 1)
+    $desired[0][0] = $headElement
+    $illegalSlotError = & $requestError $bag
+    $illegalSlotRejected = ($illegalSlotError -eq '装备请求包含不能放入该槽位的物品') `
+        -and $null -eq $validationSlots[0].Item
+
+    & $resetValidation
+    $validationSlots[0] = $weaponElementA
+    $bag = [TaleWorlds.CampaignSystem.Roster.ItemRoster]::new()
+    [void]$bag.AddToCounts($weaponElementA, 1)
+    $normalUnequipAllowed = $null -eq (& $requestError $bag)
+
+    & $resetValidation
+    $validationSlots[0] = $weaponElementA
+    $allRefusedFails = ($null -ne (& $requestError ([TaleWorlds.CampaignSystem.Roster.ItemRoster]::new()))) `
+        -and [object]::ReferenceEquals($validationSlots[0].Item, $weaponA)
+
+    & $resetValidation
+    $validationSlots[0] = $weaponElementA
+    $desired[0][1] = $weaponElementA
+    $crossSlotAllowed = $null -eq (& $requestError ([TaleWorlds.CampaignSystem.Roster.ItemRoster]::new()))
+
+    & $resetValidation
+    $validationSlots[0] = $weaponElementA
+    $desired[1][0] = $weaponElementA
+    $crossSetAllowed = $null -eq (& $requestError ([TaleWorlds.CampaignSystem.Roster.ItemRoster]::new()))
+
+    & $resetValidation
+    $validationSlots[0] = $weaponElementA
+    $validationSlots[1] = $weaponElementB
+    $desired[0][0] = $weaponElementB
+    $desired[0][1] = $weaponElementA
+    $swapAllowed = $null -eq (& $requestError ([TaleWorlds.CampaignSystem.Roster.ItemRoster]::new()))
+
+    & $resetValidation
+    $validationSlots[0] = $weaponElementA
+    $validationSlots[1] = $weaponElementB
+    $bag = [TaleWorlds.CampaignSystem.Roster.ItemRoster]::new()
+    [void]$bag.AddToCounts($weaponElementA, 1)
+    $desired[0][0] = $weaponElementB
+    $bagReplacementAllowed = $null -eq (& $requestError $bag)
+
+    & $resetValidation
+    $validationSlots[0] = $weaponElementA
+    $validationSlots[1] = $weaponElementA
+    $desired[0][0] = $weaponElementA
+    $desired[0][1] = $weaponElementA
+    $existingDuplicatesAllowed = $null -eq (& $requestError ([TaleWorlds.CampaignSystem.Roster.ItemRoster]::new()))
+
+    $requestValidationOk = $equipBeforeRosterAllowed -and $equipAfterRosterAllowed -and $illegalSlotRejected `
+        -and $normalUnequipAllowed -and $allRefusedFails `
+        -and $crossSlotAllowed -and $crossSetAllowed -and $swapAllowed `
+        -and $bagReplacementAllowed -and $existingDuplicatesAllowed
+    Write-Host ('equip.set 预校验: 两种穿上顺序=' + ($equipBeforeRosterAllowed -and $equipAfterRosterAllowed) `
+        + ' 卸下=' + $normalUnequipAllowed + ' 交换=' + ($swapAllowed -and $bagReplacementAllowed) `
+        + ' 跨槽/跨套=' + ($crossSlotAllowed -and $crossSetAllowed) `
+        + ' 非法槽/全拒绝=' + ($illegalSlotRejected -and $allRefusedFails) `
+        + ' 已有双份=' + $existingDuplicatesAllowed)
+
     # 异常整包之后先原值重写当前占用槽（只影响服务端内存），再广播真正的权威整包。
     # 原值重写不能跳过；空槽和未发生异常的正常卸装不进入这个事件队列。
     $reassert = $protectionType.GetMethod('ReassertOccupiedSlots', $flags)
@@ -810,9 +907,8 @@ try {
     $authorityOk = ($authorityWrites -eq 1) `
         -and [object]::ReferenceEquals($liveSlots[0].Item, $item)
 
-    # Coop 的逐槽补丁只换 stelem.ref，拦不到 Equipment.set_Item 的 stelem.any，
-    # 所以客户端唯一收得到的通道是原生 UpdateEquipmentClients 整包。这里校验反射面：
-    # 方法存在、EquipmentData/UpdateEquipmentClients 构造器与 IObjectManager.TryGetId 形状对得上。
+    # Coop 逐槽补丁只换 stelem.ref，拦不到 Equipment.set_Item 的 stelem.any；客户端只能走原生 UpdateEquipmentClients 整包。
+    # 必须验证 EquipmentData/UpdateEquipmentClients 构造器与 IObjectManager.TryGetId 形状。
     $broadcast = $protectionType.GetMethod('BroadcastAuthoritativeEquipment', $flags, $null,
         [type[]]@([TaleWorlds.CampaignSystem.Hero]), $null)
     $broadcastShape = ($null -ne $broadcast) -and ($broadcast.ReturnType -eq [bool]) `
@@ -834,43 +930,288 @@ try {
         $objectManagerType.GetMethod('TryGetId', $flags, $null,
             [type[]]@([object], [string].MakeByRefType()), $null)
     }
+    $protectionSource = Get-Content (Join-Path $repo 'mods\MultipleFix\Features\Equipment\EquipmentProtectionFeature.cs') -Raw
+    $broadcastBody = [regex]::Match($protectionSource,
+        'internal static bool BroadcastAuthoritativeEquipment\(Hero hero, string cause\)(?<body>.*?)private static bool TryBroadcastNativeEquipment',
+        [Text.RegularExpressions.RegexOptions]::Singleline)
+    $channelsDecoupled = $broadcastBody.Success `
+        -and $broadcastBody.Groups['body'].Value.Contains('bool nativeSent = TryBroadcastNativeEquipment(hero, sets, cause);') `
+        -and $broadcastBody.Groups['body'].Value.Contains('bool documentSent = EquipmentAuthoritySync.Publish(hero.StringId, sets, cause);') `
+        -and $broadcastBody.Groups['body'].Value.Contains('return nativeSent || documentSent;')
     $broadcastOk = $broadcastShape -and ($null -ne $equipDataCtor) `
-        -and ($null -ne $updateClientsCtor) -and ($null -ne $tryGetId)
+        -and ($null -ne $updateClientsCtor) -and ($null -ne $tryGetId) -and $channelsDecoupled
 
     # 兜底文档通道：客户端应用不依赖 Harmony，所以两端都要注册；校验 key 与三个入口签名。
     $authorityType = $asm.GetType('MultipleFix.EquipmentAuthoritySync', $false)
     $authorityDocKey = ''
     $authorityInstall = $null
     $authorityPublish = $null
-    $authorityTick = $null
     if ($null -ne $authorityType) {
         $docKeyField = $authorityType.GetField('DocKey')
         if ($null -ne $docKeyField) { $authorityDocKey = [string]$docKeyField.GetRawConstantValue() }
         $authorityInstall = $authorityType.GetMethod('Install', $flags, $null, [type[]]@(), $null)
         $authorityPublish = $authorityType.GetMethod('Publish', $flags, $null,
             [type[]]@([string], [TaleWorlds.Core.Equipment[]], [string]), $null)
-        $authorityTick = $authorityType.GetMethod('Tick', $flags, $null, [type[]]@(), $null)
     }
     $authorityDocOk = ($authorityDocKey -eq 'equip.auth') `
         -and ($null -ne $authorityInstall) -and ($authorityInstall.ReturnType -eq [void]) `
-        -and ($null -ne $authorityPublish) -and ($authorityPublish.ReturnType -eq [bool]) `
-        -and ($null -ne $authorityTick) -and ($authorityTick.ReturnType -eq [void])
+        -and ($null -ne $authorityPublish) -and ($authorityPublish.ReturnType -eq [bool])
+
+    # 权威文档先完整解码：缺词缀保留槽，截断/多字段/空物品带词缀整份拒绝。
+    $syncWriterType = $asm.GetType('CoopBridge.Sync.SyncWriter', $true)
+    $syncReaderType = $asm.GetType('CoopBridge.Sync.SyncReader', $true)
+    $makeAuthorityPayload = {
+        param($pairCount, $itemId, $modifierId, $extra)
+        $writer = [Activator]::CreateInstance($syncWriterType, $true)
+        [void]$writer.Add('hero_selftest')
+        for ($pairIndex = 0; $pairIndex -lt $pairCount; $pairIndex++) {
+            if ($pairIndex -eq 0) {
+                [void]$writer.Add($itemId)
+                [void]$writer.Add($modifierId)
+            } else {
+                [void]$writer.Add('')
+                [void]$writer.Add('')
+            }
+        }
+        if ($extra) { [void]$writer.Add('extra') }
+        return $writer.Encode()
+    }
+    $decodeAuthority = {
+        param($payload)
+        $reader = $syncReaderType.GetMethod('Parse', $flags).Invoke($null, @($payload))
+        $decodeMethod = $authorityType.GetMethod('TryDecodePayload', $flags)
+        $decodeArgs = [object[]]::new(5)
+        $decodeArgs[0] = $reader
+        $ok = [bool]$decodeMethod.Invoke($null, $decodeArgs)
+        return [pscustomobject]@{
+            Ok = $ok
+            HeroId = [string]$decodeArgs[1]
+            Resolved = $decodeArgs[3]
+            Missing = [int]$decodeArgs[4]
+        }
+    }
+    $authItem = [TaleWorlds.Core.ItemObject]::new('mf_selftest_auth_item')
+    $manager = [TaleWorlds.ObjectSystem.MBObjectManager]::Instance
+    $registerObject = @($manager.GetType().GetMethods($flags) | Where-Object {
+        $_.Name -eq 'RegisterObject' -and -not $_.IsStatic -and $_.IsGenericMethodDefinition `
+            -and $_.GetParameters().Count -eq 1
+    })[0]
+    if ($null -eq $registerObject) { throw 'MBObjectManager.RegisterObject<T> not found' }
+    [void]$registerObject.MakeGenericMethod([TaleWorlds.Core.ItemObject]).Invoke($manager, @($authItem))
+
+    $decodedMissingModifier = & $decodeAuthority (& $makeAuthorityPayload 36 $authItem.StringId 'mf_missing_modifier' $false)
+    $decodedTruncated = & $decodeAuthority (& $makeAuthorityPayload 35 '' '' $false)
+    $decodedExtra = & $decodeAuthority (& $makeAuthorityPayload 36 '' '' $true)
+    $decodedOrphanModifier = & $decodeAuthority (& $makeAuthorityPayload 36 '' 'mf_orphan_modifier' $false)
+    $authorityDecodeOk = $decodedMissingModifier.Ok -and $decodedMissingModifier.HeroId -eq 'hero_selftest' `
+        -and (-not [bool]$decodedMissingModifier.Resolved[0]) -and $decodedMissingModifier.Missing -eq 1 `
+        -and [bool]$decodedMissingModifier.Resolved[1] `
+        -and (-not $decodedTruncated.Ok) -and (-not $decodedExtra.Ok) -and (-not $decodedOrphanModifier.Ok)
+    $authorityDocOk = $authorityDocOk -and $authorityDecodeOk
+
+    $multiheroOk = $false
+    $kernelType = $asm.GetType('CoopBridge.Sync.SyncKernel', $true)
+    $coopEnvType = $asm.GetType('CoopBridge.Env', $true)
+    $processSide = $coopEnvType.GetField('_processSide', $flags)
+    $oldSide = $processSide.GetValue($null)
+    $campaignType = [TaleWorlds.CampaignSystem.Campaign]
+    $campaignCurrent = $campaignType.GetProperty('Current', $flags)
+    $oldCampaign = $campaignCurrent.GetValue($null, $null)
+    $snapshots = $authorityType.GetField('Snapshots', $flags).GetValue($null)
+    $heroOrder = $authorityType.GetField('HeroOrder', $flags).GetValue($null)
+    $kernelRevs = $kernelType.GetField('Revs', $flags).GetValue($null)
+    $docPayloads = $kernelType.GetField('DocPayloads', $flags).GetValue($null)
+    try {
+        $processSide.SetValue($null, [Enum]::ToObject($processSide.FieldType, 2))
+        $kernelType.GetField('_tag', $flags).SetValue($null, 'multipleFix')
+        $snapshots.Clear()
+        $heroOrder.Clear()
+        $kernelRevs.Remove('equip.auth') | Out-Null
+        $docPayloads.Remove('equip.auth') | Out-Null
+
+        # 客户端未知词缀必须保留槽位原值，不能清空。
+        [void]$registerObject.MakeGenericMethod([TaleWorlds.Core.ItemObject]).Invoke($manager, @($weaponA))
+        [void]$registerObject.MakeGenericMethod([TaleWorlds.Core.ItemObject]).Invoke($manager, @($weaponB))
+        $missingModifier = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject([TaleWorlds.Core.ItemModifier])
+        [TaleWorlds.Core.ItemModifier].GetProperty('StringId', $flags).SetValue(
+            $missingModifier, 'mf_missing_modifier_apply', $null)
+        $unknownModifierElement = [Activator]::CreateInstance(
+            [TaleWorlds.Core.EquipmentElement], @($authItem, $missingModifier, $null, $false))
+
+        $authorityBattleA = [TaleWorlds.Core.Equipment]::new($battleType)
+        $authoritySlotsA = $slotsField.GetValue($authorityBattleA)
+        $authoritySlotsA[0] = $weaponElementA
+        $authoritySlotsA[1] = $unknownModifierElement
+        $authorityLiveA = [TaleWorlds.Core.Equipment[]]@(
+            $authorityBattleA,
+            [TaleWorlds.Core.Equipment]::new([TaleWorlds.Core.Equipment+EquipmentType]::Civilian),
+            [TaleWorlds.Core.Equipment]::new([TaleWorlds.Core.Equipment+EquipmentType]::Stealth))
+        $authorityBattleB = [TaleWorlds.Core.Equipment]::new($battleType)
+        $authoritySlotsB = $slotsField.GetValue($authorityBattleB)
+        $authoritySlotsB[0] = $weaponElementB
+        $authorityLiveB = [TaleWorlds.Core.Equipment[]]@(
+            $authorityBattleB,
+            [TaleWorlds.Core.Equipment]::new([TaleWorlds.Core.Equipment+EquipmentType]::Civilian),
+            [TaleWorlds.Core.Equipment]::new([TaleWorlds.Core.Equipment+EquipmentType]::Stealth))
+
+        $decodeDocument = {
+            param($payload)
+            $reader = $syncReaderType.GetMethod('Parse', $flags).Invoke($null, @($payload))
+            $decodeArgs = [object[]]::new(3)
+            $decodeArgs[0] = $reader
+            $ok = [bool]$authorityType.GetMethod('TryDecodeDocument', $flags).Invoke($null, $decodeArgs)
+            return [pscustomobject]@{ Ok = $ok; Heroes = $decodeArgs[1]; Error = [string]$decodeArgs[2] }
+        }
+        [void]$authorityPublish.Invoke($null, @('hero_a', $authorityLiveA, 'selftest-a'))
+        $first = & $decodeDocument ([string]$docPayloads['equip.auth'])
+        [void]$authorityPublish.Invoke($null, @('hero_b', $authorityLiveB, 'selftest-b'))
+        $authorityPayload = [string]$docPayloads['equip.auth']
+        $second = & $decodeDocument $authorityPayload
+        $multiheroOk = $first.Ok -and $first.Heroes.Count -eq 1 -and $first.Heroes[0].HeroId -eq 'hero_a' `
+            -and $second.Ok -and $second.Heroes.Count -eq 2 `
+            -and $second.Heroes[0].HeroId -eq 'hero_a' -and $second.Heroes[1].HeroId -eq 'hero_b' `
+            -and $second.Heroes[0].Sets[0][0].Item.StringId -eq $weaponA.StringId `
+            -and $second.Heroes[1].Sets[0][0].Item.StringId -eq $weaponB.StringId `
+            -and (-not [bool]$second.Heroes[0].Resolved[1])
+
+        # AnswerResync 必须复用完整缓存，不能只补发单槽。
+        $resyncWriter = [Activator]::CreateInstance($syncWriterType, $true)
+        [void]$resyncWriter.Add(0)
+        $incomingType = $asm.GetType('CoopBridge.Sync.SyncKernel+Incoming', $true)
+        $resync = [Activator]::CreateInstance($incomingType, $true)
+        $resync.Kind = 'sync.resync'
+        $resync.Epoch = [int]$kernelType.GetProperty('Epoch', $flags).GetValue($null, $null)
+        $resync.Payload = $resyncWriter.Encode()
+        $kernelType.GetMethod('AnswerResync', $flags).Invoke($null, @($resync)) | Out-Null
+        $resyncOk = [regex]::IsMatch((Get-Content $logFile -Raw -Encoding UTF8), 'resync .*补发 \d+/1')
+        $multiheroOk = $multiheroOk -and $resyncOk
+
+        $maxHeroes = [int]$authorityType.GetField('MaxHeroes', $flags).GetRawConstantValue()
+        $storeSnapshot = $authorityType.GetMethod('StoreSnapshot', $flags)
+        for ($i = 0; $i -le $maxHeroes; $i++) {
+            $storeSnapshot.Invoke($null, @('overflow_' + $i, '0:')) | Out-Null
+        }
+        $boundedOk = $snapshots.Count -eq $maxHeroes -and $heroOrder.Count -eq $maxHeroes `
+            -and (-not $snapshots.ContainsKey('overflow_0')) -and $snapshots.ContainsKey('overflow_' + $maxHeroes)
+        $multiheroOk = $multiheroOk -and $boundedOk
+
+        $docType = $asm.GetType('CoopBridge.Sync.SyncDoc', $true)
+        $doc = [Activator]::CreateInstance($docType, $true)
+        $doc.Key = 'equip.auth'
+        $doc.Rev = 2
+        $doc.Payload = $authorityPayload
+        $applyDoc = $authorityType.GetMethod('ApplyDoc', $flags)
+        $campaignCurrent.SetValue($null, $null, $null)
+        $doc.Body = $syncReaderType.GetMethod('Parse', $flags).Invoke($null, @($authorityPayload))
+        $noCampaignResult = $applyDoc.Invoke($null, @($doc))
+        $multiheroOk = $multiheroOk -and $noCampaignResult.ToString() -eq 'Deferred'
+
+        # 未注册英雄必须 Deferred；依赖注册后同一文档必须转为 Applied。
+        $processSide.SetValue($null, [Enum]::ToObject($processSide.FieldType, 1))
+        $campaign = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject($campaignType)
+        $campaignManagerType = [TaleWorlds.CampaignSystem.CampaignObjectManager]
+        $campaignManager = [Activator]::CreateInstance($campaignManagerType)
+        $campaignType.GetProperty('CampaignObjectManager', $flags).SetValue($campaign, $campaignManager, $null)
+        $campaignCurrent.SetValue($null, $campaign, $null)
+        $campaignManagerType.GetMethod('InitializeManagerObjectLists', $flags).Invoke($campaignManager, @()) | Out-Null
+        $aliveHeroes = $campaignManagerType.GetField('_aliveHeroes', $flags).GetValue($campaignManager)
+        $heroType = [TaleWorlds.CampaignSystem.Hero]
+        $characterType = [TaleWorlds.CampaignSystem.CharacterObject]
+        $newHero = {
+            param($id)
+            $hero = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject($heroType)
+            $character = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject($characterType)
+            $heroType.GetProperty('StringId', $flags).SetValue($hero, $id, $null)
+            $heroType.GetField('_name', $flags).SetValue($hero, [TaleWorlds.Localization.TextObject]::new($id))
+            $heroType.GetField('_characterObject', $flags).SetValue($hero, $character)
+            $characterType.GetField('_heroObject', $flags).SetValue($character, $hero)
+            $heroType.GetField('_battleEquipment', $flags).SetValue(
+                $hero, [TaleWorlds.Core.Equipment]::new($battleType))
+            $heroType.GetField('_civilianEquipment', $flags).SetValue(
+                $hero, [TaleWorlds.Core.Equipment]::new([TaleWorlds.Core.Equipment+EquipmentType]::Civilian))
+            $heroType.GetField('_stealthEquipment', $flags).SetValue(
+                $hero, [TaleWorlds.Core.Equipment]::new([TaleWorlds.Core.Equipment+EquipmentType]::Stealth))
+            return $hero
+        }
+        $heroA = & $newHero 'hero_a'
+        [void]$aliveHeroes.Add($heroA)
+        $heroABattle = $heroType.GetField('_battleEquipment', $flags).GetValue($heroA)
+        $heroASlots = $slotsField.GetValue($heroABattle)
+        $heroASlots[1] = $headElement
+        $doc.Body = $syncReaderType.GetMethod('Parse', $flags).Invoke($null, @($authorityPayload))
+        $missingBResult = $applyDoc.Invoke($null, @($doc))
+        $deferredApplyOk = $missingBResult.ToString() -eq 'Deferred' `
+            -and [object]::ReferenceEquals($heroASlots[0].Item, $weaponA) `
+            -and [object]::ReferenceEquals($heroASlots[1].Item, $headArmor)
+
+        $heroB = & $newHero 'hero_b'
+        [void]$aliveHeroes.Add($heroB)
+        $doc.Body = $syncReaderType.GetMethod('Parse', $flags).Invoke($null, @($authorityPayload))
+        $appliedResult = $applyDoc.Invoke($null, @($doc))
+        $heroBBattle = $heroType.GetField('_battleEquipment', $flags).GetValue($heroB)
+        $heroBSlots = $slotsField.GetValue($heroBBattle)
+        $delayedApplyOk = $appliedResult.ToString() -eq 'Applied' `
+            -and [object]::ReferenceEquals($heroBSlots[0].Item, $weaponB) `
+            -and [object]::ReferenceEquals($heroASlots[1].Item, $headArmor)
+        $multiheroOk = $multiheroOk -and $deferredApplyOk -and $delayedApplyOk
+        Write-Host ('  多英雄：连续发布=' + $second.Heroes.Count + '，resync=' + $resyncOk `
+            + '，有界=' + $boundedOk + '，缺英雄 Deferred=' + $deferredApplyOk `
+            + '，延迟全应用=' + $delayedApplyOk) -ForegroundColor DarkGray
+    } finally {
+        $campaignCurrent.SetValue($null, $oldCampaign, $null)
+        $processSide.SetValue($null, $oldSide)
+        $snapshots.Clear()
+        $heroOrder.Clear()
+        $kernelRevs.Remove('equip.auth') | Out-Null
+        $docPayloads.Remove('equip.auth') | Out-Null
+    }
+    $authorityDocOk = $authorityDocOk -and $multiheroOk
+
+    # 已知物品组 Exact 未命中时不得落到另一组的 Loose；无组时仍保留唯一候选归一。
+    $identityType = $asm.GetType('MultipleFix.ItemIdentityFeature', $true)
+    $identityType.GetField('_canonicalBuilt', $flags).SetValue($null, $true)
+    $objectManager = [TaleWorlds.ObjectSystem.MBObjectManager]::Instance
+    $getObjectTypeList = [TaleWorlds.ObjectSystem.MBObjectManager].GetMethod('GetObjectTypeList', $flags)
+    $modifierList = $getObjectTypeList.MakeGenericMethod([TaleWorlds.Core.ItemModifier]).Invoke($objectManager, $null)
+    $identityType.GetField('_indexedModifierCount', $flags).SetValue($null, $modifierList.Count)
+    $identityExact = $identityType.GetField('Exact', $flags).GetValue($null)
+    $identityLoose = $identityType.GetField('Loose', $flags).GetValue($null)
+    $identityAmbiguous = $identityType.GetField('Ambiguous', $flags).GetValue($null)
+    $identityExact.Clear()
+    $identityLoose.Clear()
+    $identityAmbiguous.Clear()
+    $identitySource = [TaleWorlds.Core.ItemModifier]::new()
+    $identityLooseModifier = [TaleWorlds.Core.ItemModifier]::new()
+    $modifierName = [TaleWorlds.Localization.TextObject]::new('mf_selftest_same_modifier')
+    [TaleWorlds.Core.ItemModifier].GetProperty('Name', $flags).SetValue($identitySource, $modifierName, $null)
+    $statsOf = $identityType.GetMethod('StatsOf', $flags)
+    $statsKey = [string]$statsOf.Invoke($null, @($identitySource))
+    $identityLoose.Add('mf_selftest_same_modifier|' + $statsKey, $identityLooseModifier)
+    $findCanonical = $identityType.GetMethod('FindCanonical', $flags)
+    $crossGroup = $findCanonical.Invoke($null, @($identitySource, 'known_group'))
+    $ungrouped = $findCanonical.Invoke($null, @($identitySource, $null))
+    $identityGroupOk = $null -eq $crossGroup `
+        -and [object]::ReferenceEquals($ungrouped, $identityLooseModifier)
+    $identityType.GetMethod('ResetSession', $flags).Invoke($null, @())
+    $identityResetOk = -not [bool]$identityType.GetField('_canonicalBuilt', $flags).GetValue($null) `
+        -and $identityExact.Count -eq 0 -and $identityLoose.Count -eq 0 -and $identityAmbiguous.Count -eq 0
 
     $equipOk = $rulesOk -and $shapeOk -and $conserveOk -and $registered `
         -and $protectionInstalled -and $baselinePatched -and $packetPatched -and $packetRuleOk `
-        -and $authorityOk -and $broadcastOk -and $authorityDocOk
+        -and $requestValidationOk -and $authorityOk -and $broadcastOk -and $authorityDocOk -and $identityGroupOk -and $identityResetOk
     Write-Host ('命令与归属=' + $rulesOk + ' 入口形状=' + $shapeOk + ' 守恒规则=' + $conserveOk `
         + ' 功能注册=' + $registered + ' 防吞补丁安装=' + $protectionInstalled `
         + ' RestoreInventoryBackup 已挂=' + $baselinePatched `
         + ' UpdateEquipmentWithData 已挂=' + $packetPatched + ' 整包拦截规则=' + $packetRuleOk `
-        + ' 权威占用槽补发=' + $authorityOk + ' 权威整包广播形状=' + $broadcastOk `
-        + ' 文档车道=' + $authorityDocOk)
+        + ' equip.set 预校验=' + $requestValidationOk + ' 权威占用槽补发=' + $authorityOk `
+        + ' 权威整包广播形状=' + $broadcastOk + ' 文档解码=' + $authorityDecodeOk `
+        + ' 多英雄发布/补发/延迟应用=' + $multiheroOk `
+        + ' 已知组禁止 Loose=' + $identityGroupOk + ' 会话索引清理=' + $identityResetOk)
 } catch {
     $equipOk = $false
     Write-Host ('  FAIL 装备自检异常：' + $_.Exception.Message) -ForegroundColor Red
 }
 
-# 7) 成长：最低学习效率、技能精通、角色界面与主 DLL 依赖边界。
 Write-Host ""
 Write-Host "== 学习效率 / 技能精通 / 角色界面 ==" -ForegroundColor Cyan
 $growthOk = $false
@@ -890,6 +1231,21 @@ try {
         + " virtual=" + $rateMethod.IsVirtual + " return=" + $rateMethod.ReturnType.FullName `
         + " params=" + (($rateParams | ForEach-Object { $_.ParameterType.Name + "(default=" + $_.HasDefaultValue + ")" }) -join ', '))
 
+    # 原经验已含倍率因子时仍须精确乘配置倍率，不能重复加算。
+    $xpNumber = [TaleWorlds.CampaignSystem.ExplainedNumber]::new([float]100, $false, $null)
+    $xpNumber.AddFactor([float]0.5, $null)
+    $xpScaleType = $asm.GetType('MultipleFix.XpScale', $true)
+    $xpScaleSource = Get-Content (Join-Path $repo 'mods\MultipleFix\Features\Progression\Models.cs') -Raw
+    $playerScopeWired = $xpScaleSource.Contains('PlayerProbe.Of(hero.Clan) == PlayerKind.Player')
+    $scaleExplained = $xpScaleType.GetMethod('ScaleExplained', $flags)
+    $xpArgs = [object[]]::new(2)
+    $xpArgs[0] = $xpNumber
+    $xpArgs[1] = [float]3
+    $scaleExplained.Invoke($null, $xpArgs) | Out-Null
+    $scaledXp = [TaleWorlds.CampaignSystem.ExplainedNumber]$xpArgs[0]
+    $explainedScaleOk = [Math]::Abs($scaledXp.ResultNumber - 450) -lt 0.001
+    Write-Host ('ExplainedNumber 倍率: 100 +50% ×3 -> ' + $scaledXp.ResultNumber + '（应 450）')
+
     $masteryRules = $asm.GetType('MultipleFix.MasteryRules', $true)
     $requiredLevel = $masteryRules.GetMethod('RequiredLevel', $flags, $null,
         [Type[]]@([int], [int], [int], [int], [int], [bool]), $null)
@@ -904,15 +1260,20 @@ try {
         if ($required -gt 330) { $masteryWithinSafeguard = $false }
         $previous = $required
     }
-    # 关掉 330 保护后跨度不再压缩：同一组 250/10 的示例从 250 直接按 20 递增到 450。
     $masteryUncappedFirst = [int]$requiredLevel.Invoke($null, @([int]250, [int]10, [int]0, [int]0, [int]20, $true))
     $masteryUncappedLast = [int]$requiredLevel.Invoke($null, @([int]250, [int]10, [int]10, [int]0, [int]20, $true))
     $masteryUncappedOk = $masteryUncappedFirst -eq 250 -and $masteryUncappedLast -eq 450
+    $masteryHighOffsetFirst = [int]$requiredLevel.Invoke($null, @([int]250, [int]10, [int]0, [int]100, [int]20, $false))
+    $masteryHighOffsetLast = [int]$requiredLevel.Invoke($null, @([int]250, [int]10, [int]10, [int]100, [int]20, $false))
+    $masteryHighOffsetUncapped = [int]$requiredLevel.Invoke($null, @([int]250, [int]10, [int]0, [int]100, [int]20, $true))
+    $masteryHighOffsetOk = $masteryHighOffsetFirst -eq 330 -and $masteryHighOffsetLast -eq 330 `
+        -and $masteryHighOffsetUncapped -eq 350
     $thresholdsOk = $masteryFirst -eq 250 -and $masteryLast -eq 330 `
-        -and $masteryMonotonic -and $masteryWithinSafeguard -and $masteryUncappedOk
+        -and $masteryMonotonic -and $masteryWithinSafeguard -and $masteryUncappedOk -and $masteryHighOffsetOk
+    Write-Host ('高偏移保护: 保护开启 250+100 -> ' + $masteryHighOffsetFirst + '/' + $masteryHighOffsetLast `
+        + '（应 330/330）；关闭首阶 -> ' + $masteryHighOffsetUncapped + '（应 350）')
 
-    # 接线：IsAutoAssign 必须读 MasteryAutoPlayer（旧实现对主角写死 false），
-    # RequiredLevel(hero, perk) 必须把 MasteryDisableSafeguards 传给纯数值重载。
+    # IsAutoAssign 必须读 MasteryAutoPlayer；RequiredLevel 必须把 MasteryDisableSafeguards 传给纯数值重载。
     $readsConfigField = {
         param($method, $fieldName)
         if ($null -eq $method) { return $false }
@@ -942,7 +1303,11 @@ try {
     $masterySync = $asm.GetType('MultipleFix.MasterySync', $true)
     $masteryApply = $masteryServer.GetMethod('Apply', $flags)
     $applyParams = @($masteryApply.GetParameters())
-    $masteryShapeOk = $masteryKind -eq 'perk.mastery' `
+    $masterySyncSource = Get-Content (Join-Path $repo 'mods\MultipleFix\Client\MasterySync.cs') -Raw
+    $masteryCompletionWired = [regex]::IsMatch($masterySyncSource,
+        'Submitted\.Remove\(key\);\s+if \(!quiet\)\s+\{\s+Notify\("已精通')
+    $masteryShapeOk = $masteryCompletionWired `
+        -and $masteryKind -eq 'perk.mastery' `
         -and $null -ne $masteryServer.GetMethod('Install', $flags) `
         -and $null -ne $masterySync.GetMethod('Submit', $flags) `
         -and $null -ne $masterySync.GetMethod('ResetSession', $flags) `
@@ -952,11 +1317,12 @@ try {
 
     # 精通复用洗点归属：本人、同队、族长可以；普通同家族成员和其他玩家不能越权。
     $canReset = $asm.GetType('MultipleFix.PerkResetRules', $true).GetMethod('CanReset', $flags)
-    $masteryPermissionOk = [bool]$canReset.Invoke($null, @('hero_a', 'hero_a', $false, $false, $false, $false)) `
-        -and [bool]$canReset.Invoke($null, @('hero_a', 'hero_b', $true, $false, $true, $false)) `
-        -and [bool]$canReset.Invoke($null, @('hero_a', 'hero_b', $true, $true, $false, $false)) `
-        -and (-not [bool]$canReset.Invoke($null, @('hero_a', 'hero_b', $true, $false, $false, $false))) `
-        -and (-not [bool]$canReset.Invoke($null, @('hero_a', 'hero_b', $true, $true, $true, $true)))
+    $masteryPermissionOk = [bool]$canReset.Invoke($null, @('hero_a', 'hero_a', $false, $false, $false, $false, $false)) `
+        -and [bool]$canReset.Invoke($null, @('hero_a', 'hero_b', $true, $false, $true, $false, $false)) `
+        -and [bool]$canReset.Invoke($null, @('hero_a', 'hero_b', $true, $true, $false, $false, $false)) `
+        -and (-not [bool]$canReset.Invoke($null, @('hero_a', 'hero_b', $true, $false, $false, $false, $false))) `
+        -and (-not [bool]$canReset.Invoke($null, @('hero_a', 'hero_b', $true, $true, $true, $true, $false))) `
+        -and (-not [bool]$canReset.Invoke($null, @('hero_a', 'hero_b', $true, $true, $false, $false, $true)))
 
     $uiTargets = @()
     $characterDeveloperType = $vmAssembly.GetType(
@@ -989,8 +1355,7 @@ try {
     }
     $uiPatchOk = $uiTargetsOk -and $uiInstalled -and $uiPatchCount -eq 7
 
-    # 用真实 MBBindingList 重放角色界面 Skills.Add / Clear / Add。旧实现会在
-    # ListChanged 回调里退订同一事件，第一次 Add 就因事件列表被修改而抛异常。
+    # Skills.Add/Clear/Add 必须覆盖 ListChanged 重入；回调中退订同一事件会修改列表并抛异常。
     $heroMarkersOk = $false
     try {
         $markersType = $asm.GetType('MultipleFix.HeroListMarkers', $true)
@@ -1039,10 +1404,11 @@ try {
     })
     $dependencyOk = $forbiddenRefs.Count -eq 0
 
-    $growthOk = $growthCfgOk -and $rateShapeOk -and $thresholdsOk -and $masteryWiringOk `
-        -and $masteryShapeOk -and $masteryPermissionOk -and $uiPatchOk -and $heroMarkersOk `
+    $growthOk = $growthCfgOk -and $rateShapeOk -and $explainedScaleOk -and $playerScopeWired -and $thresholdsOk `
+        -and $masteryWiringOk -and $masteryShapeOk -and $masteryPermissionOk -and $uiPatchOk -and $heroMarkersOk `
         -and $growthRegistered -and $dependencyOk
-    Write-Host ("学习效率重写形状=" + $rateShapeOk + " / 阈值 250->330、单调、保护与关保护=" + $thresholdsOk)
+    Write-Host ("学习效率重写形状=" + $rateShapeOk + " / 经验精确倍乘=" + $explainedScaleOk `
+        + " / 玩家家族判定=" + $playerScopeWired + " / 阈值、单调、保护与高偏移=" + $thresholdsOk)
     Write-Host ("perk.mastery 与入口形状=" + $masteryShapeOk + " / 服务端归属权限=" + $masteryPermissionOk)
     Write-Host ("角色 UI 目标=" + $uiTargetsOk + " / 已安装=" + $uiInstalled + " / 已挂=" + $uiPatchCount + "/7")
     Write-Host ("功能注册=" + $growthRegistered + " / 主 DLL 无禁止编译期依赖=" + $dependencyOk)

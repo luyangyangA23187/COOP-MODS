@@ -8,14 +8,8 @@ using CoopBridge;
 namespace AffixLoot
 {
     /// <summary>
-    /// "谁是这个玩家"的判定。
-    ///
-    /// 单机里 `Hero.MainHero` / `MobileParty.MainParty` 就是当前玩家；
-    /// 专用服务器上这两个单例不是任何玩家（甚至是 null / 抛 NRE），
-    /// 所以优先走 Coop 的 `HeroExtensions.IsPlayerHero`（它查 Coop 的玩家表），
-    /// 拿不到再退回单机口径。
-    ///
-    /// 解析是懒重试的：本模块 OnSubModuleLoad 早于 Coop 加载 GameInterface.dll。
+    /// 专用服务器上 Hero.MainHero / MobileParty.MainParty 不代表玩家，必须优先 Coop 的 HeroExtensions.IsPlayerHero。
+    /// 本模块 OnSubModuleLoad 早于 Coop 加载 GameInterface.dll，解析必须懒重试。
     /// </summary>
     internal static class PlayerScope
     {
@@ -36,10 +30,6 @@ namespace AffixLoot
             _isPlayerHeroMethod = null;
         }
 
-        /// <summary>
-        /// 当前是不是跑在 Coop 下（能找到 Coop 的 HeroExtensions 就说明是）。
-        /// 用来挡住"必须服务端权威"的功能：客户端直接改 ItemRoster 不会同步到服务端。
-        /// </summary>
         public static bool CoopAvailable
         {
             get
@@ -77,7 +67,6 @@ namespace AffixLoot
 
         private static bool Evaluate(Hero hero)
         {
-            // 1) Coop 的玩家表（专用服务器上唯一可靠的口径）
             MethodInfo method = GetIsPlayerHeroMethod();
             if (method != null)
             {
@@ -100,7 +89,6 @@ namespace AffixLoot
                 }
             }
 
-            // 2) 单机：主角
 
             try
             {
@@ -115,7 +103,6 @@ namespace AffixLoot
                 // 专用服务器上取 MainHero 可能抛 NRE
             }
 
-            // 3) 单机兜底：玩家家族（只有主角家族才算）
             try
             {
                 Clan playerClan = Clan.PlayerClan;
@@ -126,7 +113,7 @@ namespace AffixLoot
             }
             catch
             {
-                // 同上
+                // ignore
             }
 
             return false;
@@ -181,7 +168,6 @@ namespace AffixLoot
                 Assembly asm = FindLoaded("GameInterface");
                 if (asm == null)
                 {
-                    // Coop 还没加载完，下次再试
                     return null;
                 }
 

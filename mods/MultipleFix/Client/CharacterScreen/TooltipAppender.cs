@@ -6,7 +6,6 @@ using TaleWorlds.Core.ViewModelCollection.Information;
 
 namespace MultipleFix
 {
-    /// <summary>在原版提示回调后追加说明；同一个提示只包一层。</summary>
     internal static class TooltipAppender
     {
         private sealed class Wrapper

@@ -7,15 +7,7 @@ using TaleWorlds.SaveSystem;
 
 namespace CoopFamily
 {
-    /// <summary>
-    /// 由本模组注册的战役行为：
-    ///   1) 出生后把孩子改到母亲家族（Coop 的服务端实现默认写死父族）
-    ///   2) 孩子快速成长（每天加若干「年龄天」，到设定年龄封顶）
-    ///
-    /// 两个监听都只在服务端执行——客户端的 Hero.Clan / Hero.BirthDay 由 Coop
-    /// 的 AutoSync 自动同步过来（HeroSync 里有 Clan、_birthDay），所以客户端
-    /// 再改一次只会制造不一致。
-    /// </summary>
+    /// <summary>Hero.Clan/_birthDay 由 Coop AutoSync 同步；客户端再写会与服务端不一致，监听只能在服务端执行。</summary>
     public class FamilyBehavior : CampaignBehaviorBase
     {
         public override void RegisterEvents()
@@ -28,7 +20,6 @@ namespace CoopFamily
 
         public override void SyncData(IDataStore dataStore)
         {
-            // 无自有状态，无需存档
         }
 
         private static void OnGivenBirth(Hero mother, List<Hero> children, int stillbornCount)
@@ -87,16 +78,9 @@ namespace CoopFamily
                     return;
                 }
 
-                // 生育诊断：CoopData\CoopFamily.preglog 存在时，每天给每个玩家配偶打一行
-                // （她在不在聚落、算不算"在一起"、模型概率、家族还剩多少生育容量）。
-                // 日常不写这个文件就没有额外日志。
                 Diagnostics.LogPregnancyDaily();
 
-                // 以前这里每天跑一次 Polygamy.RepairAll("daily") 做「每日纠偏」：
-                // 服务端按自己推演的规则重新摆指针，客户端再靠 ClientPolygamyMirror 猜。
-                // 现在没有第二个权威了——服务端只在「拓扑真的变了」的地方（结婚/纳妾/
-                // 抢婚/丧偶）改指针并整份发文档，日 tick 不再推演，也就没有要纠的偏。
-                // 这里只保留「把可能泄漏的门深度清掉」这一个防御动作。
+                // 日 tick 不推演指针（服务端只在拓扑真变了的地方改指针并整份发文档），这里只保留清掉泄漏门深度的防御动作。
                 Polygamy.ResetGate();
             }
             catch (Exception e)
@@ -114,16 +98,14 @@ namespace CoopFamily
                     return;
                 }
 
-                // 只有跟玩家有关的死亡才需要修：一场大战几十上百人死亡，每次都全量
-                // RepairAll（玩家 × 全英雄 × 每位成员再全英雄找妻子）会白扫上百万次。
+                // 大战死亡频繁，不能每次都全量 RepairAll。
                 if (!IsPolygamyRelevantDeath(victim))
                 {
                     return;
                 }
 
-                // 必须赶在 KillCharacterAction 执行 victim.Spouse = null 之前把死者的
-                // 指针裸清掉，否则那条 setter 会反向清掉存活一方的槽位（丧偶会把
-                // 刚提上来的正妻、甚至整个正妻槽清空）。见 Polygamy.DetachDeadSpouse。
+                // 必须赶在 KillCharacterAction 执行 `victim.Spouse = null` 之前裸清死者指针，
+                // 否则那条 setter 会反向清掉存活一方的槽位（丧偶会把刚提上来的正妻、甚至整个正妻槽清空）。
                 Hero survivor = Polygamy.DetachDeadSpouse(victim);
                 if (survivor != null)
                 {
@@ -132,8 +114,7 @@ namespace CoopFamily
 
                 Polygamy.ResetGate();
 
-                // 指针修完 = 服务端权威状态定稿：整份配偶图广播（客户端只按字段落指针，
-                // 不再在客户端重放原版 setter 的级联）。不再全量 RepairAll。
+                // 指针修完即权威状态定稿：整份配偶图广播，客户端只按字段落指针，不重放原版 setter 的级联。
                 SpouseSync.PublishAll("heroKilled");
             }
             catch (Exception e)
@@ -142,10 +123,6 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>
-        /// 死者和玩家/玩家家族有关系吗（本人、家族成员、他们的配偶，
-        /// 或者配偶是个有多位妻子的后宫主——那种死亡会把正妻槽连带清掉）。
-        /// </summary>
         private static bool IsPolygamyRelevantDeath(Hero victim)
         {
             if (victim == null)
@@ -170,13 +147,11 @@ namespace CoopFamily
                     return true;
                 }
 
-                // 0 玩家服务器 / 玩家表还没就绪时 IsPlayerHero 认不出人，但"这位有多位
-                // 妻子"本身就是危险信号（一次扫描，只在已婚英雄死亡时才跑）。
+                // 0 玩家服务器 / 玩家表未就绪时 IsPlayerHero 认不出人，但「有多位妻子」本身就是危险信号。
                 return Polygamy.WifeCount(spouse) > 1;
             }
             catch
             {
-                // 判定失败就照旧全修，宁可慢一点
                 return true;
             }
         }
@@ -195,7 +170,6 @@ namespace CoopFamily
                     return;
                 }
 
-                // 只处理有父母的（即出生出来的英雄），不对开局英雄生效
                 if (hero.Mother == null && hero.Father == null)
                 {
                     return;
@@ -207,7 +181,6 @@ namespace CoopFamily
                 float adultAge = Math.Max(1f, Campaign.Current.Models.AgeModel.HeroComesOfAge);
                 float stopAge = Math.Min(Math.Max(1f, cfg.GrowthStopAge), adultAge);
 
-                // 出生当天不加速
                 if (hero.Age < 1f / daysInYear)
                 {
                     return;

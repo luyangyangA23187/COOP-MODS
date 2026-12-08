@@ -1,5 +1,5 @@
 # CoopBattleImmersion（战场沉浸）配置
-# 重新进战斗生效；改完不用重启游戏，下一场战斗读这里的值。
+# 重启游戏或重载模块后生效；配置只在 OnSubModuleLoad 读取。
 # 所有音效都用原版音效库（event:/ui/mission/horns/*、event:/alerts/horns/*），不自带音频文件。
 
 # 总开关

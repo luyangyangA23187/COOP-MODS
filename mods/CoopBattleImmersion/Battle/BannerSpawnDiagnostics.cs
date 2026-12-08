@@ -12,11 +12,7 @@ using TaleWorlds.ObjectSystem;
 
 namespace CoopBattleImmersion
 {
-    /// <summary>
-    /// 旗手原生崩溃的一次性全链路诊断。只在本模组生成旗手的同一线程上启用，
-    /// 不拦截、不改写 SpawnAgent 或 Coop 的同步结果。Log.Info 每行直接写盘，
-    /// 即使随后发生无法由 CLR 捕获的访问冲突，也能保留最后一个已到达的边界。
-    /// </summary>
+    /// <summary>诊断钩子只能挂在生成旗手的同一线程；不得改写 SpawnAgent 或 Coop 同步结果。</summary>
     internal static class BannerSpawnDiagnostics
     {
         [ThreadStatic] private static bool _active;

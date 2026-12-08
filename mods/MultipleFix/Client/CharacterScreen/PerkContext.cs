@@ -6,7 +6,6 @@ using TaleWorlds.CampaignSystem.ViewModelCollection.CharacterDeveloper;
 
 namespace MultipleFix
 {
-    /// <summary>从 PerkVM 的原版选择回调取回 SkillVM、英雄项和 Hero。</summary>
     internal static class PerkContext
     {
         private static readonly FieldInfo SelectedCallback = typeof(PerkVM).GetField(

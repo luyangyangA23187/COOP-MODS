@@ -1,11 +1,4 @@
-﻿# 依次构建 mods\ 下所有带 build.ps1 的模组。
-#
-# 用法：
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-all.ps1
-#   powershell ... -File tools\build-all.ps1 -Only CoopFamily
-#
-# 构建产物落在各模组自己的 stage\ 目录（已 gitignore）。
-
+﻿
 param([string]$Only)
 
 $ErrorActionPreference = 'Stop'
@@ -40,6 +33,8 @@ foreach ($mod in Get-ChildItem $modsRoot -Directory | Sort-Object Name) {
         $failed++
     }
 }
+
+if ($Only -and $results.Count -eq 0) { throw "no buildable module matched -Only $Only" }
 
 Write-Host ""
 $results | Format-Table -AutoSize

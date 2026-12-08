@@ -1,10 +1,3 @@
-// 「按钮行」辅助：把业务按钮插到原版页面已有的按钮条里（找不到才新建一行）。
-//
-// 这是从家族页「改外观」按钮那次事故（2026-11-29 截图：按钮文字竖排三行、压在家谱/关系文字上）
-// 提炼出来的通用做法，任何页面都能用：
-//   1) 位置跟着原版走 —— 优先插进真实的按钮行，而不是"某个文字控件之后"；
-//   2) 尺寸按实测文字算 —— 固定宽度 = 文字宽 + 左右内边距，不用魔法数 120；
-//   3) 宽度钳到面板可用宽度 —— 窄面板/长文字不越界，挤了就 warn。
 using System;
 using System.Collections.Generic;
 using TaleWorlds.GauntletUI;
@@ -13,54 +6,34 @@ using TaleWorlds.GauntletUI.Layout;
 
 namespace CoopUiExtender
 {
-    /// <summary>一个「按钮行」按钮的声明。默认值对应家族页右侧按钮条的样式。</summary>
+    /// <summary>默认值对应原版家族页右侧按钮条样式。</summary>
     public sealed class ActionRowSpec
     {
-        /// <summary>控件 Id（业务用它 <c>FindChild</c> 判重，必填）。</summary>
         public string Id;
 
-        /// <summary>按钮文字（已本地化的字符串，必填）。</summary>
         public string Text;
 
-        /// <summary>① 已有的按钮行：按顺序找，命中就把按钮追加到这一行末尾。</summary>
         public string[] RowWidgetIds;
 
-        /// <summary>② 找不到行时：在这些控件之后新建一行（建议放名字/标题行，别放正文）。</summary>
         public string[] AnchorWidgetIds;
 
-        /// <summary>按钮文字笔刷（默认跟家族页副标题一致）。</summary>
         public string TextBrush = "Clan.RightPanel.SubName.Text";
 
-        /// <summary>按钮底图笔刷；空表示不设（原版图标按钮本来就没有底图）。</summary>
         public string ButtonBrush;
 
-        /// <summary>最小宽度（&gt;0 时生效；文字更宽仍按文字算）。</summary>
         public float MinWidth;
 
-        /// <summary>固定高度（&gt;0）；&lt;=0 用「基准字号 × 1.6」，即 20 号字的 32 高。</summary>
         public float Height;
 
-        /// <summary>左右内边距（默认 10）。</summary>
         public float PaddingHorizontal = 10f;
 
-        /// <summary>与行内已有按钮的间隔（原版按钮条用 10）。</summary>
         public float MarginLeft = 10f;
 
-        /// <summary>只有新建行才用；&lt;=0 用「行间距 × 2」。</summary>
         public float RowMarginTop;
     }
 
-    /// <summary>把按钮插到原版按钮行里。失败返回 null（调用方照常工作，只是没这个按钮）。</summary>
     public static class UiActionRow
     {
-        /// <summary>
-        /// 插入（或复用）一个文字按钮。幂等：同 Id 已存在时直接返回它。
-        /// 规则：① 已有按钮行 → 追加到行末尾；② 否则在锚点控件之后新建一行；③ 都不行 → warn + null。
-        /// </summary>
-        /// <param name="root">页面根控件（movie 的 RootWidget）。</param>
-        /// <param name="spec">按钮声明。</param>
-        /// <param name="onClick">点击回调。</param>
-        /// <param name="warn">诊断输出（可为 null）。</param>
         public static Widget Insert(Widget root, ActionRowSpec spec, Action<Widget> onClick, Action<string> warn)
         {
             if (root == null || spec == null || string.IsNullOrEmpty(spec.Id) || string.IsNullOrEmpty(spec.Text))
@@ -106,7 +79,6 @@ namespace CoopUiExtender
                 return null;
             }
 
-            // 钳宽度：面板可用宽度 − 行内已用宽度 − 间隔。窄面板不能越界。
             float available = PanelWidth(row) - RowUsedWidth(row) - (spec.MarginLeft > 0f ? spec.MarginLeft : 0f);
             if (available > 0f && width > available)
             {
@@ -120,7 +92,6 @@ namespace CoopUiExtender
             return button;
         }
 
-        // ---- 内部 ----
 
         private static Widget CreateButton(UIContext ui, ActionRowSpec spec, Brush textBrush,
             float width, float height, Action<Widget> onClick)
@@ -170,7 +141,6 @@ namespace CoopUiExtender
             return button;
         }
 
-        /// <summary>在已有的按钮行里找（返回行容器本身）。</summary>
         private static Widget FindRow(Widget root, string[] ids)
         {
             if (ids == null)
@@ -201,7 +171,6 @@ namespace CoopUiExtender
             return null;
         }
 
-        /// <summary>行容器：横向排布、且不是「单个按钮/图标」本身。</summary>
         private static bool LooksLikeRow(Widget widget)
         {
             if (widget == null || widget.ChildCount == 0)
@@ -215,7 +184,6 @@ namespace CoopUiExtender
             return widget.ChildCount >= 2;
         }
 
-        /// <summary>找不到按钮行时新建一行（横向 ListPanel），插在锚点控件之后。</summary>
         private static Widget CreateRow(Widget root, ActionRowSpec spec, out bool created, Action<string> warn)
         {
             created = false;
@@ -268,7 +236,6 @@ namespace CoopUiExtender
 
         private static float BaseOf(Widget widget)
         {
-            // 基准字号（未缩放单位）：用来把比例值换回像素单位。
             return UiTheme.BaseFontSize > 0f ? UiTheme.BaseFontSize : UiMetrics.DefaultBaseFontSize;
         }
 
@@ -300,7 +267,7 @@ namespace CoopUiExtender
             return brush ?? ui.DefaultBrush;
         }
 
-        /// <summary>沿祖先链取最宽的那个容器宽度（未缩放单位）—— 行本身是 CoverChildren，不能拿它当面板宽。</summary>
+        /// <summary>行是 CoverChildren，面板宽必须沿祖先链取最宽容器（未缩放单位）。</summary>
         private static float PanelWidth(Widget widget)
         {
             float best = 0f;
@@ -320,7 +287,6 @@ namespace CoopUiExtender
             return best;
         }
 
-        /// <summary>行内已占宽度（含各自 MarginLeft/Right，未缩放单位）。</summary>
         private static float RowUsedWidth(Widget row)
         {
             float used = 0f;

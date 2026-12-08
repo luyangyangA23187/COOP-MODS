@@ -9,13 +9,6 @@ namespace LivingCharacters
 {
     public class LivingCharactersSubModule : MBSubModuleBase
     {
-        /// <summary>
-        /// 一个「装不上就过一会儿再试」的插槽。
-        /// 老实现是每帧把十几个 TryInstall 全调一遍（每帧几十次反射 + 每帧刷一行日志），
-        /// 专用服务器上尤其浪费；而失败原因（原版控件程序集还没加载、0Harmony 还没就绪）
-        /// 基本上以「秒」为单位变化，每帧重试没有任何意义。
-        /// 现在改成：首次失败后 1s/2s/4s/8s/16s/30s… 退避，封顶 30s，进程活着就一直重试。
-        /// </summary>
         private sealed class InstallStep
         {
             public readonly string Name;
@@ -36,7 +29,7 @@ namespace LivingCharacters
                 MaxDelay = maxDelay;
             }
 
-            /// <summary>重新武装（会话重建后用：补丁本身不撤，Install 幂等）。</summary>
+            /// <summary>会话重建后重新武装；Harmony 补丁不撤，Install 必须幂等。</summary>
             public void Rearm()
             {
                 Done = false;
@@ -49,33 +42,28 @@ namespace LivingCharacters
         private const float ServerBaseDelay = 5f;
         private const float MaxDelay = 30f;
 
-        /// <summary>进程内单调时钟（秒）。不依赖 Time.time / 引擎状态，Tick 一进来就累加。</summary>
+        /// <summary>使用进程单调时钟，不能依赖 Time.time 或引擎状态。</summary>
         private static float _clock;
 
         private static readonly List<InstallStep> ClientSteps = new List<InstallStep>();
         private static bool _clientTableBuilt;
 
-        /// <summary>服务端安装表：ServerBootstrap 按统一退避重试。</summary>
         private static InstallStep _bootstrap;
 
         protected override void OnSubModuleLoad()
         {
             base.OnSubModuleLoad();
 
-            // 第一步必须是日志：后面每一条失败都要能落盘。
-            // 默认 <模组目录>\LivingCharacters.log；测试服多开用 LC_LOG_DIR 分流。
+            // 第一步必须是日志：后面每一条失败都要能落盘。默认 <模组目录>\LivingCharacters.log；测试服多开用 LC_LOG_DIR 分流。
             Log.Init("LC", Paths.LogFile("LivingCharacters.log", "LC"), false);
 
-            // 服务端/客户端在**同一个 DLL**里，靠运行时判定分流（编译期不再有 NET6 分支）。
+            // 服务端/客户端同 DLL，必须运行时判定端。
             // Refresh() 要早于任何 Env.IsServer 判断：后面 Config/安装表全按它走。
             Env.Refresh();
 
-            // 会话重建（回主菜单换服 / Coop 重建容器）时统一退订再重订阅。
-            // Msg.Reset 不在 Session 里自动调用，必须自己挂。
+            // 会话重建（回主菜单换服 / Coop 重建容器）时统一退订再重订阅；`Session.ResetAll` 不直接退订，IPC 在自己的重置回调里清订阅。
             Session.OnReset("livingCharacters", OnSessionReset);
 
-            // 外观、洗点、换装三条角色状态写命令统一归 MultipleFix；
-            // 本模组只走自己的事件 IPC，不再启动空闲的 SyncKernel。
 
             // 配置要在日志之后读：解析告警才能落盘。
             Config.Load();
@@ -94,16 +82,13 @@ namespace LivingCharacters
                 SaveLoadShim.Install();
             }
 
-            // 这里**不要**主动探测 0Harmony：OnSubModuleLoad 早于 Coop 载入 0Harmony，
-            // 而 HarmonyHost.Ensure() 探测失败会永久缓存 _failed，之后补丁永远装不上。
-            // 各补丁在 OnGameStart / OnApplicationTick 里通过 HarmonyHost.Create() 懒解析即可。
+            // 这里不要主动探测 0Harmony：`OnSubModuleLoad` 早于 Coop 载入 0Harmony。各补丁在 `OnGameStart` / `OnApplicationTick` 里通过 `HarmonyHost.Create()` 懒解析即可；
+            // 程序集尚未加载会继续重试，只有 API 形状不兼容才永久停用。
         }
 
         protected override void OnGameStart(Game game, IGameStarter starterObject)
         {
             base.OnGameStart(game, starterObject);
-            Situation.Reset();
-            PersonalityState.ResetSession();
 
             try
             {
@@ -113,6 +98,8 @@ namespace LivingCharacters
                     return;
                 }
 
+                Session.NotifyNewGame("game-start");
+
                 if (Env.IsServer)
                 {
                     starter.AddBehavior(new LivingCharactersBehavior());
@@ -120,19 +107,13 @@ namespace LivingCharacters
                     return;
                 }
 
-                // 2026-11-27 评审修正：原来有 `_loggedClient` 静态标记，同进程第二个战役
-                // （回主菜单换服/换档）就再也不注册，本地播报与客户端记忆整块静默消失。
-                // `OnGameStart` 本来每战役只调一次，不需要额外的去重标记。
+                // OnGameStart 每战役都会调用；不能用静态「已记录」标记去重，否则同进程换服/换档后播报与本地记忆失效。
                 starter.AddBehavior(new ClientNotifierBehavior());
                 Log.Info("client notifier registered");
 
-                // 对话层（求婚等）在这里：统一入口 + 置灰提示。
-                // 规则和配置仍在 CoopFamily，通过反射桥 `Dialogue\CoopFamilyBridge.cs` 调用。
                 DialogueEntry.Install(starter);
 
-                // 这一刻 `Game.Initialize()` 刚把文本表建好（引擎日志里就是那批 GameText.xsd），
-                // 是预热 CampaignUIHelper 最早的窗口。文本表万一还没好，Warmup 自己会跳过。
-                // 这里先试一次（失败就给安装表去退避重试）。
+                // Game.Initialize 刚建文本表，这是最早安全预热窗口；失败交给安装槽退避重试。
                 BuildClientTable();
                 RunInstallStep(FindClientStep("game-texts-guard"), _clock);
                 GameTextsGuard.WarmupCampaignUIHelper();
@@ -141,6 +122,18 @@ namespace LivingCharacters
             {
                 Log.Error("OnGameStart failed", e);
             }
+        }
+
+        public override void OnGameEnd(Game game)
+        {
+            base.OnGameEnd(game);
+            Session.NotifyEnded("game-end");
+        }
+
+        protected override void OnSubModuleUnloaded()
+        {
+            base.OnSubModuleUnloaded();
+            Session.NotifyEnded("submodule-unloaded");
         }
 
         public override void OnGameInitializationFinished(Game game)
@@ -181,12 +174,10 @@ namespace LivingCharacters
             TickClient();
         }
 
-        // ---- 服务端 ----
 
         private static void TickServer()
         {
-            // 服务端每帧把排队的事件请求在游戏线程里算好并回包。
-            // 物品账本在 Available 判断之前，不依赖 IPC；角色状态写命令统一在 MultipleFix。
+            // 请求在游戏线程处理；物品账本只走文件，必须在 IPC Available 判断前执行。
             IpcBridge.TickServer();
 
             if (_bootstrap != null && !_bootstrap.Done)
@@ -195,13 +186,7 @@ namespace LivingCharacters
             }
         }
 
-        // ---- 客户端 ----
 
-        /// <summary>
-        /// 客户端安装表。顺序即依赖顺序：
-        /// 兜底（GameTexts）→ IPC → 百科分区/回落 → 事件列表 → 敌意对话 → 本地模型。
-        /// **服务端根本不建这张表**（Env.IsServer 直接不进本方法）。
-        /// </summary>
         private static void BuildClientTable()
         {
             if (_clientTableBuilt)
@@ -210,13 +195,12 @@ namespace LivingCharacters
             }
             _clientTableBuilt = true;
 
-            // 先装兜底（读档期的 GameTexts 窗口）。
+            // GameTexts 兜底必须先于其它客户端补丁安装。
             AddClientStep("game-texts-guard", () => GameTextsGuard.TryInstall());
 
             AddClientStep("ipc-client", () => IpcBridge.TryInstallClient());
 
-            // 百科分区：区块「还没准备好」（原版控件程序集未加载 / 0Harmony 未就绪）时继续等，
-            // 只有「确定装不上」（配置关掉 / 形状对不上）才退回纯文本，避免两者同时显示。
+            // 程序集/Harmony 未就绪必须继续等；只有配置关闭或 API 形状不符才回落纯文本，避免双份 UI。
             AddClientStep("encyclopedia-section", () =>
             {
                 if (EncyclopediaSectionPatch.TryInstall())
@@ -231,14 +215,10 @@ namespace LivingCharacters
                 return false;
             });
 
-            // 「近期事件」默认进原版右侧的事件记录列表（`History`），跟分区是两条独立的补丁。
             AddClientStep("encyclopedia-history", () => EncyclopediaHistoryPatch.TryInstall());
 
-            // 领主对话里那句「我为什么恨他」：原版只有被杀/被侮辱两类来源，我们用记忆层补第三条。
             AddClientStep("enmity-dialogue", () => EnmityDialoguePatch.TryInstall());
 
-            // 注：家族界面的「改外观」/「洗点」两个按钮（含捏脸补丁）已经搬到 MultipleFix
-            // （2026-12-05），那边的 ClanPanelFeature 负责在客户端 UI 程序集到位后安装。
 
         }
 
@@ -263,13 +243,11 @@ namespace LivingCharacters
         {
             BuildClientTable();
 
-            // 安装表：只跑到点的槽（失败按 1s/2s/4s…30s 退避），装好的槽直接跳过。
             for (int i = 0; i < ClientSteps.Count; i++)
             {
                 RunInstallStep(ClientSteps[i], _clock);
             }
 
-            // 世界种子到达后才显示随机性格；已打开的百科分区在这里重画。
             bool personalityChanged = IpcBridge.TickClient();
             ClientNotifierBehavior.TickServerActions();
             if (personalityChanged)
@@ -277,18 +255,13 @@ namespace LivingCharacters
                 SafeTick("personality-seed-refresh", EncyclopediaSectionPatch.RefreshPersonality);
             }
 
-            // 每帧的活（不进安装表、不参与退避）：这些 Tick 自己内部判「补丁在不在」。
             SafeTick("game-texts-guard", GameTextsGuard.Tick);
             SafeTick("encyclopedia-section", EncyclopediaSectionPatch.Tick);
 
-            // 外观与装备功能都归 MultipleFix；本模组客户端不再有对应状态机。
 
-            // 工资 / 带兵上限 / 军团影响力这三个「界面会显示的数字」，
-            // 客户端也要打同一份补丁，否则显示值和实际扣除对不上。
             SafeTick("local-model", LocalModelPatches.Tick);
         }
 
-        /// <summary>跑一个安装槽一次。成功即封槽；失败按指数退避排下一次。</summary>
         private static void RunInstallStep(InstallStep step, float now)
         {
             if (step == null || step.Done || now < step.NextAt)
@@ -315,7 +288,6 @@ namespace LivingCharacters
             }
 
             step.Failures++;
-            // 1s / 2s / 4s / 8s / 16s / 30s / 30s…（BaseDelay * 2^(n-1)，封顶 MaxDelay）
             double ms = step.BaseDelay * Math.Pow(2, step.Failures - 1);
             float delay = ms > step.MaxDelay ? step.MaxDelay : (float)ms;
             step.NextAt = now + delay;
@@ -343,15 +315,13 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 会话重建（换服 / Coop 重建容器 / 回主菜单重开）时统一收尾：
-        /// 先退订卫星程序集里的消息，再退订 CoopBridge.Msg 的全部订阅，
-        /// 最后把 IPC 相关安装槽重新武装（补丁不撤，Install 幂等）。
-        /// </summary>
+        /// <summary>会话重建必须先退订卫星与 CoopBridge.Msg，再重武装 IPC 槽；Harmony 补丁不撤。</summary>
         private static void OnSessionReset()
         {
             Situation.Reset();
             PersonalityState.ResetSession();
+            PersonalityDrivePatch.ResetSession();
+            ThirdPartyIntervention.ResetSession();
 
             try
             {
@@ -376,9 +346,9 @@ namespace LivingCharacters
             {
                 ipc.Rearm();
             }
-            if (_bootstrap != null && !Env.IsServer)
+            if (_bootstrap != null)
             {
-                _bootstrap = null;
+                _bootstrap.Rearm();
             }
         }
 
@@ -390,7 +360,7 @@ namespace LivingCharacters
             }
             catch
             {
-                return "0.1.0";
+                return "0.1.1";
             }
         }
     }

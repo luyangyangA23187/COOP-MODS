@@ -7,25 +7,8 @@ using TaleWorlds.CampaignSystem.CharacterDevelopment;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 「组合人格」= PM `PersonalityMatters.Traits.TraitCombinationSystem`（177 行纯表）。
-    ///
-    /// 这是性格系统在 10 维向量之外的**第二层**：从原版 5 个特质的**成对/三连组合**里认出 15 种
-    /// 有名字的人格原型（有勇有谋 / 铁血屠夫 / 仁义之师 / …），然后聚合成两个乘数：
-    ///
-    ///   `CombatBonus`  —— 乘在「战斗指挥」与「攻势目标分」上（PM `GetCombatCommandModifier` /
-    ///                     `GetOffensiveModifier` 里都是 `num *= GetCombatBonus(hero)`）
-    ///   `DefenseBonus` —— 乘在「守备/守城」上（`GetDefensiveModifier`）
-    ///
-    /// 两个都是 `1 + Σ(命中项)` 再 clamp [0.5, 2]。**所有加项都 ≥ 0，只加不减**，
-    /// 所以实际取值范围是 [1.0, 2.0]——它奖励「人格自洽」的人，不惩罚任何人。
-    ///
-    /// 三条与原版一致的关键点（别改）：
-    ///   1) **全部命中项都要累加**，不是 if-else 取第一个（PM `DetectPersonalities` 是逐个 `if` + `Add`）；
-    ///   2) 乘完**再** clamp（PM 是 `clamp(ToModifier(...) * bonus, …)`），顺序反了乘数会被提前吃掉；
-    ///   3) 输入只有「原版特质等级 + pm_* 标签」这两样，都是 Coop 双端同步过的，
-    ///      客户端从 PersonalityState 取得同一战役的世界种子后，算出来的数和服端一致，不需要逐英雄缓存。
-    /// </summary>
+    /// <summary>PM TraitCombinationSystem：CombatBonus/DefenseBonus 都是 1 + Σ命中项 后 clamp [0.5,2]；必须累加全部命中项且乘完再夹。
+    /// 输入仅为 Coop 同步的原版特质和 pm_* 标签，配合同一世界种子可双端复算，无需逐英雄缓存。</summary>
     [Flags]
     internal enum PersonalityCombo : uint
     {
@@ -52,12 +35,7 @@ namespace LivingCharacters
         private const float Min = 0.5f;
         private const float Max = 2f;
 
-        // ---- 检测 ----
 
-        /// <summary>
-        /// 纯函数核心：输入 5 个原版特质等级 + 一个「有没有这个 pm_* 标签」的查询。
-        /// `hasTag` 传 null 等于「没有任何 pm_* 标签」（单测 / 离线自检用这条）。
-        /// </summary>
         public static PersonalityCombo Detect(int valor, int mercy, int honor, int generosity,
             int calc, Func<string, bool> hasTag)
         {
@@ -86,7 +64,6 @@ namespace LivingCharacters
             return flags;
         }
 
-        /// <summary>活对象的版本：特质等级 + 该英雄确定性的 pm_* 标签。</summary>
         public static PersonalityCombo Detect(Hero hero)
         {
             if (hero == null)
@@ -110,12 +87,8 @@ namespace LivingCharacters
             }
         }
 
-        // ---- 两个聚合乘数 ----
 
-        /// <summary>
-        /// PM `GetCombatBonus`（`:129-154`）：有勇有谋 +0.20 / 战神 +0.40 / 兵法大师 +0.30 /
-        /// 铁血屠夫 +0.15 / 热血莽夫 +0.10 / 仁义之师 +0.10 / 忠诚卫士 +0.08 / 天选之人 +0.25。
-        /// </summary>
+        /// <summary>PM `GetCombatBonus`（`:129-154`）：有勇有谋 +0.20 / 战神 +0.40 / 兵法大师 +0.30 / 铁血屠夫 +0.15 / 热血莽夫 +0.10 / 仁义之师 +0.10 / 忠诚卫士 +0.08 / 天选之人 +0.25。</summary>
         public static float CombatBonus(PersonalityCombo flags)
         {
             float sum = 1f;
@@ -130,10 +103,7 @@ namespace LivingCharacters
             return Clamp(sum);
         }
 
-        /// <summary>
-        /// PM `GetDefenseBonus`（`:156-182`）：`pm_defender` 单独 +0.30，再加
-        /// 有勇有谋 +0.15 / 兵法大师 +0.20 / 仁义之师 +0.12 / 忠诚卫士 +0.15 / 明君 +0.10。
-        /// </summary>
+        /// <summary>PM `GetDefenseBonus`（`:156-182`）：`pm_defender` 单独 +0.30，再加有勇有谋 +0.15 / 兵法大师 +0.20 / 仁义之师 +0.12 / 忠诚卫士 +0.15 / 明君 +0.10。</summary>
         public static float DefenseBonus(PersonalityCombo flags, bool hasDefenderTag)
         {
             float sum = 1f;
@@ -169,7 +139,6 @@ namespace LivingCharacters
             return DefenseBonus(Detect(hero), defender);
         }
 
-        // ---- 显示 ----
 
         /// <summary>命中的原型名（按 PM `GetPersonalityName` 的中文名）。没命中返回「凡人」。</summary>
         public static string Describe(PersonalityCombo flags)
@@ -195,7 +164,6 @@ namespace LivingCharacters
             return sb.ToString();
         }
 
-        /// <summary>百科用：「有勇有谋、铁血屠夫（战斗 ×1.35 · 守备 ×1.15）」。乘数正好是 1 时不写。</summary>
         public static string DescribeWithNumbers(Hero hero)
         {
             PersonalityCombo flags = Detect(hero);
@@ -249,7 +217,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>显示顺序（与 PM 的枚举顺序一致，读起来也顺）。</summary>
+        /// <summary>显示顺序与 PM 枚举一致。</summary>
         private static readonly PersonalityCombo[] Order =
         {
             PersonalityCombo.BraveAndWise, PersonalityCombo.WarGod, PersonalityCombo.MasterTactician,

@@ -5,18 +5,8 @@ using TaleWorlds.CampaignSystem.Party;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 玩家家族部队不捐兵：玩家家族的 AI 部队进要塞时，不把士兵捐给驻军。
-    ///
-    /// 原版 `GarrisonTroopsCampaignBehavior` 在领主部队/军团进入同势力要塞时，会按
-    /// 「驻军缺口 + 各部队理想人数」把士兵抽走捐给驻军（`OnSettlementEntered` →
-    /// `ManageGarrisonForParty/Army` → `LeaveTroopsToGarrison`）。对 AI 领主无所谓，
-    /// 但玩家家族的 AI 部队被抽几次就废了，尤其联机里刚征满、准备拉去打架的部队。
-    ///
-    /// 这里挂最底层的 `LeaveTroopsToGarrison`：玩家家族部队直接跳过捐兵
-    /// （军团里混编的玩家部队同样跳过）；「从驻军补兵」那条路径不动。
-    /// 玩家自己在城门口手动捐兵走的是 `PartyScreenHelper`，不经过这个方法，不受影响。
-    /// </summary>
+    /// <summary>原版 OnSettlementEntered → ManageGarrisonForParty/Army → LeaveTroopsToGarrison 会按驻军缺口抽走领主部队士兵。
+    /// 只跳过 LeaveTroopsToGarrison，从驻军补兵不受影响；玩家手动捐兵走 PartyScreenHelper，不经过这里。</summary>
     internal sealed class PlayerClanNoGarrisonDonateFeature : ModFeature
     {
         private const string BehaviorTypeName =
@@ -86,11 +76,7 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// Harmony prefix。参数用 __args 拿原方法实参（按名字绑定，游戏改参数名也不怕）：
-        ///   __args[0] = MobileParty（要捐兵的队伍）
-        /// 返回 false 表示跳过原方法（这次不捐）。
-        /// </summary>
+        /// <summary>`__args[0]` 是要捐兵的 MobileParty。</summary>
         private static bool Prefix(object[] __args)
         {
             try
@@ -111,7 +97,6 @@ namespace MultipleFix
             }
             catch (Exception e)
             {
-                // 拦不住也要让原版照跑，绝不能因为本功能把战役弄崩
                 Log.Error("[no-garrison-donate] prefix 异常: " + e);
                 return true;
             }

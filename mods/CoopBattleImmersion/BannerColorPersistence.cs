@@ -12,7 +12,6 @@ using TaleWorlds.SaveSystem;
 
 namespace CoopBattleImmersion
 {
-    /// <summary>一条玩家家族颜色记录；文本编码有固定上界，避免损坏存档条目。</summary>
     internal struct BannerColorEntry
     {
         internal string ClanId;
@@ -20,20 +19,13 @@ namespace CoopBattleImmersion
         internal uint Icon;
     }
 
-    /// <summary>
-    /// 玩家确认过的旗帜颜色。即时同步仍由 Coop 负责；这里只补跨存档持久化。
-    /// 所有公用写入口都经过同一个有界、去重的列表，旧档缺键时按空表处理。
-    /// </summary>
     internal static class BannerColorStore
     {
         internal const int MaxRecords = 256;
         private const int MaxClanIdLength = 128;
         private const string FileName = "banner-colors.txt";
 
-        /// <summary>
-        /// 本地记录文件。Coop 客户端不写存档（权威存档在服务端），
-        /// 玩家自己改的颜色必须另存一份到 CoopData，才能跨重启保留。
-        /// </summary>
+        /// <summary>Coop 客户端不写权威存档；改色必须另存 CoopData 才能跨重启。</summary>
         internal static string StoragePath
         {
             get { return Path.Combine(Paths.DataRoot, "CoopBattleImmersion", FileName); }
@@ -55,7 +47,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>读 CoopData 里的本地记录；文件不存在或有坏行都当没有，不抛给调用方。</summary>
         internal static void LoadFromDisk()
         {
             string path = StoragePath;
@@ -77,7 +68,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>把当前记录写回本地文件；写失败只告警，不影响本次改色。</summary>
         internal static void SaveToDisk()
         {
             string path = StoragePath;
@@ -170,7 +160,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>读档入口：返回坏记录数；同家族保留最后一条，超过上限只丢最旧记录。</summary>
         internal static int ReplaceFrom(IEnumerable<string> encoded)
         {
             lock (Gate)
@@ -180,7 +169,6 @@ namespace CoopBattleImmersion
             return MergeFrom(encoded);
         }
 
-        /// <summary>合并入口：本地文件与存档两条来源都走这里，同家族保留最后一条。</summary>
         internal static int MergeFrom(IEnumerable<string> encoded)
         {
             int invalid = 0;
@@ -230,7 +218,6 @@ namespace CoopBattleImmersion
         }
     }
 
-    /// <summary>只观察原版公开更新入口，不改结果、不拦截 Coop 的旗帜消息。</summary>
     internal static class BannerColorPersistence
     {
         private const string HarmonyId = "CoopBattleImmersion.bannerColorPersistence";
@@ -275,13 +262,16 @@ namespace CoopBattleImmersion
         {
             try
             {
-                if (_applying || !IsLocalPlayerClan(__instance))
+                if (_applying || !ShouldRecordClan(__instance))
                 {
                     return;
                 }
 
                 BannerColorStore.Record(__instance, backgroundColor, iconColor);
-                BannerColorStore.SaveToDisk();
+                if (Env.IsClient)
+                {
+                    BannerColorStore.SaveToDisk();
+                }
             }
             catch (Exception e)
             {
@@ -289,15 +279,17 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>
-        /// 只记录本机玩家的家族。Coop 的玩家对象注册晚、PlayerProbe 可能判不出来，
-        /// 这里直接用 Clan.PlayerClan 的引用比较，失败再退回主英雄的家族。
-        /// </summary>
-        private static bool IsLocalPlayerClan(Clan clan)
+        /// <summary>客户端仅记录本机玩家家族；服务端记录所有真人玩家家族并写入权威存档。</summary>
+        private static bool ShouldRecordClan(Clan clan)
         {
             if (clan == null)
             {
                 return false;
+            }
+
+            if (Env.IsServer)
+            {
+                return PlayerProbe.Of(clan) == PlayerKind.Player;
             }
 
             try
@@ -309,6 +301,7 @@ namespace CoopBattleImmersion
             }
             catch
             {
+                // ignore
             }
 
             try
@@ -321,6 +314,7 @@ namespace CoopBattleImmersion
             }
             catch
             {
+                // ignore
             }
 
             return false;
@@ -351,7 +345,7 @@ namespace CoopBattleImmersion
 
                 int restored = 0;
                 int missing = 0;
-                // 先统治家族/王国，再普通成员：以后若原版增加联动，也不会再盖掉成员记录。
+                // 必须按统治家族/王国到普通成员的顺序恢复，避免联动覆盖成员记录。
                 RestorePass(entries, clans, true, ref restored, ref missing);
                 RestorePass(entries, clans, false, ref restored, ref missing);
                 Log.Info("[banner-color] 读档恢复完成: restored=" + restored + " missing=" + missing
@@ -412,7 +406,7 @@ namespace CoopBattleImmersion
 
             if (isRuler)
             {
-                // 私有 setter 走中间层；统治者实际显示的是 Kingdom.Banner。
+                // 统治者实际显示 Kingdom.Banner，私有 setter 必须走中间层。
                 CoopReflect.Invoke(kingdom, "set_PrimaryBannerColor", entry.Background);
                 CoopReflect.Invoke(kingdom, "set_SecondaryBannerColor", entry.Icon);
                 if (kingdom.PrimaryBannerColor != entry.Background || kingdom.SecondaryBannerColor != entry.Icon)
@@ -478,8 +472,11 @@ namespace CoopBattleImmersion
 
         private static void OnGameLoadFinished()
         {
-            // Coop 客户端不写存档，本地文件才是玩家改色的真实来源；存档列表仍作服务端权威备份。
-            BannerColorStore.LoadFromDisk();
+            // 客户端本地文件按本机玩家保存；服务端只恢复当前存档，避免全局文件覆盖旧档或其他战役。
+            if (Env.IsClient)
+            {
+                BannerColorStore.LoadFromDisk();
+            }
             BannerColorPersistence.RestoreAll();
         }
     }

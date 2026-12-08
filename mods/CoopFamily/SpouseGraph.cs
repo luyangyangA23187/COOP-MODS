@@ -7,25 +7,9 @@ using TaleWorlds.Library;
 
 namespace CoopFamily
 {
-    /// <summary>
-    /// 配偶图（D 车道：服务端 → 全体客户端的整份文档）。
-    ///
-    /// 为什么是「整图单 key」而不是每英雄一个 key（doc spouse:&lt;heroId&gt;）：
-    ///   1) SyncKernel.ReceiveDoc 对**没有注册应用逻辑的 key 也照样先记 rev**，
-    ///      之后同 key 的低 rev / 同 rev 会被永久丢弃。per-hero key 要求客户端在文档到达前
-    ///      就把全战役每一名英雄（含还没生成、还没同步到客户端的）都注册一遍，做不到；
-    ///      整图只有一个 key，客户端启动时注册一次就永远不会漏。
-    ///   2) 一次婚姻会同时改 锚点/新妻/前妻/被抢前夫/双侧 exSpouses，整图天然原子，
-    ///      不需要在多条文档之间保证顺序。
-    ///   3) 体积只和「有配偶关系的英雄数」有关（通常几百条），单条信封完全装得下。
-    ///
-    /// 内容：每条记录 = 英雄 id + 正妻/正夫槽位 id（空串=无）+ 单向指向他的妻子 id 列表
-    ///       + 已故/前任配偶 id 列表。只发**活着且有关系**的英雄，没关系的英雄不出现在图里，
-    ///      客户端会按上一份图把消失的边清掉。
-    /// </summary>
+    /// <summary>SyncKernel.ReceiveDoc 即使无应用逻辑也会先记 rev 并丢弃后续低/同 rev，必须整图单 key；婚姻同时改多人及双侧 exSpouses，整图也保证原子应用。</summary>
     internal static class SpouseGraph
     {
-        /// <summary>一条记录：一名英雄的配偶关系（全部是 Hero.StringId）。</summary>
         internal sealed class Entry
         {
             public string Hero;
@@ -34,32 +18,25 @@ namespace CoopFamily
             public List<string> ExSpouses = new List<string>();
         }
 
-        /// <summary>整图上限：正常战役远小于这个数，超了就是坏了，直接拒绝而不是拉到内存里。</summary>
         private const int MaxEntries = 5000;
 
-        // ── 服务端：从活着的战役状态拍一张快照 ──────────────────────
-
-        /// <summary>
-        /// 单次遍历 Hero.AllAliveHeroes：每人的 _spouse 就是他的 Primary，
-        /// 谁指着他、而他没指向谁，谁就是妾室。不调 WivesOf（那是 O(n²)）。
-        /// </summary>
-        public static List<Entry> Snapshot()
+        /// <summary>不用 WivesOf（O(n²)）；单次扫描 _spouse 建整图。</summary>
+        public static bool TrySnapshot(out List<Entry> entries)
         {
-            List<Entry> entries = new List<Entry>();
+            entries = new List<Entry>();
             try
             {
                 if (Campaign.Current == null)
                 {
-                    return entries;
+                    return true;
                 }
 
                 MBReadOnlyList<Hero> alive = Hero.AllAliveHeroes;
                 if (alive == null || alive.Count == 0)
                 {
-                    return entries;
+                    return true;
                 }
 
-                // 谁的单向指针指着谁：husbandId -> 妻子 id 列表
                 Dictionary<string, List<string>> pointing = new Dictionary<string, List<string>>(StringComparer.Ordinal);
                 for (int i = 0; i < alive.Count; i++)
                 {
@@ -132,7 +109,6 @@ namespace CoopFamily
                         }
                     }
 
-                    // 没关系就不占地方（客户端按上一份图清边）
                     if (entry.Primary.Length == 0 && entry.Concubines.Count == 0 && entry.ExSpouses.Count == 0)
                     {
                         continue;
@@ -140,18 +116,28 @@ namespace CoopFamily
 
                     entries.Add(entry);
                 }
+
+                if (!IsSnapshotSizeValid(entries.Count))
+                {
+                    Log.Warn("[sync] 配偶图超过 " + MaxEntries + " 条，本次整份不发布");
+                    entries = null;
+                    return false;
+                }
+                return true;
             }
             catch (Exception e)
             {
-                Log.Error("[sync] 配偶图快照失败", e);
+                entries = null;
+                Log.Error("[sync] 配偶图快照失败，本次整份不发布", e);
+                return false;
             }
-
-            return entries;
         }
 
-        // ── 编解码（纯逻辑，不碰战役；离线自检直接反射 RoundTripCheck）────
+        internal static bool IsSnapshotSizeValid(int count)
+        {
+            return count >= 0 && count <= MaxEntries;
+        }
 
-        /// <summary>把整张图写进 SyncKernel 给的信封 writer（Publish 的 fill 回调直接用）。</summary>
         public static void Fill(SyncWriter writer, List<Entry> entries)
         {
             int count = entries == null ? 0 : entries.Count;
@@ -166,7 +152,6 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>只给离线自检用（自检拿不到 SyncReader）。</summary>
         public static string Encode(List<Entry> entries)
         {
             SyncWriter writer = new SyncWriter();
@@ -184,14 +169,11 @@ namespace CoopFamily
             return Read(SyncReader.Parse(payload));
         }
 
-        /// <summary>
-        /// 从文档正文读一份图（客户端 OnDoc 里用，正文已经是 SyncReader）。
-        /// 解析失败返回 null——调用方必须整份丢弃，不能拿半份图去写指针。
-        /// </summary>
+        /// <summary>解析失败返回 null——调用方必须整份丢弃，不能拿半份图去写指针。</summary>
         public static List<Entry> Read(SyncReader reader)
         {
             int count = reader.Int(-1);
-            if (count < 0 || count > MaxEntries)
+            if (!IsSnapshotSizeValid(count))
             {
                 Log.Warn("[sync] 配偶图条数异常：" + count + "，整份丢弃");
                 return null;
@@ -222,10 +204,6 @@ namespace CoopFamily
             return entries;
         }
 
-        /// <summary>
-        /// 纯逻辑自检入口：一条记录编码→解码→逐字段比对。
-        /// 不依赖任何 TaleWorlds 对象，selftest 反射直接调。
-        /// </summary>
         public static bool RoundTripCheck(
             string heroId, string primaryId, string[] concubines, string[] exSpouses, out string detail)
         {

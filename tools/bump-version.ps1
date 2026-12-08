@@ -1,13 +1,4 @@
-﻿# 改一个模组的版本号（csproj + ModuleTemplate\SubModule.xml 一起改）。
-#
-# 用法：
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\bump-version.ps1 -Mod CoopFamily -Version 1.1.3
-#
-# 约定：
-#   · csproj 的 <Version> / <AssemblyVersion> / <FileVersion> 保持一致
-#   · SubModule.xml 写 "vX.Y.Z"（游戏启动器显示的就是这个）
-#   · 改完记得在 CHANGELOG.md 里加一节，并打 tag：<Mod>-vX.Y.Z
-
+﻿
 param(
     [Parameter(Mandatory = $true)][string]$Mod,
     [Parameter(Mandatory = $true)][string]$Version
@@ -26,7 +17,6 @@ if (-not (Test-Path $modDir)) { throw "module not found: $modDir" }
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $changed = @()
 
-# --- csproj ---------------------------------------------------------------
 $csproj = Get-ChildItem $modDir -Filter '*.csproj' | Select-Object -First 1
 if ($csproj) {
     $text = [System.IO.File]::ReadAllText($csproj.FullName)
@@ -48,7 +38,6 @@ if ($csproj) {
     Write-Warning "no .csproj under $modDir"
 }
 
-# --- SubModule.xml --------------------------------------------------------
 $subModule = Join-Path $modDir 'ModuleTemplate\SubModule.xml'
 if (Test-Path $subModule) {
     $text = [System.IO.File]::ReadAllText($subModule)

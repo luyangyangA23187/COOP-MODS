@@ -8,19 +8,8 @@ using TaleWorlds.CampaignSystem.Settlements;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// NPC 不能征召玩家家族部队：AI 领主创建军团时，不把玩家家族的部队拉进去。
-    ///
-    /// 原版 `AiPartyThinkBehavior` 决定组军团后走
-    /// `Kingdom.CreateArmy(leader, target, type, PossibleArmyMembersUponArmyCreation)` →
-    /// `Army.Gather(..., partiesToCallToArmy)`，Gather 里对名单里每支队伍执行
-    /// `item.Army = this`（Army.cs:631-644）。也就是说 AI 国王/领主建军团时可以直接
-    /// 把玩家家族的部队征召走，联机里等于玩家的家族部队被 NPC 扣住。
-    ///
-    /// 这里在 Gather 之前把「玩家家族」的队伍从名单里剔掉（就地 Removed，原方法照跑）。
-    /// 玩家自己建军团走的是 `ArmyManagementVM`（不传名单、自己 `Party.Army = ...`），
-    /// 玩家主动加入 NPC 军团走 `GameMenuOverlay`，都不经过这条路径，不受影响。
-    /// </summary>
+    /// <summary>原版 AiPartyThinkBehavior → Kingdom.CreateArmy → Army.Gather 会执行 item.Army=this，直接征召玩家家族部队。
+    /// 玩家自建或主动加入分别走 ArmyManagementVM / GameMenuOverlay，不经过这条路径。</summary>
     internal sealed class NpcNoConscriptPlayerPartiesFeature : ModFeature
     {
         private static bool _installed;
@@ -77,10 +66,7 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// 按形状找 Gather：原版签名是 `Gather(Settlement, MBReadOnlyList&lt;MobileParty&gt; = null)`，
-        /// 第二个参数是可选参数，不同版本可能有重载，所以按「参数个数 2、第一个是 Settlement」找。
-        /// </summary>
+        /// <summary>按形状找 Gather：原版签名 `Gather(Settlement, MBReadOnlyList&lt;MobileParty&gt; = null)`，第二参可选且可能有重载，所以按「参数个数 2、第一个是 Settlement」找。</summary>
         private static MethodInfo FindGatherMethod()
         {
             foreach (MethodInfo method in typeof(Army).GetMethods(
@@ -107,11 +93,7 @@ namespace MultipleFix
             return null;
         }
 
-        /// <summary>
-        /// Harmony prefix。`__instance` 是军团，`__args[1]` 是待征召名单
-        /// （MBReadOnlyList&lt;MobileParty&gt;，本质是 List，可以就地删）。
-        /// 返回 true 让原版继续跑（名单已经被我们改小）。
-        /// </summary>
+        /// <summary>`__args[1]` 是 MBReadOnlyList&lt;MobileParty&gt;，底层 List 可以就地删除。</summary>
         private static bool Prefix(Army __instance, object[] __args)
         {
             try
@@ -156,10 +138,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// 把玩家家族的队伍从征召名单里剔掉，返回剔除数量。
-        /// 单独拆出来是为了自检能直接验证过滤逻辑（不需要真的造一个军团）。
-        /// </summary>
         internal static int RemovePlayerClanParties(IList<MobileParty> parties)
         {
             if (parties == null || parties.Count == 0)

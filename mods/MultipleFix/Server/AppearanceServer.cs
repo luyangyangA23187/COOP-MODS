@@ -8,23 +8,12 @@ using TaleWorlds.Core;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 服务端应用「改外观」（C 命令 appearance.set 的服务端那一半）。
-    ///
-    ///   - **在这里写**，客户端不写。Coop 的 hero 同步是服务端权威的：Hero.StaticBodyProperties /
-    ///     Weight / Build 三个 setter 上有自动同步前缀，服务端一改就广播给所有客户端；
-    ///     客户端自己改只会在 Coop 客户端日志里留一条 "Client updated managed ..." 然后**不广播**。
-    ///   - 不写 Hero.IsFemale / 种族 / 年龄：捏脸界面里本来就没放出这些阶段（见
-    ///     Client\AppearanceEditor.cs 的 AppearanceStages）。
-    ///   - StaticBodyProperties 是 8 个 ulong 的面部 key（Key1..Key8，一段都不能少：少写一段
-    ///     就是把玩家第 7/8 段脸擦成 0）；Weight / Build 是 0~1 的动态值。
-    ///   - 归属：只有本人或同家族的英雄能改（AppearanceRules.CanEdit）。
-    /// </summary>
+    /// <summary>Hero.StaticBodyProperties / Weight / Build 的 Coop 受管 setter 只有服务端写入才广播，客户端写入不会广播。
+    /// StaticBodyProperties 必须写全 Key1..Key8，缺段会清零；Weight / Build 的范围是 0~1。</summary>
     internal static class AppearanceServer
     {
         private static bool _installed;
 
-        /// <summary>注册 appearance.set（只在服务端）。可重复调用。</summary>
         public static void Install()
         {
             if (_installed || !Env.IsServer)
@@ -37,12 +26,7 @@ namespace MultipleFix
             Log.Info("[appearance] 已注册同步命令 " + SyncCommands.AppearanceSet);
         }
 
-        /// <summary>
-        /// appearance.set 的服务端入口（游戏线程）。
-        /// 请求体：heroId、8 个面部 key（十进制字串）、weight、build（都是 InvariantCulture 浮点字串）。
-        /// 用字串传 ulong / float 是因为 SyncWriter 只有 string/int/bool 三种标量，
-        /// 自己编码能保住 64 位精度（Weight/Build 用 "R" 往返格式，不会掉精度）。
-        /// </summary>
+        /// <summary>SyncWriter 仅支持 string/int/bool；ulong/float 以字符串传输，Weight/Build 必须用 "R" 保精度。</summary>
         private static void Handle(SyncRequest request)
         {
             if (request == null)
@@ -86,7 +70,6 @@ namespace MultipleFix
                 return;
             }
 
-            // 归属只看服务端自己解析出来的身份（内核解析失败会退回客户端自称的 Actor，必须自己再判）。
             string playerHeroId = SyncKernel.ResolveHeroId(request.Peer);
             if (string.IsNullOrEmpty(playerHeroId))
             {
@@ -119,7 +102,6 @@ namespace MultipleFix
             request.Reply(true);
         }
 
-        /// <summary>返回 null 表示已应用；否则是回给客户端的一句话。</summary>
         public static string Apply(string heroId, ulong[] keys, float weight, float build)
         {
             if (keys == null || keys.Length < 8)

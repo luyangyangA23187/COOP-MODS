@@ -5,10 +5,7 @@ using TaleWorlds.MountAndBlade;
 
 namespace CoopBridge
 {
-    /// <summary>
-    /// Coop 战场控制器、战斗实例与 Agent GUID 注册表的只读入口。
-    /// 模组不直接依赖 Missions.dll，也不在业务代码里重复遍历控制器和反射注册表。
-    /// </summary>
+    /// <summary>不直接引用 Missions.dll；Coop 控制器与 AgentRegistry 必须按反射形状访问。</summary>
     internal static class CoopMissionAccess
     {
         private const string ControllerTypeName = "Missions.Battles.CoopBattleController";
@@ -187,7 +184,7 @@ namespace CoopBridge
             }
             catch
             {
-                // 下一次调用会重试；不让注册表形状变化影响战斗本身。
+                // ignore
             }
             return byAgent ? _byAgent : _byId;
         }

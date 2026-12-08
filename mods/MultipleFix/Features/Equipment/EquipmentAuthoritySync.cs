@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CoopBridge;
 using CoopBridge.Sync;
 using TaleWorlds.CampaignSystem;
@@ -7,45 +8,43 @@ using TaleWorlds.ObjectSystem;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 装备权威文档（D 车道）：服务端把某英雄的三套装备整份推给客户端，客户端在游戏线程直接写
-    /// `Equipment._itemSlots`，绕开 Coop 在本版本里已经失效的逐槽同步。
-    ///
-    /// 为什么需要这条独立通道（2026-12-06 实机证据）：
-    ///   · Coop 的 `UpdateEquipmentClients` 整包我们已经在服务端构造并发过（`结果=已发送`），
-    ///     但客户端下一次整包仍然是空的（服务端 01:11:09/12/16、01:12:18/22 反复拦截同一份缺槽数据）；
-    ///   · 客户端 Coop 自己的 `Handle_UpdateEquipmentClients` 拿不到日志证据（客户端 Serilog 为空），
-    ///     不能再把「客户端会应用」当作前提；
-    ///   · 这条文档由我们自己两端处理：服务端发布、客户端应用，成功失败都落本地日志，可观测。
-    ///
-    /// 数据形状：heroId + 3 套 × 12 槽的 (物品 StringId, 词缀 StringId)。整份覆盖，
-    /// 空字符串表示该槽应为空——服务端 live 装备就是唯一事实。
-    /// </summary>
+    /// <summary>Coop 原生 UpdateEquipmentClients 整包可能发送后仍未被客户端应用，equip.auth 必须独立兜底并直接写 Equipment._itemSlots。
+    /// 文档携带全部保留英雄的完整快照；本机解析不到的物品或词缀必须保留原槽。</summary>
     internal static class EquipmentAuthoritySync
     {
-        /// <summary>文档 key（SyncKernel 会再拼模组标签，跨模组不会串）。</summary>
         public const string DocKey = "equip.auth";
 
         private const int KindCount = 3;
         private const int SlotCount = Equipment.EquipmentSlotLength;
+        private const int MaxHeroes = 64;
+
+        private static readonly Dictionary<string, string> Snapshots =
+            new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly List<string> HeroOrder = new List<string>();
 
         private static bool _installed;
-        private static SyncDoc _pending;
 
-        /// <summary>OnSubModuleLoad 后由 EquipmentProtectionFeature 调一次；两端各自注册自己的角色。</summary>
+        private sealed class DecodedHero
+        {
+            public string HeroId;
+            public EquipmentElement[][] Sets;
+            public bool[] Resolved;
+            public int Missing;
+        }
+
         public static void Install()
         {
             if (_installed)
             {
                 return;
             }
-
             _installed = true;
             try
             {
                 Session.OnReset("MultipleFix.equip.auth", delegate
                 {
-                    _pending = null;
+                    Snapshots.Clear();
+                    HeroOrder.Clear();
                 });
 
                 if (Env.IsServer)
@@ -63,9 +62,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>
-        /// 服务端发布：把 hero 当前三套装备整份写进文档。没连客户端时 Publish 返回 false 属正常。
-        /// </summary>
         public static bool Publish(string heroId, Equipment[] live, string cause)
         {
             if (!Env.IsServer || string.IsNullOrEmpty(heroId) || live == null)
@@ -75,27 +71,10 @@ namespace MultipleFix
 
             try
             {
-                bool published = SyncKernel.Publish(DocKey, delegate(SyncWriter writer)
-                {
-                    writer.Add(heroId);
-                    for (int kind = 0; kind < KindCount; kind++)
-                    {
-                        EquipmentElement[] slots = live[kind] == null ? null
-                            : CoopReflect.Field(live[kind], "_itemSlots") as EquipmentElement[];
-                        for (int slot = 0; slot < SlotCount; slot++)
-                        {
-                            EquipmentElement element = slots != null && slot < slots.Length
-                                ? slots[slot]
-                                : default(EquipmentElement);
-                            writer.Add(element.Item == null ? string.Empty : (element.Item.StringId ?? string.Empty));
-                            writer.Add(element.ItemModifier == null ? string.Empty
-                                : (element.ItemModifier.StringId ?? string.Empty));
-                        }
-                    }
-                });
-
+                StoreSnapshot(heroId, EncodeSnapshot(heroId, live));
+                bool published = SyncKernel.Publish(DocKey, WriteSnapshots);
                 Log.Info("[equip] 权威装备文档发布：英雄=" + heroId + " 来源=" + (cause ?? "unknown")
-                    + " 结果=" + (published ? "已发送" : "失败")
+                    + " 结果=" + (published ? "已发送" : "失败") + " heroes=" + Snapshots.Count
                     + " rev=" + SyncKernel.LastRev(DocKey));
                 return published;
             }
@@ -107,56 +86,148 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>客户端每帧：战役没就绪时暂存的那份在这里补放。</summary>
-        public static void Tick()
+        private static string EncodeSnapshot(string heroId, Equipment[] live)
         {
-            if (_pending == null || Campaign.Current == null)
+            SyncWriter writer = new SyncWriter();
+            writer.Add(heroId);
+            for (int kind = 0; kind < KindCount; kind++)
             {
-                return;
+                EquipmentElement[] slots = live[kind] == null ? null
+                    : CoopReflect.Field(live[kind], "_itemSlots") as EquipmentElement[];
+                for (int slot = 0; slot < SlotCount; slot++)
+                {
+                    EquipmentElement element = slots != null && slot < slots.Length
+                        ? slots[slot]
+                        : default(EquipmentElement);
+                    writer.Add(element.Item == null ? string.Empty : (element.Item.StringId ?? string.Empty));
+                    writer.Add(element.ItemModifier == null ? string.Empty
+                        : (element.ItemModifier.StringId ?? string.Empty));
+                }
             }
-
-            SyncDoc pending = _pending;
-            _pending = null;
-            ApplyDoc(pending);
+            return writer.Encode();
         }
 
-        private static void ApplyDoc(SyncDoc doc)
+        private static void StoreSnapshot(string heroId, string payload)
+        {
+            Snapshots[heroId] = payload;
+            HeroOrder.Remove(heroId);
+            HeroOrder.Add(heroId);
+            while (HeroOrder.Count > MaxHeroes)
+            {
+                string oldest = HeroOrder[0];
+                HeroOrder.RemoveAt(0);
+                Snapshots.Remove(oldest);
+            }
+        }
+
+        private static void WriteSnapshots(SyncWriter writer)
+        {
+            List<string> encoded = new List<string>(HeroOrder.Count);
+            for (int i = 0; i < HeroOrder.Count; i++)
+            {
+                string payload;
+                if (Snapshots.TryGetValue(HeroOrder[i], out payload))
+                {
+                    encoded.Add(payload);
+                }
+            }
+            writer.AddList(encoded);
+        }
+
+        private static SyncDocResult ApplyDoc(SyncDoc doc)
         {
             if (doc == null || doc.Body == null)
             {
-                return;
+                return SyncDocResult.Rejected;
             }
-
-            if (Campaign.Current == null)
+            if (Campaign.Current == null || MBObjectManager.Instance == null)
             {
-                _pending = doc;
-                Log.Info("[equip] 战役未就绪，权威装备 rev=" + doc.Rev + " 暂存，进战役后应用");
-                return;
+                Log.Info("[equip] 战役或物品表未就绪，权威装备 rev=" + doc.Rev + " 暂缓应用");
+                return SyncDocResult.Deferred;
             }
 
             try
             {
-                ApplyBody(doc);
+                List<DecodedHero> decoded;
+                string error;
+                if (!TryDecodeDocument(doc.Body, out decoded, out error))
+                {
+                    Log.Warn("[equip] 客户端拒绝权威装备文档 rev=" + doc.Rev + "：" + error);
+                    return SyncDocResult.Rejected;
+                }
+
+                int missingHeroes = 0;
+                int changed = 0;
+                int occupied = 0;
+                int missing = 0;
+                for (int i = 0; i < decoded.Count; i++)
+                {
+                    DecodedHero snapshot = decoded[i];
+                    Hero hero = HeroLookup.Find(snapshot.HeroId);
+                    if (hero == null || hero.CharacterObject == null)
+                    {
+                        missingHeroes++;
+                        Log.Warn("[equip] 客户端暂缓权威装备：找不到英雄 " + snapshot.HeroId
+                            + " rev=" + doc.Rev);
+                        continue;
+                    }
+
+                    ApplyHero(hero, snapshot, ref changed, ref occupied);
+                    missing += snapshot.Missing;
+                }
+
+                Log.Info("[equip] 客户端处理权威装备：rev=" + doc.Rev + " heroes=" + decoded.Count
+                    + " 占用槽=" + occupied + " 变更=" + changed + " 缺英雄=" + missingHeroes
+                    + " 缺物品/词缀=" + missing + " result=" + (missingHeroes == 0 ? "applied" : "deferred"));
+                return missingHeroes == 0 ? SyncDocResult.Applied : SyncDocResult.Deferred;
             }
             catch (Exception e)
             {
                 Log.Warn("[equip] 权威装备文档应用失败 rev=" + doc.Rev + "："
                     + e.GetType().Name + ": " + e.Message);
+                return SyncDocResult.Deferred;
             }
         }
 
-        private static void ApplyBody(SyncDoc doc)
+        private static bool TryDecodeDocument(SyncReader body, out List<DecodedHero> decoded, out string error)
         {
-            SyncReader body = doc.Body;
-            string heroId = body.Str();
-            Hero hero = HeroLookup.Find(heroId);
-            if (hero == null || hero.CharacterObject == null)
+            decoded = new List<DecodedHero>();
+            error = null;
+            if (body == null)
             {
-                Log.Warn("[equip] 客户端应用权威装备：找不到英雄 " + (heroId ?? "<null>")
-                    + " rev=" + doc.Rev);
-                return;
+                error = "正文为空";
+                return false;
             }
 
+            List<string> encoded = body.StrList();
+            if (body.Malformed || !body.AtEnd || encoded.Count > MaxHeroes)
+            {
+                error = "英雄快照列表形状不完整或超过上限";
+                return false;
+            }
+
+            HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < encoded.Count; i++)
+            {
+                DecodedHero snapshot = new DecodedHero();
+                if (!TryDecodePayload(SyncReader.Parse(encoded[i]), out snapshot.HeroId,
+                        out snapshot.Sets, out snapshot.Resolved, out snapshot.Missing))
+                {
+                    error = "第 " + (i + 1) + " 个英雄快照形状不完整";
+                    return false;
+                }
+                if (!seen.Add(snapshot.HeroId))
+                {
+                    error = "英雄快照重复：" + snapshot.HeroId;
+                    return false;
+                }
+                decoded.Add(snapshot);
+            }
+            return true;
+        }
+
+        private static void ApplyHero(Hero hero, DecodedHero snapshot, ref int changed, ref int occupied)
+        {
             CharacterObject character = hero.CharacterObject;
             Equipment[] live =
             {
@@ -164,44 +235,29 @@ namespace MultipleFix
                 character.FirstCivilianEquipment,
                 character.FirstStealthEquipment
             };
-            MBObjectManager manager = MBObjectManager.Instance;
 
-            int changed = 0;
-            int occupied = 0;
-            int missing = 0;
             for (int kind = 0; kind < KindCount; kind++)
             {
                 EquipmentElement[] slots = live[kind] == null ? null
                     : CoopReflect.Field(live[kind], "_itemSlots") as EquipmentElement[];
                 for (int slot = 0; slot < SlotCount; slot++)
                 {
-                    string itemId = body.Str();
-                    string modifierId = body.Str();
                     if (slots == null || slot >= slots.Length)
                     {
                         continue;
                     }
 
-                    ItemObject item = null;
-                    if (!string.IsNullOrEmpty(itemId) && manager != null)
+                    int index = kind * SlotCount + slot;
+                    if (!snapshot.Resolved[index])
                     {
-                        item = manager.GetObject<ItemObject>(itemId);
-                    }
-                    if (!string.IsNullOrEmpty(itemId) && item == null)
-                    {
-                        missing++;
+                        if (slots[slot].Item != null)
+                        {
+                            occupied++;
+                        }
                         continue;
                     }
 
-                    ItemModifier modifier = null;
-                    if (!string.IsNullOrEmpty(modifierId) && manager != null)
-                    {
-                        modifier = manager.GetObject<ItemModifier>(modifierId);
-                    }
-
-                    EquipmentElement next = item == null
-                        ? default(EquipmentElement)
-                        : new EquipmentElement(item, modifier);
+                    EquipmentElement next = snapshot.Sets[kind][slot];
                     if (!EquipmentSpec.SameElement(slots[slot], next))
                     {
                         slots[slot] = next;
@@ -218,10 +274,86 @@ namespace MultipleFix
             {
                 hero.PartyBelongedTo.Party.SetVisualAsDirty();
             }
+        }
 
-            Log.Info("[equip] 客户端已应用权威装备：英雄=" + hero.Name + "(" + heroId + ")"
-                + " 占用槽=" + occupied + " 变更=" + changed + " 缺物品=" + missing
-                + " rev=" + doc.Rev);
+        internal static bool TryDecodePayload(SyncReader body, out string heroId,
+            out EquipmentElement[][] parsed, out bool[] resolved, out int missing)
+        {
+            heroId = null;
+            parsed = null;
+            resolved = null;
+            missing = 0;
+            if (body == null)
+            {
+                return false;
+            }
+
+            const int count = KindCount * SlotCount;
+            string[] itemIds = new string[count];
+            string[] modifierIds = new string[count];
+            heroId = body.Str(null);
+            if (heroId == null)
+            {
+                return false;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                itemIds[i] = body.Str(null);
+                modifierIds[i] = body.Str(null);
+                if (itemIds[i] == null || modifierIds[i] == null)
+                {
+                    return false;
+                }
+            }
+            if (body.Malformed || !body.AtEnd || string.IsNullOrEmpty(heroId))
+            {
+                return false;
+            }
+
+            parsed = new EquipmentElement[KindCount][];
+            for (int kind = 0; kind < KindCount; kind++)
+            {
+                parsed[kind] = new EquipmentElement[SlotCount];
+            }
+            resolved = new bool[count];
+            MBObjectManager manager = MBObjectManager.Instance;
+            for (int kind = 0; kind < KindCount; kind++)
+            {
+                for (int slot = 0; slot < SlotCount; slot++)
+                {
+                    int index = kind * SlotCount + slot;
+                    string itemId = itemIds[index];
+                    string modifierId = modifierIds[index];
+                    if (string.IsNullOrEmpty(itemId))
+                    {
+                        if (!string.IsNullOrEmpty(modifierId))
+                        {
+                            return false;
+                        }
+                        resolved[index] = true;
+                        continue;
+                    }
+
+                    ItemObject item = manager == null ? null : manager.GetObject<ItemObject>(itemId);
+                    if (item == null)
+                    {
+                        missing++;
+                        continue;
+                    }
+                    ItemModifier modifier = string.IsNullOrEmpty(modifierId) || manager == null
+                        ? null
+                        : manager.GetObject<ItemModifier>(modifierId);
+                    if (!string.IsNullOrEmpty(modifierId) && modifier == null)
+                    {
+                        missing++;
+                        continue;
+                    }
+
+                    parsed[kind][slot] = new EquipmentElement(item, modifier);
+                    resolved[index] = true;
+                }
+            }
+            return true;
         }
     }
 }

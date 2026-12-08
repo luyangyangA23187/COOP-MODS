@@ -14,14 +14,8 @@ namespace CoopBridge
     }
 
     /// <summary>
-    /// 0Harmony 的唯一入口（纯反射，客户端与服务端同一份代码）。
-    ///
-    /// 为什么不用编译期引用：客户端是 .NET Framework，服务端是 .NET 6，两边都自带
-    /// 0Harmony 会和 Coop 的 MonoMod/Cecil 版本打架（症状：ILGenerator.MarkSequencePoint
-    /// 缺失，所有补丁静默失败）。所以统一用 Coop 已经加载的那一份。
-    ///
-    /// 另外每装一条补丁都会记进 Records，SubModule 启动完调用 Report() 就能在日志里
-    /// 看到"装了 N 条、失败 M 条"——再也不会出现"补丁没装上但没人知道"。
+    /// 客户端 .NET Framework 与服务端 .NET 6 各带一份 0Harmony，
+    /// 编译期引用会和 Coop 的 MonoMod/Cecil 打架（ILGenerator.MarkSequencePoint 缺失，补丁静默失败），所以只用 Coop 已加载的那份。
     /// </summary>
     internal static class HarmonyHost
     {
@@ -31,6 +25,7 @@ namespace CoopBridge
         private static bool _resolverInstalled;
         private static bool _ready;
         private static bool _failed;
+        private static bool _missingWarned;
 
         private static Type _harmonyType;
         private static Type _harmonyMethodType;
@@ -72,8 +67,7 @@ namespace CoopBridge
                 Assembly asm = CoopReflect.FindAssembly("0Harmony") ?? ForceLoad("0Harmony");
                 if (asm == null)
                 {
-                    _failed = true;
-                    Log.Warn("[harmony] 0Harmony 不可用（没装 Coop？），相关功能将被跳过");
+                    Log.Once(ref _missingWarned, "warn", "[harmony] 0Harmony 尚未加载，相关功能将继续重试");
                     return false;
                 }
 
@@ -140,7 +134,6 @@ namespace CoopBridge
             }
         }
 
-        /// <summary>启动收尾时调用：把补丁安装结果打一行汇总。</summary>
         public static void Report()
         {
             int ok = 0;
@@ -308,7 +301,6 @@ namespace CoopBridge
         }
     }
 
-    /// <summary>一个 Harmony 实例的包装：装补丁 + 记录结果。</summary>
     internal sealed class HarmonyHandle
     {
         private readonly string _id;
@@ -403,7 +395,7 @@ namespace CoopBridge
             field.SetValue(harmonyMethod, priority);
         }
 
-        /// <summary>按名字装补丁：patchType 里的 prefix/postfix/finalizer 都是静态方法。</summary>
+        /// <summary>prefix/postfix/finalizer 必须是静态方法。</summary>
         public bool PatchByNames(Type originalType, string methodName, Type[] signature,
             Type patchType, string prefixName, string postfixName = null, string finalizerName = null)
         {

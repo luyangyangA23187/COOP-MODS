@@ -1,14 +1,4 @@
-﻿# 把「模组配置」tab 注入 Bannerlord Coop 服务器管理器（不碰 Coop 的页面代码）。
-#
-#   powershell -File tools\manager\apply.ps1            # 检查 + 注入
-#   powershell -File tools\manager\apply.ps1 -Check     # 只检查，不写文件
-#   powershell -File tools\manager\apply.ps1 -Remove    # 撤掉注入（还原）
-#
-# 注入点（都是固定文件名，不用哈希/不用锚点）：
-#   1. dist\index.html          末尾加两个 <script>（我们自己的 js）
-#   2. dist-electron\index.mjs  末尾追加 preload 桥（window.coopMods）
-#   3. dist-electron\index.js   末尾追加主进程 IPC（读写 mod-config.json 的自定义段）
-# 管理器更新后重跑一次即可；-Remove 只删我们加的东西，不动 Coop 内容。
+﻿# coop-mods:begin/end 是 apply.ps1 识别 main/preload 注入块的唯一锚点。
 
 param(
     [string]$Install = $env:COOP_MANAGER_ROOT,
@@ -73,7 +63,6 @@ foreach ($p in @($htmlPath, $mainPath, $preloadPath)) {
 Write-Host "管理器目录: $root" -ForegroundColor DarkGray
 Write-Host ""
 
-# ── 摘掉旧的注入 ────────────────────────────────────────────────
 function Remove-Injection {
     $html = Read-Text $htmlPath
     $inserted = $scriptTags + "`r`n  </body>"
@@ -90,7 +79,7 @@ function Remove-Injection {
         $pattern = '(?s)(\r?\n)*' + [regex]::Escape($markerBegin) + '.*?' + [regex]::Escape($markerEnd)
         if ($doc.Text -match $pattern) {
             $body = ([regex]::Replace($doc.Text, $pattern, '')).TrimEnd()
-            # 尾部空白按注入前的备份还原（有的文件结尾是 \n，有的没有换行）
+            # 尾部空白必须按注入前备份恢复，不能统一补换行。
             $tail = ''
             $bak = $path + '.bak-coopmods'
             if (Test-Path $bak) {
@@ -116,7 +105,6 @@ if ($Remove) {
     exit 0
 }
 
-# ── 检查 ────────────────────────────────────────────────────────
 $html = Read-Text $htmlPath
 $main = Read-Text $mainPath
 $preload = Read-Text $preloadPath
@@ -137,7 +125,6 @@ if ($Check) {
     exit 0
 }
 
-# ── 备份 + 注入 ─────────────────────────────────────────────────
 $lock = Join-Path $root 'BannerlordCoopServerManager.exe'
 $running = Get-Process -Name 'BannerlordCoopServerManager' -ErrorAction SilentlyContinue
 if ($running) {
@@ -152,7 +139,6 @@ foreach ($path in @($htmlPath, $mainPath, $preloadPath)) {
     }
 }
 
-# 1) 页面脚本
 Copy-Item -LiteralPath (Join-Path $here 'coop-mods.js') -Destination $ourJs -Force
 $schemaText = Get-Content -LiteralPath (Join-Path $here 'schema.json') -Raw -Encoding UTF8
 Write-Text $ourSchema ("window.__COOP_MODS_SCHEMA__ = " + $schemaText.Trim() + ";") $false
@@ -166,7 +152,6 @@ if (Test-Path -LiteralPath $hoiSrc) {
     Write-Host "  ! 没找到 HOI 试听音频（跳过）：$hoiSrc" -ForegroundColor DarkYellow
 }
 
-# 2) index.html
 $html = Read-Text $htmlPath
 if (-not $html.Text.Contains($scriptTags)) {
     if ($html.Text -match '</body>') {
@@ -178,7 +163,6 @@ if (-not $html.Text.Contains($scriptTags)) {
     Write-Host "  + index.html: 追加 script 引用" -ForegroundColor Green
 }
 
-# 3) preload
 $preload = Read-Text $preloadPath
 if (-not $preload.Text.Contains($markerBegin)) {
     $block = Get-Content -LiteralPath (Join-Path $here 'preload-append.js') -Raw -Encoding UTF8
@@ -187,7 +171,6 @@ if (-not $preload.Text.Contains($markerBegin)) {
     Write-Host "  + preload: 追加 window.coopMods 桥" -ForegroundColor Green
 }
 
-# 4) main
 $main = Read-Text $mainPath
 if (-not $main.Text.Contains($markerBegin)) {
     $block = Get-Content -LiteralPath (Join-Path $here 'main-append.js') -Raw -Encoding UTF8

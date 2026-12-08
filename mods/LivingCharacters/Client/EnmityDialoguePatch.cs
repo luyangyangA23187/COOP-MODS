@@ -6,19 +6,7 @@ using TaleWorlds.Localization;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 让原版那句「我为什么恨他」用上我们的记忆层（**客户端**；对话是在本机跑的）。
-    ///
-    /// 原版机制（`LordConversationsCampaignBehavior.GetReasonForEnmity(lord1, lord2, talkTroop)`）：
-    /// 遍历 `Campaign.Current.LogEntryHistory.GameActionLogs`，取第一条
-    /// `AsReasonForEnmity(lord1, lord2) > 0` 的日志，返回它的「历史评论」；一条都没有就返回
-    /// `{=GbOj39KC}I'm not sure why`。而全游戏只有两个日志类实现了 `AsReasonForEnmity`：
-    /// `CharacterKilledLogEntry`（被杀/被处决）和 `CharacterInsultedLogEntry`（侮辱/争吵）。
-    /// 也就是说**原版有恩怨记录，但来源只有这两类，而且只用在对话里**。
-    ///
-    /// 我们补的是第三条来源：记忆层的积怨（输仗、丢城、村子被烧、亲属被处决……）。
-    /// **只在原版只能给「不知道」时**才替换，原版自己的理由优先。
-    /// </summary>
+    /// <summary>原版 GetReasonForEnmity 只认 CharacterKilledLogEntry / CharacterInsultedLogEntry；仅在原版返回「不知道」时补记忆层理由。</summary>
     internal static class EnmityDialoguePatch
     {
         private const string HarmonyId = "LivingCharacters.EnmityDialogue";
@@ -28,7 +16,6 @@ namespace LivingCharacters
 
         private const string MethodName = "GetReasonForEnmity";
 
-        /// <summary>原版「不知道」那句话的本地化 id。</summary>
         private const string NoIdeaTextId = "GbOj39KC";
 
         /// <summary>积怨到多少才值得说出来（和立誓阈值一致）。</summary>
@@ -49,8 +36,7 @@ namespace LivingCharacters
         {
             if (Env.IsServer)
             {
-                // 双端同一份 DLL（运行时按端分流）：专用服务器不加载 Gauntlet，
-                // 客户端 UI 补丁一律不装，避免在服务器上白跑反射。
+                // 双端同一份 DLL（运行时按端分流）：专用服务器不加载 Gauntlet，客户端 UI 补丁一律不装，避免在服务器上白跑反射。
                 return false;
             }
             if (_installed)
@@ -157,7 +143,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>原版是不是给了「不知道」那句。</summary>
         private static bool IsNoIdea(TextObject result)
         {
             try

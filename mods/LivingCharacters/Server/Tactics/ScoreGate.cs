@@ -7,39 +7,23 @@ using TaleWorlds.CampaignSystem.Settlements;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 唯一的介入点：PartyThinkParams.AddBehaviorScore。
-    ///
-    /// 原版 AiPartyThinkBehavior.PartyHourlyAiTick 会重置 PartyThinkParams、广播 AiHourlyTick
-    /// 让每个 AiBehavior 往里塞候选（AiMilitary / AiEngaging / AiPatrolling / AiVisitSettlement ...），
-    /// 最后取分最高的一条执行。所有候选都必须经过 AddBehaviorScore，
-    /// 所以在这里乘系数 = 一次覆盖全部 AI 行为，而且**在选行动之前**。
-    ///
-    /// 与 LivingCharacters 的关系：LC 的 PersonalityDrivePatch 是在行动选完之后改写，
-    /// 我们是在候选评分阶段加权，两者不抢同一个写入口；LC 的 TargetScorePatch 改的是
-    /// GetTargetScoreForFaction（模型层），我们改的是最终候选分（行为层），乘数会叠加，
-    /// 但都不会把对方的乘数抹掉。仲裁规则写在 README「与 LivingCharacters 的边界」。
-    /// </summary>
+    /// <summary>原版 PartyHourlyAiTick 重置 PartyThinkParams，所有 AiBehavior 候选都经 AddBehaviorScore 后取最高分；这里必须在选行动前改分。
+    /// PersonalityDrivePatch 在选后改写、TargetScorePatch 在模型层，三者写入口不同，不能互相替代。</summary>
     internal static class ScoreGate
     {
         private const string HarmonyId = "LivingCharacters.TacticalScoreGate";
 
-        /// <summary>补丁是否已装上（Offline selftest 也是看这个）。</summary>
         public static bool Installed { get; private set; }
 
-        /// <summary>装不上时的原因（写日志用）。</summary>
         public static string LastError = string.Empty;
 
-        /// <summary>本次会话改过多少条候选分（冒烟测试看这个数 > 0 就说明在生效）。</summary>
         public static int ChangeCount { get; private set; }
 
-        /// <summary>自检专用：让闸门在非服务端进程里也生效（正常游戏永远为 false）。</summary>
         internal static bool TestBypassSideCheck { get; set; }
 
         private static int _logHour = int.MinValue;
         private static int _logBudget;
 
-        /// <summary>装补丁。不判定端：客户端也装（客户端 AI 被 Coop 短路，prefix 里再判端）。</summary>
         public static bool Install()
         {
             if (Installed)
@@ -91,10 +75,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 候选行为入队前改分。用 ref 改元组：原版方法参数是 in，Harmony 按引用传进 prefix，
-        /// 改的是原方法随后要入队的那一份。
-        /// </summary>
+        /// <summary>候选行为入队前改分。用 ref 改元组：原版方法参数是 in，Harmony 按引用传进 prefix，改的是原方法随后要入队的那一份。</summary>
         private static void Prefix(PartyThinkParams __instance, ref (AIBehaviorData, float) __0)
         {
             try
@@ -116,8 +97,7 @@ namespace LivingCharacters
                     return;
                 }
 
-                // 原版 AiPartyThinkBehavior 本来就不会给 MainParty 思考，这里不再碰 MobileParty.MainParty
-                // （那个静态属性在自制战役之外会 NRE，自检里也会踩到）。
+                // 原版 `AiPartyThinkBehavior` 本来就不会给 MainParty 思考，这里不再碰 `MobileParty.MainParty`（那个静态属性在自制战役之外会 NRE，自检里也会踩到）。
                 MobileParty party = __instance.MobilePartyOf;
                 if (party == null)
                 {
@@ -161,7 +141,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>每小时最多写 40 行明细（每轮思考候选很多，不限量会把日志刷爆）。</summary>
         private static bool AllowLog()
         {
             int hour = 0;

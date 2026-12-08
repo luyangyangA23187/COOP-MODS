@@ -4,18 +4,8 @@ using TaleWorlds.Library;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 旧存档抢救补丁：把「长度前缀溢出」的存档条目读回来。
-    ///
-    /// 原版存档格式每个条目的长度是 int16（`ArchiveSerializer.SerializeEntry` 里的
-    /// `WriteShort((short)entry.Data.Length)`）。条目超过 32767 字节时长度变负数，
-    /// 读档时 `BinaryReader.ReadBytes(负数)` 抛 OverflowException，整份存档读不开。
-    /// 写的时候字节是全的，只是前缀被截断 —— 所以负数长度 `+65536` 就是真实长度。
-    ///
-    /// 只对负数长度生效；正常存档永远走不到这里。装它的唯一目的是让
-    /// 2026-11-28 之前「整份记忆库当一个大字符串」写坏的旧存档能被读出来，
-    /// 读出来后新存法（外部存储）会把数据迁走，下一份存档就不再需要它。
-    /// </summary>
+    /// <summary>原版 ArchiveSerializer 用 int16 写长度；负前缀表示已截断，真实长度通常为 length+65536，正常条目不能进此补丁。
+    /// 写盘字节仍完整；只对负数长度修复 BinaryReader.ReadBytes 的 OverflowException。</summary>
     internal static class SaveLoadShim
     {
         private static int _fixed;
@@ -48,7 +38,11 @@ namespace LivingCharacters
                 MethodInfo prefix = typeof(SaveLoadShim).GetMethod(
                     nameof(ReadBytesPrefix),
                     BindingFlags.Static | BindingFlags.NonPublic);
-                harmony.Patch(target, prefix: prefix);
+                if (!harmony.Patch(target, prefix: prefix))
+                {
+                    Log.Warn("[saveload] BinaryReader.ReadBytes(int) 补丁挂载失败");
+                    return;
+                }
                 Installed = true;
                 Log.Info("[saveload] 旧存档长度前缀修复已装（负数长度 → +65536，仅对坏条目生效）");
             }

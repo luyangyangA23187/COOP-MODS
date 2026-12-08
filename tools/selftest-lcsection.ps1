@@ -1,19 +1,4 @@
-﻿# LivingCharacters 百科区块离线自检：不启动游戏，只验证「补丁能不能装上」。
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-lcsection.ps1
-#
-# 做的事：
-#   1) 用客户端那套 .NET Framework 4.7.2 运行时加载游戏程序集（含 GauntletUI 那组）
-#      + Coop 的 0Harmony + 我们的 LivingCharacters.dll（netstandard2.0 那一份）；
-#   2) 反射把 Config.Current 打开 encyclopedia_section；
-#   3) 调 EncyclopediaSectionPatch.TryInstall()，再用 Harmony.GetPatchInfo 复核：
-#      - TaleWorlds.Engine.GauntletUI.GauntletLayer.LoadMovieAux 上有没有后置
-#      - TaleWorlds.CampaignSystem.ViewModelCollection...EncyclopediaHeroPageVM.Refresh 上有没有后置
-#   4) 打印 LoadMovieAux 的实际签名，确认「按名注入 dataSource」的前提没变
-#      （签名一变，TryInstall 会自己判形状失败并回落纯文本）。
-#
-# 不会启动战役、不会建控件（建控件需要真的 UIContext），也不会改任何文件（日志写临时目录）。
-
+﻿
 param(
     [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
     [string]$ModDll = ''
@@ -80,8 +65,6 @@ Write-Host ("assembly: " + $asm.GetName().Name + " " + $asm.GetName().Version) -
 
 $flags = [System.Reflection.BindingFlags]'Static,Instance,Public,NonPublic'
 
-# 日志/路径已收口到 CoopBridge（2026-11-29 重构）：Log.Init("LC", Paths.LogFile("LivingCharacters.log", "LC"), debug)。
-# Paths.LogFile 认 LC_LOG_DIR（MultiOpen 测试分流），自检就是靠它把日志写进临时目录。
 $bridgeLog = $asm.GetType('CoopBridge.Log', $true)
 $bridgePaths = $asm.GetType('CoopBridge.Paths', $true)
 $logPath = [string]$bridgePaths.GetMethod('LogFile', $flags).Invoke($null, [object[]]@([string]'LivingCharacters.log', [string]'LC'))
@@ -95,7 +78,6 @@ if ($null -eq $cfg) {
 }
 $cfgType.GetField('Enable', $flags).SetValue($cfg, $true)
 $cfgType.GetField('EncyclopediaSection', $flags).SetValue($cfg, $true)
-# 事件走原版右侧列表（EncyclopediaEvents）；自建分区（encyclopedia_events_section）已在 2026-11-28 删除。
 $cfgType.GetField('EncyclopediaEvents', $flags).SetValue($cfg, $true)
 
 $sectionType = $asm.GetType('LivingCharacters.EncyclopediaSectionPatch', $true)
@@ -131,9 +113,6 @@ function Get-PatchCounts($method) {
 $loadCounts = Get-PatchCounts $loadMovieAux
 $refreshCounts = Get-PatchCounts $refresh
 
-# 公共 UI 扩展层（libs\CoopUiExtender）自检：
-#   1) 原版「可折叠分区控件」能不能解析到（反射创建的前提）
-#   2) 业务有没有把两个分区登记进去
 $rendererType = $asm.GetType('CoopUiExtender.SectionRenderer', $false)
 $extenderType = $asm.GetType('CoopUiExtender.CoopUiExtender', $false)
 $themeOk = $false
@@ -163,8 +142,7 @@ Write-Host ("HeroPageVM.Refresh prefixes=" + $refreshCounts[0] + " postfixes=" +
 Write-Host ("原版分区控件可解析 -> " + $themeOk + "   LastError='" + $themeError + "'")
 Write-Host ("已登记分区数 -> " + $sectionCount + "（期望 >= 1：人格倾向；「近期事件」走原版列表，不登记分区）")
 
-# 事件文本：结构化行（服务端发 id，客户端拼句子）的解析与兜底。
-# 没有战役 -> Hero.Find 拿不到人 -> 必须退回服务端那句话，不能抛、不能显示乱码。
+# 无战役时 Hero.Find 失败必须回退服务端原文，不能抛出或显示乱码。
 $eventTextOk = $false
 $eventTextDetail = '<no HeroEventText>'
 $textType = $asm.GetType('LivingCharacters.HeroEventText', $false)
@@ -177,7 +155,6 @@ if ($null -ne $textType) {
 }
 Write-Host ("事件文本解析 -> " + $eventTextOk + "   " + $eventTextDetail)
 
-# 「近期事件」进原版右侧 History 列表：验证 Refresh 后置真的挂上了。
 $historyInstalled = $false
 $historyError = '<no EncyclopediaHistoryPatch>'
 try {
@@ -186,7 +163,7 @@ try {
         $historyInstalled = [bool]$histType.GetMethod('TryInstall', $flags).Invoke($null, @())
         $historyError = [string]$histType.GetField('LastError', $flags).GetValue($null)
         if ($historyInstalled -and $null -ne $refresh) {
-            # 重新取一次已打补丁清单（之前那份快照在挂这条补丁之前取的）
+            # 安装后必须重新取补丁清单，旧快照不含新补丁。
             $patched = @($getAll.Invoke($null, @()))
             if ((Get-PatchCounts $refresh)[1] -lt 1) { $historyInstalled = $false }
         }
@@ -197,8 +174,7 @@ try {
 $refreshPostfixes = (Get-PatchCounts $refresh)[1]
 Write-Host ("原版 History 注入 -> " + $historyInstalled + "   LastError='" + $historyError + "'   (HeroPageVM.Refresh postfixes=" + $refreshPostfixes + ")")
 
-# 恩怨对话：原版 LordConversationsCampaignBehavior.GetReasonForEnmity 只有「被杀 / 被侮辱」两类来源，
-# 我们用记忆层的积怨补第三条。这里只验补丁能不能挂上那个方法。
+# 原版 GetReasonForEnmity 仅含被杀/被侮辱；记忆积怨必须走该补丁的第三来源。
 $enmityOk = $false
 $enmityDetail = '<no EnmityDialoguePatch>'
 try {
@@ -226,8 +202,6 @@ try {
 }
 Write-Host ("恩怨对话注入 -> " + $enmityOk + "   " + $enmityDetail)
 
-# 2026-12-05：家族界面的「改外观 / 洗点」两个按钮连同捏脸补丁整体搬到了 MultipleFix，
-# 那部分接线改由 selftest-multiplefix.ps1 验；这里只留百科侧的东西。
 Write-Host ""
 
 $pass = $installed -and ($loadCounts[1] -ge 1) -and $themeOk -and ($sectionCount -ge 1) -and $eventTextOk -and $historyInstalled -and $enmityOk

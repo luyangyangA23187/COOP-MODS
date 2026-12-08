@@ -6,16 +6,22 @@ using TaleWorlds.CampaignSystem.GameComponents;
 
 namespace CoopFamily
 {
-    /// <summary>
-    /// 生育模型。继承官方 DefaultPregnancyModel，覆盖 6 个概率/时长属性 + 每日概率。
-    /// 必须自己处理 hero.Spouse == null 的情况：官方公式会直接 NRE，而 Coop 原本
-    /// 用一个同方法的 Prefix 兜住——我们替换了模型实例，那个 Prefix 不再生效。
-    /// </summary>
+    /// <summary>官方公式在 hero.Spouse == null 时会 NRE；替换模型后 Coop 的同方法 Prefix 不执行，必须自行判空。</summary>
     public class FamilyPregnancyModel : DefaultPregnancyModel
     {
         public override float PregnancyDurationInDays
         {
-            get { return Config.Current.PregnancyDays; }
+            get
+            {
+                Config cfg = Config.Current;
+                return SelectPregnancyDuration(
+                    cfg.EnableCustomPregnancy, cfg.PregnancyDays, base.PregnancyDurationInDays);
+            }
+        }
+
+        internal static float SelectPregnancyDuration(bool custom, float configuredDays, float baseDays)
+        {
+            return custom ? configuredDays : baseDays;
         }
 
         public override float MaternalMortalityProbabilityInLabor
@@ -55,22 +61,17 @@ namespace CoopFamily
 
                 Config cfg = Config.Current;
 
-                // 同性组合不用特殊处理，这里保持原版语义：
-                //   · 女女夫妻：两边都是"有配偶的女性"，照常掷骰、父亲取她的配偶 —— 会怀（预期）
-                //   · 男男夫妻：没有任何一方是女性，原版根本不会进这个函数 —— 不会怀（预期）
-                // 生育年龄窗口
+                // 同性组合保持原版语义：女女夫妻两边都掷骰（父亲取她的配偶）会怀；男男夫妻没有女性，原版不进这个函数。
                 if (hero.Age < cfg.MinPregnancyAge || hero.Age > cfg.MaxPregnancyAge)
                 {
                     return 0f;
                 }
 
-                // 家族子女硬上限（含成年子女 + 在孕预留）
                 if (!FamilyRules.HasCapacityForPregnancy(hero, spouse))
                 {
                     return 0f;
                 }
 
-                // 三档自定义概率
                 if (cfg.EnableCustomPregnancy)
                 {
                     float percent = FamilyRules.IsPlayerOrSpouse(hero)
@@ -79,11 +80,8 @@ namespace CoopFamily
                             ? cfg.ChancePlayerClan
                             : cfg.ChanceOthers;
 
-                    // 原版「儿孙满堂」（DefaultPerks.Charm.Virile，+30%）是加在
-                    // **最终概率**上的（ExplainedNumber.AddFactor），跟"基础概率从哪来"无关。
-                    // 自定义档位直接 return percent/100 会把这个天赋整个吞掉——
-                    // 孩子数量、家族规模那套原版公式是我们主动不用，但天赋是玩家的
-                    // 实际收益，必须照原版叠上去；父母任一方有都算。
+                    // 「儿孙满堂」（`DefaultPerks.Charm.Virile`）在原版是加在最终概率上的（ExplainedNumber.AddFactor），与基础概率无关；
+                    // 自定义档位必须照原版叠上这个系数，否则开 enableCustomPregnancy 就吞掉了玩家的天赋收益。
                     return ApplyVirilePerk(Math.Max(0f, Math.Min(100f, percent)) / 100f, hero, spouse);
                 }
 
@@ -96,13 +94,12 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>官方公式（与原版逐项一致），只为避开 Spouse == null 的空引用。</summary>
         private static float VanillaChance(Hero hero, Hero spouse)
         {
             Clan clan = hero.Clan;
             if (clan == null)
             {
-                // 原版这里会 NRE；之前写 0.1f（每天 10%）属于凭空生孩子，改成不生育
+                // 原版此处会 NRE；clan 为空必须按不生育。
                 return 0f;
             }
 
@@ -132,11 +129,7 @@ namespace CoopFamily
             return ApplyVirilePerk(chance, hero, spouse);
         }
 
-        /// <summary>
-        /// 原版「儿孙满堂」（`DefaultPerks.Charm.Virile`）效果是 +30%（`PrimaryBonus`），
-        /// 且**父母任一方有**都算（原版：`hero.GetPerkValue(Virile) || hero.Spouse.GetPerkValue(Virile)`）。
-        /// 自定义概率档位也必须叠这个系数，否则开 `enableCustomPregnancy` 就等于把玩家的天赋收益吞掉。
-        /// </summary>
+        /// <summary>父母任一方有「儿孙满堂」都算（原版 `hero.GetPerkValue(Virile) || hero.Spouse.GetPerkValue(Virile)`）。</summary>
         private static float ApplyVirilePerk(float chance, Hero hero, Hero spouse)
         {
             try
@@ -145,15 +138,11 @@ namespace CoopFamily
             }
             catch
             {
-                // 技能/特长系统尚未就绪时忽略加成
                 return chance;
             }
         }
 
-        /// <summary>
-        /// 天赋倍率（纯函数，自检可以直接调）：父母任一方有「儿孙满堂」就 ×1.3。
-        /// 加成值从 `DefaultPerks.Charm.Virile.PrimaryBonus` 读（不写死），读不到时退回 0.3。
-        /// </summary>
+        /// <summary>加成读 DefaultPerks.Charm.Virile.PrimaryBonus；反射失败时退回 0.3。</summary>
         internal static float VirileMultiplier(bool motherHasPerk, bool fatherHasPerk)
         {
             if (!motherHasPerk && !fatherHasPerk)
@@ -171,7 +160,6 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>诊断用：这个英雄有没有「儿孙满堂」。</summary>
         public static bool HasVirile(Hero hero)
         {
             try

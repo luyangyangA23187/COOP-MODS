@@ -6,31 +6,19 @@ using TaleWorlds.CampaignSystem;
 
 namespace CoopFamily
 {
-    /// <summary>
-    /// 配偶文档（D 车道）：服务端把整张配偶图一次性广播，客户端只按字段写指针。
-    ///
-    /// 为什么整图单 key 而不是 doc spouse:&lt;heroId&gt;：见 SpouseGraph 的类头（内核的 Rev
-    /// 记账是先记后应用，per-hero key 会让没预注册的英雄永久丢 rev）。
-    ///
-    /// 客户端写指针的唯一入口就是 ApplyEntries()：直接 Polygamy.SetSpouseRaw（裸写 _spouse），
-    /// 不走 Hero.Spouse 的 setter——setter 会反向写对端、把旧配偶推进 _exSpouses，
-    /// 一用就把服务端的正妻槽位冲掉（Hero.cs:827-850）。
-    /// </summary>
+    /// <summary>客户端必须 SetSpouseRaw 裸写 _spouse；Hero.Spouse setter 会反向写并改 _exSpouses，冲掉服务端正妻槽。</summary>
     internal static class SpouseSync
     {
-        /// <summary>文档 key。整张图一条文档，客户端启动时注册一次应用逻辑就再也不会漏。</summary>
         public const string DocKey = "spouse";
 
         private static bool _installed;
         private static List<SpouseGraph.Entry> _last;
-        private static List<SpouseGraph.Entry> _pending;
 
         public static bool Installed
         {
             get { return _installed; }
         }
 
-        /// <summary>OnSubModuleLoad 调一次：客户端注册应用入口，服务端什么都不注册（它只发布）。</summary>
         public static void Install()
         {
             if (_installed)
@@ -43,7 +31,6 @@ namespace CoopFamily
                 Session.OnReset("CoopFamily.spouse", delegate
                 {
                     _last = null;
-                    _pending = null;
                 });
 
                 if (Env.IsServer)
@@ -61,10 +48,7 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>
-        /// 服务端：任何改变配偶拓扑的地方（结婚/纳妾/抢婚/丧偶/Repair）之后立刻调一次。
-        /// rev 由 SyncKernel.Publish 自己递增，这里只负责「整份快照」。
-        /// </summary>
+        /// <summary>SyncKernel.Publish 自动递增 rev；每次配偶拓扑变化后立即调用。</summary>
         public static void PublishAll(string stage)
         {
             try
@@ -74,7 +58,12 @@ namespace CoopFamily
                     return;
                 }
 
-                List<SpouseGraph.Entry> entries = SpouseGraph.Snapshot();
+                List<SpouseGraph.Entry> entries;
+                if (!SpouseGraph.TrySnapshot(out entries))
+                {
+                    Log.Warn("[sync] 配偶图发布取消(" + stage + ")：快照不完整或超过上限");
+                    return;
+                }
                 bool published = SyncKernel.Publish(DocKey, delegate (SyncWriter writer)
                 {
                     SpouseGraph.Fill(writer, entries);
@@ -88,53 +77,36 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>客户端每帧：战役还没就绪时暂存的那一份在这里补放。</summary>
-        public static void Tick(float dt)
-        {
-            if (_pending == null || Campaign.Current == null)
-            {
-                return;
-            }
-
-            List<SpouseGraph.Entry> pending = _pending;
-            _pending = null;
-            ApplyEntries(pending, SyncKernel.LastRev(DocKey));
-        }
-
-        private static void ApplyDoc(SyncDoc doc)
+        private static SyncDocResult ApplyDoc(SyncDoc doc)
         {
             try
             {
                 List<SpouseGraph.Entry> entries = SpouseGraph.Read(doc.Body);
                 if (entries == null)
                 {
-                    Log.Warn("[sync] 配偶图 rev=" + doc.Rev + " 解析失败，整份丢弃（等下一次发布）");
-                    return;
+                    Log.Warn("[sync] 配偶图 rev=" + doc.Rev + " 解析失败，永久拒绝整份文档");
+                    return SyncDocResult.Rejected;
                 }
 
                 if (Campaign.Current == null)
                 {
-                    _pending = entries;
-                    Log.Info("[sync] 战役未就绪，配偶图 rev=" + doc.Rev + " 暂存，进战役后应用");
-                    return;
+                    Log.Info("[sync] 战役未就绪，配偶图 rev=" + doc.Rev + " 暂缓应用");
+                    return SyncDocResult.Deferred;
                 }
 
-                ApplyEntries(entries, doc.Rev);
+                return ApplyEntries(entries, doc.Rev);
             }
             catch (Exception e)
             {
                 Log.Error("[sync] 配偶图应用失败 rev=" + doc.Rev, e);
+                return SyncDocResult.Deferred;
             }
         }
 
-        /// <summary>
-        /// 唯一写路径：先把整份图折成「谁应该指向谁」，再和当前指针逐条比对，只写不一样的那些。
-        /// 上一份图里有、这一份图里没有的边会被清掉（离婚/丧偶/文档收缩都靠这个）。
-        /// 全部走 SetSpouseRaw，不触发任何原版级联。
-        /// </summary>
-        private static void ApplyEntries(List<SpouseGraph.Entry> entries, int rev)
+        private static SyncDocResult ApplyEntries(List<SpouseGraph.Entry> entries, int rev)
         {
             Dictionary<string, string> wanted = new Dictionary<string, string>(StringComparer.Ordinal);
+            Dictionary<string, HashSet<string>> exWanted = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
             HashSet<string> touched = new HashSet<string>(StringComparer.Ordinal);
             if (_last != null)
             {
@@ -150,6 +122,15 @@ namespace CoopFamily
                 {
                     wanted[e.Concubines[j]] = e.Hero;
                 }
+                HashSet<string> exIds = new HashSet<string>(StringComparer.Ordinal);
+                for (int j = 0; j < e.ExSpouses.Count; j++)
+                {
+                    if (!string.IsNullOrEmpty(e.ExSpouses[j]))
+                    {
+                        exIds.Add(e.ExSpouses[j]);
+                    }
+                }
+                exWanted[e.Hero] = exIds;
             }
 
             int wrote = 0;
@@ -176,7 +157,7 @@ namespace CoopFamily
                     want = FindHero(wantId);
                     if (want == null)
                     {
-                        // 对端还没同步到（新生成英雄常见）：这一条本份图先跳过，下次发布再写
+                        // 对端还没同步到（新生成英雄常见）：保留本份文档并限频重试。
                         missing++;
                         continue;
                     }
@@ -197,28 +178,80 @@ namespace CoopFamily
                 }
             }
 
-            // 已故/前任配偶列表：Coop 不建模，只能靠文档补（存档字段里有，属性同步里没有）
-            int ex = 0;
+            int exAdded = 0;
+            int exRemoved = 0;
+            // 按本地实际列表对账而不是只比较 `_last`：第一次收文档也要清掉旧存档的多余项；死者自己的历史不在这一步擅动。
+            var alive = Hero.AllAliveHeroes;
+            if (alive != null)
+            {
+                for (int i = 0; i < alive.Count; i++)
+                {
+                    Hero hero = alive[i];
+                    string heroId = HeroId(hero);
+                    if (string.IsNullOrEmpty(heroId))
+                    {
+                        if (hero != null)
+                        {
+                            missing++;
+                        }
+                        continue;
+                    }
+                    HashSet<string> current;
+                    exWanted.TryGetValue(heroId, out current);
+                    var actual = Polygamy.ExSpousesOf(hero);
+                    if (actual == null)
+                    {
+                        continue;
+                    }
+                    for (int j = actual.Count - 1; j >= 0; j--)
+                    {
+                        Hero exHero = actual[j];
+                        if (exHero == null)
+                        {
+                            actual.RemoveAt(j);
+                            exRemoved++;
+                            continue;
+                        }
+                        string exId = HeroId(exHero);
+                        if (exId == null)
+                        {
+                            missing++;
+                            continue;
+                        }
+                        if (current == null || !current.Contains(exId))
+                        {
+                            if (Polygamy.RemoveExSpouse(hero, exHero))
+                            {
+                                exRemoved++;
+                            }
+                        }
+                    }
+                }
+            }
+            else
+            {
+                missing++;
+            }
+
             for (int i = 0; i < entries.Count; i++)
             {
                 SpouseGraph.Entry e = entries[i];
-                if (e.ExSpouses.Count == 0)
-                {
-                    continue;
-                }
                 Hero hero = FindHero(e.Hero);
                 if (hero == null)
                 {
+                    missing++;
                     continue;
                 }
                 for (int j = 0; j < e.ExSpouses.Count; j++)
                 {
                     Hero exHero = FindHero(e.ExSpouses[j]);
-                    if (exHero != null)
+                    if (exHero == null)
                     {
-                        Polygamy.AddExSpouse(hero, exHero);
-                        ex++;
+                        missing++;
+                        continue;
                     }
+                    Polygamy.AddExSpouse(hero, exHero);
+                    exAdded++;
                 }
             }
 
@@ -226,7 +259,9 @@ namespace CoopFamily
             ClientEncyclopediaPatch.RefreshOpenPage();
             Log.Info("[sync] 配偶图应用 rev=" + rev + " entries=" + entries.Count
                 + " touched=" + touched.Count + " wrote=" + wrote + " cleared=" + cleared
-                + " ex=" + ex + " missing=" + missing);
+                + " exAdded=" + exAdded + " exRemoved=" + exRemoved + " missing=" + missing
+                + " result=" + (missing == 0 ? "applied" : "deferred"));
+            return missing == 0 ? SyncDocResult.Applied : SyncDocResult.Deferred;
         }
 
         private static void CollectIds(List<SpouseGraph.Entry> entries, HashSet<string> into)
@@ -249,7 +284,19 @@ namespace CoopFamily
             }
         }
 
-        /// <summary>按 StringId 找英雄（含已故：前任配偶要在百科里显示）。</summary>
+        private static string HeroId(Hero hero)
+        {
+            try
+            {
+                return hero == null ? null : hero.StringId;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>必须含已故英雄，否则前任配偶无法进入百科。</summary>
         public static Hero FindHero(string id)
         {
             if (string.IsNullOrEmpty(id))

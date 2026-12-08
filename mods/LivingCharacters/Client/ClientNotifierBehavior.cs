@@ -9,16 +9,9 @@ using TaleWorlds.Library;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 客户端播报器（MVP）：只做“看得见”的确认，不写世界状态。
-    /// - 进战役时一条启动提示；
-    /// - 本地玩家相关的处决/释放/战斗，用原版大地图消息播报；
-    /// - 性格/数值/近期事件看百科页（EncyclopediaPatch）。
-    /// 注意：记忆权威在服务端，这里是客户端本地观测，可能不完整。
-    /// </summary>
+    /// <summary>记忆权威在服务端；客户端记忆只是不完整的本地观测，绝不能回写世界状态。</summary>
     public sealed class ClientNotifierBehavior : CampaignBehaviorBase
     {
-        /// <summary>服务端发来的结构化行为；网络回调先入 IPC 队列，游戏线程再转到这里。</summary>
         private sealed class ServerAction
         {
             public string Kind;
@@ -28,7 +21,6 @@ namespace LivingCharacters
             public string PlaceId;
         }
 
-        // 全服战报做轻度限频：不同人物的事件不互相顶掉，但同一条重复包/同刻重复下单只显示一次。
         private const int ActionIntervalMs = 1800;
         private const int DuplicateWindowMs = 12000;
         private const int MaxPendingActions = 32;
@@ -53,7 +45,6 @@ namespace LivingCharacters
 
         public override void SyncData(IDataStore dataStore)
         {
-            // 客户端不存档
         }
 
         private static void OnSessionLaunched(CampaignGameStarter starter)
@@ -63,10 +54,7 @@ namespace LivingCharacters
             RecentActions.Clear();
             _actionClockStarted = false;
             Log.Info("[ui] session launched");
-            // 2026-11-27 评审修正（P1-4）：客户端的记忆**从不落盘**（`SyncData` 是空的），
-            // 所以它整份都是「本进程内看到的镜像」。回主菜单换服/换档再进来时，
-            // 上一局的记录会继续显示在百科里，甚至喂给恩怨对话。每个会话开始时清掉即可，
-            // 不需要区分读档/新档（客户端本来就没有可恢复的持久数据）。
+            // 客户端记忆不落盘；会话开始必须清空，否则换服/换档后旧记录仍进入百科和恩怨对话。
             try
             {
                 int before = MemoryStore.Instance.Count;
@@ -80,7 +68,6 @@ namespace LivingCharacters
             {
                 Log.Error("[ui] 本地记忆清理失败", e);
             }
-            // 趁 GameTexts 正常，把 CampaignUIHelper 的静态构造提前跑完（见 GameTextsGuard）。
             GameTextsGuard.WarmupCampaignUIHelper();
         }
 
@@ -211,7 +198,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>主 DLL 游戏线程：接收服务端行为 ID，入队后由 Tick 限频显示。</summary>
         internal static void EnqueueServerAction(string kind, string actorId, string targetId,
             string extraId, string placeId)
         {
@@ -219,13 +205,12 @@ namespace LivingCharacters
             {
                 return;
             }
-            // 间谍目前只是随机站队 +3 士气，没有完整渗透机制；即使收到旧/异常包也不播。
+            // 间谍没有完整渗透机制；收到旧/异常包也不播。
             if (string.Equals(kind, "tp_spy", StringComparison.Ordinal))
             {
                 return;
             }
-            // 每个客户端按自己的玩家视角过滤，不能由服务端替所有联机玩家选同一个王国。
-            // 无关事件在去重和入队前丢弃，不占 32 条队列，也不挤掉玩家真正关心的战报。
+            // 必须按各客户端玩家视角过滤；服务端不能替所有玩家选同一个王国。
             if (!IsActionRelevant(actorId, targetId, extraId, placeId))
             {
                 return;
@@ -247,7 +232,7 @@ namespace LivingCharacters
 
             if (PendingActions.Count >= MaxPendingActions)
             {
-                // 表现层不能无限积压；机制状态已在服务端结算，丢掉这条只影响提示。
+                // 机制状态已在服务端结算；队列满时丢弃表现层提示即可。
                 Log.Debug("[actions] 战报队列已满，丢弃 " + kind);
                 return;
             }
@@ -281,7 +266,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>每帧最多尝试播一条；真实间隔 1.8 秒，避免全服多人时左下角刷屏。</summary>
         internal static void TickServerActions()
         {
             if (Env.IsServer || PendingActions.Count == 0)
@@ -305,7 +289,6 @@ namespace LivingCharacters
             _nextActionAt = unchecked(now + ActionIntervalMs);
         }
 
-        /// <summary>只显示玩家本势力、交战势力或结盟势力参与的事件；纯中立势力之间不播。</summary>
         private static bool IsActionRelevant(string actorId, string targetId, string extraId, string placeId)
         {
             try
@@ -327,7 +310,6 @@ namespace LivingCharacters
             }
             catch
             {
-                // 表现层宁可少播一条，也不能因为本地角色尚未解析而把无关战报放出来。
                 return false;
             }
         }
@@ -364,7 +346,7 @@ namespace LivingCharacters
             return false;
         }
 
-        /// <summary>所有名字都在客户端解析，文案只描述已经发生的事实，不提前宣称赶路中的部队已参战。</summary>
+        /// <summary>文案只能描述已发生事实，不能把赶路中的部队说成已参战。</summary>
         private static bool TryFormatAction(ServerAction action, out string text, out Color color)
         {
             string actor = Name(action.ActorId);

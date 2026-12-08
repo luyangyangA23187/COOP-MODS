@@ -3,7 +3,6 @@ using TaleWorlds.CampaignSystem;
 
 namespace MultipleFix
 {
-    /// <summary>服务端/单机的每日自动精通；联机客户端只装界面补丁，不注册此行为。</summary>
     internal sealed class MasteryFeature : ModFeature
     {
         public override string Id

@@ -7,7 +7,6 @@ using TaleWorlds.MountAndBlade;
 
 namespace CoopBattleImmersion
 {
-    /// <summary>命令的类型，用来决定播什么音、显示什么台词。</summary>
     internal enum OrderKind
     {
         None = 0,
@@ -28,15 +27,7 @@ namespace CoopBattleImmersion
         Face
     }
 
-    /// <summary>
-    /// OrderType / MovementOrderEnum → 音效与文案的**纯函数**。
-    ///
-    /// 之所以把映射表单独拎出来：① 离线自检可以直接验；② 音效路径全是原版资源，
-    /// 不依赖 Immersive Battlefields 自带的自定义事件（那份 reference 包里根本没有音效库）。
-    /// 原版实际存在的号角事件只有这 7 个（见 Modules\Native\ModuleData\sound_event_data.gen.xml）：
-    ///   event:/ui/mission/horns/attack|move|retreat
-    ///   event:/alerts/horns/attack|move|retreat|reinforcements
-    /// </summary>
+    /// <summary>原版 sound_event_data.gen.xml 只有 7 个 vanilla 号角事件。</summary>
     internal static class OrderCatalog
     {
         public const string PlayerHornAttack = "event:/ui/mission/horns/attack";
@@ -46,7 +37,6 @@ namespace CoopBattleImmersion
         public const string EnemyHornMove = "event:/alerts/horns/move";
         public const string EnemyHornRetreat = "event:/alerts/horns/retreat";
 
-        // ── OrderType → OrderKind ────────────────────────────────
         public static OrderKind Classify(OrderType orderType)
         {
             switch (orderType)
@@ -99,7 +89,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>MovementOrderEnum → OrderKind（用于 AI / 敌方编队，拿不到 OrderType）。</summary>
         public static OrderKind FromMovementOrder(MovementOrder.MovementOrderEnum movementOrder)
         {
             switch (movementOrder)
@@ -126,11 +115,8 @@ namespace CoopBattleImmersion
             }
         }
 
-        // ── 音效选择 ─────────────────────────────────────────────
-        /// <summary>我方号角。返回 null 表示这次不播（人数不够/该类命令不配音）。</summary>
         public static string PlayerHornPath(OrderKind kind, int units, Config cfg)
         {
-            // Face（转向）和 AiOn/AiOff（委托/收回指挥）只是操作，不值得吹号角
             if (cfg == null || kind == OrderKind.None || kind == OrderKind.Face
                 || kind == OrderKind.AiOn || kind == OrderKind.AiOff)
             {
@@ -152,11 +138,9 @@ namespace CoopBattleImmersion
                 return units >= cfg.PlayerHornLarge ? PlayerHornAttack : PlayerHornMove;
             }
 
-            // 其余命令一律用“移动号”，避免同一支部队每次变阵都吹冲锋号
             return PlayerHornMove;
         }
 
-        /// <summary>敌方/友军 AI 号角。返回 null 表示这次不播。</summary>
         public static string EnemyHornPath(OrderKind kind, int units, Config cfg)
         {
             if (cfg == null || kind == OrderKind.None || kind == OrderKind.Face)
@@ -182,8 +166,6 @@ namespace CoopBattleImmersion
             return EnemyHornMove;
         }
 
-        // ── 文案 ─────────────────────────────────────────────────
-        /// <summary>编队主体的中文名：单编队按兵种，其余都叫“全军”。</summary>
         public static string FormationSubject(MBReadOnlyList<Formation> formations)
         {
             if (formations == null || formations.Count != 1 || formations[0] == null)
@@ -219,7 +201,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>命令 → 中文台词。返回 null 表示这条命令不播报。</summary>
         public static string VoiceText(OrderKind kind, string subject)
         {
             string s = string.IsNullOrEmpty(subject) ? "全军" : subject;
@@ -258,23 +239,17 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>开战号角（部署阶段结束）：我方/友军用 ui 系列，敌方用 alerts 系列。</summary>
         public static string StartHornPath(bool enemy)
         {
             return enemy ? EnemyHornAttack : PlayerHornAttack;
         }
 
-        /// <summary>
-        /// AI 编队值得吹号角的动作：只有冲锋、撤退、变阵。
-        /// 原因：AI 会每隔几秒重下一次 Move/Follow/Stand，全播的话就是一台节拍器
-        /// （实测日志里 `[horn:ai-ally:Move] 137人` 每 3 秒一条）。
-        /// </summary>
+        /// <summary>AI 会反复重下 Move/Follow/Stand；这些重复命令不得配音。</summary>
         public static bool IsAiHornWorthy(OrderKind kind)
         {
             return kind == OrderKind.Charge || kind == OrderKind.Retreat || kind == OrderKind.Arrange;
         }
 
-        /// <summary>原 mod「禁用敌方远程号角」覆盖的兵种：弓兵与弓骑兵。</summary>
         public static bool IsRangedOrHorseArcher(FormationClass formationClass)
         {
             return formationClass == FormationClass.Ranged || formationClass == FormationClass.HorseArcher;
@@ -299,7 +274,6 @@ namespace CoopBattleImmersion
             return total;
         }
 
-        /// <summary>诊断用：把命令映射结果拼成一行。</summary>
         public static string Describe(OrderKind kind, int units, Config cfg)
         {
             StringBuilder sb = new StringBuilder();

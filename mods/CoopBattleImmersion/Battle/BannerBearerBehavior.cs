@@ -15,11 +15,7 @@ using TaleWorlds.ObjectSystem;
 
 namespace CoopBattleImmersion
 {
-    /// <summary>
-    /// 大旗：host 按编队克隆普通士兵，SpawnAgent 返回后立即清武器、装旗并持旗。
-    /// 小旗：不新增 Agent，host 选择现有士兵直接背挂，再按 Coop Agent GUID 把同一份计划发给其他端。
-    /// 旗帜不配置增益；大旗克隆不写真实 roster，小旗不新增 roster 条目。
-    /// </summary>
+    /// <summary>host 只选定现成士兵一次，计划按 Coop Agent GUID 分发；不得新增 Agent 或改 roster。</summary>
     internal sealed class BannerBearerBehavior : MissionBehavior
     {
         private const float SpawnDelaySeconds = 3f;
@@ -85,12 +81,12 @@ namespace CoopBattleImmersion
         private float _elapsed;
         private float _nextSmallPlanAttempt;
         private SmallBannerPlan _outgoingSmallPlan;
+        private bool _smallPlanInFlight;
         private string _loadedSmallInstance;
         private int _loadedSmallRev;
+        private bool _receivedSmallPlan;
         private bool _baselineDumped;
-        // ── 无主旗帜清理（2026-12-06 用户要求：5 秒内删掉无主旗帜）──────
-        // 引擎不会自己删旗帜：Mission.SpawnWeaponAux 里 hasLifeTime2 = !flag && hasLifeTime，
-        // 只要 weapon.IsBanner() 为 true 就一律拿 float.MaxValue 的删除计时。
+        // 引擎不会自己删旗帜：Mission.SpawnWeaponAux 里 weapon.IsBanner() 时删除计时一律取 float.MaxValue。
         private readonly Dictionary<SpawnedItemEntity, float> _droppedBanners =
             new Dictionary<SpawnedItemEntity, float>();
         private float _nextDroppedBannerSweep;
@@ -113,14 +109,13 @@ namespace CoopBattleImmersion
                 Mission mission = Mission.Current;
                 string reason;
                 if (!_cfg.Enabled || !_cfg.BannerEnabled
-                    || !MissionEligibility.IsFieldBattle(mission, out reason))
+                    || !MissionEligibility.IsEligible(mission, _cfg.BannerAllowSiege, out reason))
                 {
                     return;
                 }
 
-                // 大小旗网格都包含布料；必须在首次 EquipWeaponWithNewEntity 前开启。
+                // 大小旗网格都含布料，必须在首次 EquipWeaponWithNewEntity 前开启。
                 mission.Scene.SetClothSimulationState(true);
-                // 掉落先登记，之后每秒扫一遍 ActiveMissionObjects 兜底（死亡掉落、换武器掉落都覆盖）。
                 mission.OnItemDrop += OnBannerItemDropped;
                 _state = States.GetOrCreateValue(mission);
                 Log.Info("[banner] 旗手功能已挂载：大小旗都挑现成士兵（不新增 Agent）；scene=" + mission.SceneName);
@@ -132,10 +127,7 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>
-        /// 大旗的 SpawnEquipment 携带 Extra 槽物品，供 Coop 在生成描述中复制。
-        /// host 在 SpawnAgent 返回后立即装备并移除这里的重复项；网络接收端等 Agent 构建完成后补建实体。
-        /// </summary>
+        /// <summary>SpawnEquipment 必须带 Extra 槽供 Coop 复制；host 生成后即装备，接收端须等 Agent 构建完成。</summary>
         public override void OnAgentBuild(Agent agent, Banner banner)
         {
             base.OnAgentBuild(agent, banner);
@@ -191,7 +183,8 @@ namespace CoopBattleImmersion
                 }
 
                 Mission mission = Mission.Current;
-                if (mission == null || mission.Mode != MissionMode.Battle || !BattleHostProbe.IsLocalHost)
+                if (mission == null || mission.Mode != MissionMode.Battle || !BattleHostProbe.IsLocalHost
+                    || _receivedSmallPlan)
                 {
                     return;
                 }
@@ -221,6 +214,7 @@ namespace CoopBattleImmersion
             _pendingSmallBanners.Clear();
             _clothMaskTargets.Clear();
             _outgoingSmallPlan = null;
+            _smallPlanInFlight = false;
             base.OnEndMission();
         }
 
@@ -289,11 +283,7 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>
-        /// 让大旗手「一只手剑、一只手旗」：清掉 0..4 槽里的全部武器（长柄也清），
-        /// 再把一把单手剑塞进第一个空槽。不清长柄的话 AI 战斗中切到长柄会触发旗帜的
-        /// DropOnWeaponChange，旗就掉地上了（2026-12-06 12:25 用户要求换成单手剑+大旗）。
-        /// </summary>
+        /// <summary>必须清长柄；AI 切换长柄会触发旗帜 DropOnWeaponChange。</summary>
         private static void PrepareLargeBannerBearer(Agent agent)
         {
             try
@@ -352,6 +342,7 @@ namespace CoopBattleImmersion
                 return;
             }
 
+            _receivedSmallPlan = true;
             _loadedSmallInstance = instanceId;
             _loadedSmallRev = rev;
             _pendingSmallBanners.Clear();
@@ -421,21 +412,47 @@ namespace CoopBattleImmersion
 
         private void SendOutgoingSmallPlan()
         {
-            if (_outgoingSmallPlan == null || _elapsed < _nextSmallPlanAttempt)
+            if (_outgoingSmallPlan == null)
+            {
+                return;
+            }
+            if (_smallPlanInFlight)
+            {
+                if (_elapsed < _nextSmallPlanAttempt)
+                {
+                    return;
+                }
+                _smallPlanInFlight = false;
+            }
+            if (_elapsed < _nextSmallPlanAttempt)
             {
                 return;
             }
 
-            _nextSmallPlanAttempt = _elapsed + 1f;
-            if (SmallBannerSync.Send(_outgoingSmallPlan))
+            SmallBannerPlan plan = _outgoingSmallPlan;
+            bool sent = SmallBannerSync.Send(plan, delegate(bool ok, string reason)
             {
-                Log.Info("[banner-sync] host 已发送小旗计划：instance=" + _outgoingSmallPlan.InstanceId
-                    + ", entries=" + _outgoingSmallPlan.Entries.Count);
-                _outgoingSmallPlan = null;
+                _smallPlanInFlight = false;
+                _nextSmallPlanAttempt = _elapsed + (ok ? 1f : 5f);
+                if (ok && ReferenceEquals(_outgoingSmallPlan, plan))
+                {
+                    _outgoingSmallPlan = null;
+                    Log.Info("[banner-sync] 服务端已确认旗帜计划：instance=" + plan.InstanceId);
+                }
+            });
+            if (sent)
+            {
+                _smallPlanInFlight = true;
+                _nextSmallPlanAttempt = _elapsed + 35f;
+                Log.Info("[banner-sync] host 已发送小旗计划：instance=" + plan.InstanceId
+                    + ", entries=" + plan.Entries.Count);
+            }
+            else
+            {
+                _nextSmallPlanAttempt = _elapsed + 5f;
             }
         }
 
-        /// <summary>按 StringId 取回词缀；取不到就当没词缀，绝不让造旗失败。</summary>
         private static ItemModifier ResolveModifier(string stringId)
         {
             if (string.IsNullOrEmpty(stringId) || MBObjectManager.Instance == null)
@@ -472,10 +489,7 @@ namespace CoopBattleImmersion
             return true;
         }
 
-        /// <summary>
-        /// 每次装备前重新打开场景布料模拟。AfterStart 只开一次，而旗帜要等进入 Battle 模式几秒后才装备；
-        /// 中途只要有人把布料模拟关掉，引擎就会建出一个不显示的布料组件。
-        /// </summary>
+        /// <summary>每次装备前重开场景布料模拟：AfterStart 只开一次，中途被关掉就会建出不显示的布料组件。</summary>
         private static void EnsureClothSimulation(string itemId)
         {
             try
@@ -495,11 +509,8 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>
-        /// 布料组件里的 MetaMesh 可见性掩码是 0，渲染器会直接跳过它，旗杆和旗面都不显示。
-        /// 这里把它改成同一 Agent 身上正常显示的武器网格所用的掩码，并在装备后几秒内逐帧复查，
-        /// 防止引擎在布料体建好之后把掩码复位。
-        /// </summary>
+        /// <summary>布料组件里的 MetaMesh 可见性掩码是 0 时渲染器直接跳过，旗杆旗面都不显示。
+        /// 这里改成同一 Agent 上正常武器网格的掩码，并在装备后几秒内逐帧复查，防引擎复位。</summary>
         private void TrackClothVisibilityMask(Agent agent, string itemId)
         {
             if (agent == null)
@@ -613,7 +624,7 @@ namespace CoopBattleImmersion
 
                     VisibilityMaskFlags after = clothMesh.GetVisibilityMask();
 
-                    // 探针：布料组件的距离倍数若被引擎置 0，布料既不模拟也不绘制。
+                    // 布料距离倍数被引擎置 0 时，布料既不模拟也不绘制。
                     entity.SetClothMaxDistanceMultiplier(1f);
                     cloth.SetMaxDistanceMultiplier(1f);
                     if (first)
@@ -655,10 +666,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>
-        /// 从同一 Agent 手里正常显示的武器网格上读一份可见性掩码作参照。
-        /// 只看 0..3 号武器槽的 MetaMesh 组件，掩码为 0 的跳过。
-        /// </summary>
         private static bool TryGetReferenceVisibilityMask(Agent agent, out VisibilityMaskFlags mask,
             out VisibilityMaskFlags subMask, out string source)
         {
@@ -719,11 +726,7 @@ namespace CoopBattleImmersion
 
             return false;
         }
-        /// <summary>
-        /// 实验探针 D：装备后显式刷新 Agent 渲染器数据。
-        /// 引擎只在个别入口（如 SetSynchedPrefabComponentVisibility）里调用它；
-        /// 若武器实体建好了却没进渲染器数据，旗子就会完全不显示。
-        /// </summary>
+        /// <summary>装备后显式刷新 Agent 渲染器数据；引擎只在个别入口调它，实体建好却没进渲染器数据时旗子完全不显示。</summary>
         private static void RefreshAgentRenderer(Agent agent, string itemId)
         {
             try
@@ -742,11 +745,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>
-        /// 装备几秒后采样：武器实体最终落在哪。
-        /// 实体坐标若始终等于 Agent 根坐标，说明它没挂到任何骨骼；
-        /// 正常持旗时实体应当跟着副手骨走。
-        /// </summary>
         private static void DumpAttachment(Agent agent, string itemId)
         {
             try
@@ -819,8 +817,7 @@ namespace CoopBattleImmersion
                     }
                     finally
                     {
-                        // 组件包装同样自带一份原生引用；不释放会抬高共享子网格的引用计数，
-                        // 影响同一 tick 里后面几次旗帜装备。
+                        // 组件包装自带一份原生引用；不释放会抬高共享子网格引用计数，影响同一 tick 后续装备。
                         if (multiMesh != null)
                         {
                             multiMesh.ManualInvalidate();
@@ -828,10 +825,8 @@ namespace CoopBattleImmersion
                     }
                 }
 
-                // 布料组件自己持有 MetaMesh（引擎的 GameEntity.GetAllMeshesWithTag 就是这么取的），
-                // 实体的 MetaMesh 组件数不包含它；所以必须单独看进去才能判断网格有没有进布料组件。
-                // 这段诊断刻意不 ManualInvalidate：GetFirstMetaMesh 的引用归属尚未验证，
-                // 万一它返回的是布料组件借用的指针，释放会把引擎手里的网格一起销毁。
+                // 布料组件自己持有 MetaMesh，实体的 MetaMesh 组件数不含它，必须单独读。
+                // 刻意不 ManualInvalidate：GetFirstMetaMesh 的引用归属未验证，释放可能销毁引擎手里的网格。
                 for (int i = 0; i < entity.ClothSimulatorComponentCount; i++)
                 {
                     ClothSimulatorComponent cloth = entity.GetClothSimulator(i);
@@ -869,7 +864,6 @@ namespace CoopBattleImmersion
                     }
                 }
 
-                // 实体自身的变换与父节点：缩放为 0 或父节点异常都会让「一切正常却不可见」。
                 try
                 {
                     MatrixFrame globalFrame = entity.GetGlobalFrame();
@@ -897,12 +891,8 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>
-        /// 原生 UpdateSpawnEquipmentAndRefreshVisuals 装完武器后会调 PreloadForRendering，
-        /// 把武器网格资源送进渲染队列（引擎日志里就是 "Render Requested: 网格名"）。
-        /// 我们这条后装路径只调 EquipWeaponWithNewEntity，从来不走那一步，
-        /// 引擎因此没请求过旗子的网格资源：实体存在，却一个多网格组件都没建出来。
-        /// </summary>
+        /// <summary>原生 UpdateSpawnEquipmentAndRefreshVisuals 装完武器会调 PreloadForRendering 请求网格资源；
+        /// 后装路径只调 EquipWeaponWithNewEntity，引擎没请求过资源，实体存在却一个多网格组件都没建出来。</summary>
         private static void RequestWeaponRendering(Agent agent, string itemId)
         {
             try
@@ -921,10 +911,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>
-        /// 一次性基线：同一场战斗里按同一口径转储"原版旗手"的旗帜实体与"本模组旗手"的主手武器实体，
-        /// 用来判断 meshes=0/cloths=1 到底是布料旗帜的常态，还是我们这条路径丢了多网格组件。
-        /// </summary>
         private void DumpVanillaBaselineOnce()
         {
             if (_baselineDumped || _elapsed < SpawnDelaySeconds + ClothMaskRecheckSeconds)
@@ -998,12 +984,10 @@ namespace CoopBattleImmersion
                 return;
             }
 
-            // 2026-12-06 用户要求：战场人数超过阈值时改用另一套旗帜数量。
             int largeRatio;
             int smallRatio;
             int largeMax;
             ResolveBannerCounts(mission.Agents.Count, out largeRatio, out smallRatio, out largeMax);
-            // largeRatio 已废弃：大旗每个编队固定一面，配置值只影响日志，不再参与数量计算。
 
             SpawnSummary summary = new SpawnSummary();
             SmallBannerPlan smallPlan = new SmallBannerPlan
@@ -1033,8 +1017,7 @@ namespace CoopBattleImmersion
                         continue;
                     }
 
-                    // 这个编队的旗挂哪条词缀：AffixLoot 通过 CoopBridge 的委托回答（只对玩家队伍生效）。
-                    // 一个编队一条 → 光环不叠加。
+                    // 一个编队一条词缀（AffixLoot 通过 CoopBridge 委托回答，只对玩家队伍生效），光环不叠加。
                     string billModifierId = BannerAffixBridge.Resolve(formation);
                     ItemModifier bannerModifier = ResolveModifier(billModifierId);
                     if (bannerModifier != null)
@@ -1044,16 +1027,12 @@ namespace CoopBattleImmersion
                     }
 
                     List<Agent> candidates = CollectCandidates(mission, formation, _cfg.BannerMinTier);
-                    // 大旗：每个编队固定一面。编队里没有达到 banner_min_tier 的兵时，放宽到任何非英雄士兵，
-                    // 保证「无论多少人都有且只有一面」（低阶兵一样能扛旗，只是被换掉武器）。
                     List<Agent> largeCandidates = candidates;
                     if (largeMax > 0 && largeCandidates.Count == 0)
                     {
                         largeCandidates = CollectCandidates(mission, formation, 0);
                     }
                     int largeWanted = CountLarge(largeCandidates.Count, largeMax, largeItems.Count);
-                    // 小旗不克隆 Agent，只给现有士兵背挂，所以不设每编队上限（2026-12-06 用户要求；
-                    // 原来的上限是「复制士兵」方案遗留下来的），数量完全由「每 N 人一面」决定。
                     int smallWanted = CountUncapped(candidates.Count, smallRatio, smallItems.Count);
                     if (largeWanted + smallWanted <= 0)
                     {
@@ -1066,10 +1045,7 @@ namespace CoopBattleImmersion
                         + "（配置比例 1/" + largeRatio + " 已不参与计算）"
                         + ", small=" + smallWanted + ", missionAgents=" + mission.Agents.Count);
 
-                    // 2026-12-06 12:25 用户改口径：大旗不再克隆，直接挑编队里现成的士兵，
-                    // 把武器换成「单手剑 + 大旗」（PrepareLargeBannerBearer 负责清空其它武器）。
-                    // 这样旗手本来就在编队的真实位置上，不用跟引擎每帧重排较劲——克隆兵只能在
-                    // 编队末尾补位，事后改槽位会被引擎按实际站位重算回后排（05:35 已实测失败）。
+                    // 大旗不克隆：克隆兵只能在编队末尾补位，事后改槽位会被引擎按实际站位重算回后排。
                     List<Agent> largePicks = PickSpreadAgents(largeCandidates, largeWanted);
                     HashSet<Agent> largeSet = new HashSet<Agent>(largePicks);
                     for (int i = 0; i < largePicks.Count; i++)
@@ -1161,15 +1137,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>
-        /// 从候选士兵里按「正面横向位置」等间隔挑人：先按 FormationFileIndex 从左到右排序，
-        /// 再在每一段里取中间那个。这样每面大旗/小旗都落在编队正面不同的位置，不会挤成一堆。
-        /// 用现有士兵而不是克隆，是因为克隆兵会被引擎按「正中间先补」的规则排位，事后改槽位也留不住。
-        /// </summary>
-        /// <summary>
-        /// 2026-12-06 用户要求：战场人数超过 banner_big_threshold 时改用另一套旗帜数量（大战场更稀）。
-        /// host 只在结算初始旗帜那一刻判定一次，日志会写清楚用了哪一套。
-        /// </summary>
         private void ResolveBannerCounts(int agentCount, out int largeRatio, out int smallRatio, out int largeMax)
         {
             if (_cfg.BannerBigThreshold > 0 && agentCount > _cfg.BannerBigThreshold)
@@ -1215,10 +1182,6 @@ namespace CoopBattleImmersion
             }
         }
 
-        /// <summary>
-        /// 每秒清理一次无主旗帜：OnItemDrop 登记过的，加上 ActiveMissionObjects 里扫到的
-        /// （死亡掉在尸体旁、换武器被扔在地上的都会出现在这里）。超过配置秒数就交给引擎删。
-        /// </summary>
         private void CleanupDroppedBanners()
         {
             float seconds = _cfg.BannerGroundCleanupSeconds;
@@ -1407,7 +1370,6 @@ namespace CoopBattleImmersion
             return candidates[(int)((long)index * candidates.Count / wanted)];
         }
 
-        /// <summary>不设每编队上限的数量：小旗只背挂现有士兵，人数够就按比例铺满。</summary>
         private static int CountUncapped(int candidateCount, int ratio, int itemCount)
         {
             if (candidateCount <= 0 || ratio <= 0 || itemCount <= 0)
@@ -1417,10 +1379,6 @@ namespace CoopBattleImmersion
             return candidateCount / ratio;
         }
 
-        /// <summary>
-        /// 大旗数量：每个编队**固定一面**（2026-12-06 17:12 用户口径「无论多少人都有且只有一面」）。
-        /// 不再按比例取整，所以不足百人的小编队也有旗；perFormationMax 只当开关用（0 = 关闭大旗）。
-        /// </summary>
         private static int CountLarge(int candidateCount, int perFormationMax, int itemCount)
         {
             if (candidateCount <= 0 || perFormationMax <= 0 || itemCount <= 0)

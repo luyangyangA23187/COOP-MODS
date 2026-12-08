@@ -5,20 +5,9 @@ using TaleWorlds.MountAndBlade;
 
 namespace CoopBridge
 {
-    /// <summary>
-    /// 跨模组把手（源码级共享库，不新增程序集）：
-    /// AffixLoot 把自己的「这个编队该用哪条旗词缀」挂到 Resolver 上，CoopBattleImmersion 造旗时取用。
-    /// 两个模组互不引用，编译期也不需要知道对方存在。
-    /// 一个编队只取一条 —— 光环天然不叠加。
-    ///
-    /// **静态字段不跨模组**（2026-12-06 17:39 实机教训）：CoopBridge 是源码级共享库，
-    /// 每个模组 DLL 里各有一份 `BannerAffixBridge`，AffixLoot 设的是自己那份 `Resolver`，
-    /// CoopBattleImmersion 读的是自己那份（永远 null）—— 造旗日志里一条「旗子带词缀」都没有。
-    /// 所以除了本地 Resolver，还要按类型全名去别的模组 DLL 里找同名类型的 Resolver。
-    /// </summary>
+    /// <summary>源码级共享库静态字段不跨 DLL，必须按类型全名查找其它模组 DLL 里的 Resolver。</summary>
     public static class BannerAffixBridge
     {
-        /// <summary>入参是编队，返回 ItemModifier.StringId（没有就返回 null/空）。</summary>
         public static Func<Formation, string> Resolver;
 
         private static readonly List<FieldInfo> Foreign = new List<FieldInfo>();
@@ -69,7 +58,7 @@ namespace CoopBridge
                     }
                     catch (Exception)
                     {
-                        // 日志失败不影响注入。
+                        // ignore
                     }
                 }
                 return found;

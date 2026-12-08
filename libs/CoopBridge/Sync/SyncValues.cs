@@ -5,14 +5,7 @@ using System.Text;
 
 namespace CoopBridge.Sync
 {
-    /// <summary>
-    /// 负载编码器：把一串有类型的值写成 `长度:内容` 的拼接串（自定界，不需要转义）。
-    ///
-    /// 为什么不用 JSON / protobuf：
-    ///   · 主 DLL 不引用 protobuf，也不该为了同步再引一个 JSON 库（还不能联网装包）；
-    ///   · 内容里会出现中文、物品名、玩家给的理由，用分隔符拼串迟早被这些字符咬到，
-    ///     长度前缀对任意内容（含换行、分隔符本身）都安全。
-    /// </summary>
+    /// <summary>主 DLL 不引第三方序列化库；长度前缀可安全承载中文、换行和分隔符。</summary>
     internal sealed class SyncWriter
     {
         private readonly List<string> _fields = new List<string>();
@@ -40,7 +33,6 @@ namespace CoopBridge.Sync
             return this;
         }
 
-        /// <summary>写一个字符串列表（先写条数，再逐条写）。null 视作空列表。</summary>
         public SyncWriter AddList(IEnumerable<string> values)
         {
             List<string> items = new List<string>();
@@ -74,7 +66,6 @@ namespace CoopBridge.Sync
         }
     }
 
-    /// <summary>负载解码器（游标式，顺序读）。格式见 <see cref="SyncWriter"/>。</summary>
     internal sealed class SyncReader
     {
         private readonly string _payload;
@@ -90,7 +81,6 @@ namespace CoopBridge.Sync
             return new SyncReader(payload);
         }
 
-        /// <summary>编码坏掉（长度越界/缺冒号）后为 true；调用方可以据此拒绝请求而不是用半份数据。
         public bool Malformed { get; private set; }
 
         public bool AtEnd
@@ -121,7 +111,7 @@ namespace CoopBridge.Sync
             }
 
             int start = colon + 1;
-            if (start + len > _payload.Length)
+            if (len > _payload.Length - start)
             {
                 Malformed = true;
                 return fallback;
@@ -155,7 +145,6 @@ namespace CoopBridge.Sync
             return s == "1" || s.Equals("true", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>读 <see cref="SyncWriter.AddList"/> 写出的列表。条数异常时返回空列表。</summary>
         public List<string> StrList()
         {
             List<string> items = new List<string>();

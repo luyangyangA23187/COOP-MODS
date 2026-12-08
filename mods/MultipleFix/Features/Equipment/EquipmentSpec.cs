@@ -6,26 +6,11 @@ using TaleWorlds.Core;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 三套装备（战斗 / 民用 / 潜行）的线上编码：双端共用，避免两边各写一份解析。
-    ///
-    /// 格式（`;` 分隔，每段一个槽位）：
-    ///
-    ///     kind:slot:itemId:modifierId
-    ///
-    ///   · kind：0 战斗、1 民用、2 潜行；
-    ///   · slot：0..11（`EquipmentIndex`）；
-    ///   · itemId：物品 StringId，`-` 表示空槽；
-    ///   · modifierId：词缀/锻造 modifier 的 StringId，空表示没有。
-    ///
-    /// 只发**所有非空槽位 + 被清空的槽位**会很省，但这里干脆把 3×12=36 个槽位全发：一条消息
-    /// 不到 1 KB，换来"服务端拿到的一定是完整的一套"，不用猜哪些槽该保留。
-    /// </summary>
+    /// <summary>线上编码必须恰好包含 3×12 个不重复槽位；缺槽、重复槽或额外字段整单拒绝。</summary>
     internal static class EquipmentSpec
     {
         public const int KindCount = 3;
 
-        /// <summary>把三套装备编码成一行字符串。</summary>
         public static string Build(Equipment battle, Equipment civilian, Equipment stealth)
         {
             StringBuilder builder = new StringBuilder();
@@ -55,26 +40,15 @@ namespace MultipleFix
             return builder.ToString();
         }
 
-        /// <summary>
-        /// 解析成 3 套（每套 12 槽）。格式错就返回 null（调用方当失败处理，不要半应用）。
-        ///
-        /// 物品 / 词缀 id 解析不到时该槽按空处理。**两端都不要用这个重载去写装备**——
-        /// 运行时打造出来的物品、以及客户端的 `Created_N` 词缀，在对端
-        /// （甚至自己重启之后）的 `MBObjectManager` 里都可能查不到，按空处理就等于把
-        /// 那一槽抹掉。写装备请用 <see cref="Parse(string, out bool[])"/> 并跳过
-        /// `resolved=false` 的槽位。
-        /// </summary>
+        /// <summary>此重载不得用于写装备：运行时打造物品与客户端 Created_N 词缀在对端查不到，按空处理会抹槽。
+        /// 写装备必须用 <see cref="Parse(string, out bool[])"/> 并保留 resolved=false 的槽位。</summary>
         public static EquipmentElement[][] Parse(string spec)
         {
             bool[] ignored;
             return Parse(spec, out ignored);
         }
 
-        /// <summary>
-        /// 同上，多返回每个槽位的"解析成功"标记（索引 = kind * 12 + slot）。
-        /// `resolved=false` 表示这一槽写的是物品 id，但本机解析不出来——调用方应当**原样保留**
-        /// 这一槽，而不是当成空槽擦掉。
-        /// </summary>
+        /// <summary>resolved=false 的槽必须原样保留，不能按空槽擦掉。</summary>
         public static EquipmentElement[][] Parse(string spec, out bool[] resolved)
         {
             resolved = null;
@@ -93,16 +67,23 @@ namespace MultipleFix
             resolved = flags;
 
             string[] parts = spec.Split(';');
+            int expected = KindCount * Equipment.EquipmentSlotLength;
+            if (parts.Length != expected)
+            {
+                return null;
+            }
+
+            bool[] seen = new bool[expected];
             for (int i = 0; i < parts.Length; i++)
             {
                 string part = parts[i];
                 if (string.IsNullOrEmpty(part))
                 {
-                    continue;
+                    return null;
                 }
 
                 string[] fields = part.Split(':');
-                if (fields.Length < 4)
+                if (fields.Length != 4)
                 {
                     Log.Warn("[equip] 装备编码段格式不对：" + part);
                     return null;
@@ -123,10 +104,20 @@ namespace MultipleFix
                 }
 
                 int index = kind * Equipment.EquipmentSlotLength + slot;
+                if (seen[index])
+                {
+                    return null;
+                }
+                seen[index] = true;
+
                 string itemId = fields[2];
                 bool emptySlot = string.IsNullOrEmpty(itemId) || itemId == "-";
                 if (emptySlot)
                 {
+                    if (!string.IsNullOrEmpty(fields[3]))
+                    {
+                        return null;
+                    }
                     result[kind][slot] = default(EquipmentElement);
                     flags[index] = true;
                     continue;
@@ -135,15 +126,12 @@ namespace MultipleFix
                 ItemObject item = ResolveItem(itemId);
                 if (item == null)
                 {
-                    // 非空槽但本机查不到这个物品：标记为"未解析"，调用方别擦这一槽。
                     flags[index] = false;
                     Log.Warn("[equip] 解析不到物品 " + itemId + "（第 " + kind + "/" + slot + " 槽），该槽按原样保留");
                     continue;
                 }
 
-                // 词缀也必须解析得出来才算这一槽「已解析」。原来只要物品在就照写，
-                // `ResolveModifier` 失败返回 null 就等于**把附魔洗掉**；写入之后
-                // 典型：客户端的词缀 id 是 `Created_N`（运行时造的 modifier），服务端没有那个对象。
+                // 词缀解析不出来必须标为未解析：照写 null 等于把附魔洗掉（典型：客户端词缀 id 是 `Created_N`）。
                 ItemModifier modifier = ResolveModifier(fields[3]);
                 if (modifier == null && !string.IsNullOrEmpty(fields[3]))
                 {
@@ -155,6 +143,14 @@ namespace MultipleFix
 
                 flags[index] = true;
                 result[kind][slot] = new EquipmentElement(item, modifier);
+            }
+
+            for (int i = 0; i < seen.Length; i++)
+            {
+                if (!seen[i])
+                {
+                    return null;
+                }
             }
             return result;
         }
@@ -195,7 +191,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>两个槽位是不是同一件东西（物品 + 词缀）。</summary>
         public static bool SameElement(EquipmentElement left, EquipmentElement right)
         {
             if (left.Item != right.Item)

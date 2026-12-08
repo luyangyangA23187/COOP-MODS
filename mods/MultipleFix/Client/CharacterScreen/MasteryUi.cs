@@ -8,7 +8,7 @@ using TaleWorlds.Core.ViewModelCollection.Information;
 
 namespace MultipleFix
 {
-    /// <summary>精通显示与点击入口。这里不写 HeroDeveloper，只发 perk.mastery 命令。</summary>
+    /// <summary>客户端不得写 HeroDeveloper，只发 perk.mastery 命令。</summary>
     internal static class MasteryUi
     {
         private static readonly FieldInfo CurrentStateField = typeof(PerkVM).GetField(

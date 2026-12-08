@@ -6,17 +6,8 @@ using TaleWorlds.Localization;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 三个「界面上会显示出来」的数字：部队工资、带兵上限、加入军团的影响力成本。
-    ///
-    /// **这三个必须双端都挂**：服务端算实际扣多少，客户端算界面显示多少，
-    /// 只挂一边就会出现「显示 120 实际扣 90」。公式同在这一份代码里，所以两边结果一致。
-    /// 服务端由 <c>Server\PersonalityHooks.cs</c> 挂，客户端由
-    /// <c>Client\LocalModelPatches.cs</c> 挂（客户端走反射版 Harmony）。
-    ///
-    /// 数值照抄 PM：`PartyWagePatch` / `PartySizeLimitPatch` / `PartyInfluenceCostPatch`。
-    /// PM 在这三处还会乘「王国性格气候」，我们没有那套系统，跳过。
-    /// </summary>
+    /// <summary>工资/带兵上限/军团影响力必须双端使用同一后置：服务端结算、客户端 UI 各自现算，只挂一边会不一致。
+    /// 数值来自 PM PartyWagePatch / PartySizeLimitPatch / PartyInfluenceCostPatch；PM 的王国性格气候未实现，不能在这里重复乘。</summary>
     internal static class ModelPostfixes
     {
         /// <summary>`DefaultPartyWageModel.GetTotalWage` 后置。</summary>
@@ -155,7 +146,6 @@ namespace LivingCharacters
             }
         }
 
-        // ---- 小工具 ----
 
         private static bool Ready(bool domainOn)
         {

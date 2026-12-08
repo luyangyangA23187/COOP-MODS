@@ -11,14 +11,8 @@ using CoopBridge;
 namespace AffixLoot
 {
     /// <summary>
-    /// 词缀总表：读 ModuleData\affix_defs.xml，管 id 生成/解析、稀有度投骰、给物品挂词缀。
-    ///
-    /// 这里**不创建 ItemModifier**：词缀的 ItemModifier 是构建期由 gen-modifiers.ps1 生成的静态
-    /// XML（affix_modifiers.xml），游戏启动时按原版数据加载进 MBObjectManager。
-    /// 本类只按 id 去 MBObjectManager 里取现成的对象——这是 Coop 下唯一安全的做法：
-    ///   · 双端 id 一致、数值一致，存档能反查；
-    ///   · 对象在 ItemModifierGroup 里，Coop 加入服务器时能补登记网络 id；
-    ///   · 库存/战利品/装备槽三条同步线都靠 MBObjectManager 反查，静态表都能查到。
+    /// 绝不 new ItemModifier，只能按 id 取 gen-modifiers.ps1 预生成的 affix_modifiers.xml 条目。
+    /// 运行时 new 的对象不进 MBObjectManager，双端反查不到会使存档与装备同步变白板。
     /// </summary>
     internal static class AffixCatalog
     {
@@ -47,7 +41,6 @@ namespace AffixLoot
             get { return ModifierCache.Count; }
         }
 
-        // 诊断计数（写日志用，不做任何判断）
         public static int Applied;
         public static int ChanceMissed;
         public static int NoGroup;
@@ -214,8 +207,7 @@ namespace AffixLoot
             def.HorseHitPoints = FactorDeviation(node, "horse_hit_points");
 
             CampaignBonus bonus = def.Bonus;
-            // party_size 允许写「5,10,25,50」这种按档位的绝对值（见表里 PartySizeTiers）；
-            // 写单个数字就还是"基础值 × 档位倍率"。
+            // party_size 的逗号数列是按档位绝对值；单值才是基础值 × 档位倍率。
             def.PartySizeTiers = ReadTiers(node, "party_size");
             bonus.PartySize = def.PartySizeTiers != null
                 ? def.PartySizeTiers[0]
@@ -240,8 +232,7 @@ namespace AffixLoot
             bonus.TroopSurvival = XmlUtil.ReadFloat(node, "troop_survival", 0f);
             bonus.RecruitmentCost = XmlUtil.ReadFloat(node, "recruitment_cost", 0f);
 
-            // C 层：战旗的编队光环。这些字段不进 ItemModifier（装备上表达不了），
-            // 运行时由 FormationBannerAffixes 按"编队里谁扛着附魔旗"现算。
+            // C 层编队光环不进 ItemModifier（装备上表达不了），运行时由 FormationBannerAffixes 现算。
             FormationBonus formation = def.Formation;
             formation.MoveSpeed = XmlUtil.ReadFloat(node, "formation_speed", 0f);
             formation.ArrowAmount = XmlUtil.ReadFloat(node, "formation_arrows", 0f);
@@ -261,10 +252,6 @@ namespace AffixLoot
             return def;
         }
 
-        /// <summary>
-        /// 「5,10,25,50」这种按档位写的数列；不是这种形式（没逗号/解析失败）返回 null，
-        /// 调用方退回"基础值 × 档位倍率"。
-        /// </summary>
         private static float[] ReadTiers(System.Xml.XmlNode node, string attribute)
         {
             string raw = XmlUtil.ReadString(node, attribute);
@@ -304,10 +291,6 @@ namespace AffixLoot
             return id != null && ById.TryGetValue(id, out def) ? def : null;
         }
 
-        /// <summary>
-        /// 物品该用哪个词缀组。优先用物品自带的 ItemModifierGroup（原版 items.xml 里配的），
-        /// 拿不到就按物品类型兜底——两条都不通就认为这件物品不吃词缀。
-        /// </summary>
         public static string ResolveGroup(ItemObject item)
         {
             if (item == null)
@@ -329,7 +312,7 @@ namespace AffixLoot
             }
             catch
             {
-                // 组件缺失/改装物品，走兜底
+                // ignore
             }
 
             return FallbackGroup(item.Type);
@@ -367,8 +350,7 @@ namespace AffixLoot
                     return "horse";
                 case ItemObject.ItemTypeEnum.HorseHarness:
                     return "chain";
-                // 战旗是我们自己加的组：原版战旗没有 modifier_group，游戏也没给它掷词缀的池子。
-                // 组名见 affix_defs.xml 的 banner 段；生成的 modifier 挂的是原版没人用的 companion 组。
+                // 原版战旗没有 modifier_group，这组是我们自己加的；生成的 modifier 挂在没人用的 companion 组上。
                 case ItemObject.ItemTypeEnum.Banner:
                     return "banner";
                 default:
@@ -376,7 +358,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>这件物品能不能挂词缀（不考虑概率）。</summary>
         public static bool CanAffix(ItemObject item, Config cfg)
         {
             if (!Loaded || item == null)
@@ -390,8 +371,7 @@ namespace AffixLoot
                 case ItemObject.ItemTypeEnum.Goods:
                 case ItemObject.ItemTypeEnum.Animal:
                 case ItemObject.ItemTypeEnum.Book:
-                // 战旗**不参与随机投放**（商店/战利品/锻造/敌人装备都不往它上面生词缀），
-                // 但附魔台可以手动打——那边走的是 TryGetPool，不经过这里。
+                // 战旗不参与随机投放（商店/战利品/锻造/敌人装备），附魔台走 TryGetPool 不经过这里。
                 case ItemObject.ItemTypeEnum.Banner:
                     return false;
             }
@@ -436,7 +416,6 @@ namespace AffixLoot
                 ItemModifier modifier = manager == null ? null : manager.GetObject<ItemModifier>(id);
                 if (modifier == null)
                 {
-                    // 只记一次，避免刷屏
                     if (MissingModifier == 0)
                     {
                         Log.Error("找不到词缀 ItemModifier: " + id
@@ -455,10 +434,7 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>
-        /// 某个物品组能进附魔台组合池的词缀（顺序 = affix_defs.xml 里的先后顺序，
-        /// 生成脚本和运行时必须一致，否则组合 id 对不上）。
-        /// </summary>
+        /// <summary>组合池词缀；顺序必须与 affix_defs.xml 一致，否则构建脚本与运行时算出的组合 id 对不上。</summary>
         public static List<AffixDefinition> GetPool(string group)
         {
             List<AffixDefinition> pool = new List<AffixDefinition>();
@@ -478,7 +454,6 @@ namespace AffixLoot
             return pool;
         }
 
-        /// <summary>这件物品的附魔池：先认物品组，再取该组的池子。</summary>
         public static bool TryGetPool(ItemObject item, out string group, out List<AffixDefinition> pool)
         {
             group = ResolveGroup(item);
@@ -486,10 +461,6 @@ namespace AffixLoot
             return pool.Count > 0;
         }
 
-        /// <summary>
-        /// 按"这几条词缀 + 这一档 + 这个物品组"取现成的组合 modifier。
-        /// 组合表是构建期生成的，这里只做 id 拼接 + MBObjectManager 反查，绝不 new。
-        /// </summary>
         public static ItemModifier GetComboModifier(IList<AffixDefinition> defs, int rarityLevel, string group)
         {
             if (defs == null || defs.Count == 0 || string.IsNullOrEmpty(group) || rarityLevel <= 0)
@@ -545,7 +516,6 @@ namespace AffixLoot
             }
         }
 
-        /// <summary>把一件装备换成"这几条词缀 + 这一档"的组合（附魔台用）。</summary>
         public static bool TryAffixCombo(ref EquipmentElement element, IList<AffixDefinition> defs, int rarityLevel)
         {
             if (!Loaded || element.Item == null || defs == null || defs.Count == 0)
@@ -564,10 +534,6 @@ namespace AffixLoot
             return true;
         }
 
-        /// <summary>
-        /// 认出一件物品上的全部词缀（组合会有好几条）。
-        /// 单条词缀也走这里，返回长度 1 的列表。
-        /// </summary>
         public static bool TryIdentifyAll(ItemModifier modifier, out List<AffixDefinition> defs, out RarityTier rarity)
         {
             defs = null;
@@ -633,7 +599,6 @@ namespace AffixLoot
             return false;
         }
 
-        /// <summary>认出一件物品上的词缀（组合时返回第一条；要全部用 TryIdentifyAll）。</summary>
         public static bool TryIdentify(ItemModifier modifier, out AffixDefinition affix, out RarityTier rarity)
         {
             affix = null;
@@ -650,14 +615,12 @@ namespace AffixLoot
                 return true;
             }
 
-            // 兜底：网络副本可能没带 StringId（少数按值传的消息），按名字前缀认词缀。
-            // 这时拿不到稀有度，调用方按 null 处理（只显示词缀名、不上色）。
+            // 兜底：网络副本可能没带 StringId，只能按名字前缀认词缀，此时拿不到稀有度（调用方按 null 处理）。
             try
             {
                 string display = modifier.Name == null ? null : modifier.Name.ToString();
                 if (!string.IsNullOrEmpty(display))
                 {
-                    // 名字长这样：「紫色·锋锐的{ITEMNAME}」——去掉物品名占位符、去掉档位前缀、去掉"的"
                     string prefix = NameSuffix.Replace(display, string.Empty);
                     int dot = prefix.LastIndexOf('·');
                     if (dot >= 0 && dot + 1 < prefix.Length)
@@ -703,10 +666,6 @@ namespace AffixLoot
             return TryIdentify(modifier, out def, out rarity);
         }
 
-        /// <summary>
-        /// 给一个物品挂词缀（原地改 element）。返回 true 表示真的换上了。
-        /// chance 是"要不要挂"的概率，luck（0~1）会提高稀有度档位。
-        /// </summary>
         public static bool TryAffix(ref EquipmentElement element, Config cfg, float chance, float luck)
         {
             if (!Loaded || chance <= 0f)
@@ -759,7 +718,6 @@ namespace AffixLoot
             return true;
         }
 
-        /// <summary>按 id 直接挂（服务端抽完签、把结果告诉别人的场合用）。</summary>
         public static bool TryAffixExact(ref EquipmentElement element, string affixId, int rarityLevel)
         {
             if (!Loaded || element.Item == null)
@@ -795,11 +753,6 @@ namespace AffixLoot
             return PlayerScope.IsPlayerParty(party);
         }
 
-        /// <summary>
-        /// 启动时抽查一遍"静态表到底进没进 MBObjectManager"：
-        /// 宝石物品（affix_items.xml）和每个组最高档的组合 modifier（affix_modifiers.xml）。
-        /// 这两样都是纯静态数据，查得到就说明模块包和加载顺序没问题；查不到只记日志，不抛。
-        /// </summary>
         public static void ProbeRuntime()
         {
             try

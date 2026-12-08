@@ -12,21 +12,10 @@ using TaleWorlds.Library;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 「家族部队就近征兵」的实际逻辑。
-    ///
-    /// 原版行为（AiVisitSettlementBehavior.FillSettlementsToVisitWithDistancesAsDays）：
-    ///   只要部队首领的 MapFaction 是王国（加入王国做封臣、或做雇佣兵都算），
-    ///   候选聚落就**只有本国聚落**；只有在本国聚落平均距离远到离谱时，
-    ///   才会顺便加几个附近的外国村镇。
-    /// 结果就是：玩家的家族部队明明守着帝国边境，却要跑回瓦兰迪亚腹地才能补兵。
-    ///
-    /// 这里在原版刚算完候选列表后追加「附近任何非交战势力的村镇」，
-    /// 打分、排序、进入聚落、CheckRecruiting 全部沿用原版逻辑，我们只负责让它们进入候选名单。
-    /// </summary>
+    /// <summary>原版 FillSettlementsToVisitWithDistancesAsDays 对王国部队只给本国聚落。
+    /// 追加候选后仍必须沿用原版打分、排序与 CheckRecruiting。</summary>
     internal static class ClanRecruitLogic
     {
-        /// <summary>一次最多追加多少个候选，避免大地图上把 AI 打分拖慢。</summary>
         private const int MaxAddedCandidates = 32;
 
         /// <summary>Village.VillageStates.Normal 的整数值（该枚举在游戏程序集里是 internal）。</summary>
@@ -82,7 +71,6 @@ namespace MultipleFix
             return true;
         }
 
-        /// <summary>Harmony postfix 的入口：原始方法的两个参数通过 __args 拿到。</summary>
         public static void Append(object[] args)
         {
             if (args == null || args.Length < 2)
@@ -128,9 +116,6 @@ namespace MultipleFix
                 return;
             }
 
-            // 只处理玩家家族的 AI 部队；玩家自己的队伍不受影响（原版也不会自动征兵）。
-            // 「玩家家族」交给 Coop 判定（专用服务器上 Clan.PlayerClan 可能是 null，
-            // 多人时也只指向其中一个玩家），单机时退回 Clan.PlayerClan。
             if (party == MobileParty.MainParty)
             {
                 return;
@@ -157,7 +142,6 @@ namespace MultipleFix
                 return;
             }
 
-            // 人数已经够满就不折腾了。
             if (party.PartySizeRatio >= cfg.ClanRecruitMaxFill)
             {
                 if (cfg.ClanRecruitVerbose)
@@ -233,7 +217,6 @@ namespace MultipleFix
                     continue;
                 }
 
-                // 海路绕远的不算「附近」：超过标称半径 1.6 倍的行军天数就放弃。
                 if (distanceDays > radiusDays * 1.6f + 0.5f)
                 {
                     continue;
@@ -261,7 +244,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>把部队当前的目标聚落写进日志：能直接看出它是不是在往外围村镇走。</summary>
         private static string DescribeTarget(MobileParty party)
         {
             try
@@ -307,7 +289,7 @@ namespace MultipleFix
                 }
                 catch
                 {
-                    // 条目形状异常就忽略
+                    // ignore
                 }
             }
 
@@ -367,10 +349,7 @@ namespace MultipleFix
             return true;
         }
 
-        /// <summary>
-        /// 复刻原版 AiVisitSettlementBehavior.GetBestNavigationDataForVisitingSettlement：
-        /// 陆路必算，有船且目标是港口要塞时再算一次走港口的路线，取更近的。
-        /// </summary>
+        /// <summary>复刻原版 `AiVisitSettlementBehavior.GetBestNavigationDataForVisitingSettlement`：陆路必算，有船且目标是港口要塞时再算一次走港口的路线，取更近的。</summary>
         private static bool TryGetNavigationData(
             MobileParty party,
             Settlement settlement,

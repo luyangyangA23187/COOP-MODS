@@ -13,34 +13,7 @@ using TaleWorlds.ObjectSystem;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 「物品账本」：把玩家部队的物品栏与英雄装备导出成文本；也能按一份清单把物品补回去。
-    ///
-    /// 为什么需要它（2026-11-29）：Coop 有几条**静默**路径会把英雄装备/部队物品吞掉
-    /// （`Hero.ResetEquipments`、`UpdateEquipmentWithData` 整包覆写、`TakeGained` 把刚穿上的槽
-    /// 写成 `EquipmentElement.Invalid`），掉的东西既不进背包也不留日志，事后没法「撤销」。
-    /// 想在不回档的前提下还回去，唯一靠得住的办法是：
-    ///   · 拿一份**更早的存档**（`<档名>.backup1.sav` / `.backup2.sav` 是自动轮转的上一代/上上代），
-    ///     在测试服里加载后导出当时的物品清单；
-    ///   · 和现在这份存档的清单做差；
-    ///   · 把差出来的物品按清单加回活着的世界（服务端权威，Coop 的 `ItemRosterPatch` 会广播给所有人）。
-    ///
-    /// 触发方式全走文件，不需要控制台命令，服务器跑着也能用：
-    ///   · 每次进入战役（读档 / 新局）自动导出 `item-dump-<yyyyMMdd-HHmmss>.txt`（只保留最近 6 份）；
-    ///   · `item-dump.request` 存在 → 立刻再导一份（运行中也能用，处理完删标记）；
-    ///   · `item-restore.txt` 存在 → 按 `ITEM` 行补背包、按 `EQUIP` 行写装备槽，处理完改名 `.done-<时长>`。
-    ///
-    /// 目录：`CoopData\LivingCharacters\`（可用环境变量 `LC_LEDGER_DIR` 改，测试服分流用）。
-    ///
-    /// 文件格式（TAB 分隔，UTF-8）：
-    /// <code>
-    /// PARTY   partyId                     total
-    /// ITEM    partyId   itemId   modifierId    count
-    /// HERO    heroId    name
-    /// SLOT    heroId    kind  slot  itemId  modifierId
-    /// </code>
-    /// `modifierId` 为空表示没有词缀；`count` 是件数。恢复认 `ITEM` 与 `EQUIP` 行，其余是给人看的。
-    /// </summary>
+    /// <summary>Coop 的 Hero.ResetEquipments、UpdateEquipmentWithData 整包覆写及 TakeGained=Invalid 会静默吞装备，快照必须覆盖物品栏与英雄装备。</summary>
     internal static class ItemLedger
     {
         private const int TickIntervalMs = 3000;
@@ -50,7 +23,6 @@ namespace LivingCharacters
         private static MethodInfo _isPlayerParty;
         private static int _probeAttempts;
 
-        /// <summary>账本目录（`CoopData\LivingCharacters`，测试服可用 `LC_LEDGER_DIR` 改）。</summary>
         public static string Dir
         {
             get
@@ -72,7 +44,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>服务端每帧（`IpcBridge.TickServer`）调用，内部节流；只处理文件标记，不依赖 IPC。</summary>
         public static void Tick()
         {
             string dir = Dir;
@@ -96,8 +67,7 @@ namespace LivingCharacters
                     Log.Info("[ledger] 物品账本目录：" + dir);
                 }
 
-                // 战役没加载好就别动标记：`OnApplicationTick` 从菜单就开始跑，
-                // 这时候 `MobileParty.All` 还是空的（实测会把请求标记吃掉、导出 0 行）。
+                // 战役没加载好就别动标记：`OnApplicationTick` 从菜单就开始跑，这时 `MobileParty.All` 还是空的（会把请求标记吃掉、导出 0 行）。
                 bool ready;
                 try
                 {
@@ -119,7 +89,6 @@ namespace LivingCharacters
                     Dump("运行中请求");
                 }
 
-                // 诊断用：把**所有**有东西的部队都导出来（没有玩家连接时认不出玩家部队，只能这样找）。
                 string allRequest = Path.Combine(dir, "item-dump-all.request");
                 if (File.Exists(allRequest))
                 {
@@ -139,13 +108,11 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>进入战役时导出一份（读档/新局都会走）。失败只记日志。</summary>
         public static void DumpOnSessionStart()
         {
             try
             {
-                // 读档时玩家连接尚未建立，IsPlayerParty 会漏掉双方部队；全量快照才能证明
-                // 装备是在存档里已经丢了，还是本次联机运行后才丢的。
+                // 读档时玩家连接未建立，IsPlayerParty 会漏；必须全量快照才能区分存档丢失与联机后丢失。
                 Dump("进入战役（全部部队）", true);
             }
             catch (Exception e)
@@ -154,13 +121,11 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>把玩家部队的物品栏 + 成员英雄的三套装备写成一份文本。</summary>
         public static string Dump(string reason)
         {
             return Dump(reason, false);
         }
 
-        /// <summary>`all=true`：不分玩家/AI，把所有「有东西」的部队都导出来（诊断/测试服没有玩家连接时用）。</summary>
         public static string Dump(string reason, bool all)
         {
             string dir = Dir;
@@ -230,7 +195,6 @@ namespace LivingCharacters
                     }
                 }
 
-                // 成员英雄的装备（被吞的最常见就是英雄手上的东西）
                 TroopRoster members = null;
                 try
                 {
@@ -299,10 +263,7 @@ namespace LivingCharacters
             return path;
         }
 
-        /// <summary>
-        /// 按清单把物品加回部队（服务端权威，Coop 会广播 roster 增量）。
-        /// 只认 `ITEM` 行；`count` 为负数会走 `AddToCounts` 的扣减（一般用不到，留着对称）。
-        /// </summary>
+        /// <summary>恢复由服务端权威执行；负数 count 会经 AddToCounts 变成扣减。</summary>
         private static void Restore(string path)
         {
             string[] lines;
@@ -334,7 +295,6 @@ namespace LivingCharacters
                     continue;
                 }
 
-                // 直接补到英雄装备槽：EQUIP  heroId  kind  slot  itemId  modifierId
                 if (fields[0] == "EQUIP")
                 {
                     if (fields.Length < 5)
@@ -443,7 +403,6 @@ namespace LivingCharacters
                 ItemModifier modifier = string.IsNullOrEmpty(modifierId) ? null : Resolve<ItemModifier>(modifierId);
                 if (!string.IsNullOrEmpty(modifierId) && modifier == null)
                 {
-                    // 词缀查不到就退回无词缀版本，至少东西还在（并在日志里说清楚）。
                     Log.Warn("[ledger] 物品 " + itemId + " 的词缀 " + modifierId + " 查不到，按无词缀恢复");
                 }
 
@@ -477,14 +436,8 @@ namespace LivingCharacters
             }
         }
 
-        // ── 解析 ─────────────────────────────────────────────────────────
 
-        /// <summary>
-        /// 要导出哪些部队：优先「真人玩家的」。
-        /// 兜底很关键：**专用服务器上没有任何玩家连接时**（测试服、或玩家还没进来），
-        /// Coop 的 `IsPlayerParty` 一律为 false，会一条都导不出来。这时退回
-        /// 「有主的部队，最多 80 支」，至少能靠日志里的名字认出是哪一支。
-        /// </summary>
+        /// <summary>无玩家连接时 Coop IsPlayerParty 全为 false；必须退回有主部队（最多 80），否则导出为空。</summary>
         private static List<MobileParty> CollectParties(bool all)
         {
             List<MobileParty> players = new List<MobileParty>();
@@ -498,7 +451,6 @@ namespace LivingCharacters
                     }
                     if (all)
                     {
-                        // 诊断模式：只要有点东西就导（空地/无人物品的驻军跳过，免得几 MB 全是空行）。
                         if (ItemCount(party) > 0 || MemberCount(party) > 0)
                         {
                             players.Add(party);
@@ -682,11 +634,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>
-        /// 这支部队是不是「真人玩家的」。
-        /// 专用服务器上 `Hero.MainHero` 不是任何客户端玩家（AGENTS §6-4），所以优先用 Coop 的
-        /// `MobilePartyExtensions.IsPlayerParty`；解析不到就退回本地启发式。
-        /// </summary>
+        /// <summary>专用服务器 Hero.MainHero 不代表客户端玩家，必须优先 Coop IsPlayerParty，解析失败才用本地启发式。</summary>
         private static bool IsPlayerParty(MobileParty party)
         {
             MethodInfo probe = ResolvePlayerPartyProbe();
@@ -767,7 +715,6 @@ namespace LivingCharacters
             return null;
         }
 
-        /// <summary>只留最近 6 份导出（一次也就几十 KB，别把目录堆满）。</summary>
         private static void PruneDumps(string dir)
         {
             try

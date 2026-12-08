@@ -4,22 +4,12 @@ using TaleWorlds.CampaignSystem;
 
 namespace LivingCharacters
 {
-    /// <summary>
-    /// 通往 CoopFamily 机制层的反射桥。**没有项目引用**：
-    ///
-    /// - LivingCharacters 单独装也能跑，只是「提亲」选项不会出现；
-    /// - CoopFamily 升级/改名最多让这一条目消失，不会把本模组拖崩；
-    /// - 契约是 `CoopFamily.DialogueApi`（v1），见 `mods\CoopFamily\DialogueApi.cs`。
-    ///
-    /// 解析是**懒重试**的（两个模组的加载顺序由启动器决定，不保证先加载谁）：
-    /// 每帧/每次对话求值时试一次，找到就缓存；找不到先返回"不可用"。
-    /// 失败只记一次日志，避免每次打开对话都刷屏。
-    /// </summary>
+    /// <summary>反射契约 CoopFamily.DialogueApi v1；不静态引用 CoopFamily，缺失或改名只能禁用提亲，不能拖崩本模组。
+    /// 加载顺序不固定：找到契约（即使形状/版本不符）才缓存；程序集未找到不缓存，下轮重试。</summary>
     internal static class CoopFamilyBridge
     {
         private const string TypeName = "CoopFamily.DialogueApi";
 
-        /// <summary>期望的契约版本；对方的 ApiVersion 低于这个值就当不可用。</summary>
         private const int RequiredApiVersion = 1;
 
         private static bool _resolved;
@@ -31,7 +21,6 @@ namespace LivingCharacters
         private static MethodInfo _startBarter;
         private static bool _loggedError;
 
-        /// <summary>契约是否已接上（接不上时上层不会注册任何婚姻对话）。</summary>
         public static bool Available
         {
             get { return Resolve() != null; }
@@ -62,7 +51,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>值不值得给这个 NPC「提亲」选项（false = 完全不出现）。</summary>
         public static bool CanOffer(Hero me, Hero npc)
         {
             Type type = Resolve();
@@ -82,7 +70,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>为什么不能提亲（null = 可以点；非空 = 置灰 + 悬停提示这段文字）。</summary>
         public static string BlockReason(Hero me, Hero npc)
         {
             Type type = Resolve();
@@ -119,7 +106,6 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>找到一个类型/方法就缓存；版本低于 <see cref="RequiredApiVersion"/> 视为不可用。</summary>
         private static Type Resolve()
         {
             if (_resolved)
@@ -195,7 +181,6 @@ namespace LivingCharacters
                 LogOnce("[dlg] 解析 CoopFamily.DialogueApi 失败", e);
             }
 
-            // 没找到：不缓存"失败"，下次再试（对方可能还没加载）。
             return null;
         }
 

@@ -9,33 +9,12 @@ using TaleWorlds.Core;
 
 namespace MultipleFix
 {
-    /// <summary>
-    /// 服务端应用「洗点」（C 命令 perk.reset 的服务端那一半）。
-    ///
-    ///   - **在这里洗**，客户端不洗。Coop 给 `PerkHelper.ClearPerksForSkill` 挂了前缀
-    ///     （`GameInterface\Services\HeroDevelopers\Patches\ResetSkillsPatches.cs`）：
-    ///     客户端进到方法体前就被 `return false` 拦掉（什么都不做），服务端则由 Coop 自己清
-    ///     `SetPerkValueInternal(perk, false)` —— 那一步有 Coop 的属性同步前缀，会广播给所有客户端 ——
-    ///     并顺手 `MemberRoster.UpdateVersion()`。所以客户端本地调用 `Hero.ClearPerks()` 是空操作，
-    ///     必须走命令让服务端洗。
-    ///   - 洗完的东西（2026-12-04 按需求扩成完整洗点）：
-    ///     1. 所有已选专长（`Hero.ClearPerks()` → 每个技能 `PerkHelper.ClearPerksForSkill`）；
-    ///     2. 每个属性还原到 1，未分配属性点按当前等级完整重建；
-    ///     3. 每个技能的专精还原到 0，未分配专精点按当前等级完整重建；
-    ///     4. 技能等级归零、技能经验归零 —— 所以专长要重新练上来才能点。
-    ///     **角色等级和等级经验不动**（`Hero.Level` / `HeroDeveloper.TotalXp` 一个都不碰）。
-    ///     点数池不能只做「现有分配 + 原未分配」：那会把旧版本或同步异常造成的缺点永久保留。
-    ///   - 同步：`Hero._heroSkills` / `_characterAttributes` / `_heroPerks` / `HeroDeveloper._newFocuses` /
-    ///     `UnspentAttributePoints` / `UnspentFocusPoints` / `_skillXps` 都是 Coop 的 AutoSync 面
-    ///     （`GameInterface\Services\HeroDevelopers\HeroDeveloperSync.cs`、`Services\Heroes\HeroSync.cs`），
-    ///     在服务端改这些值会自动广播给客户端，客户端不要自己写。
-    ///   - 归属：见 `PerkResetRules.CanReset`（本人 / 同部队队友 / 同家族族长，别人的主角不给洗）。
-    /// </summary>
+    /// <summary>Coop 客户端 ClearPerksForSkill 被 prefix return false，本地 Hero.ClearPerks 是空操作，必须服务端执行。
+    /// _heroSkills / _characterAttributes / _heroPerks / _newFocuses / Unspent*Points / _skillXps 属于 Coop AutoSync，服务端修改会广播，客户端不得自行写。</summary>
     internal static class PerkResetServer
     {
         private static bool _installed;
 
-        /// <summary>注册 perk.reset（只在服务端）。可重复调用。</summary>
         public static void Install()
         {
             if (_installed || !Env.IsServer)
@@ -48,7 +27,6 @@ namespace MultipleFix
             Log.Info("[perkreset] 已注册同步命令 " + SyncCommands.PerkReset);
         }
 
-        /// <summary>perk.reset 的服务端入口（游戏线程）。请求体只有一个英雄 id。</summary>
         private static void Handle(SyncRequest request)
         {
             if (request == null)
@@ -65,7 +43,6 @@ namespace MultipleFix
                 return;
             }
 
-            // 归属只看服务端自己解析出来的身份（内核解析失败会退回客户端自称的 Actor，必须自己再判）。
             string playerHeroId = SyncKernel.ResolveHeroId(request.Peer);
             if (string.IsNullOrEmpty(playerHeroId))
             {
@@ -92,18 +69,23 @@ namespace MultipleFix
             bool sameParty = player != null && target != null
                 && player.PartyBelongedTo != null
                 && ReferenceEquals(player.PartyBelongedTo, target.PartyBelongedTo);
-            // 别人的主角不给洗：Coop 也不允许跨玩家管理英雄，而且洗掉他的专长等于替他做决定。
             bool otherPlayerHero = !string.Equals(playerHeroId, heroId, StringComparison.Ordinal)
                 && target != null && PlayerProbe.IsPlayer(target);
+            bool targetInOtherPlayerParty = !sameParty && target.PartyBelongedTo != null
+                && PlayerProbe.Of(target.PartyBelongedTo) == PlayerKind.Player;
 
-            if (!PerkResetRules.CanReset(playerHeroId, heroId, sameClan, isClanLeader, sameParty, otherPlayerHero))
+            if (!PerkResetRules.CanReset(playerHeroId, heroId, sameClan, isClanLeader, sameParty,
+                otherPlayerHero, targetInOtherPlayerParty))
             {
                 Log.Warn("[sync] " + SyncCommands.PerkReset + " 归属校验不过：请求者=" + playerHeroId
                     + " 目标=" + heroId + " 同家族=" + sameClan + " 族长=" + isClanLeader
-                    + " 同部队=" + sameParty + " 他人的主角=" + otherPlayerHero);
+                    + " 同部队=" + sameParty + " 他人的主角=" + otherPlayerHero
+                    + " 目标在其他玩家部队=" + targetInOtherPlayerParty);
                 request.Reply(false, otherPlayerHero
                     ? "那是别的玩家的主角，让他自己洗。"
-                    : "只能给自己、同部队的队友或自家成员洗点。");
+                    : (targetInOtherPlayerParty
+                        ? "那个英雄在其他玩家的部队里，不能洗点。"
+                        : "只能给自己、同部队的队友或自家成员洗点。"));
                 return;
             }
 
@@ -123,11 +105,6 @@ namespace MultipleFix
             request.Reply(true);
         }
 
-        /// <summary>
-        /// 洗点：清专长 + 属性/专精归初始 + 按等级重建未分配池 + 技能等级和经验归零（角色等级、等级经验不动）。
-        /// 返回 null 表示已应用；否则是回给客户端的一句话。
-        /// 单机（没装 Coop）时客户端也直接调这里 —— 单机没有同步，本地就是权威。
-        /// </summary>
         public static string Apply(string heroId)
         {
             Hero hero = HeroLookup.Find(heroId);
@@ -163,7 +140,6 @@ namespace MultipleFix
                 GetExpectedPointPools(hero, out expectedAttributes, out expectedFocuses);
 
                 // 先清专长：部分专长会移除永久属性/专精加成，不能把这些加成再折成普通点数返还。
-                // 原版公开入口会遍历每个技能调 PerkHelper.ClearPerksForSkill；联机由 Coop 接管并广播。
                 hero.ClearPerks();
                 refundedAttributes = ResetAttributes(hero);
                 refundedFocuses = ResetFocuses(hero);
@@ -191,16 +167,11 @@ namespace MultipleFix
                 + " 部队=" + SafePartyName(hero));
             if (left > 0)
             {
-                // 正常清完一定是 0；留一行日志方便游戏大版本改 ClearPerks 时及时发现。
                 Log.Warn("[perkreset] " + heroId + " 洗完还剩 " + left + " 个已选专长（原版 ClearPerks 行为变了？）");
             }
             return null;
         }
 
-        /// <summary>
-        /// 是否还有可洗的东西（专长、属性、专精、技能或点数池与当前等级不符即为 true）。
-        /// 客户端弹确认框前也用这个判断，避免对着初始角色白点一下；已经缺点的角色仍可再洗修复。
-        /// </summary>
         public static bool HasAnythingToReset(Hero hero)
         {
             if (hero == null)
@@ -257,7 +228,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>按当前角色等级和本局成长模型计算完整洗点后的未分配点数池。</summary>
         private static void GetExpectedPointPools(Hero hero, out int attributes, out int focuses)
         {
             CharacterDevelopmentModel model = Campaign.Current.Models.CharacterDevelopmentModel;
@@ -281,10 +251,6 @@ namespace MultipleFix
             return pointsAtStart + (Math.Max(1, level) - 1) * pointsPerLevel;
         }
 
-        /// <summary>
-        /// 把属性归一到 1，不在此处累加未分配池。必须在清空永久加成专长之后调用，
-        /// 否则专长提供的属性会被误当成普通已分配点数退回。
-        /// </summary>
         private static int ResetAttributes(Hero hero)
         {
             HeroDeveloper developer = hero.HeroDeveloper;
@@ -311,7 +277,6 @@ namespace MultipleFix
             return removed;
         }
 
-        /// <summary>把每个技能的专精归一到 0，不在此处累加未分配池。</summary>
         private static int ResetFocuses(Hero hero)
         {
             HeroDeveloper developer = hero.HeroDeveloper;
@@ -337,10 +302,6 @@ namespace MultipleFix
             return removed;
         }
 
-        /// <summary>
-        /// 技能等级归零，并把技能经验拉回「0 级所需」（`InitializeSkillXp` 就是这个意思）。
-        /// 等级归零后专长自然全部失效，perk 要重新练上来才能点。
-        /// </summary>
         private static int ZeroSkills(Hero hero)
         {
             HeroDeveloper developer = hero.HeroDeveloper;
@@ -377,7 +338,6 @@ namespace MultipleFix
             }
         }
 
-        /// <summary>已经选过的专长个数（家族界面弹确认框时也用它显示「会清掉几个」）。</summary>
         public static int CountSelectedPerks(Hero hero)
         {
             if (hero == null)

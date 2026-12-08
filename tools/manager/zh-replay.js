@@ -1,20 +1,4 @@
 #!/usr/bin/env node
-/* 汉化「字典重放」：把英文原文→中文的字典，重新套到**当前版本**的管理器构建产物上。
- *
- * 为什么这样做：旧流程是整份替换 bundle 文件 + SHA256 精确校验，Coop 一更新就直接拒绝。
- * 现在只依赖「英文文案」和「命令 id」——这两样跨版本基本稳定；命中不了就列出来，
- * 补几个词条即可，不用等新补丁。
- *
- * 用法：
- *   node zh-replay.js <DedicatedServer 目录> --check
- *   node zh-replay.js <DedicatedServer 目录> --apply
- *
- * 处理对象：
- *   dist\assets\index-*.js   页面的界面文案（字典 renderer.json）
- *   dist-electron\index.js   主进程文案（字典 main.json）
- *   dist\assets\index-*.css  中文字体回退（4 个 --font-* 变量）
- *   resources\commands.json  作弊指令标题/说明（字典 commands.json + categories.json，按命令 id 合并）
- */
 'use strict';
 
 const fs = require('fs');
@@ -54,6 +38,11 @@ const jsPath = path.join(appDir, 'dist', 'assets', jsName);
 const cssPath = cssName ? path.join(appDir, 'dist', 'assets', cssName) : null;
 const mainPath = path.join(appDir, 'dist-electron', 'index.js');
 const cmdPath = path.join(appDir, 'resources', 'commands.json');
+const missingRequired = [jsPath, mainPath, cmdPath].filter((p) => !fs.existsSync(p));
+if (missingRequired.length) {
+  for (const p of missingRequired) console.error('缺少必需文件 ' + p);
+  process.exit(2);
+}
 
 const FONT_PROPS = {
   '--font-inter': '"Inter", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, Helvetica, sans-serif',
@@ -90,13 +79,10 @@ function runJsFile(label, file, dict) {
   }
 }
 
-// 1) 页面 bundle
 runJsFile('renderer', jsPath, dictRenderer.text || {});
 
-// 2) 主进程
 runJsFile('main', mainPath, dictMain.text || {});
 
-// 3) 字体回退
 if (cssPath && fs.existsSync(cssPath)) {
   let css = fs.readFileSync(cssPath, 'utf8');
   let changed = 0;
@@ -112,7 +98,6 @@ if (cssPath && fs.existsSync(cssPath)) {
   if (apply && changed > 0) { backupOnce(cssPath); fs.writeFileSync(cssPath, css, 'utf8'); }
 }
 
-// 4) 指令目录（按命令 id 合并）
 if (fs.existsSync(cmdPath)) {
   const target = readJson(cmdPath);
   const byCommand = new Map((dictCommands.commands || []).map((c) => [c.command, c]));
@@ -149,7 +134,7 @@ if (fs.existsSync(cmdPath)) {
 }
 
 console.log('');
-console.log((apply ? '[已写入]' : '[只检查，未写文件]') + ' 模式=' + (aggressive ? 'aggressive' : 'safe') + '  ' + root);
+console.log((apply ? '[已写入]' : '[只检查，未改管理器文件；未命中报告可能写入 out]') + ' 模式=' + (aggressive ? 'aggressive' : 'safe') + '  ' + root);
 for (const [label, status, keys, count] of report) {
   console.log('  ' + label.padEnd(10) + ' 命中词条 ' + String(keys).padStart(4) + '  替换处数 ' + String(count).padStart(5) + '  ' + status);
 }

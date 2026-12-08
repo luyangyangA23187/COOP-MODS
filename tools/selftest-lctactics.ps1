@@ -1,21 +1,4 @@
-﻿# LivingCharacters 离线自检：不启动游戏，验证「闸门挂得上、规则算得对、DLL 不越界」。
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-lctactics.ps1
-#
-# 做的事：
-#   1) 用客户端那套 .NET Framework 运行时加载游戏程序集 + Coop 的 0Harmony + LivingCharacters.dll；
-#   2) 检查 DLL 没有引用 HarmonyLib / 0Harmony / Common / CoopSync / protobuf / GameInterface；
-#   3) 反射构造 Config，塞进 SubModule.Cfg，调 ScoreGate.Install()；
-#   4) 用 Harmony 的 GetAllPatchedMethods 确认 PartyThinkParams.AddBehaviorScore 上真的挂上了；
-#   5) 造一个未初始化的假 MobileParty + 真 PartyThinkParams，直接调 AddBehaviorScore，
-#      确认 prefix 用 ref 真的把分改了（这是「in 参数能不能改」的唯一实证）；
-#   6) 用真实 Army / MobileParty / Settlement 对象验证：普通行军军团不算威胁，围城/劫掠才算；
-#   7) 逐条跑 TacticalRules 的四条规则（追击 / 谨慎 / 就近守城 / 围城不绕过）和边界；
-#   8) 校验模块配置键与管理器 schema、读写清单一致；
-#   9) 打印 LivingCharacters.log。
-#
-# 不会启动战役、不会改任何文件（日志写到临时目录）。
-
+﻿
 param(
     [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
     [string]$ModDll = ''
@@ -82,13 +65,11 @@ function Check([string]$name, [bool]$ok, [string]$detail) {
 
 Write-Host ("assembly: " + $asm.GetName().Name + ' ' + $asm.GetName().Version) -ForegroundColor DarkGray
 
-# ── 1) 引用面：不许引用 Coop / Harmony / 同步信封 ──────────────────
 $banned = @('HarmonyLib', '0Harmony', 'Common', 'CoopSync', 'protobuf-net', 'GameInterface')
 $refs = @($asm.GetReferencedAssemblies() | ForEach-Object { $_.Name })
 $bad = @($refs | Where-Object { $banned -contains $_ })
 Check ('DLL 引用面干净（' + ($refs -join ',') + '）') ($bad.Count -eq 0) ($(if ($bad.Count -gt 0) { '越界: ' + ($bad -join ',') } else { '' }))
 
-# ── 2) 初始化日志 + 配置 ─────────────────────────────────────────
 $logFile = Join-Path $logDir 'LivingCharacters.log'
 $logType = $asm.GetType('CoopBridge.Log', $true)
 $logType.GetMethod('Init', $flags).Invoke($null, [object[]]@([string]'LivingCharacters', [string]$logFile, [bool]$true)) | Out-Null
@@ -115,11 +96,9 @@ $cfgType.GetField('Current', $flags).SetValue($null, $cfg)
 $gateType = $asm.GetType('LivingCharacters.ScoreGate', $true)
 $gateType.GetProperty('TestBypassSideCheck', $flags).SetValue($null, $true)
 
-# ── 3) 装补丁 ───────────────────────────────────────────────────
 $installed = [bool]$gateType.GetMethod('Install', $flags).Invoke($null, [object[]]@())
 Check 'ScoreGate.Install() = true' $installed ([string]$gateType.GetField('LastError', $flags).GetValue($null))
 
-# ── 4) 目标方法上确实挂着我们的 prefix ───────────────────────────
 $thinkType = $campaign.GetType('TaleWorlds.CampaignSystem.PartyThinkParams', $true)
 $target = $thinkType.GetMethod('AddBehaviorScore', $flags)
 $harmonyAsm = $null
@@ -150,7 +129,6 @@ $firstIsParams = ($params[0].ParameterType.FullName -eq $thinkType.FullName)
 $secondIsByRefTuple = ($params[1].ParameterType.IsByRef -and $elemName.StartsWith('ValueTuple'))
 Check ('prefix 参数形状（PartyThinkParams + ref ' + $elemName + '）') ($firstIsParams -and $secondIsByRefTuple)
 
-# ── 5) 端到端：假队伍 + 真 PartyThinkParams，确认分数真被改 ────────
 $partyType = $campaign.GetType('TaleWorlds.CampaignSystem.Party.MobileParty', $true)
 $dataType = $campaign.GetType('TaleWorlds.CampaignSystem.AIBehaviorData', $true)
 $aiBehaviorType = $campaign.GetType('TaleWorlds.CampaignSystem.Party.AiBehavior', $true)
@@ -186,7 +164,6 @@ $gotScore = [float]-1
 if ($null -ne $scores -and $scores.Count -gt 0) { $gotScore = [float]$scores[0].Item2 }
 Check ('端到端改分 5.00 -> ' + $gotScore.ToString('0.###') + '（期望 1.25）') ([math]::Abs($gotScore - 1.25) -lt 0.001)
 
-# ── 6) 军团目标：普通行军不算攻击威胁，围城 / 劫掠才算 ───────────
 $armyType = $campaign.GetType('TaleWorlds.CampaignSystem.Army', $true)
 $armyKindType = $campaign.GetType('TaleWorlds.CampaignSystem.Army+ArmyTypes', $true)
 $settlementType = $campaign.GetType('TaleWorlds.CampaignSystem.Settlements.Settlement', $true)
@@ -211,7 +188,6 @@ $armyKindField.SetValue($fakeArmy, [Enum]::Parse($armyKindType, 'Raider'))
 $raiderTarget = $targetOf.Invoke($null, [object[]]@($fakeSelf))
 Check '劫掠军团的聚落目标算威胁' ([object]::ReferenceEquals($fakeSettlement, $raiderTarget)) ''
 
-# ── 7) 四条规则逐条跑 ───────────────────────────────────────────
 $factsType = $asm.GetType('LivingCharacters.TacticalFacts', $true)
 $rulesType = $asm.GetType('LivingCharacters.TacticalRules', $true)
 $evaluate = $rulesType.GetMethod('Evaluate', $flags)
@@ -246,7 +222,6 @@ SetCfg 'Enable' $false
 CheckMult '总开关关闭' 1.0 (NewFacts 'BesiegeSettlement' @{ TargetIsSettlement = $true; OurStrength = [float]100; EnemyStrength = [float]1000; TargetDistance = [float]100; ClosestHostileFortDistance = [float]1 })
 SetCfg 'Enable' $true
 
-# ── 8) 配置契约与合并边界 ────────────────────────────────────────
 $schema = Get-Content (Join-Path $repo 'tools\manager\schema.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $schemaKeys = @($schema.sections.livingCharacters.fields | ForEach-Object { $_.key })
 $tacticalSchemaKeys = @($schemaKeys | Where-Object { $_ -like 'ai_tactics*' })
@@ -260,7 +235,6 @@ Check '管理器界面把旧值映射进 LivingCharacters' ($uiHook.Contains('me
 $driveRaw = [System.IO.File]::ReadAllText((Join-Path $repo 'mods\LivingCharacters\Server\PersonalityDrivePatch.cs'))
 Check '人格驱动读取同一战术意见但保留越权' ($driveRaw.Contains('TacticalRules.Evaluate') -and $driveRaw.Contains('本次由性格越权')) ''
 
-# ── 9) 日志 ─────────────────────────────────────────────────────
 Write-Host ''
 Write-Host '== LivingCharacters.log ==' -ForegroundColor Cyan
 if (Test-Path $logFile) { Get-Content $logFile -Encoding UTF8 }

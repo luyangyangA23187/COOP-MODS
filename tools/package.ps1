@@ -1,12 +1,4 @@
-﻿# 打发布包：把 stage\<Mod>\ 和安装脚本压成一个可直接分发的 zip。
-#
-# 用法：
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\package.ps1 -Mod CoopFamily
-#   powershell ... -File tools\package.ps1 -Mod MultipleFix -SkipBuild
-#
-# 产物：dist\<Mod>-v<版本>-coop.zip（dist\ 已 gitignore）
-# 版本号来自 ModuleTemplate\SubModule.xml 的 <Version value="vX.Y.Z"/>。
-
+﻿
 param(
     [Parameter(Mandatory = $true)][string]$Mod,
     [switch]$SkipBuild
@@ -47,7 +39,21 @@ foreach ($script in @('install.ps1', 'uninstall.ps1')) {
 
 $zip = Join-Path $dist ("{0}-v{1}-coop.zip" -f $Mod, $version)
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path (Join-Path $work '*') -DestinationPath $zip -CompressionLevel Optimal
+# 与 package-all 一致：ZIP 条目必须使用 '/'，不能依赖 PowerShell 5.1 的 Compress-Archive。
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$workFull = (Resolve-Path $work).Path.TrimEnd('\')
+$zipArchive = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($file in Get-ChildItem $workFull -Recurse -File) {
+        $entryName = $file.FullName.Substring($workFull.Length + 1).Replace('\', '/')
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+            $zipArchive, $file.FullName, $entryName, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    }
+}
+finally {
+    $zipArchive.Dispose()
+}
 Remove-Item $work -Recurse -Force
 
 Write-Host ""

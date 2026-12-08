@@ -4,9 +4,9 @@
        ..\..\Directory.Build.props 提供，这里只写本模组自己的东西。 -->
   <PropertyGroup>
     <AssemblyName>MultipleFix</AssemblyName>
-    <Version>2.3.0</Version>
-    <AssemblyVersion>2.3.0.0</AssemblyVersion>
-    <FileVersion>2.3.0.0</FileVersion>
+    <Version>2.3.1</Version>
+    <AssemblyVersion>2.3.1.0</AssemblyVersion>
+    <FileVersion>2.3.1.0</FileVersion>
     <RootNamespace>MultipleFix</RootNamespace>
   </PropertyGroup>
 

@@ -2,10 +2,43 @@
 
 每个模组独立版本号，按模组分节。Tag：`<Mod>-vX.Y.Z`。
 
-**完整历史**（截至本次重构之前的全部条目）已归档到
-[`docs\archive\CHANGELOG-完整历史.md`](docs/archive/CHANGELOG-完整历史.md)，本文件只保留最近 2–3 个版本。
+本文件只保留最近 2–3 个版本；更早的条目已从仓库删除，需要时查 git 历史。
 
 ---
+
+## 未发布 — 全仓审查与可靠性修复（2026-12-08）
+
+- **版本与协议**：AffixLoot `0.2.1`、CoopBattleImmersion `0.4.1`、CoopFamily `1.1.3`、HOI `0.2.1`、
+  LivingCharacters `0.1.1`、MultipleFix `2.3.1`。`Epoch` 校验与 `equip.auth` 文档形状不兼容旧包，
+  双端必须一起使用同一新包，不能只替换其中一个同步模组。
+- **CoopBridge / 同步**：服务端不再接受客户端自报身份作为回退凭据；命令与回执检查当前 Epoch，
+  新会话立即结束旧 pending 并补登。文档按 Applied / Deferred / Rejected 确认 rev，暂时缺英雄或战役未就绪会
+  保留最新文档并限频重试。统一各模组会话清理与消息重订，修复 0Harmony 晚加载、运行中日志轮转和恶意长度溢出。
+- **MultipleFix**：换装补齐完整槽位、归属、原版槽位与真实卸下校验；原生整包和 `equip.auth` 独立发布，
+  装备文档改为有界英雄整图，未解析词缀保槽、全拒绝回滚。修正洗点/精通权限、经验倍率、精通在途标记与阈值保护，
+  清理跨战役模型、兵种、词缀和外观状态。
+- **CoopFamily / LivingCharacters**：拒绝重复婚姻，聘礼改为服务端定价，配偶快照异常不发布、缺英雄延迟应用，
+  前任配偶完整对账。修复跨存档记忆污染、空记忆库、第二战役 IPC、第三方重复介入、婚姻事件误记、记忆裁剪和
+  默认快速战役孕期；性格配置范围与管理器保持一致。
+- **AffixLoot**：多玩家战利品分配权重重新归一化，每尸件数独立处理；真人 Coop 竞技场奖品接入词缀替换，
+  联机锻造暂停本地投放，附魔在任何扣物前检查宝石和旧词缀，战役模型开关不再误关战利品与编队光环。
+- **CoopBattleImmersion / HOI**：长战旗词缀 ID 可正常同步，攻城开关、host 迁移、旗帜计划失败重试和
+  真人玩家颜色记录修复；音效资源按成功/失败/退出路径释放。HOI 改用共享配置与双环境变量兼容。
+- **构建与工具**：每次构建增量更新 CoopSync；主 DLL/同步 DLL 缺失或不一致时在打包前失败；测试服隔离每实例
+  CoopData 和日志、手动运行不再隐式超时；管理器 preload 改为 ESM 动态导入，汉化缺目标非零退出。
+- **工具清理**：删除三个没人调用的脚本（性格对照表生成器、PowerShell 编码统一、`_scratch` 备份清理）；
+  `selftest-hoi` 补上「音效 XML 必须列进 `project.mbproj`」的断言，`selftest-lcwire` 文件头去掉过时的键数。
+- **文档**：清理失效 AGENTS/参考源码路径与过时说明，补齐当前装备、婚姻、战利品、战斗与测试服边界。
+  词缀数量不写死，以数据源和逐 ID 自检为准。仓库文档只保留中间层规范、同步层重设计与两份排查记录，
+  其余设计、调研、归档与数据表已删除，指向它们的引用同步改写；需要旧内容时查 git 历史。
+- **注释与文档精简**：按新增的 `docs/注释与文档规范.md` 压缩全仓注释与文档，只留约束、出处与判据，
+  删掉历史、实测日志与对代码的复述。C# 注释 6288 → 1330 行，Markdown 5688 → 3274 行；
+  空 `catch` 保留 `// ignore` 标记。CoopFamily 玩家说明书的版本号对齐到 1.1.3。
+- **验证边界**：管理器 JavaScript 自测（含 Electron stub）、XML/JSON、文档链接、源码结构与跨文件契约检查已通过。
+  新增 C# 构建和 PowerShell 自检尚未执行；真实管理器、双客户端换装/婚姻/战利品、第二战役及重连行为仍需
+  Windows 游戏环境验收。
+- **剩余限制**：`equip.set` 没有可靠的交易前背包基线，当前不承诺识别所有伪造物品；
+  来源校验需要后续使用服务端基线实现，不能用当前背包同时充当供给和余量。
 
 ## CoopBattleImmersion v0.4.0（2026-12-05）
 
@@ -29,62 +62,49 @@
 - **旗手数量配置**：删除全场 32 名硬上限及 `banner_total_max` 配置项，数量只由大小旗比例和每编队上限控制。
 - **验证**：`selftest-battleimmersion.ps1` 合并旧颜色自检，覆盖大小旗分离、host 大旗即时装备、小旗 GUID 同步、
   计划编解码与生命周期、零增益效果、无全场上限、颜色记录、XSD、双端加载与补丁签名检查。
-  真人「改色 → 保存 → 重启 → 读档」仍待实测，不把离线通过当作线上实证。
+  真人「改色 → 保存 → 重启 → 读档」仍待实机验证。
 
 ## WarCouncil v0.1.0（2026-12-04）
 
 新模组：把「孙子兵法 / Art of War」的战术规则移植成联机可用的服务端 AI 评分层。
 
-- **不装原版**。理由见 [`docs\research\孙子兵法-移植评估.md`](docs/research/孙子兵法-移植评估.md)：
-  `DedicatedServerType=none`（服务端不加载它的逻辑，而客户端 AI 被 Coop 短路）、依赖 `Bannerlord.Harmony` + MCMv5、
+- **不装原版**：`DedicatedServerType=none`（服务端不加载它的逻辑，而客户端 AI 被 Coop 短路）、依赖 `Bannerlord.Harmony` + MCMv5、
   ConfuserEx 混淆、与 Coop 的 `PlayerArmyWaitBehavior` 补丁正面重叠。
 - **做法**：只在 `PartyThinkParams.AddBehaviorScore` 挂一个 prefix（原版所有 AI 候选的唯一出口），
-  给候选分乘系数。**零状态、零同步消息、零存档字段、不新增 AI 行为类型**；客户端装同一份 DLL 但 prefix 里判 `Env.IsServer` 直接返回。
+  给候选分乘系数。零状态、零同步消息、零存档字段、不新增 AI 行为类型；客户端装同一份 DLL 但 prefix 里判 `Env.IsServer` 直接返回。
 - **四条规则**：追击修正（追不上就不追）、谨慎度（进攻要求兵力比）、就近守城（被盯上的城加权巡逻）、
   围城目标（路上有更近的敌方要塞就先打它）。逐条可关，见 `ModuleData\war_council.txt`。
 - **LivingCharacters 兼容**：LC 在目标模型层乘性格/记忆系数，本模组随后在候选入队前乘战术系数；LC 的选后驱动层不变，三者不抢写入口。
-  管理器 `warCouncil` 段的 schema、主进程与界面读写源码已接通（本轮未注入真实管理器或做 UI 实测）。
+  管理器 `warCouncil` 段的 schema、主进程与界面读写源码已接通。
 - **自检**：`tools\selftest-warcouncil.ps1` —— 补丁归属、prefix 参数形状 `(PartyThinkParams, ref ValueTuple<AIBehaviorData,float>)`、
-  **端到端改分**（假队伍 + 真 `PartyThinkParams`，`AddBehaviorScore(5f)` 后读回 1.25）、四条规则与边界；
+  端到端改分（假队伍 + 真 `PartyThinkParams`）、四条规则与边界；
   普通行军军团不算威胁，围城/劫掠军团才算，敌方港口进攻巡逻不吃守城加成。
-- **实测修正**：军团目标先检查 `ArmyType`，避免把普通行军当攻击；守城加成只认本阵营聚落。
+- **规则修正**：军团目标先检查 `ArmyType`，避免把普通行军当攻击；守城加成只认本阵营聚落。
   聚落守军在围城时取原版防守方，非围城时退回聚落本体 + 本阵营驻守部队，避免空 `SiegeEvent` 把守军读成 0，也避免混入攻城方。
-- **服务端冒烟**（专用服务器 + 真实存档，8× 速度跑 150 秒 / 6624 ticks，`-Modules WarCouncil`）：
-  `[tac] 已挂评分闸门: PartyThinkParams.AddBehaviorScore`、`补丁汇总: 成功 1，失败 0`，
-  期间改分 4164 次（`caution` 3528 / `defend_nearby` 240 / `no_chase` 126+149 组合 / `no_bypass` 121），0 条错误；
-  在 99 支有 ≥2 条候选被记录的部队里，有 5 支的「最佳候选」因为系数而改变（例：`Silvind` 原本 `RaidSettlement(2.014)` 最高，
-  惩罚后变成 `PatrolAroundPoint(2.948)`）。服务端正常 `SERVING`、退出码 0。
-- **联合复测**（独立专用服务器副本，当前最终 stage，`LivingCharacters + WarCouncil`，8× / 120 秒 / 4697 ticks）：
-  两边补丁均安装成功，记录 6992 条抽样改分；WarCouncil 0 条评分异常，服务端 `SERVING`、退出码 0。
-  守军回归样例 Simira/Corenia/Odokh = 336/428/390，179 条围城抽样中 0 守军记录为 0 条。
-  LC 启动早期有 1 条 `INetwork` 尚未就绪错误，随后目标评分、性格和驱动补丁均成功；不作为“全日志零错误”宣称。
 - **已知提示**：往旧存档里第一次加本模块时，Coop 会打一行
   `module mismatch: "WarCouncil" (ModuleAddedToGame). Forcing load anyway.`，属预期（模块列表变了，存档仍可加载）。
 
 ## CoopBannerColors v0.1.0（2026-12-04）
 
-新模组：把「旗帜颜色扩展」的亮色调色板做成联机安全的**增量**模块。
+新模组：把「旗帜颜色扩展」的亮色调色板做成联机安全的增量模块。
 
-- **判定：原包不能用于 Coop**。它是覆盖 `Modules\Native` 两个文件的补丁包，且改了大批原版同 id 颜色的 hex；
+- **原包不能用于 Coop**：它是覆盖 `Modules\Native` 两个文件的补丁包，且改了大批原版同 id 颜色的 hex；
   横幅只同步颜色 id（`Banner.Serialize()` 全是整数），两端 id→颜色 不一致时对方屏幕上就是另一种颜色，
   而且不报错、Coop 也不会拒绝加入。自带的 `BannerEditor.xml` 还是 1.2.x 的 prefab，装上会丢 `SwitchColorsButton`
-  与手柄导航。依据见 [`docs\research\旗帜颜色扩展-联机兼容.md`](docs/research/旗帜颜色扩展-联机兼容.md)。
+  与手柄导航。
 - **做法**：`mods\CoopBannerColors` 自带 `ModuleData\banner_icons.xml`（新增 55 条 `<Color>`，id 1000 起连续），
   靠 `SubModule.xml` 的 `<Xmls>` 声明让 `MBObjectManager.GetMergedXmlForManaged` 把它合并进原版调色板。
-  **不改任何原版 id / hex / flag，不覆盖 prefab，零 Harmony、零网络代码、无配置项。**
+  不改任何原版 id / hex / flag，不覆盖 prefab，零 Harmony、零网络代码、无配置项。
 - **服务端也必须装**：`SubModule.xml` 不设 `DedicatedServerType=none` —— 服务端没有新增颜色就会和客户端调色板不一致。
 - **自检**：`tools\selftest-bannercolors.ps1`（XSD 校验、结构、id 段与原版不重叠、版本三处一致、DLL 引用面、
   `ShippedColorCount()` 能读到全部条目）；运行期在 `Modules\CoopBannerColors\banner_colors.log` 打一行 `调色板校验:`，
   命中 0 条报 Error，并反查原版「不可选」id 是否被覆盖包改成了可选。
-- **实测**：挂本模块跑专用服务器 + 真实存档，服务端存档读完后打出
-  `调色板校验: 调色板共 284 色, 本模组 55 条新增颜色命中 55 条（其中可选 55 条）`（`284 = 原版 229 + 新增 55`），
-  说明增量 XML 在运行期确实合并进了调色板；服务端同样会加载调色板（王国颜色换算要用），所以服务端必须也装。
 
 ## 未发布 — 全仓重构（2026-11-30）
 
 ### 家族界面「改外观」偶发点击无反应：迁移时丢了 Tick（2026-12-06）
 
-- **根因**：2026-12-05 从 LivingCharacters 迁入 MultipleFix 时，`SubModule` 里
+- **根因**：从 LivingCharacters 迁入 MultipleFix 时，`SubModule` 里
   `SafeTick("appearance-editor", AppearanceEditor.Tick)` 没有一起搬过来，`AppearanceEditor.Tick`
   在全仓没有任何调用点。点「完成」抓到外观后没人提交（`_capturedReady` 一直挂着），`_pendingHero`
   也永不清空；下一次点按钮直接命中 `Open()` 的「已经有一个捏脸界面在用」分支静默 return ——
@@ -93,18 +113,14 @@
   `TryEnable()` 只在本机开着改外观时才要求 `AppearanceEditor.TryInstall()`，关掉改外观不再把整个
   Feature 卡在待装列表；`Open()` 里上次没收尾时给提示（界面还开着→提示直接操作；≤10 秒→提示稍等；
   >10 秒→清掉重新打开），不再静默；点击按钮先落一行 `[appearance] 点击「改外观」` 日志。
-- **验证**：`build-all -Only MultipleFix` 0 错误 0 警告；`selftest-multiplefix.ps1` 26 条补丁全部挂上，
-  家族界面段新增 `Tick接线=True`（反射 `ClanPanelFeature.OnApplicationTick` 并扫 IL 确认真的调用
-  `AppearanceEditor.Tick`）；测试服 `run-server.ps1 -Port 5051 -RunSeconds 45` 冒烟 Serving=True、
-  模块正常加载。产物已部署三处（客户端、workshop 服务端、客户端内嵌服务端），同哈希
-  `10BA75A57C1B0884`，备份 `_scratch\deploy-backup-20261206-015100`；实机效果待客户端重启后确认。
+- **验证**：`selftest-multiplefix.ps1` 家族界面段新增 `Tick接线=True`（反射 `ClanPanelFeature.OnApplicationTick`
+  并扫 IL 确认真的调用 `AppearanceEditor.Tick`）；实机效果待客户端重启后确认。
 
 ### 装备回退：逐槽同步失效修正（2026-12-06）
 
 - **推翻旧结论**：Coop 的逐槽装备同步对 `Equipment._itemSlots`（`EquipmentElement` 结构体数组）不生效。
   `EquipmentCollectionPatches` 只替换 `stelem.ref`，而 `Equipment.set_Item(int, EquipmentElement)` 的槽位赋值
-  编译成 `stelem.any`（0xA4）；实机服务端日志里 `ItemSlotsArrayUpdated`、`NetworkUpdateItemSlots`、
-  `Unable to get ID` 全程 0 条。`AddEquipmentToSlotWithoutAgent` 只改本地内存，不发网络消息。
+  编译成 `stelem.any`（0xA4），transpiler 永远不命中。`AddEquipmentToSlotWithoutAgent` 只改本地内存，不发网络消息。
 - **真正原因**：整包 `UpdateEquipmentClients` 是唯一到客户端的装备通道，而服务端 `TradeHandler` 广播的是
   客户端原始数据（客户端本地缺 0～5 槽时就广播空包），所以每次开关队伍界面都会把空装备推给所有人；
   服务端账本完整、客户端永久空。原值重写补发只改服务端内存，客户端一条都收不到。
@@ -112,47 +128,41 @@
   三套 `EquipmentData` 直接引用服务端 live `_itemSlots`，经 `CoopNet.TrySendAll` 广播，客户端由 Coop 自己的
   `Handle_UpdateEquipmentClients` 在 `AllowedThread` 下落盘。正常 `equip.set` 应用成功（`changed > 0`）也补发一条
   （来源 `equip.set`），否则合法换装同样到不了其他客户端。不新增消息类型、不直写客户端字段。
-- **验证**：`build-all -Only MultipleFix` 0 错误 0 警告；`selftest-multiplefix.ps1` 26 条补丁全部挂上，
-  新增 `权威整包广播形状=True`（校验方法签名、`EquipmentData` / `UpdateEquipmentClients` 构造器、
-  `IObjectManager.TryGetId`）。产物已部署客户端与服务端（旧文件备份 `_scratch\deploy-backup-20261206-005906`）；
-  服务端重启前仍跑旧 DLL，实机效果待重启后确认（见 `docs\research\若叶睦装备异常-排查记录.md` §6）。
+- **验证**：`selftest-multiplefix.ps1` 新增 `权威整包广播形状=True`（校验方法签名、`EquipmentData` /
+  `UpdateEquipmentClients` 构造器、`IObjectManager.TryGetId`）；实机效果见
+  `docs\research\若叶睦装备异常-排查记录.md` §6。
 - **仍未知**：客户端本地为何恰好缺 0～5 槽（武器/箭/旗帜/头盔），留待后续日志继续追。
 
 ### 装备回退：原生整包上线后客户端仍空 → 增加 `equip.auth` 文档（2026-12-06）
 
-- **实机结果**：重启后服务端五次 `已向客户端广播权威整包 … 结果=已发送`，包统计也确有
-  `UpdateEquipmentClients: 6 packets, 25,128 bytes`，但客户端 3–6 秒后仍送回同样的空包；
-  客户端 `Coop_client.log` 为 0 字节，拿不到 Coop 自己应用失败的任何证据。
+- **实机结果**：服务端五次 `已向客户端广播权威整包 … 结果=已发送`，包统计也确有 `UpdateEquipmentClients` 上行，
+  但客户端 3–6 秒后仍送回同样的空包；客户端 `Coop_client.log` 为 0 字节，拿不到 Coop 自己应用失败的任何证据。
 - **修复**：新增 `Features\Equipment\EquipmentAuthoritySync.cs`（文档 key `equip.auth`），服务端随补发
   一起 `SyncKernel.Publish`（heroId + 3 套 × 12 槽的物品/词缀 StringId），客户端在游戏线程用
   `MBObjectManager` 解析后直接写 `_itemSlots` 并 `SetVisualAsDirty`，应用结果落
   `[equip] 客户端已应用权威装备：… 占用槽=… 变更=… 缺物品=…`。原生整包保留，两条通道并存；
   客户端本地非空时第 2 层守恒会挡掉后续空包。不新增消息类型、不做周期对账。
-- **验证**：`build-all -Only MultipleFix` 0 错误 0 警告；`selftest-multiplefix.ps1` 26 条补丁全部挂上，
-  新增 `文档车道=True`（校验 `DocKey`、`Install`、`Publish`、`Tick` 签名）；测试服
-  `run-server.ps1 -Port 5050 -RunSeconds 50` 冒烟通过（`[equip] 服务端：权威装备文档只发布不应用`）。
-  产物已部署三处（客户端、workshop 服务端、客户端内嵌服务端），双端同哈希 `C38CC4CC7FD7780F`，
-  备份 `_scratch\deploy-backup-20261206-012405`；实机效果待重启后确认（见排查记录 §7）。
+- **验证**：`selftest-multiplefix.ps1` 新增 `文档车道=True`（校验 `DocKey`、`Install`、`Publish`、`Tick` 签名）；
+  测试服冒烟通过（`[equip] 服务端：权威装备文档只发布不应用`）。实机效果见排查记录 §7。
 - **局限**：文档单 key 只留最后一次 payload，多英雄同时出问题时需改按 heroId 分 key；客户端若开着
   队伍界面，界面控件可能仍显示旧值，需关掉重开。
-- **实机确认**：2026-12-06 01:47 用户反馈「这个问题解决了」，装备回退闭环。
+- **实机确认**：用户反馈「这个问题解决了」，装备回退闭环。
 
 ### 装备恢复链与同步模组隔离（2026-12-05）
 
 - **若叶睦装备回归**：重构删除独立装备广播后，服务端前置虽能保住真实槽位，已经为空的客户端却没有旧装备可拦截，
   也没有后续写槽触发恢复。现在服务端实际拦到异常空包后，下一帧通过原版写入口原值重写当前占用槽，
-  复用 Coop 逐槽广播补发一次权威现状；不恢复客户端直写、独立装备消息或周期对账。
-  > 该条中的「复用 Coop 逐槽广播」已被 2026-12-06 的实测推翻，见上一条；现在改为广播原生整包。
+  补发一次权威现状；不恢复客户端直写、独立装备消息或周期对账。
+  （该条中的「复用 Coop 逐槽广播」已被上一条推翻；现在改为广播原生整包。）
 - **同步串扰**：共享 `SyncEnvelope` 的线上 Kind 增加 `模组标签|` 前缀，hello、resync、doc、命令和回执统一在
-  入队前过滤。修复不同模组 epoch 每 3 秒互相覆盖、清空 rev 及误收未注册命令的问题。
+  入队前过滤。修复不同模组 epoch 互相覆盖、清空 rev 及误收未注册命令的问题。
   MultipleFix、CoopBattleImmersion、AffixLoot、CoopFamily 必须一起更新，旧协议不再兼容。
-- **验证**：四个模组构建均 0 错误、0 警告；装备专项、四个模组各 57 项同步自检及 CBI 156 项、AffixLoot、
-  CoopFamily 既有自检通过。已打入完整 `coop-mods-20261206.zip`，并于 00:18 清洁重装到本机双端、逐文件校验一致；实机效果待验证。
+- **验证**：装备专项、四个模组同步自检及 CBI / AffixLoot / CoopFamily 既有自检通过；实机效果待验证。
 
 ### LivingCharacters：性格战报与背刺到场结算（2026-12-05）
 
 - 新增彩色战报：追击宿敌、扑杀弱敌、驰援友军、回防领地、报恩增援、侠义相助、复仇攻击、背刺倒戈、趁火打劫与复仇立誓。复用 `LivingCharacters.Ipc`，服务端只发行为和对象 ID，客户端本地查名、拼文案、着色；每个客户端只显示本势力、交战势力或同盟势力参与的事件，纯中立势力之间不播，不新增配置项。
-- 第三方介入战报以“实际到场且站队正确”为准，赶路、补令、无法站队、走偏和夭折不播。正常入场事件与小时核单共用 `CompleteArrival`，避免双入口重复结算。
+- 第三方介入战报以「实际到场且站队正确」为准，赶路、补令、无法站队、走偏和夭折不播。正常入场事件与小时核单共用 `CompleteArrival`，避免双入口重复结算。
 - 背刺保留 PM 的 −12 / −15 士气数值，但士气、`tp_betray` 记忆与复仇誓言改为实际到场后结算；间谍保持随机站队与 +3 士气原值，因没有完整渗透机制而不播。
 - 离线回归：`selftest-lcai.ps1` 增加背刺双入口/延迟结算/间谍静默接线检查；`selftest-lcipc.ps1` 增加行为消息 protobuf、订阅 Drain、单次消费、十类文案、玩家势力范围过滤与间谍静默检查。
 
@@ -212,7 +222,7 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
 
 ### 中间层 `libs\CoopBridge`
 
-- 把每个模组各复制一份的 `Log` / `CoopEnv` / `CoopConfig` / `HarmonyBridge` / 反射工具抽成**源码级共享库**
+- 把每个模组各复制一份的 `Log` / `CoopEnv` / `CoopConfig` / `HarmonyBridge` / 反射工具抽成源码级共享库
   （`<Compile Include>` 编进各模组，不新增模块、不影响 Coop 双端校验）：`Env` / `Log` / `Paths` /
   `CoopReflect` / `HarmonyHost` / `CoopNet` / `Msg` / `PlayerProbe` / `Cfg` / `Session`。
 - 统一 Bannerlord / Coop 路径与 7 条基础引用到 `Directory.Build.props`；各模组 csproj 只留自己的 UI/功能引用。
@@ -220,13 +230,13 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
 
 ### 六个模组单目标化
 
-- 全部改为 `netstandard2.0`、**双端同一份 DLL**；删掉 `#if NET6_0_OR_GREATER` 与 `Server\**` / `Client\**`
+- 全部改为 `netstandard2.0`、双端同一份 DLL；删掉 `#if NET6_0_OR_GREATER` 与 `Server\**` / `Client\**`
   编译排除，端差异一律 `Env.IsServer` / `Env.IsClient` 运行时判定。
 - 删掉模组内的 `Log.cs` / `CoopConfig.cs` / `HarmonyBridge.cs` / `HarmonyReflection.cs` 等复制品。
 
 ### 消息通道
 
-- `Msg` 统一订阅/广播：**实例方法订阅 + 强引用委托**（`MessageBroker` 是弱引用，静态方法组订阅等于没订阅），
+- `Msg` 统一订阅/广播：实例方法订阅 + 强引用委托（`MessageBroker` 是弱引用，静态方法组订阅等于没订阅），
   修掉「客户端说已提交、服务端毫无反应」这一类静默失效。
 - `SendAll` 前先数对端（0 对端时静默丢弃），`INetwork` 一律现取不缓存。
 
@@ -254,7 +264,7 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
 ### 1.1.2 — review 修九个 bug
 
 - 队友看不到求婚选项：客户端读不到自己的 `familyRules` 时用宽松默认值（`Config.CreatePermissiveClientDefaults`），
-  只放宽**界面显示**，判定仍在服务端。
+  只放宽界面显示，判定仍在服务端。
 - `Polygamy.RepairAll` 只修 `Hero.MainHero` / `Clan.PlayerClan`（专用服务器上两者都不是当前玩家）→ 改按 Coop 玩家表。
 - 家族归属 / 子女上限 / 「玩家家族」一律按「这一对里的玩家方」判（`FamilyRules.IsPlayerClan`），
   不再让玩家 B 的配偶被搬进玩家 A 的家族。
@@ -284,17 +294,18 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
 - 原版五项特质及技能/persona 派生不变；种子只改变原先由 `StringId` 决定的 2～4 个 `pm_*` 自定义特质和少量抖动。新档键材料为 `LCPS1|<seed>|<heroId>`。
 - 旧档缺少三个字段时明确进入 Legacy，键材料仍是原始 `heroId`，因此原有自定义特质与抖动逐字不变；不会把旧档静默迁移成另一套性格。
 - 客户端进入战役、换服或换档后先进入 pending，每 2 秒限频请求世界状态；服务端未恢复时不回答，无效种子、未知模式或算法版本会被拒绝并继续等待。网络回调只缓存，主 DLL 在游戏线程应用并刷新百科；服务端 AI 补丁也等状态就绪后再安装。管理器不新增配置项。
-- 新增 `selftest-lcseed.ps1`，并扩展 `selftest-lcipc.ps1` 覆盖种子消息、请求排队与单次消费。最终 Release 双项目编译均为 0 警告、0 错误；`lcseed`、`lcipc`、`lctactics`、`lcai`、`lcwire`（28 项）、`lcsection`、`lcguard` 全部通过。尚未做真人双端的新档/旧档实机验收。
+- 新增 `selftest-lcseed.ps1`，并扩展 `selftest-lcipc.ps1` 覆盖种子消息、请求排队与单次消费。尚未做真人双端的新档/旧档实机验收。
 
 ### 未发布 — 合并战术建议层与简化管理器（2026-12-05）
 
 - 原 WarCouncil v0.1.0 不再作为独立模块构建或打包；四条战术评分规则迁到 `Server\Tactics\`，由 `ServerBootstrap` 与同一套配置、日志、会话清理和自检管理。双端只保留 LivingCharacters。
-- **人格驱动没有被战术层禁止**：战术分是参谋建议，复仇、忠诚、侠义等仍可改变最终行动。追击宿敌和扑杀弱敌复用 `Situation` 的兵力与速度口径，日志明确标记 `本次由性格越权`；补充海陆介质检查。
+- 人格驱动没有被战术层禁止：战术分是参谋建议，复仇、忠诚、侠义等仍可改变最终行动。追击宿敌和扑杀弱敌复用 `Situation` 的兵力与速度口径，日志明确标记 `本次由性格越权`；补充海陆介质检查。
 - 战术配置并入 `livingCharacters` 的 `ai_tactics_*` 键；旧 `warCouncil` 段继续兼容读取，新段优先。管理器首次打开会把旧值映射到新键。
-- 管理器改为模组页签；LC 54 个配置键全部保留且分组无遗漏，首页只保留 7 个核心选项，其余 47 项先收进唯一的“高级设置”总入口，再按类别折叠。独立 WarCouncil 配置页移除。
-- 同一套核心/高级视图推广到其余模组：CoopFamily 首页 7 项、高级 27 项；AffixLoot 首页 7 项、高级 22 项；BattleImmersion 首页 8 项、高级 23 项；HOI 的 2 项直接展示。页签改用短名称，MultipleFix 保持既有布局不变。所有页面均完成独立浏览器渲染与高级入口展开验证。
+- 管理器改为模组页签；LC 配置键全部保留且分组无遗漏，首页只保留 7 个核心选项，其余先收进唯一的「高级设置」总入口，再按类别折叠。独立 WarCouncil 配置页移除。
+- 同一套核心/高级视图推广到其余模组；页签改用短名称，MultipleFix 保持既有布局不变。
 - `selftest-warcouncil.ps1` 迁移为 `selftest-lctactics.ps1`，直接验证 LivingCharacters.dll；`selftest-lcwire.ps1` 同时检查战术子配置与管理器 schema 的键契约。
-- 回归结果：Release 编译 0 警告、0 错误；`lctactics`、`lcwire`（28 项）、`lcai`、`lcsection`、`lcipc`、`lcguard`、`sync`（53 项）及管理器语法、11 组断言、JSONC 自检均通过。一体包含 7 个模组且无 WarCouncil，LC 双端 DLL 与 Release 产物 SHA-256 一致。真实管理器已完成移除旧注入并重新应用，安装文件与源码一致；独立浏览器预览确认首页 7 项、高级 47 项且折叠交互正常。管理器重启后的目视与真人双端联机仍待验收。
+- 回归结果：`lctactics`、`lcwire`、`lcai`、`lcsection`、`lcipc`、`lcguard`、`sync` 及管理器语法、JSONC 自检均通过；一体包不再含 WarCouncil。
+  管理器重启后的目视与真人双端联机仍待验收。
 
 ### 未发布 — 装备链迁到 MultipleFix（2026-12-05）
 
@@ -306,14 +317,14 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
 ### 未发布 — 家族界面「改外观 / 洗点」搬去 MultipleFix（2026-12-05）
 
 - 「改外观」（`appearance_enable`）与「洗点」（`perk_reset_enable`）两个按钮、两条 C 命令
-  （`appearance.set` / `perk.reset`）、捏脸补丁与归属规则**整体迁到 MultipleFix**，
+  （`appearance.set` / `perk.reset`）、捏脸补丁与归属规则整体迁到 MultipleFix，
   配置键移到 `mod-config.json` 的 `multipleFix` 段；本模组只保留队伍界面换装同步（`equip.set`）。
 - 迁移原因：这两件事都是「小修」，而 LC 的主体是性格/记忆/AI。两个模组都会收到全部
-  `SyncEnvelope` 并按 kind 分派，所以**必须双端同时换**，否则同一条命令会被处理两次。
+  `SyncEnvelope` 并按 kind 分派，所以必须双端同时换，否则同一条命令会被处理两次。
 - 自检也跟着分家：`selftest-lcipc.ps1` 只验 `equip.set`，`selftest-lcsection.ps1` 只验百科侧，
   按钮与命令改由 `selftest-multiplefix.ps1` 覆盖。
 
-### 0.1.0 — 首版范围（未单独发版，逐条历史见归档）
+### 0.1.0 — 首版范围
 
 - 服务端：10 维性格 + 8 标签 + 组合人格 → 乘到原版决策模型；成对记忆（婚姻/处决亲属/战斗胜负/
   俘虏/掠夺/封地易主）；AI 驱动与第三方介入（8 档态度）。
@@ -338,7 +349,7 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
 
 ### 未发布 — 修复跨端供兵时战场人数被压小（2026-12-06）
 
-- 现场：01:24 一场总兵力 1047（本机 497 + 队友 482 + 守方 68）的战斗只放了 532 个初始名额，
+- 现场：一场总兵力 1047（本机 497 + 队友 482 + 守方 68）的战斗只放了 532 个初始名额，
   攻方初始 252；队友随后掉线，其 285 个 agent 变成无主孤儿。
 - 根因一：`BattleSlotBudget` 的成本表按本机 reserve 截短（497），而 Coop 按整侧总兵力（979）定尺寸；
   候选人数超过表尾时被当成越界不可行，battleSize 从 1047 收缩到 532。
@@ -347,7 +358,7 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
 - 修复：本机兵力少于计划数时用本机带马比例外推成本表（`ScaledCompositionCosts`）；`FindBattleSize` 上界取
   `min(空闲槽位, 双方总兵力)`；成本表越界按一人一马 2 槽续算，不再当不可行。
 - 自检新增「跨端供兵」用例：979→1047、截短成本表→1047（回归旧崩溃）、容量 600→500、外推成本[979]=1176。
-- 未部署、未重启；队友掉线导致 agent 失主属 Coop 行为，不在本次修复范围。
+- 队友掉线导致 agent 失主属 Coop 行为，不在本次修复范围。
 
 ### 未发布 — 修复打开角色界面时集合重入崩溃（2026-12-05）
 
@@ -355,7 +366,7 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
   `MBBindingList` 正在遍历的事件处理器列表，首次添加技能即抛出 `Collection was modified`，随后角色界面每帧空引用。
 - 现在新增/删除只更新对应技能项，列表重置只重建技能项订阅，不在回调内改动 `ListChanged` 处理器列表。
 - `selftest-multiplefix.ps1` 新增真实 `MBBindingList` 的连续 Add、Clear、Clear 后 Add 重放；崩溃版本稳定复现异常，
-  修复版本通过，原有角色 UI 七条 Harmony 接线与完整 MultipleFix 自检保持通过。仍需实机打开角色界面确认。
+  修复版本通过。仍需实机打开角色界面确认。
 
 ### 2.3.0 — 新建玩家家族部队按 AI 规则带初始士兵（2026-12-05）
 
@@ -366,8 +377,8 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
   避免误改 NPC；不新增网络消息或存档字段。
 - 管理器、默认配置、功能文档与自检同步；自检覆盖真实 Harmony 挂载、全部身份/主队/模板边界和配置读取。
 - MultipleFix 管理器改为成长 / 家族 / 王国 / 战斗 / 角色 / 排障 6 个内部页签；常用项直接展示，
-  8 个细调项按功能收进各页高级设置，24 个配置键与 `mod-config.json` 保存结构完全不变。
-- 版本升至 2.3.0；尚未部署或做真人联机新建部队验收。
+  细调项按功能收进各页高级设置，配置键与 `mod-config.json` 保存结构完全不变。
+- 版本升至 2.3.0；尚未做真人联机新建部队验收。
 
 ### 2.2.0 — 增加 Coop host 无人马清理与托管性能实验（2026-12-05）
 
@@ -383,7 +394,7 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
 - 新增默认关闭的 `battle_formation_casualty_cache`：保留阵型命令、查询失效与单位数量事件，跳过重复立即统计，
   由原版周期刷新补算；文档明确同帧快照、统计延迟与等距目标顺序等兼容性边界。
 - `BattleAuthority.IsLocalHostForTick` 按 Mission 时间片缓存 host 判定，避免每次 Agent 查询反射；host 迁移随时间片复核。
-- 离线自检真实安装新增 6 条 Harmony 补丁，合计 24 条成功、0 失败；未部署、未启动真实大战场，也没有实测帧率提升。
+- 离线自检真实安装新增 6 条 Harmony 补丁；未启动真实大战场，也没有实测帧率提升。
 
 ### 2.1.0 — 移植 Limitless 大战场扩容与原生性能优化（2026-12-05）
 
@@ -397,7 +408,7 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
   启用原生远处动画采样、Agent 查询、导航网格与目标惩罚优化。清马、无限尸体、冲锋替换与单机查询缓存不移植。
 - `battle_size` 范围改为 200~6750；MultipleFix 版本升至 2.1.0，管理器 schema、默认配置和打包脚本同步更新。
 - 自检新增预算算法、5000 配置读取、三个真实生成补丁及人数/容量 getter 挂载验证；
-  本轮 Release 编译 0 警告、0 错误，完整 MultipleFix 自检通过。原生注入和真人双端大战场仍需实机验收。
+  原生注入和真人双端大战场仍需实机验收。
 
 ### 未发布 — 接收装备链并按功能整理目录（2026-12-05）
 
@@ -430,7 +441,7 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
 ### 2.0.0 — 从 XpMultiplier 改名并扩成多组开关
 
 - 家族 AI 部队就近征兵（`AiVisitSettlementBehavior.FillSettlementsToVisitWithDistancesAsDays` 后置，
-  可去外国村镇）：A/B 实测同存档 76/2/2 → 94/34/34（村镇/城堡/城镇目标数）。
+  可去外国村镇）。
 - `ModFeature` 框架 + `tools\selftest-multiplefix.ps1`（不启动游戏验证补丁真挂上）。
 - 新增 `tools\testserver`（单开/多开、时间加速、结果对照表）与 `KeepPlaying`（0 玩家也让世界跑）。
 - 管理器段名 `xpMultiplier` → `multipleFix`（旧段名仍可读）。
@@ -445,7 +456,7 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
 ### 0.2.0 — 词缀战利品（2026-11-27）
 
 - 新模组：给商店/战利品/竞技场/锻造/敌人装备挂只加数值与售价的词缀（四档稀有度，历史条目里的「8 档」是早期值）。
-- 词缀表**构建期**生成成静态 `ItemModifier` XML；运行时绝不 `new ItemModifier()`（Coop 会改 id、
+- 词缀表构建期生成成静态 `ItemModifier` XML；运行时绝不 `new ItemModifier()`（Coop 会改 id、
   库存/战利品/装备槽三条同步线反查失败 → 静默变白板）。
 - 附魔台（分解 / 合成宝石 / 附魔 / 组合词缀），全走原版 `ShowMultiSelectionInquiry`，不自绘 Gauntlet。
 - 联机服务端权威：客户端发 `AffixRequest`，服务端改 roster 由 Coop 的 `ItemRosterPatch` 广播；
@@ -463,8 +474,7 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
 
 ### 0.1.2 — 呐喊节流
 
-- 首声延迟 0.9 秒、人数取 `min(20, 编队 25%)`、冷却 4 秒、整拨摊到 4 秒内。
-  （症状：战吼盖掉玩家自己的口令。）
+- 首声延迟 0.9 秒、人数取 `min(20, 编队 25%)`、冷却 4 秒、整拨摊到 4 秒内（症状：战吼盖掉玩家自己的口令）。
 
 ### 0.1.1 — 呐喊扩容
 
@@ -482,7 +492,7 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
 
 - 任意两个王国新进入战争时，在玩家大地图客户端播 HOI4 宣战音效；每个客户端本地播。
 - 250ms 轮询 `Kingdom.All` + 快照差集；用 `WarStartDate` 跳过读档回放。
-- 音频走 `ModuleData\module_sounds.xml` + `project.mbproj`（**必须把 xml 列进 `<file>`**，否则不加载）；
+- 音频走 `ModuleData\module_sounds.xml` + `project.mbproj`（必须把 xml 列进 `<file>`，否则不加载）；
   构建时按配置音量把 `declare_war_source.wav` 缩放成 `declare_war.wav`。
 - 播放兜底 `MBSoundEvent.PlaySound` → `CreateEventFromString + Play` → `PlaySound2D` → `StartOneShotEvent`
   （1.4.8 的 `PlaySound2D` 播不了自定义 module_sound）。

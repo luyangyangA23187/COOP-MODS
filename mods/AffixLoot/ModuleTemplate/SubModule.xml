@@ -2,7 +2,7 @@
 <Module>
 	<Name value="AffixLoot"/>
 	<Id value="AffixLoot"/>
-	<Version value="v0.2.0"/>
+	<Version value="v0.2.1"/>
 	<DefaultModule value="false"/>
 	<ModuleCategory value="Singleplayer"/>
 	<Official value="false"/>
@@ -28,7 +28,7 @@
 				<GameType value="CampaignStoryMode" />
 			</IncludedGameTypes>
 		</XmlNode>
-		<!-- 附魔材料：8 档宝石（真物品，靠物品栏同步）。 -->
+		<!-- 附魔材料：4 档宝石（真物品，靠物品栏同步）。 -->
 		<XmlNode>
 			<XmlName id="Items" path="affix_items" />
 			<IncludedGameTypes>

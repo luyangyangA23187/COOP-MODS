@@ -3,16 +3,7 @@ using System.IO;
 
 namespace HOI
 {
-    /// <summary>
-    /// 把 ModuleSounds\declare_war_source.wav 按百分比缩放成 declare_war.wav。
-    ///
-    /// 为什么不用 SoundEvent 的音量接口：Bannerlord 没有暴露 per-event 音量，
-    /// module_sound 的 volume multiplier 又只存在于静态 XML 里。这里直接在 PCM
-    /// 样本上乘系数，最确定：音量改成多少，实际播放的就是多少。
-    ///
-    /// 源文件只在 OnSubModuleLoad 读一次、目标文件只在启动时写一次；
-    /// 管理器改完音量要重启游戏/服务器才生效。
-    /// </summary>
+    /// <summary>Bannerlord 无 per-event 音量接口，module_sound 音量只在静态 XML；必须缩放 PCM，配置变更须重启。</summary>
     internal static class WavVolume
     {
         public static bool Apply(string sourcePath, string targetPath, float volume, out string error)
@@ -46,7 +37,7 @@ namespace HOI
                 WriteAscii(dst, 8, "WAVE");
                 WriteAscii(dst, 12, "fmt ");
                 WriteInt32(dst, 16, 16);
-                WriteInt16(dst, 20, 1); // PCM
+                WriteInt16(dst, 20, 1);
                 WriteInt16(dst, 22, (short)channels);
                 WriteInt32(dst, 24, rate);
                 WriteInt32(dst, 28, rate * channels * 2);

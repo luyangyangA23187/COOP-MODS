@@ -1,22 +1,4 @@
-﻿# CoopBattleImmersion 离线自检：不启动游戏，验证映射表 / 配置解析 / 安全降级。
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-battleimmersion.ps1
-#
-# 验什么：
-#   1) DLL 能在客户端运行时（.NET Framework 4.7.2，Windows PowerShell 自带）加载体；
-#   2) 程序集**没有引用 HarmonyLib/0Harmony** —— 颜色 postfix 走 HarmonyHost 反射桥，
-#      战场氛围仍不补丁化，不与 Coop 的 OrderVoiceContextPatch 冲突；
-#   3) 配置解析：默认值 / 覆盖 / 未知键 / 上下界钳制；
-#   4) 命令映射：OrderType → OrderKind、MovementOrderEnum → OrderKind；
-#   5) 号角选择：人数阈值边界、撤退单列、人数不够静音；
-#   6) 台词：中文文案与编队名；
-#   7) 安全降级：没有 Mission 时 BattleHostProbe 返回 false、MissionEligibility 判定为否；
-#   8) SubModule 真的重写了 OnMissionBehaviorInitialize；
-#   9) CoopBridge 接入：Log/Env/Paths/Session/Cfg/CoopReflect 编进来了、配置真读 mod-config.json
-#      的 battleImmersion 段、force_host 开关生效、服务器守卫写在源码里。
-#
-# 不启动战役、不改任何文件（日志写到临时目录）。
-
+﻿
 param(
     [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
     [string]$ModDll = ''
@@ -42,8 +24,7 @@ $logDir = Join-Path ([System.IO.Path]::GetTempPath()) ('battleimmersion-selftest
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $env:BATTLEIMMERSION_LOG_DIR = $logDir
 
-# 配置改走 CoopBridge.Cfg（mod-config.json 优先），所以把 CoopData 也指到临时目录，
-# 避免读到/写到线上配置，顺便验证 battleImmersion 段真能被 Config.Load 读到。
+# CoopData 必须指向临时目录，避免读写真实配置。
 $coopData = Join-Path $logDir 'coopdata'
 New-Item -ItemType Directory -Force -Path $coopData | Out-Null
 $env:COOPDATA_DIR = $coopData
@@ -104,7 +85,6 @@ function Get-Type([string]$fullName) {
     return $t
 }
 
-# ── 1) 零 Harmony 依赖 ───────────────────────────────────────
 Write-Host "`n[1] 程序集依赖" -ForegroundColor Cyan
 $refs = @($asm.GetReferencedAssemblies() | ForEach-Object { $_.Name })
 Check ("不引用 HarmonyLib（引用表: " + ($refs -join ', ') + ")") `
@@ -112,7 +92,6 @@ Check ("不引用 HarmonyLib（引用表: " + ($refs -join ', ') + ")") `
 Check "不引用 Coop 程序集（GameInterface / Missions / Coop.Core）" `
     (-not ($refs -contains 'GameInterface') -and -not ($refs -contains 'Missions') -and -not ($refs -contains 'Coop.Core'))
 
-# ── 2) 配置解析 ─────────────────────────────────────────────
 Write-Host "`n[2] 配置解析" -ForegroundColor Cyan
 $cfgType = Get-Type 'CoopBattleImmersion.Config'
 $parseMethod = $cfgType.GetMethod('ParseText', $flags)
@@ -162,7 +141,6 @@ if (Test-Path $templatePath) {
     Check ("打包默认配置模板存在: " + $templatePath) $false
 }
 
-# ── 3) 命令映射 ─────────────────────────────────────────────
 Write-Host "`n[3] 命令映射" -ForegroundColor Cyan
 $catalog = Get-Type 'CoopBattleImmersion.OrderCatalog'
 $kindType = Get-Type 'CoopBattleImmersion.OrderKind'
@@ -194,7 +172,6 @@ Check "MovementOrderEnum.Charge -> Charge" ($fromMovement.Invoke($null, [object[
 Check "MovementOrderEnum.Follow -> Follow" ($fromMovement.Invoke($null, [object[]]@($mvFollow)).ToString() -eq 'Follow')
 Check "MovementOrderEnum.Stop -> Stand" ($fromMovement.Invoke($null, [object[]]@($mvStop)).ToString() -eq 'Stand')
 
-# ── 4) 号角阈值 ─────────────────────────────────────────────
 Write-Host "`n[4] 号角阈值" -ForegroundColor Cyan
 $playerHorn = $catalog.GetMethod('PlayerHornPath', $flags)
 $enemyHorn = $catalog.GetMethod('EnemyHornPath', $flags)
@@ -226,12 +203,10 @@ Check "弓兵属于敌方远程降噪范围" ($rangedHelper.Invoke($null, [objec
 Check "弓骑兵属于敌方远程降噪范围" ($rangedHelper.Invoke($null, [object[]]@([TaleWorlds.Core.FormationClass]::HorseArcher)) -eq $true)
 Check "步兵不属于远程降噪范围" ($rangedHelper.Invoke($null, [object[]]@([TaleWorlds.Core.FormationClass]::Infantry)) -eq $false)
 
-# 自定义阈值
 $cfgCustom = [Activator]::CreateInstance($cfgType, $true)
 $cfgType.GetField('PlayerHornSmall', $flags).SetValue($cfgCustom, [int]100)
 Check "阈值改成 100 后 60 人静音" ($null -eq (HornPath $playerHorn 'Charge' 60 $cfgCustom))
 
-# ── 5) 台词 ─────────────────────────────────────────────────
 Write-Host "`n[5] 台词与编队名" -ForegroundColor Cyan
 $voiceText = $catalog.GetMethod('VoiceText', $flags)
 $classText = $catalog.GetMethod('FormationClassText', $flags)
@@ -241,14 +216,13 @@ Check "Face 无台词" ($null -eq $voiceText.Invoke($null, [object[]]@([System.E
 Check "Infantry 编队名" ($classText.Invoke($null, [object[]]@([TaleWorlds.Core.FormationClass]::Infantry)) -eq '步兵')
 Check "HorseArcher 编队名" ($classText.Invoke($null, [object[]]@([TaleWorlds.Core.FormationClass]::HorseArcher)) -eq '弓骑兵')
 
-# ── 6) 安全降级（没有 Mission 时）────────────────────────────
 Write-Host "`n[6] 安全降级" -ForegroundColor Cyan
 $probe = Get-Type 'CoopBattleImmersion.BattleHostProbe'
 $isHostProp = $probe.GetProperty('IsLocalHost', $flags)
 $hostValue = $isHostProp.GetValue($null, $null)
 Check "无 mission 时 IsLocalHost = false（不抛异常）" ($hostValue -eq $false)
 
-# force_host 只给测试用：默认关，手动打开时必须恒 true（否则联机里没法验证 host-only 功能）
+# force_host 仅测试；默认关闭，开启必须恒 true。
 $forceField = $probe.GetField('ForceHost', $flags)
 Check "默认 force_host = false" ($null -ne $forceField -and $forceField.GetValue($null) -eq $false)
 if ($null -ne $forceField) {
@@ -282,7 +256,6 @@ Check "banner_allow_siege 可配置且默认开" (
     $siegeConfigSource -match 'public bool BannerAllowSiege = true;' -and
     $siegeConfigSource -match 'banner_allow_siege = true')
 
-# ── 7) SubModule 形状 ───────────────────────────────────────
 Write-Host "`n[7] SubModule 形状" -ForegroundColor Cyan
 $subModuleType = Get-Type 'CoopBattleImmersion.BattleImmersionSubModule'
 Check "SubModule 继承 MBSubModuleBase" ($subModuleType.BaseType.FullName -eq 'TaleWorlds.MountAndBlade.MBSubModuleBase')
@@ -298,6 +271,14 @@ $bannerType = Get-Type 'CoopBattleImmersion.BannerBearerBehavior'
 Check "旗手行为继承 MissionBehavior" ($bannerType.BaseType.FullName -eq 'TaleWorlds.MountAndBlade.MissionBehavior')
 Check "不再保留克隆旗手入口（12:25 改调现成士兵）" ($null -eq $bannerType.GetMethod('SpawnOne', $flags))
 $bannerSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $repo 'mods\CoopBattleImmersion\Battle\BannerBearerBehavior.cs')
+Check "旗手 AfterStart 也遵守 banner_allow_siege" (
+    $bannerSource -match 'MissionEligibility\.IsEligible\(mission, _cfg\.BannerAllowSiege, out reason\)' -and
+    $bannerSource -notmatch 'MissionEligibility\.IsFieldBattle\(mission, out reason\)')
+Check "收到权威计划后 host 迁移不再跑初始生成，但仍可装载新 rev" (
+    $bannerSource -match '_receivedSmallPlan = true;' -and
+    $bannerSource -match '!BattleHostProbe\.IsLocalHost\s*\r?\n\s*\|\| _receivedSmallPlan' -and
+    $bannerSource -match 'LoadSmallBannerPlan\(\);' -and
+    $bannerSource -notmatch '_receivedSmallPlan = true;\s*\r?\n\s*_state\.SpawnResolved = true;')
 Check "防重复判断同时扫描普通武器槽和大旗槽" (
     $bannerSource -match 'EquipmentIndex\.WeaponItemBeginSlot' -and
     $bannerSource -match 'slot <= EquipmentIndex\.ExtraWeaponSlot')
@@ -332,9 +313,13 @@ Check "旗子携带 AffixLoot 词缀：造旗取词缀、计划带 ModifierId、
     (Get-Content -Raw -Encoding UTF8 -Path (Join-Path $repo 'mods\CoopBattleImmersion\Battle\SmallBannerSync.cs')) -match 'internal string ModifierId;')
 Check "小旗按 Coop Agent GUID 生成计划并在接收端解析目标" (
     $bannerSource -match 'CoopMissionAccess\.TryGetAgentId\(mission, source, out agentId\)' -and
-    $bannerSource -match 'SmallBannerSync\.Send\(_outgoingSmallPlan\)' -and
+    $bannerSource -match 'SmallBannerSync\.Send\(plan, delegate' -and
     $bannerSource -match 'CoopMissionAccess\.TryGetAgent\(mission, agentId, out agent\)' -and
     $bannerSource -match 'new Banner\(entry\.BannerCode\)')
+Check "旗帜计划仅在服务端确认后清除，失败与超时保留重试" (
+    $bannerSource -match 'if \(ok && ReferenceEquals\(_outgoingSmallPlan, plan\)\)' -and
+    $bannerSource -match '_smallPlanInFlight = false;' -and
+    $bannerSource -match '_nextSmallPlanAttempt = _elapsed \+ \(ok \? 1f : 5f\);')
 $subModuleSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $repo 'mods\CoopBattleImmersion\SubModule.cs')
 $visualSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $repo 'mods\CoopBattleImmersion\Battle\BannerWeaponVisuals.cs')
 Check "BannerFix 必需的布料模拟在装备旗帜前开启" (
@@ -436,8 +421,7 @@ foreach ($reversed in $reversedBanners) {
 }
 Check "r 变体只反转背挂槽，网格、武器和 Flags 与基础小旗一致" $variantPairsOk
 
-# 12:25 起模组不再携带 RYB 的 TPAC / RuntimeDataCache：大旗小旗都直接用原版网格。
-# 这一组检查「资源真的没了」+「物品网格名确实指向原版 banners.xml」，避免体积又悄悄涨回去。
+# 不得携带 RYB TPAC/RuntimeDataCache；大小旗必须使用原版网格。
 $templateRoot = Join-Path $repo 'mods\CoopBattleImmersion\ModuleTemplate'
 Check "模组模板不再携带 RYB 的 AssetPackages / RuntimeDataCache" (
     -not (Test-Path (Join-Path $templateRoot 'AssetPackages')) -and
@@ -481,7 +465,6 @@ Check "小旗每编队上限已从代码、配置、管理器和模板删除" (
     ($bannerSource + $configSource + $schemaSource + $templateSource) -notmatch 'BannerSmallMaxPerFormation|banner_small_max_per_formation' -and
     $bannerSource -match 'CountUncapped\(candidates\.Count, smallRatio, smallItems\.Count\);')
 
-# ── 7.1) 小旗权威计划与生命周期 ─────────────────────────────
 Write-Host "`n[7.1] 小旗计划同步" -ForegroundColor Cyan
 $smallSyncSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $repo 'mods\CoopBattleImmersion\Battle\SmallBannerSync.cs')
 $missionAccessType = Get-Type 'CoopBridge.CoopMissionAccess'
@@ -499,6 +482,10 @@ Check "服务端校验请求者、保存整份计划并发布，客户端注册 
     $smallSyncSource -match 'SyncKernel\.On\(RequestKind, HandleRequest\)' -and
     $smallSyncSource -match 'SyncKernel\.OnDoc\(DocKey, ApplyDoc\)' -and
     $smallSyncSource -match 'SyncKernel\.Publish\(DocKey')
+Check "小旗文档 handler 明确区分永久拒绝与成功应用" (
+    $smallSyncSource -match 'SyncDocResult ApplyDoc\(SyncDoc doc\)' -and
+    $smallSyncSource -match 'return SyncDocResult\.Rejected;' -and
+    $smallSyncSource -match 'return SyncDocResult\.Applied;')
 Check "SubModule 初始化并逐帧派发同步内核" (
     $subModuleSource -match 'SyncKernel\.Init\("battleImmersion"\)' -and
     $subModuleSource -match 'SmallBannerSync\.Install\(\)' -and
@@ -525,13 +512,66 @@ Check "小旗计划可无损往返（含 GUID、r 变体、中文与分隔符）
     $smallEntryType.GetField('AgentId', $flags).GetValue($decodedEntry) -eq $entryGuid.ToString() -and
     $smallEntryType.GetField('ItemId', $flags).GetValue($decodedEntry) -eq 'RYB_small_3r' -and
     $smallEntryType.GetField('BannerCode', $flags).GetValue($decodedEntry) -eq '1.2.3.4|测试:旗帜')
+
+$smallSyncType = Get-Type 'CoopBattleImmersion.SmallBannerSync'
+$syncDocType = Get-Type 'CoopBridge.Sync.SyncDoc'
+$syncWriterType = Get-Type 'CoopBridge.Sync.SyncWriter'
+$syncReaderType = Get-Type 'CoopBridge.Sync.SyncReader'
+$smallDocWriter = [Activator]::CreateInstance($syncWriterType, $true)
+[void]$smallDocWriter.AddList([string[]]@($encodedPlan))
+$smallDocPayload = $smallDocWriter.Encode()
+$smallDoc = [Activator]::CreateInstance($syncDocType, $true)
+$smallDoc.Key = 'cbi.small-banners'
+$smallDoc.Rev = 1
+$smallDoc.Payload = $smallDocPayload
+$smallDoc.Body = $syncReaderType.GetMethod('Parse', $flags).Invoke($null, @($smallDocPayload))
+$plans = $smallSyncType.GetField('Plans', $flags).GetValue($null)
+$battleOrder = $smallSyncType.GetField('BattleOrder', $flags).GetValue($null)
+$plans.Clear()
+$battleOrder.Clear()
+$smallApply = $smallSyncType.GetMethod('ApplyDoc', $flags)
+$smallApplied = $smallApply.Invoke($null, @($smallDoc))
+$smallAppliedOk = $smallApplied.ToString() -eq 'Applied' -and $plans.Count -eq 1 `
+    -and $plans.ContainsKey('battle-instance-1') -and $battleOrder.Count -eq 1
+$badDocWriter = [Activator]::CreateInstance($syncWriterType, $true)
+[void]$badDocWriter.AddList([string[]]@('not-a-plan'))
+$badDoc = [Activator]::CreateInstance($syncDocType, $true)
+$badDoc.Key = 'cbi.small-banners'
+$badDoc.Rev = 2
+$badDoc.Payload = $badDocWriter.Encode()
+$badDoc.Body = $syncReaderType.GetMethod('Parse', $flags).Invoke($null, @($badDoc.Payload))
+$smallRejected = $smallApply.Invoke($null, @($badDoc))
+Check "小旗文档 Applied 替换计划，Rejected 不破坏现有计划" (
+    $smallAppliedOk -and $smallRejected.ToString() -eq 'Rejected' -and $plans.Count -eq 1)
+$plans.Clear()
+$battleOrder.Clear()
+
+# 网络编解码必须覆盖 AffixLoot 真实战旗 id 的最长组合。
+$affixModsPath = Join-Path $repo 'mods\AffixLoot\ModuleTemplate\ModuleData\affix_modifiers.xml'
+[xml]$affixMods = Get-Content -Raw -Encoding UTF8 $affixModsPath
+$bannerIds = @($affixMods.ItemModifiers.ItemModifier | ForEach-Object { [string]$_.id } | Where-Object {
+    $_.StartsWith('al_c_banner_') -or $_ -match '^al_.+_r\d+_banner$'
+})
+$badBannerIds = New-Object System.Collections.Generic.List[string]
+$maxBannerIdLength = 0
+foreach ($id in $bannerIds) {
+    if ($id.Length -gt $maxBannerIdLength) { $maxBannerIdLength = $id.Length }
+    $smallEntryType.GetField('ModifierId', $flags).SetValue($smallEntry, $id)
+    $payload = [string]$smallEntryType.GetMethod('Encode', $flags).Invoke($smallEntry, [object[]]@())
+    $decoded = $smallEntryType.GetMethod('Decode', $flags).Invoke($null, [object[]]@($payload))
+    if ($null -eq $decoded -or $smallEntryType.GetField('ModifierId', $flags).GetValue($decoded) -ne $id) {
+        $badBannerIds.Add($id)
+    }
+}
+Check "全部真实战旗词缀 id 可穿过小旗计划（最长 $maxBannerIdLength）" (
+    $bannerIds.Count -gt 0 -and $badBannerIds.Count -eq 0 -and $maxBannerIdLength -le 128) ($badBannerIds -join ',')
+$smallEntryType.GetField('ModifierId', $flags).SetValue($smallEntry, $null)
 $badEntryPayload = [string]$smallEntryType.GetMethod('Encode', $flags).Invoke($smallEntry, [object[]]@())
 $smallEntryType.GetField('AgentId', $flags).SetValue($smallEntry, 'not-a-guid')
 $badEntryPayload = [string]$smallEntryType.GetMethod('Encode', $flags).Invoke($smallEntry, [object[]]@())
 $decodedBadEntry = $smallEntryType.GetMethod('Decode', $flags).Invoke($null, [object[]]@($badEntryPayload))
 Check "非法 Agent GUID 被整条拒绝" ($null -eq $decodedBadEntry)
 
-# ── 8) CoopBridge 接入 ──────────────────────────────────────
 Write-Host "`n[8] CoopBridge 接入" -ForegroundColor Cyan
 $bridgeTypes = @('CoopBridge.Log', 'CoopBridge.Env', 'CoopBridge.Paths', 'CoopBridge.Session',
                  'CoopBridge.Cfg', 'CoopBridge.CfgSection', 'CoopBridge.CoopReflect')
@@ -542,7 +582,6 @@ $envType = $asm.GetType('CoopBridge.Env', $false)
 $isServerProp = if ($null -ne $envType) { $envType.GetProperty('IsServer', $flags) } else { $null }
 Check "CoopBridge.Env.IsServer 是 bool 属性（服务器分流用）" ($null -ne $isServerProp -and $isServerProp.PropertyType -eq [bool])
 
-# 配置走 CoopBridge.Cfg：Load 只剩 (out bool created) 一个重载，段名 battleImmersion
 $loadMethod = $cfgType.GetMethod('Load', $flags)
 $loadParams = if ($null -ne $loadMethod) { @($loadMethod.GetParameters()) } else { @() }
 Check "Config.Load(out bool created) 单参数（旧 path 重载已删）" (
@@ -556,8 +595,7 @@ Check "同一段读到 force_host = true" ($cfgType.GetField('ForceHost', $flags
 Check "同一段读到 debug_log = true" ($cfgType.GetField('DebugLog', $flags).GetValue($loadCfg) -eq $true)
 Check "读到 JSON 段时不算首次生成（created = false）" ($loadArgs[0] -eq $false)
 
-# 线上最常见的路径：mod-config.json 里没有 battleImmersion 段 -> 退回 ModuleData 模板。
-# 用一个空的 CoopData 目录验证，顺便确认不会在“模板已存在”时又生成一份。
+# 缺 battleImmersion 段必须回退 ModuleData 模板；模板已存在时不得重复生成。
 $emptyCoop = Join-Path $logDir 'coopdata-empty'
 New-Item -ItemType Directory -Force -Path $emptyCoop | Out-Null
 $env:COOPDATA_DIR = $emptyCoop
@@ -566,13 +604,19 @@ $fallbackCfg = $loadMethod.Invoke($null, $fallbackArgs)
 Check "段缺失时退回 ModuleData 模板: player_horn_small = 50" ($cfgType.GetField('PlayerHornSmall', $flags).GetValue($fallbackCfg) -eq 50)
 Check "模板已存在时 created = false（不重复生成）" ($fallbackArgs[0] -eq $false)
 
-# 服务器守卫与 host 判定必须写在源码里（本机音画不得在服务器执行）
+# 本机音画必须有服务器守卫；host-only 功能必须判 host。
 $modDir = Join-Path $repo 'mods\CoopBattleImmersion'
 $behaviorSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $modDir 'Battle\ImmersionMissionBehavior.cs')
 Check "行为用 Env.IsServer 早退（服务器不播音画）" ($behaviorSource -match 'Env\.IsServer')
 Check "行为持有 _server 守卫字段" ($behaviorType.GetField('_server', $flags) -ne $null -and $behaviorSource -match '_server')
 $hornSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $modDir 'Battle\HornPlayer.cs')
 Check "HornPlayer.Play 带服务器兜底守卫" ($hornSource -match 'Env\.IsServer')
+Check "3D 号角 invalid/失败/异常释放，成功才保留到延时释放" (
+    $hornSource -match 'bool retained = false;' -and
+    $hornSource -match 'finally' -and
+    $hornSource -match '!retained && soundEvent != null' -and
+    $hornSource -match 'retained = true;' -and
+    $hornSource -match '_playing\.Add')
 $shoutSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $modDir 'Battle\ShoutPlayer.cs')
 Check "ShoutPlayer.QueueCharge 带服务器兜底守卫" ($shoutSource -match 'Env\.IsServer')
 $probeSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $modDir 'Battle\BattleHostProbe.cs')
@@ -582,7 +626,6 @@ Check "host 判定走 CoopReflect（无裸 Type.GetType / GetProperty 调用）"
     ($probeSource -notmatch '\.GetProperty\('))
 Check "host 判定失败会写「按非 host 处理」" ($probeSource -match '按非 host 处理')
 
-# ── 9) 增量色板与颜色持久化 ─────────────────────────────────
 Write-Host "`n[9] 增量色板与颜色持久化" -ForegroundColor Cyan
 $stageRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $ModDll))
 $xmlPath = Join-Path $stageRoot 'ModuleData\banner_icons.xml'
@@ -720,12 +763,11 @@ Check "SubModule 注册颜色行为并始终安装记录补丁" ($subModuleType.
 Check "本地颜色记录文件落在 CoopData 下" ($source.Contains('banner-colors.txt') -and $source.Contains('Paths.DataRoot') -and $source.Contains('CoopBattleImmersion'))
 Check "颜色记录有本地读写入口" ($null -ne $store.GetMethod('SaveToDisk', $flags) -and $null -ne $store.GetMethod('LoadFromDisk', $flags) -and $null -ne $store.GetMethod('MergeFrom', $flags))
 Check "恢复与本地文件合并共用 MergeFrom" ($source.Contains('return MergeFrom(encoded);') -and $source.Contains('int invalid = BannerColorStore.MergeFrom(records);'))
-Check "只记录本机玩家家族，恢复时不回写" ($null -ne $patch.GetMethod('IsLocalPlayerClan', $flags) -and $source.Contains('if (_applying || !IsLocalPlayerClan(__instance))') -and $source.Contains('BannerColorStore.SaveToDisk();'))
-Check "改色时立即落盘、读档时先读本地文件" ($source.Contains('BannerColorStore.LoadFromDisk();') -and $source.Contains('BannerColorPersistence.RestoreAll();'))
+Check "客户端记录本机、服务端记录真人玩家家族，恢复时不回写" ($null -ne $patch.GetMethod('ShouldRecordClan', $flags) -and $source.Contains('if (_applying || !ShouldRecordClan(__instance))') -and $source.Contains('if (Env.IsServer)') -and $source.Contains('PlayerProbe.Of(clan) == PlayerKind.Player') -and $source.Contains('BannerColorStore.SaveToDisk();'))
+Check "本地文件仅客户端读写，服务端只恢复当前存档" ([regex]::IsMatch($source, 'if \(Env.IsClient\)\s*\{\s*BannerColorStore.LoadFromDisk\(\);') -and [regex]::IsMatch($source, 'if \(Env.IsClient\)\s*\{\s*BannerColorStore.SaveToDisk\(\);') -and $source.Contains('BannerColorPersistence.RestoreAll();'))
 Check "有王国时底色沿用王国色，只恢复徽记色" ($source.Contains('kingdom == null ? entry.Background : clan.Color') -and $source.Contains('if (kingdom == null)'))
 Check "记录日志不受 debug_log 开关影响" ($source.Contains('Log.Info("[banner-color] 记录 "'))
 
-# ── 汇总 ───────────────────────────────────────────────────
 Write-Host ""
 if ($script:failures -eq 0) {
     Write-Host ("全部通过：" + $script:checks + " 项检查") -ForegroundColor Green

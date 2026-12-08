@@ -7,12 +7,7 @@ using TaleWorlds.MountAndBlade;
 
 namespace CoopBattleImmersion
 {
-    /// <summary>
-    /// 号角播放器：优先 3D 定位（声音从说话人/编队位置传来），失败回退 2D。
-    ///
-    /// 音效资源全部来自原版音效库，模块本身不带任何音频文件，
-    /// 因此不需要 module_sounds.xml，也不会和别的声音 mod 抢 event id。
-    /// </summary>
+    /// <summary>只使用原版音效 event，无自定义 module_sound，不需要 module_sounds.xml。</summary>
     internal sealed class HornPlayer
     {
         private struct PlayingEvent
@@ -31,7 +26,6 @@ namespace CoopBattleImmersion
 
         public bool Play(string eventPath, Vec3 position, float now)
         {
-            // 服务器不该有任何本机音画（Env.IsServer 在这里是兜底，主守卫在 ImmersionMissionBehavior.Attach）
             if (CoopBridge.Env.IsServer)
             {
                 return false;
@@ -46,23 +40,30 @@ namespace CoopBattleImmersion
             Scene scene = mission == null ? null : mission.Scene;
             if (scene != null)
             {
+                SoundEvent soundEvent = null;
+                bool retained = false;
                 try
                 {
-                    SoundEvent soundEvent = SoundEvent.CreateEventFromString(eventPath, scene);
-                    if (soundEvent != null && soundEvent.IsValid)
+                    soundEvent = SoundEvent.CreateEventFromString(eventPath, scene);
+                    if (soundEvent != null && soundEvent.IsValid && soundEvent.PlayInPosition(position))
                     {
-                        if (soundEvent.PlayInPosition(position))
-                        {
-                            _playing.Add(new PlayingEvent { ReleaseAt = now + ReleaseDelaySeconds, Event = soundEvent });
-                            Played3D++;
-                            return true;
-                        }
-                        soundEvent.Release();
+                        _playing.Add(new PlayingEvent { ReleaseAt = now + ReleaseDelaySeconds, Event = soundEvent });
+                        retained = true;
+                        Played3D++;
+                        return true;
                     }
                 }
                 catch (Exception e)
                 {
                     Log.Debug("3D 号角失败 " + eventPath + ": " + e.Message);
+                }
+                finally
+                {
+                    if (!retained && soundEvent != null)
+                    {
+                        try { soundEvent.Release(); }
+                        catch { /* ignore */ }
+                    }
                 }
             }
 
@@ -104,7 +105,7 @@ namespace CoopBattleImmersion
                 }
                 catch
                 {
-                    // 场景已拆时释放会抛，忽略
+                    // ignore：场景已拆时释放会抛。
                 }
 
                 _playing.RemoveAt(i);
@@ -125,6 +126,7 @@ namespace CoopBattleImmersion
                 }
                 catch
                 {
+                    // ignore
                 }
             }
             _playing.Clear();

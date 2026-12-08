@@ -1,27 +1,4 @@
-﻿# CoopFamily 客户端离线自检（不启动游戏）：验证百科「正妻 / 妾室」显示补丁能不能装上。
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-coopfamily-client.ps1
-#
-# 做的事：
-#   1) 用客户端那套 .NET Framework 4.7.2 运行时（Windows PowerShell 本身就是）加载
-#      游戏程序集 + Coop 的 0Harmony + 本模块的客户端 DLL（netstandard2.0）；
-#   2) 反射调 ClientEncyclopediaPatch.TryInstall()；
-#   3) 检查 Installed：为 true 说明两组补丁都真挂上了
-#        · ClientEncyclopediaPatch：EncyclopediaHeroPageVM.Refresh（家族栏补妾室）
-#          + ConversationHelper.GetHeroRelationToHeroTextShort（正妻/妾室称呼）
-#        · SpouseSync：配偶文档 doc=spouse 的应用入口（客户端写 _spouse 的唯一路径）；
-#          原来的 ClientPolygamyMirror 已整类删除，这里改成断言它**不存在** + 新入口存在
-#        · MarryCommand：求婚/抢婚服务端命令（marry.request / marry.seize）与客户端发送入口
-#        · FamilyRules 的纯规则（同性/近亲/子女上限）+ SpouseGraph 文档编解码往返
-#   4) 反射调 ClientPolygamyPatches.Install()：三条原版对话条件补丁有没有挂上，
-#      并把调情台词的选词规则（PickFlirtationLine）四种组合各验一遍——
-#      这条纯文案补丁修的是「女玩家 × 女 NPC 却说『你还没有娶妻』」。
-#   注：只验证"补丁挂得上 + 纯规则对"，不验证联机行为；行为要在真人客户端联机里看
-#       CoopData\CoopFamily.log 的 `[sync] 配偶图应用 rev=...` 行（客户端）
-#       与 `[sync] 配偶图发布(stage)` 行（服务端）。
-#
-# 不启动战役、不改任何文件（日志写到临时目录）。
-
+﻿
 param(
     [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
     [string]$ModDll = ''
@@ -46,12 +23,9 @@ if (-not (Test-Path (Join-Path $gameBin 'TaleWorlds.CampaignSystem.dll'))) {
 $logDir = Join-Path ([System.IO.Path]::GetTempPath()) ('coopfamily-client-selftest-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
-# 让模块的日志写进临时目录，别落到 stage / 正式 CoopData
-# （CoopBridge.Paths：COOPDATA_DIR 改数据目录，COOPFAMILY_LOG_DIR 改日志目录）
 $env:COOPDATA_DIR = $logDir
 $env:COOPFAMILY_LOG_DIR = $logDir
 
-# 让程序集从游戏目录解析（Windows PowerShell 是 .NET Framework 4.7.2，和客户端一致）
 $resolver = [System.ResolveEventHandler] {
     param($sender, $eventArgs)
     $simple = (New-Object System.Reflection.AssemblyName($eventArgs.Name)).Name
@@ -65,14 +39,12 @@ $resolver = [System.ResolveEventHandler] {
 }
 [System.AppDomain]::CurrentDomain.add_AssemblyResolve($resolver)
 
-# 按游戏自己的顺序加载依赖；百科页面 VM 在 ViewModelCollection 里
 foreach ($name in @('TaleWorlds.Library', 'TaleWorlds.Core', 'TaleWorlds.ObjectSystem',
                     'TaleWorlds.Localization', 'TaleWorlds.MountAndBlade', 'TaleWorlds.CampaignSystem',
                     'TaleWorlds.CampaignSystem.ViewModelCollection')) {
     [void][System.Reflection.Assembly]::LoadFrom((Join-Path $gameBin ($name + '.dll')))
 }
 
-# 真实游戏里 0Harmony 由 Coop 模块加载；这里手工模拟同样的前提
 $harmonyPath = Join-Path $coopBin '0Harmony.dll'
 if (-not (Test-Path $harmonyPath)) {
     throw "0Harmony not found: $harmonyPath"
@@ -83,7 +55,6 @@ $asm = [System.Reflection.Assembly]::LoadFrom($ModDll)
 Write-Host ("assembly: " + $asm.GetName().Name + " " + $asm.GetName().Version) -ForegroundColor DarkGray
 
 $flags = [System.Reflection.BindingFlags]'Static,Instance,Public,NonPublic'
-# 日志走中间层 CoopBridge.Log：Init(tag, filePath, debug)；角色前缀 [S]/[C] 由 CoopBridge.Env 自动加
 $logType = $asm.GetType('CoopBridge.Log', $true)
 $logFile = Join-Path $logDir 'CoopFamily.log'
 $logType.GetMethod('Init', $flags).Invoke($null, [object[]]@('CoopFamily', [string]$logFile, $false)) | Out-Null
@@ -92,10 +63,7 @@ $encyclopediaType = $asm.GetType('CoopFamily.ClientEncyclopediaPatch', $true)
 $encyclopediaType.GetMethod('TryInstall', $flags).Invoke($null, [object[]]@()) | Out-Null
 $encyclopediaOk = [bool]$encyclopediaType.GetProperty('Installed', $flags).GetValue($null, $null)
 
-# ── 同步车道（2026-12-01：配偶状态改成「服务端整份文档 + 客户端只应用」）──
-# ClientPolygamyMirror（Hero.set_Spouse 镜像 + 2 秒静默 + 回放比对）已整类删除。
-# 现在客户端写配偶指针只有一条路：SpouseSync.ApplyDoc → ApplyEntries（裸写 _spouse，
-# 不触发 setter 级联）；求婚/抢婚改成服务端命令 MarryCommand。
+# 客户端只能经 SpouseSync.ApplyEntries 裸写 _spouse；ClientPolygamyMirror 会与服务端争写，必须不存在。
 $mirrorOk = $true
 if ($null -ne $asm.GetType('CoopFamily.ClientPolygamyMirror', $false)) {
     $mirrorOk = $false
@@ -117,10 +85,35 @@ if ($null -eq $spouseSyncType) {
     $spouseSyncOk = ($docKey -eq 'spouse') -and $hasInstall -and $hasPublish -and $hasApplyDoc -and $hasApplyEntries -and $hasFindHero
     Write-Host ("  sync  SpouseSync DocKey=" + $docKey + " Install=" + $hasInstall + " PublishAll=" + $hasPublish +
         " ApplyDoc=" + $hasApplyDoc + " ApplyEntries=" + $hasApplyEntries + " FindHero=" + $hasFindHero) -ForegroundColor DarkGray
+
+    # 不启动战役也直接验证 handler 结果：合法空图等待 Campaign，损坏图永久拒绝。
+    $campaignType = [TaleWorlds.CampaignSystem.Campaign]
+    $campaignCurrent = $campaignType.GetProperty('Current', $flags)
+    $oldCampaign = $campaignCurrent.GetValue($null, $null)
+    try {
+        $campaignCurrent.SetValue($null, $null, $null)
+        $docType = $asm.GetType('CoopBridge.Sync.SyncDoc', $true)
+        $readerType = $asm.GetType('CoopBridge.Sync.SyncReader', $true)
+        $newDoc = {
+            param($payload)
+            $doc = [Activator]::CreateInstance($docType, $true)
+            $doc.Key = 'spouse'
+            $doc.Rev = 1
+            $doc.Payload = $payload
+            $doc.Body = $readerType.GetMethod('Parse', $flags).Invoke($null, @($payload))
+            return $doc
+        }
+        $applyDoc = $spouseSyncType.GetMethod('ApplyDoc', $flags)
+        $deferred = $applyDoc.Invoke($null, @((& $newDoc '0:')))
+        $rejected = $applyDoc.Invoke($null, @((& $newDoc '1:x')))
+        $spouseSyncOk = $spouseSyncOk -and $deferred.ToString() -eq 'Deferred' -and $rejected.ToString() -eq 'Rejected'
+        Write-Host ("  sync  空图无 Campaign=" + $deferred + "，损坏图=" + $rejected) -ForegroundColor DarkGray
+    } finally {
+        $campaignCurrent.SetValue($null, $oldCampaign, $null)
+    }
 }
 
-# 婚姻命令：Kind 名与槽位常量是跨端契约（服务端注册、客户端发，同一份 DLL），
-# 拼错一个字符就是"选项点了没反应"，所以把字面值也钉住。
+# Kind 与槽位字面量是跨端契约，拼错会静默失效。
 $marryOk = $false
 $marryType = $asm.GetType('CoopFamily.MarryCommand', $false)
 if ($null -eq $marryType) {
@@ -147,10 +140,7 @@ if ($null -eq $marryType) {
         " Request=" + $hasRequest + " Install=" + $hasInstall + " Handle=" + $hasHandle) -ForegroundColor DarkGray
 }
 
-# ── 端别门：directproposal（InstantMarriagePatches）只在服务端安装 ──
-# 客户端直接调 MarriageAction.Apply 会被 Coop 吞掉且不发请求，那套补丁在客户端永远跑不到；
-# 客户端改走 marry.request 命令。这里按当前 Env 判：
-#   客户端 → 必须"没装 + 打了跳过日志"；服务端 → 必须真装上。
+# Coop 客户端会吞掉 MarriageAction.Apply 且不发请求；客户端不得安装，服务端必须安装对应补丁。
 $directOk = $false
 $directType = $asm.GetType('CoopFamily.InstantMarriagePatches', $false)
 if ($null -eq $directType) {
@@ -168,22 +158,17 @@ if ($null -eq $directType) {
     Write-Host ("  direct isServer=" + $envIsServer + " Installed=" + $directInstalled + " 跳过日志=" + $gateLogged) -ForegroundColor DarkGray
 }
 
-# ── 原版对话条件补丁（2026-11-28：多配偶放宽 + 调情台词按"对面性别"选词）──
-# 调情那句原版只按**玩家**性别挑（玩家女 → 「大人，我注意到你还没有娶妻」），
-# 隐含"对面一定是异性"。我们放行玩家参与的同性配对之后，女玩家 × 女 NPC 会拿到
-# 男性视角的求婚词，所以补丁改成按**对面**性别挑原版词条。
-# 这里既验补丁挂得上，也验选词规则的四种组合（纯函数，不用进战役）。
+# 原版调情只按玩家性别选词；同性配对必须改按对面性别。
 $polyPatchesType = $asm.GetType('CoopFamily.ClientPolygamyPatches', $true)
 $polyPatchesType.GetMethod('Install', $flags).Invoke($null, [object[]]@()) | Out-Null
 $conditionsOk = [bool]$polyPatchesType.GetProperty('Installed', $flags).GetValue($null, $null)
 
 $pickLine = $polyPatchesType.GetMethod('PickFlirtationLine', $flags)
-# key = "对面是女:是不是'再给一次机会'" → 期望的本地化词条 id
 $expectedLineIds = @{
-    'True:False'  = '{=v1hC6Aem}'   # 女士，我是你最热忱的倾慕者。
-    'False:False' = '{=bjJs0eeB}'   # 大人，我注意到你还没有娶妻。
-    'True:True'   = '{=4iTaEZKg}'   # 我的女士，你能再给我一次证明自己的机会吗？
-    'False:True'  = '{=2WnhUBMM}'   # 大人，你能再给我一次证明自己的机会吗？
+    'True:False'  = '{=v1hC6Aem}'
+    'False:False' = '{=bjJs0eeB}'
+    'True:True'   = '{=4iTaEZKg}'
+    'False:True'  = '{=2WnhUBMM}'
 }
 $pickOk = ($null -ne $pickLine)
 foreach ($key in $expectedLineIds.Keys) {
@@ -196,11 +181,7 @@ foreach ($key in $expectedLineIds.Keys) {
     Write-Host ("  flirt 对面女=" + $npcFemale + " 再试=" + $anotherChance + " -> " + $line) -ForegroundColor DarkGray
 }
 
-# ── 服务端那两组补丁（双端同一份 DLL，这里顺带验证目标方法真的找得到）──
-# 1) PolygamyPatches：Hero.get_Spouse（闸门）+ MarriageAction.Apply（多配偶入口）。
-#    必须挂 Apply：Coop 的 RomanceActionPatches 在客户端把 Apply 整个 prefix 掉
-#    （ApplyInternal 根本不会执行），挂 ApplyInternal 等于客户端永远不生效。
-# 2) FamilyMarriagePatches：原版 DefaultMarriageModel 的六个成员。
+# 必须挂 MarriageAction.Apply；Coop 客户端 prefix 会跳过 ApplyInternal。
 $cfgType = $asm.GetType('CoopFamily.Config', $true)
 $permissive = $cfgType.GetMethod('CreatePermissiveClientDefaults', $flags).Invoke($null, [object[]]@())
 $cfgType.GetField('Current', $flags).SetValue($null, $permissive)
@@ -218,15 +199,12 @@ $applyPatched = $logText.Contains('patch OK: MarriageAction.Apply')
 $applyInternalLeft = $logText.Contains('MarriageAction.ApplyInternal')
 $marriagePatched = ([regex]::Matches($logText, '\[marriage\] patch OK: DefaultMarriageModel\.')).Count
 if (-not $applyPatched) { $polygamyOk = $false }
-if ($applyInternalLeft) { $polygamyOk = $false }   # 不能再回到 ApplyInternal（客户端被 Coop 拦在 Apply）
+if ($applyInternalLeft) { $polygamyOk = $false }
 if ($marriagePatched -ne 6) { $marriageOk = $false }
 Write-Host ("  patch MarriageAction.Apply=" + $applyPatched + " 还挂 ApplyInternal=" + $applyInternalLeft +
     " DefaultMarriageModel 命中=" + $marriagePatched + "/6") -ForegroundColor DarkGray
 
-# ── 生育概率上的天赋倍率（2026-11-28：自定义概率把「儿孙满堂」吞掉了）──
-# 原版 DefaultPerks.Charm.Virile（中文「儿孙满堂」）是 +30%，父母任一方有都算，加在最终概率上。
-# 以前 enableCustomPregnancy=true 时直接 return percent/100，天赋完全没生效；
-# 现在自定义档位也要过 VirileMultiplier。这里验纯函数：无天赋 1.0，任一有 1.3。
+# 原版 Virile 为 +30%，父母任一方生效且加在最终概率；自定义档位不得吞掉。
 $pregType = $asm.GetType('CoopFamily.FamilyPregnancyModel', $true)
 $virile = $pregType.GetMethod('VirileMultiplier', $flags)
 $virileOk = ($null -ne $virile)
@@ -242,10 +220,6 @@ if ($virileOk) {
     Write-Host ("  virile 无天赋=" + $m00 + " 母有=" + $m10 + " 父有=" + $m01 + " 双方有=" + $m11) -ForegroundColor DarkGray
 }
 
-# ── 规则纯逻辑（2026-12-01：婚姻判定全部搬到服务端，这里验不依赖战役的那几段）──
-# FamilyRules.CheckXxx 只吃基元类型、不碰 TaleWorlds，所以能离线验；
-# 服务端 EvaluateMarriageRequest 按顺序调它们，失败回执里的中文原因就是这些字符串。
-# 返回 null = 通过，非空 = 玩家能看懂的原因。
 $rulesOk = $false
 $rulesType = $asm.GetType('CoopFamily.FamilyRules', $false)
 if ($null -eq $rulesType) {
@@ -258,7 +232,6 @@ if ($null -eq $rulesType) {
     if (-not $rulesOk) {
         Write-Host '  FAIL  CheckSameGender / CheckRelated / CheckChildLimit 缺方法' -ForegroundColor Red
     } else {
-        # 同性：allow=? involvesPlayer=? —— 只对"玩家参与且配置允许"放行
         $ruleCases = @(
             @{ m = $sameGender;  args = @($false, $false, $true);  pass = $true;  label = '异性' },
             @{ m = $sameGender;  args = @($true,  $true,  $true);  pass = $true;  label = '同性+允许+玩家参与' },
@@ -281,8 +254,6 @@ if ($null -eq $rulesType) {
     }
 }
 
-# ── 配偶文档编解码往返（整图单 key 的 payload：条数 + 每条 [英雄, 正妻, 妾室列表, 已故列表]）──
-# 全是字符串处理，不碰战役对象；中文 id / 空列表 / 多妻都要能原样回来。
 $graphOk = $false
 $graphType = $asm.GetType('CoopFamily.SpouseGraph', $false)
 if ($null -eq $graphType) {
@@ -308,10 +279,119 @@ if ($null -eq $graphType) {
     }
 }
 
-# ── 对话层契约（2026-11-27：对话搬到 LivingCharacters，本模组只留机制）──
-# 这里验两件事：
-#   1) CoopFamily.DialogueApi 的形状没变（ApiVersion=1、四个方法、Describe 能跑）；
-#   2) LivingCharacters 的反射桥**真的能认出来**（两边一起装才有的功能，最容易悄悄坏）。
+$reviewFixesOk = $true
+$heroType = [TaleWorlds.CampaignSystem.Hero]
+$alreadyMarried = if ($null -eq $rulesType) { $null } else { $rulesType.GetMethod('AreAlreadyMarried', $flags) }
+if ($null -eq $alreadyMarried) {
+    $reviewFixesOk = $false
+    Write-Host '  FAIL  FamilyRules.AreAlreadyMarried 不存在' -ForegroundColor Red
+} else {
+    $a = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject($heroType)
+    $b = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject($heroType)
+    $spouseField = $heroType.GetField('_spouse', [System.Reflection.BindingFlags]'Instance,NonPublic')
+    $spouseField.SetValue($a, $b)
+    $oneWay = [bool]$alreadyMarried.Invoke($null, [object[]]@($a, $b))
+    $reverse = [bool]$alreadyMarried.Invoke($null, [object[]]@($b, $a))
+    $spouseField.SetValue($a, $null)
+    $cleared = [bool]$alreadyMarried.Invoke($null, [object[]]@($a, $b))
+    if (-not ($oneWay -and $reverse -and (-not $cleared))) { $reviewFixesOk = $false }
+    Write-Host ("  已有配偶：单向=" + $oneWay + " 反向查询=" + $reverse + " 清边后=" + $cleared) -ForegroundColor DarkGray
+
+    $cfgType = $asm.GetType('CoopFamily.Config', $true)
+    $currentField = $cfgType.GetField('Current', $flags)
+    $oldCfg = $currentField.GetValue($null)
+    try {
+        $cfg = [Activator]::CreateInstance($cfgType, $true)
+        $cfg.EnableDirectProposal = $false
+        $currentField.SetValue($null, $cfg)
+        $evaluate = $rulesType.GetMethod('EvaluateMarriageRequest', $flags)
+        $evalArgs = [object[]]@($null, $null, 0, $false, $false)
+        $reason = [string]$evaluate.Invoke($null, $evalArgs)
+        if ($reason -notlike '*未开启直接求婚*') { $reviewFixesOk = $false }
+        Write-Host ("  服务端 enableDirectProposal=false -> " + $reason) -ForegroundColor DarkGray
+    } finally {
+        $currentField.SetValue($null, $oldCfg)
+    }
+}
+
+if ($null -ne $marryType) {
+    $goldForOffer = $marryType.GetMethod('GoldRequiredForOffer', $flags)
+    if ($null -eq $goldForOffer) {
+        $reviewFixesOk = $false
+    } else {
+        $goldCases = @(
+            @{ input = 0; expected = 0 }, @{ input = 125; expected = 0 },
+            @{ input = -125; expected = 125 },
+            @{ input = [int]::MinValue; expected = [int]::MaxValue })
+        foreach ($c in $goldCases) {
+            $actual = [int]$goldForOffer.Invoke($null, [object[]]@($c.input))
+            if ($actual -ne $c.expected) { $reviewFixesOk = $false }
+        }
+        Write-Host '  聘礼：正/零 offer=0，负 offer 取绝对值，int.MinValue 安全封顶' -ForegroundColor DarkGray
+    }
+}
+
+if ($null -ne $graphType) {
+    $sizeValid = $graphType.GetMethod('IsSnapshotSizeValid', $flags)
+    $trySnapshot = $graphType.GetMethod('TrySnapshot', $flags)
+    if ($null -eq $sizeValid -or $null -eq $trySnapshot) {
+        $reviewFixesOk = $false
+    } else {
+        foreach ($c in @(@(-1, $false), @(0, $true), @(5000, $true), @(5001, $false))) {
+            $actual = [bool]$sizeValid.Invoke($null, [object[]]@($c[0]))
+            if ($actual -ne $c[1]) { $reviewFixesOk = $false }
+        }
+        $snapshotArgs = [object[]]@($null)
+        $snapshotOk = [bool]$trySnapshot.Invoke($null, $snapshotArgs)
+        $emptySnapshot = $snapshotOk -and $null -ne $snapshotArgs[0] -and $snapshotArgs[0].Count -eq 0
+        if (-not $emptySnapshot) { $reviewFixesOk = $false }
+        Write-Host ("  快照：5000 接受/5001 拒绝；无 Campaign 返回完整空图=" + $emptySnapshot) -ForegroundColor DarkGray
+    }
+}
+
+$polygamyType = $asm.GetType('CoopFamily.Polygamy', $true)
+$removeEx = $polygamyType.GetMethod('RemoveExSpouse', $flags)
+if ($null -eq $removeEx) {
+    $reviewFixesOk = $false
+} else {
+    $hero = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject($heroType)
+    $ex = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject($heroType)
+    $exField = $heroType.GetField('_exSpouses', [System.Reflection.BindingFlags]'Instance,NonPublic')
+    $listOpen = [System.AppDomain]::CurrentDomain.GetAssemblies() | ForEach-Object { $_.GetType('TaleWorlds.Library.MBList`1', $false) } | Where-Object { $null -ne $_ } | Select-Object -First 1
+    $listType = $listOpen.MakeGenericType($heroType)
+    $list = [Activator]::CreateInstance($listType)
+    $exField.SetValue($hero, $list)
+    $polygamyType.GetMethod('AddExSpouse', $flags).Invoke($null, [object[]]@($hero, $ex)) | Out-Null
+    [void]$list.Add($ex) # Remove 必须清除所有重复前任。
+    $removed = [bool]$removeEx.Invoke($null, [object[]]@($hero, $ex))
+    if (-not $removed -or $list.Count -ne 0) { $reviewFixesOk = $false }
+    Write-Host ("  ExSpouses 删除 helper：removed=" + $removed + " remaining=" + $list.Count) -ForegroundColor DarkGray
+}
+
+$selectPregnancy = $pregType.GetMethod('SelectPregnancyDuration', $flags)
+if ($null -eq $selectPregnancy) {
+    $reviewFixesOk = $false
+} else {
+    $baseFast = [float]$selectPregnancy.Invoke($null, [object[]]@($false, [float]90, [float]18))
+    $custom = [float]$selectPregnancy.Invoke($null, [object[]]@($true, [float]90, [float]18))
+    if ($baseFast -ne 18 -or $custom -ne 90) { $reviewFixesOk = $false }
+    Write-Host ("  孕期：默认保留 base Fast=" + $baseFast + "；自定义=" + $custom) -ForegroundColor DarkGray
+}
+
+$syncRaw = [System.IO.File]::ReadAllText((Join-Path $repo 'mods\CoopFamily\SpouseSync.cs'))
+$graphRaw = [System.IO.File]::ReadAllText((Join-Path $repo 'mods\CoopFamily\SpouseGraph.cs'))
+$marryRaw = [System.IO.File]::ReadAllText((Join-Path $repo 'mods\CoopFamily\MarryCommand.cs'))
+$polyPatchRaw = [System.IO.File]::ReadAllText((Join-Path $repo 'mods\CoopFamily\PolygamyPatches.cs'))
+$sourceContracts = $syncRaw.Contains('return SyncDocResult.Deferred;') -and $syncRaw.Contains('return SyncDocResult.Rejected;') `
+    -and (-not $syncRaw.Contains('_pendingRev')) -and (-not $syncRaw.Contains('_retryIn')) `
+    -and $syncRaw.Contains('Polygamy.RemoveExSpouse(hero, exHero)') -and $syncRaw.Contains('Hero.AllAliveHeroes') `
+    -and $graphRaw.Contains('entries = null;') -and $marryRaw.Contains('int gold = CalculateRequiredGold(actor, target);') `
+    -and $marryRaw.Contains('new MarriageBarterable') -and $polyPatchRaw.Contains('if (!MarryCommand.IsApplyingCommand)') `
+    -and [regex]::Matches($polyPatchRaw, 'PublishMarriage\("(?:afterMarriage|marriage-no-anchor|marriage-player-player)"\)').Count -eq 3
+if (-not $sourceContracts) { $reviewFixesOk = $false }
+Write-Host ("  接线契约：内核 Deferred + Ex 对账 + 原子快照 + 服务端聘礼 + 单次发布=" + $sourceContracts) -ForegroundColor DarkGray
+
+# DialogueApi 与 LivingCharacters 反射桥是跨模组契约，签名漂移会静默断开。
 $dialogueOk = $false
 $bridgeOk = $false
 $apiType = $asm.GetType('CoopFamily.DialogueApi', $false)
@@ -331,13 +411,11 @@ if ($null -eq $apiType) {
     Write-Host ("  api  DialogueApi v" + $version + " 方法缺=" + ($missing -join ',') + "；CanOffer(null,null)=" + $canOfferNull) -ForegroundColor DarkGray
     Write-Host ("  api  " + $describe) -ForegroundColor DarkGray
 
-    # 跨模组：把 LivingCharacters 客户端 DLL 也加载进来，看桥能不能接上
     $lcDll = Join-Path $repo 'mods\LivingCharacters\stage\LivingCharacters\bin\Win64_Shipping_Client\LivingCharacters.dll'
     if (-not (Test-Path $lcDll)) {
         Write-Host ("  FAIL  找不到 LivingCharacters.dll（先跑 mods\LivingCharacters\build.ps1）：" + $lcDll) -ForegroundColor Red
     } else {
         $lcAsm = [System.Reflection.Assembly]::LoadFrom($lcDll)
-        # 日志同样走中间层 CoopBridge.Log（源码级编进每个模组，所以类型在各自的程序集里）
         $lcLogType = $lcAsm.GetType('CoopBridge.Log', $true)
         $lcLogType.GetMethod('Init', $flags).Invoke($null, [object[]]@('LivingCharacters', [string](Join-Path $logDir 'LivingCharacters.log'), $false)) | Out-Null
 
@@ -357,7 +435,7 @@ if ($null -eq $apiType) {
         Write-Host ("  marker=「" + $marker + "」 Marked({=!}测试台词)=" + $markedSample) -ForegroundColor DarkGray
         if (-not $markerOk) { $bridgeOk = $false }
 
-        # 统一入口真的注册上了东西，而且那一条是「可置灰」的（Block 委托非空）
+        # Block 委托必须非空，否则门槛项永远可点。
         $entryType = $lcAsm.GetType('LivingCharacters.DialogueEntry', $true)
         $entryType.GetMethod('RegisterAll', $flags).Invoke($null, [object[]]@()) | Out-Null
         $definitions = $dialogueType.GetProperty('Definitions', $flags).GetValue($null, $null)
@@ -407,6 +485,8 @@ if ($dialogueOk) { Write-Host 'PASS: DialogueApi 契约 v1 完整（LocalPlayer/
 else { Write-Host 'FAIL: DialogueApi 契约不完整（对话层会静默少一条求婚）' -ForegroundColor Red }
 if ($bridgeOk) { Write-Host 'PASS: LivingCharacters 的反射桥已接上 CoopFamily.DialogueApi' -ForegroundColor Green }
 else { Write-Host 'FAIL: 反射桥没接上（LivingCharacters 侧不会出现提亲选项）' -ForegroundColor Red }
+if ($reviewFixesOk) { Write-Host 'PASS: 重复婚姻/服务端开关/聘礼/快照边界/Ex 删除/孕期与同步接线回归通过' -ForegroundColor Green }
+else { Write-Host 'FAIL: 婚姻或配偶同步新增回归未通过' -ForegroundColor Red }
 
 $logFile = Join-Path $logDir 'CoopFamily.log'
 if (Test-Path $logFile) {
@@ -421,5 +501,5 @@ if (Test-Path $lcLogFile) {
 }
 
 if (-not ($encyclopediaOk -and $mirrorOk -and $spouseSyncOk -and $marryOk -and $directOk -and $rulesOk -and $graphOk -and
-          $conditionsOk -and $pickOk -and $virileOk -and $dialogueOk -and $bridgeOk -and $polygamyOk -and $marriageOk)) { exit 1 }
+          $conditionsOk -and $pickOk -and $virileOk -and $dialogueOk -and $bridgeOk -and $polygamyOk -and $marriageOk -and $reviewFixesOk)) { exit 1 }
 exit 0
