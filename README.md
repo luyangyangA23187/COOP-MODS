@@ -125,5 +125,6 @@ coop-mods\
 └─ README.md
 ```
 
-工作区里还有（不在本仓库）：[Coop 参考源码](../BannerlordCoop-development)、
-[游戏 DLL 与反编译源码](../game-dlls-and-decompiler) 和 [参考模组](../reference)，均只读。
+工作区里还有（不在本仓库，均只读）：[Coop 参考源码](../reference/BannerlordCoop)、
+[游戏 DLL 与反编译源码](../reference/BannerlordDecompiled)、[参考模组](../reference)、
+便携 SDK 与反编译器（`tools\dotnet`、`tools\ilspy`，由 `tools\find-dotnet.ps1` 找到）。
