@@ -2,7 +2,7 @@
 # usage: powershell -NoProfile -ExecutionPolicy Bypass -File uninstall.ps1
 $ErrorActionPreference = 'Continue'
 
-$serverRoot = 'D:\Games\steam\steamapps\workshop\content\261550\3770450698\DedicatedServer'
+$serverRoot = 'D:\File\WorkSpace\dsh-im\coop-mods-workspace\COOP 1.4.8\DedicatedServer'
 $gameRoot   = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord'
 $docs       = [Environment]::GetFolderPath('MyDocuments')
 

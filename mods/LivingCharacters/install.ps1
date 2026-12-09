@@ -11,7 +11,7 @@
 
 param(
     [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
-    [string]$ServerRoot = 'D:\Games\steam\steamapps\workshop\content\261550\3770450698\DedicatedServer',
+    [string]$ServerRoot = 'D:\File\WorkSpace\dsh-im\coop-mods-workspace\COOP 1.4.8\DedicatedServer',
     [switch]$ClientOnly,
     [switch]$ServerOnly,
     [switch]$Check

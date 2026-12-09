@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$ServerRoot = 'D:\Games\steam\steamapps\workshop\content\261550\3770450698\DedicatedServer',
+    [string]$ServerRoot = 'D:\File\WorkSpace\dsh-im\coop-mods-workspace\COOP 1.4.8\DedicatedServer',
     [string]$DataRoot = '',
     [int]$ServerNum = 1,
     [int]$PortBase = 5000,
