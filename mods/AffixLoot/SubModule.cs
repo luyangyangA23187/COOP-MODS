@@ -51,8 +51,6 @@ namespace AffixLoot
                 Log.SetDebug(Cfg.DebugLog);
 
                 AffixCatalog.Load(ModPaths.DefsFile);
-                // 跨模组只走 CoopBridge 委托，不直接互相引用。
-                BannerAffixSource.Install();
 
                 Log.Info("AffixLoot " + VersionString() + " loaded from " + Paths.ModuleRoot
                     + " | side=" + Env.Side + "(" + Env.Mark + ") coop=" + Env.IsCoopLoaded

@@ -1,6 +1,6 @@
 # CoopSync —— 全仓主同步消息
 
-`CoopSync.dll` 里只有一个类型：`CoopSync.SyncEnvelope`（`[ProtoContract]`，实现 Coop 的 `Common.Messaging.IMessage`）。新跨端功能统一走它，不再新增按模组拆的卫星程序集。唯一现存例外是 `LivingCharacters.Ipc` 的英雄事件、性格世界状态与行为播报，仍待迁移，见 `docs\design\同步层重设计.md` §4/§6。
+`CoopSync.dll` 里只有一个类型：`CoopSync.SyncEnvelope`（`[ProtoContract]`，实现 Coop 的 `Common.Messaging.IMessage`）。新跨端功能统一走它，不再新增按模组拆的卫星程序集。`LivingCharacters` 的旧 IPC 卫星已于 2026-12 删除并迁入 `SyncKernel`，见 `docs\design\同步层重设计.md` §4/§6。
 
 ## 为什么单独编一个 DLL
 

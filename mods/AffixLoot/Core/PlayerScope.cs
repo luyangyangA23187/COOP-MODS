@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using TaleWorlds.CampaignSystem;
@@ -141,15 +141,6 @@ namespace AffixLoot
             }
 
             return IsPlayerHero(leader);
-        }
-
-        public static bool IsPlayerMobileParty(MobileParty party)
-        {
-            if (party == null)
-            {
-                return false;
-            }
-            return IsPlayerParty(party.Party);
         }
 
         private static MethodInfo GetIsPlayerHeroMethod()

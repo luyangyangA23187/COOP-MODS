@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -38,8 +38,7 @@ namespace LivingCharacters
         {
             Log.Info("[selftest] begin");
             Log.Info("[selftest] target method=" + TargetScorePatch.VerifyTarget()
-                + " patched=" + TargetScorePatch.Installed
-                + " marriage=BeforeHeroesMarried");
+                + " patched=" + TargetScorePatch.Installed);
             Log.Info("[selftest] records=" + MemoryStore.Instance.Count);
 
             List<Hero> leaders = new List<Hero>();

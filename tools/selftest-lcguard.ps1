@@ -109,16 +109,11 @@ $owners = $onDestroyCounts[2]
 $coreAsm = [System.AppDomain]::CurrentDomain.GetAssemblies() |
     Where-Object { $_.GetName().Name -eq 'TaleWorlds.Core' } | Select-Object -First 1
 $gameTextsType = $coreAsm.GetType('TaleWorlds.Core.GameTexts', $true)
-$gameType = $coreAsm.GetType('TaleWorlds.Core.Game', $true)
 $clearInstance = $gameTextsType.GetMethod('ClearInstance', [System.Reflection.BindingFlags]'Static,Public')
-$initialize = $gameTextsType.GetMethod('Initialize', [System.Reflection.BindingFlags]'Static,Public')
 $findText = $gameTextsType.GetMethod('FindText', [System.Reflection.BindingFlags]'Static,Public', $null, [Type[]]@([string], [string]), $null)
-$gameDestroy = $gameType.GetMethod('Destroy', [System.Reflection.BindingFlags]'Instance,Public')
 
 $clearCounts = Get-PatchCounts $clearInstance
-$initCounts = Get-PatchCounts $initialize
 $findCounts = Get-PatchCounts $findText
-$destroyCounts = Get-PatchCounts $gameDestroy
 
 # MapInfoVM 无参构造会触发 CampaignUIHelper 静态构造，必须预先确认文本健康。
 $vmAsm = [System.AppDomain]::CurrentDomain.GetAssemblies() |
@@ -174,9 +169,7 @@ Write-Host ("Installed    -> " + $installed + "   LastError='" + $lastError + "'
 Write-Host ("patched methods: " + $patched.Count)
 Write-Host ("Campaign.OnDestroy        patched=" + ($prefixCount -ge 1) + "  prefixes=" + $prefixCount + " postfixes=" + $postfixCount)
 Write-Host ("GameTexts.ClearInstance   prefixes=" + $clearCounts[0] + "  (拦截清空，必须是 1)")
-Write-Host ("GameTexts.Initialize      postfixes=" + $initCounts[1] + "  (取证)")
 Write-Host ("GameTexts.FindText        prefixes=" + $findCounts[0] + " finalizers=" + $findCounts[3] + "  (字段空时自愈 + 吞 NRE，各必须是 1)")
-Write-Host ("Game.Destroy              prefixes=" + $destroyCounts[0] + " postfixes=" + $destroyCounts[1] + "  (取证)")
 Write-Host ("MapInfoVM..ctor           prefixes=" + $mapInfoCounts[0] + "  (崩溃点前最后一道保险)")
 Write-Host ("终结器探针（字段置空后查 FindText） -> " + $swallowValue + "  (预期 str_party_morale：NRE 被吞，不抛)")
 Write-Host ("owners: " + ($owners -join ', '))
@@ -185,11 +178,10 @@ Write-Host ("RestoreIfNeeded() -> " + $(if ($null -eq $restore) { '<threw>' } el
 Write-Host ""
 
 $pass = $installed -and ($prefixCount -ge 1) -and ($postfixCount -ge 1) `
-    -and ($clearCounts[0] -ge 1) -and ($initCounts[1] -ge 1) -and ($findCounts[0] -ge 1) `
-    -and ($destroyCounts[0] -ge 1) -and ($destroyCounts[1] -ge 1) `
-    -and ($mapInfoCounts[0] -ge 1)
+    -and ($clearCounts[0] -ge 1) -and ($findCounts[0] -ge 1) `
+        -and ($mapInfoCounts[0] -ge 1)
 if ($pass) {
-    Write-Host "PASS: GameTexts guard installed on Campaign.OnDestroy + ClearInstance/FindText/Initialize/Game.Destroy + MapInfoVM..ctor" -ForegroundColor Green
+    Write-Host "PASS: GameTexts guard installed on Campaign.OnDestroy + ClearInstance/FindText + MapInfoVM..ctor" -ForegroundColor Green
 } else {
     Write-Host "FAIL: guard patches not installed (see log below)" -ForegroundColor Red
 }

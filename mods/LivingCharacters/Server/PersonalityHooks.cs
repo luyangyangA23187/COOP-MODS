@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
+using CoopBridge;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.CampaignSystem.Election;
@@ -635,7 +636,7 @@ namespace LivingCharacters
                 {
                     return;
                 }
-                if (IsPlayerClan(mobileParty))
+                if (PlayerProbe.Of(mobileParty) != PlayerKind.NotPlayer)
                 {
                     return;
                 }
@@ -689,7 +690,7 @@ namespace LivingCharacters
 
             try
             {
-                Type type = FindTypeByName("MobilePartyTrainingBehavior");
+                Type type = typeof(TaleWorlds.CampaignSystem.CampaignBehaviors.MobilePartyTrainingBehavior);
                 if (type == null)
                 {
                     FailedTags.Add("troop_growth");
@@ -704,7 +705,7 @@ namespace LivingCharacters
                     return;
                 }
                 MethodInfo postfix = typeof(PersonalityHooks).GetMethod(
-                    "TroopGrowthPostfix", BindingFlags.Static | BindingFlags.NonPublic);
+                    nameof(TroopGrowthPostfix), BindingFlags.Static | BindingFlags.NonPublic);
                 HarmonyHandle harmony = HarmonyHost.Create(HarmonyId + ".troop_growth");
                 if (harmony == null || postfix == null)
                 {
@@ -742,7 +743,7 @@ namespace LivingCharacters
 
             try
             {
-                Type baseType = FindTypeByName("KingdomDecision");
+                Type baseType = typeof(KingdomDecision);
                 if (baseType == null)
                 {
                     FailedTags.Add("vote");
@@ -847,25 +848,6 @@ namespace LivingCharacters
             {
                 _tagCount++;
             }
-        }
-
-        private static Type FindTypeByName(string name)
-        {
-            Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-            for (int i = 0; i < assemblies.Length; i++)
-            {
-                Type[] types;
-                try { types = assemblies[i].GetTypes(); }
-                catch { continue; }
-                for (int j = 0; j < types.Length; j++)
-                {
-                    if (types[j] != null && types[j].Name == name)
-                    {
-                        return types[j];
-                    }
-                }
-            }
-            return null;
         }
 
         private static void Context(Hero actor, Hero other, out float relation01, out float affinity)
@@ -1077,25 +1059,6 @@ namespace LivingCharacters
             catch
             {
                 return null;
-            }
-        }
-
-        /// <summary>专用服务器上 `Clan.PlayerClan` 可能抛，一律包起来。</summary>
-        private static bool IsPlayerClan(MobileParty party)
-        {
-            try
-            {
-                PartyBase unit = party.Party;
-                if (unit == null || unit.Owner == null)
-                {
-                    return false;
-                }
-                Clan playerClan = Clan.PlayerClan;
-                return playerClan != null && unit.Owner.Clan == playerClan;
-            }
-            catch
-            {
-                return false;
             }
         }
 

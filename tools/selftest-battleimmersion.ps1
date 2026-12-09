@@ -301,16 +301,16 @@ Check "大旗改成挑现成士兵，武器换成单手剑+大旗，不再克隆
     $bannerSource -notmatch 'MaintainBearerFormationPositions|SwitchUnitLocations|TeleportToPosition|BearerMaxSwapAttempts|_bearerTargetFile')
 Check "战场人数超阈值改用大战场旗帜预设，并按秒删除落地无主旗帜（12:40 用户要求）" ($bannerSource -match 'int largeRatio;' -and $bannerSource -match 'ResolveBannerCounts\(mission\.Agents\.Count, out largeRatio, out smallRatio, out largeMax\);' -and $bannerSource -match '大战场预设已启用' -and $bannerSource -match 'CountLarge\(largeCandidates\.Count, largeMax, largeItems\.Count\);' -and $bannerSource -match 'CountUncapped\(candidates\.Count, smallRatio, smallItems\.Count\);' -and $bannerSource -match 'mission\.OnItemDrop \+= OnBannerItemDropped;' -and $bannerSource -match 'CleanupDroppedBanners\(\);' -and $bannerSource -match 'mission\.ActiveMissionObjects' -and $bannerSource -match 'item\.RequestDeletionOnNextTick\(\);' -and $bannerSource -match 'mission\.OnItemDrop -= OnBannerItemDropped;')
 Check "小旗直接背挂现有士兵，不克隆、不清武器、不显式持旗" (
-    $bannerSource -match 'if \(!EquipSmallBanner\(source, item, banner, bannerModifier\)\)' -and
+    $bannerSource -match 'if \(!EquipSmallBanner\(source, item, banner\)\)' -and
     $bannerSource -match '小旗已背挂到现有士兵' -and
     $bannerSource -notmatch 'Agent clone = SpawnOne\(mission, source, item, false\)')
-Check "旗子携带 AffixLoot 词缀：造旗取词缀、计划带 ModifierId、两端都还原" (
-    $bannerSource -match 'string billModifierId = BannerAffixBridge\.Resolve\(formation\);' -and
-    $bannerSource -match 'private static ItemModifier ResolveModifier\(string stringId\)' -and
-    $bannerSource -match 'new MissionWeapon\(item, modifier, banner\)' -and
-    $bannerSource -match 'ModifierId = billModifierId,' -and
-    $bannerSource -match 'ItemModifier modifier = ResolveModifier\(entry\.ModifierId\);' -and
-    (Get-Content -Raw -Encoding UTF8 -Path (Join-Path $repo 'mods\CoopBattleImmersion\Battle\SmallBannerSync.cs')) -match 'internal string ModifierId;')
+Check "旗帜视觉与词缀解耦：造旗不取词缀、计划不带 ModifierId、两端都传 null" (
+    $bannerSource -notmatch 'BannerAffixBridge' -and
+    $bannerSource -notmatch 'billModifierId' -and
+    $bannerSource -notmatch 'ResolveModifier\(' -and
+    $bannerSource -match 'new MissionWeapon\(item, null, banner\)' -and
+    $bannerSource -match 'EquipSmallBanner\(source, item, banner\)' -and
+    (Get-Content -Raw -Encoding UTF8 -Path (Join-Path $repo 'mods\CoopBattleImmersion\Battle\SmallBannerSync.cs')) -notmatch 'ModifierId')
 Check "小旗按 Coop Agent GUID 生成计划并在接收端解析目标" (
     $bannerSource -match 'CoopMissionAccess\.TryGetAgentId\(mission, source, out agentId\)' -and
     $bannerSource -match 'SmallBannerSync\.Send\(plan, delegate' -and
@@ -546,27 +546,19 @@ Check "小旗文档 Applied 替换计划，Rejected 不破坏现有计划" (
 $plans.Clear()
 $battleOrder.Clear()
 
-# 网络编解码必须覆盖 AffixLoot 真实战旗 id 的最长组合。
-$affixModsPath = Join-Path $repo 'mods\AffixLoot\ModuleTemplate\ModuleData\affix_modifiers.xml'
-[xml]$affixMods = Get-Content -Raw -Encoding UTF8 $affixModsPath
-$bannerIds = @($affixMods.ItemModifiers.ItemModifier | ForEach-Object { [string]$_.id } | Where-Object {
-    $_.StartsWith('al_c_banner_') -or $_ -match '^al_.+_r\d+_banner$'
-})
-$badBannerIds = New-Object System.Collections.Generic.List[string]
-$maxBannerIdLength = 0
-foreach ($id in $bannerIds) {
-    if ($id.Length -gt $maxBannerIdLength) { $maxBannerIdLength = $id.Length }
-    $smallEntryType.GetField('ModifierId', $flags).SetValue($smallEntry, $id)
-    $payload = [string]$smallEntryType.GetMethod('Encode', $flags).Invoke($smallEntry, [object[]]@())
-    $decoded = $smallEntryType.GetMethod('Decode', $flags).Invoke($null, [object[]]@($payload))
-    if ($null -eq $decoded -or $smallEntryType.GetField('ModifierId', $flags).GetValue($decoded) -ne $id) {
-        $badBannerIds.Add($id)
-    }
-}
-Check "全部真实战旗词缀 id 可穿过小旗计划（最长 $maxBannerIdLength）" (
-    $bannerIds.Count -gt 0 -and $badBannerIds.Count -eq 0 -and $maxBannerIdLength -le 128) ($badBannerIds -join ',')
-$smallEntryType.GetField('ModifierId', $flags).SetValue($smallEntry, $null)
-$badEntryPayload = [string]$smallEntryType.GetMethod('Encode', $flags).Invoke($smallEntry, [object[]]@())
+# 词缀已与小旗计划解耦：字段形状固定为 3 个，网络帧随之缩短。
+$entryFields = @($smallEntryType.GetFields($flags) | ForEach-Object { $_.Name } | Sort-Object)
+Check "SmallBannerEntry 只有 AgentId/ItemId/BannerCode 三个字段（词缀已解耦）" (
+    ($entryFields -join ',') -eq 'AgentId,BannerCode,ItemId')
+
+# 最长合法 ItemId（128 字节上限）仍能穿过网络编解码。
+$longItemId = 'RYB_small_' + ('x' * 118)
+$smallEntryType.GetField('ItemId', $flags).SetValue($smallEntry, $longItemId)
+$longPayload = [string]$smallEntryType.GetMethod('Encode', $flags).Invoke($smallEntry, [object[]]@())
+$longDecoded = $smallEntryType.GetMethod('Decode', $flags).Invoke($null, [object[]]@($longPayload))
+Check "最长合法小旗 ItemId（128）可穿过编解码" (
+    $null -ne $longDecoded -and $smallEntryType.GetField('ItemId', $flags).GetValue($longDecoded) -eq $longItemId)
+
 $smallEntryType.GetField('AgentId', $flags).SetValue($smallEntry, 'not-a-guid')
 $badEntryPayload = [string]$smallEntryType.GetMethod('Encode', $flags).Invoke($smallEntry, [object[]]@())
 $decodedBadEntry = $smallEntryType.GetMethod('Decode', $flags).Invoke($null, [object[]]@($badEntryPayload))

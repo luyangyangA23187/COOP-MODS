@@ -30,8 +30,6 @@ namespace LivingCharacters
         private static bool _loggedNoCampaign;
         private static int _destroyLogged;
         private static int _clearCalls;
-        private static int _initCalls;
-        private static int _gameDestroyCalls;
         private static int _watchdogRepairs;
         private static int _findTextHeals;
         private static int _findTextSwallowed;
@@ -116,8 +114,6 @@ namespace LivingCharacters
 
                 PatchClearInstance(harmony);
                 PatchFindText(harmony);
-                PatchInitialize(harmony);
-                PatchGameDestroy(harmony);
                 PatchMapInfoCtor(harmony);
 
                 _installed = true;
@@ -214,52 +210,6 @@ namespace LivingCharacters
                 return __exception;
             }
             return null;
-        }
-
-        private static void PatchInitialize(HarmonyHandle harmony)
-        {
-            try
-            {
-                MethodInfo initialize = typeof(GameTexts).GetMethod(
-                    "Initialize",
-                    BindingFlags.Static | BindingFlags.Public,
-                    null,
-                    new[] { typeof(GameTextManager) },
-                    null);
-                MethodInfo initializePostfix = typeof(GameTextsGuard).GetMethod(
-                    nameof(InitializePostfix), BindingFlags.Static | BindingFlags.NonPublic);
-                if (initialize == null || initializePostfix == null
-                    || !harmony.Patch(initialize, null, initializePostfix, null))
-                {
-                    Log.Warn("[guard] GameTexts.Initialize 打补丁失败（只影响取证）");
-                }
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[guard] 给 GameTexts.Initialize 装日志失败：" + e.GetType().Name + ": " + e.Message);
-            }
-        }
-
-        private static void PatchGameDestroy(HarmonyHandle harmony)
-        {
-            try
-            {
-                MethodInfo destroy = typeof(Game).GetMethod(
-                    "Destroy", BindingFlags.Instance | BindingFlags.Public);
-                MethodInfo destroyPrefix = typeof(GameTextsGuard).GetMethod(
-                    nameof(GameDestroyPrefix), BindingFlags.Static | BindingFlags.NonPublic);
-                MethodInfo destroyPostfix = typeof(GameTextsGuard).GetMethod(
-                    nameof(GameDestroyPostfix), BindingFlags.Static | BindingFlags.NonPublic);
-                if (destroy == null || destroyPrefix == null || destroyPostfix == null
-                    || !harmony.Patch(destroy, destroyPrefix, destroyPostfix, null))
-                {
-                    Log.Warn("[guard] Game.Destroy 打补丁失败（只影响取证）");
-                }
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[guard] 给 Game.Destroy 装日志失败：" + e.GetType().Name + ": " + e.Message);
-            }
         }
 
         /// <summary>MapInfoVM 无参构造首句会触发 CampaignUIHelper.GetDenarTooltip；构造前必须修复文本并预热。</summary>
@@ -612,7 +562,7 @@ namespace LivingCharacters
                 if (_clearCalls <= 5)
                 {
                     Log.Info("[guard] GameTexts.ClearInstance 被调用（第 " + _clearCalls + " 次），已拦截"
-                        + "（" + Snapshot("拦截前") + "）\n" + Environment.StackTrace);
+                        + "（" + Snapshot("拦截前") + "）");
                 }
             }
             catch
@@ -631,7 +581,7 @@ namespace LivingCharacters
             }
             try
             {
-                if (!Config.Current.Enable || !Config.Current.GuardGameTexts)
+                if (!Config.Current.Enable || !Config.Current.GuardGameTexts || !Config.Current.GuardFindText)
                 {
                     return;
                 }
@@ -646,7 +596,7 @@ namespace LivingCharacters
                 }
                 _findTextHeals++;
                 Log.Warn("[guard] FindText 之前 `_gameTextManager` 确实是 null（第 " + _findTextHeals
-                    + " 次）：先重建，否则 CampaignUIHelper 的静态构造会永久失败\n" + Environment.StackTrace);
+                    + " 次）：先重建，否则 CampaignUIHelper 的静态构造会永久失败");
                 if (!RestoreNow("FindText"))
                 {
                     Log.Error("[guard] FindText 自愈失败：重建后字段仍然是 null");
@@ -657,67 +607,6 @@ namespace LivingCharacters
                 Log.Error("[guard] FindText 自愈失败", e);
             }
         }
-
-        private static void InitializePostfix(GameTextManager gameTextManager)
-        {
-            try
-            {
-                // 这是唯一会写这个字段的地方（ClearInstance 已被拦掉），顺手把标志同步过来。
-                _managerNull = gameTextManager == null;
-                _initCalls++;
-                if (_initCalls <= 5)
-                {
-                    string detail;
-                    TextHealthy(out detail);
-                    Log.Info("[guard] GameTexts.Initialize 被调用（第 " + _initCalls + " 次），传入 manager"
-                        + (gameTextManager == null ? "=null" : " 文本条数=" + TextCountOf(gameTextManager))
-                        + "；" + Snapshot(detail) + "\n" + Environment.StackTrace);
-                }
-            }
-            catch
-            {
-                // 只写日志
-            }
-        }
-
-        private static void GameDestroyPrefix()
-        {
-            try
-            {
-                _gameDestroyCalls++;
-                if (_gameDestroyCalls > 3)
-                {
-                    return;
-                }
-                string detail;
-                TextHealthy(out detail);
-                Log.Info("[guard] Game.Destroy 开始（第 " + _gameDestroyCalls + " 次）：" + Snapshot(detail)
-                    + "\n" + Environment.StackTrace);
-            }
-            catch
-            {
-                // 只写日志
-            }
-        }
-
-        private static void GameDestroyPostfix()
-        {
-            try
-            {
-                if (_gameDestroyCalls > 3)
-                {
-                    return;
-                }
-                string detail;
-                TextHealthy(out detail);
-                Log.Info("[guard] Game.Destroy 结束：" + Snapshot(detail));
-            }
-            catch
-            {
-                // 只写日志
-            }
-        }
-
 
         private static bool EnsureManagerField()
         {

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Security.Cryptography;
 
@@ -80,7 +80,7 @@ namespace LivingCharacters
             return ok;
         }
 
-        /// <summary>存档/IPC 共用的小快照。Seed 用 16 位十六进制，避开 ulong 的序列化差异。</summary>
+        /// <summary>存档/跨端共用的小快照。Seed 用 16 位十六进制，避开 ulong 的序列化差异。</summary>
         public static bool TrySnapshot(out int mode, out string seedText, out int version)
         {
             lock (Gate)

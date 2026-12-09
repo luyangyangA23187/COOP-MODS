@@ -135,7 +135,7 @@ namespace CoopFamily
             }
 
             // 以下是客户端专属：UI/对话程序集在服务端不存在，必须整体 try/catch，别让缺程序集拖垮服务端加载。
-            ClientInstall("ClientPolygamyPatches.Install", ClientPolygamyPatches.Install);
+            ClientInstall("MarriageBarterPricePatch.Install", MarriageBarterPricePatch.Install);
 
             // UI 程序集懒加载；补丁装不上必须每帧重试。
             ClientInstall("ClientEncyclopediaPatch.TryInstall", ClientEncyclopediaPatch.TryInstall);

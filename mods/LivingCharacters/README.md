@@ -13,11 +13,10 @@ powershell -File mods\LivingCharacters\build.ps1
 
 | 文件 | 作用 |
 |---|---|
-| `LivingCharacters.dll` | 主模块。**不引用任何 Coop 类型**（也不引用 Common / protobuf-net / CoopSync / 0Harmony） |
-| `LivingCharacters.Ipc.dll` | 英雄事件 + 性格世界状态 + 性格行为播报三类消息，只转调 `CoopBridge.Msg`；主 DLL 在 Coop 的 `Common` 载入后 `Assembly.LoadFrom` |
+| `LivingCharacters.dll` | 主模块。**不引用任何 Coop 类型**（也不引用 Common / protobuf-net / 0Harmony）；跨端一律经 `Sync\LcSync.cs` 调 `SyncKernel` |
 | `CoopSync.dll` | 全仓共用的 `CoopSync.SyncEnvelope`（`libs\CoopSync`），六个模组双端装同一份 |
 
-拆 Ipc 的原因：专用服务器的 `TaleWorlds.Library.AssemblyLoader` 加载模块 DLL 后按文件名预加载引用并立刻 `Assembly.GetTypes()`，主 DLL 里只要有 `: Common.Messaging.IMessage` 就会在 `Common` 未载入时抛 `ReflectionTypeLoadException`，服务器起不来。
+旧的 `LivingCharacters.Ipc` 卫星与 `IpcBridge` 反射桥已于 2026-12 删除：主 DLL 里只要有 `: Common.Messaging.IMessage`，就会在 Coop 的 `Common` 未载入时抛 `ReflectionTypeLoadException`，所以跨端改走 `SyncKernel` + `CoopSync.dll`，不再 `Assembly.LoadFrom`。
 
 ## 配置
 
@@ -27,7 +26,7 @@ powershell -File mods\LivingCharacters\build.ps1
 "livingCharacters": {
   "enable": true, "personality_enable": true, "memory_enable": true, "ai_enable": true,
   "ai_tactics": true, "ai_tactics_caution": 0.3, "ai_weight": 0.10,
-  "personality_weight": 1.0, "ai_max_delta": 2.5, "max_records": 10000, "debug_log": false,
+  "personality_weight": 1.0, "ai_max_delta": 2.5, "max_records": 10000, "debug_log": false, "legacy_save_rescue": false,
   "ai_war": true, "ai_peace": true, "ai_join": true, "ai_relation": true, "ai_army_ban": false,
   "ai_alliance": true, "ai_trade": true, "ai_vote": true, "ai_battle": true, "ai_troop_growth": true,
   "ai_wage": true, "ai_size_limit": true, "ai_influence_cost": true,
@@ -35,15 +34,15 @@ powershell -File mods\LivingCharacters\build.ps1
   "ai_drive_reinforce": true, "ai_drive_revenge": true,
   "revenge_oath": true, "ai_battle_stance": true,
   "ai_war_exhaustion": true, "ai_war_exhaustion_scale": 0.5,
-  "guard_game_texts": true, "encyclopedia_section": true, "encyclopedia_events": true, "show_numbers": true
+  "guard_game_texts": true, "guard_find_text": false, "encyclopedia_section": true, "encyclopedia_events": true, "show_numbers": true
 }
 ```
 
-同段还有 `ai_tactics_no_chase` / `ai_tactics_defend` / `ai_tactics_siege`、`ai_third_party`、`ai_third_party_radius`（PM 45）、`ai_third_party_max`（PM 6）、`ai_third_party_waves`（默认 1，PM 0）、`ai_third_party_skip_player_battle`、`max_war_exhaustion_buckets`（240）、`max_war_exhaustion_bytes`（20000）——后两个不在管理器 schema 里，需要时手改 json。旧 `warCouncil` 段仍可读取，新段有对应键时优先。键名与 `tools\manager\schema.json` 一一对应，改名会让管理器面板失效。
+同段还有 `ai_tactics_no_chase` / `ai_tactics_defend` / `ai_tactics_siege`、`ai_third_party`、`ai_third_party_radius`（PM 45）、`ai_third_party_max`（PM 6）、`ai_third_party_waves`（默认 1，PM 0）、`ai_third_party_skip_player_battle`、`max_war_exhaustion_buckets`（240）、`max_war_exhaustion_bytes`（20000）——后两个不在管理器 schema 里，需要时手改 json。`guard_find_text`（FindText 自愈钩）与 `legacy_save_rescue`（服务端老档溢出兜底）默认都关，只在排障时打开。旧 `warCouncil` 段仍可读取，新段有对应键时优先。键名与 `tools\manager\schema.json` 一一对应，改名会让管理器面板失效。
 
 - `ai_enable` 是性格对 AI 的总开关（宣战/议和/投票/关系/战斗/工资/带兵/影响力/补兵）；`personality_enable` **不是**总开关，只管「行军目标评分」里的性格项与百科分区。
 - `ai_weight`（0.10）：记忆好感对目标评分的强度，`mod = (1 - ai_weight × 好感) × 性格项`，设 0 断开这条系数链。`personality_weight`（1.0）：按 `1 + (PM 系数 - 1) × weight` 等比缩偏离量，0 = 全关，不改公式形状。`ai_max_delta`（2.5）：安全上限，最终乘数收口在 `1 ± ai_max_delta`，比 PM 最宽的劫掠档略紧。
-- `ai_army_ban`（默认关）：越线项，性格不情愿的领主被直接否决拉军团（bool 翻转，不是系数）。`ai_drive`（默认开）是另一个越线项：替 AI 下命令。`ai_war_exhaustion_scale`（0.5）只改累积速度不改效果，`<= 0` 停用累积；`ai_war_exhaustion=false` 时连状态都不记。`guard_game_texts` / `encyclopedia_section` / `encyclopedia_events` / `show_numbers` 仅客户端生效。
+- `ai_army_ban`（默认关）：越线项，性格不情愿的领主被直接否决拉军团（bool 翻转，不是系数）。`ai_drive`（默认开）是另一个越线项：替 AI 下命令。`ai_war_exhaustion_scale`（0.5）只改累积速度不改效果，`<= 0` 停用累积；`ai_war_exhaustion=false` 时连状态都不记。`guard_game_texts` / `guard_find_text` / `encyclopedia_section` / `encyclopedia_events` / `show_numbers` 仅客户端生效；`legacy_save_rescue` 仅服务端生效。
 
 ## 性格如何影响 NPC 行为
 
@@ -95,16 +94,16 @@ PM `GrudgeBattleBehavior.ProcessThirdPartyInterventions` 的移植。战斗开�
 - 读：按 `rev` 找文件后重新算 SHA-256，与引用不符就拒绝（`why=摘要不符`）；摘要对得上再校验表头条数 vs 正文行数，不一致只 WARN 并以正文为准重建索引。
 - 降级顺序：引用不可用 → 存档里旧的 `LC_Memory`（WARN，下次存档自动迁走）→ 都没有就保留内存现有内容 + WARN。任何一步失败都是响亮的 WARN，不会静默挂到错误的时间线。
 - 同一份 int16 上限也管着厌战分桶（`LC_WarExhaustion`）：`Export()` 按 `max_war_exhaustion_buckets` / `max_war_exhaustion_bytes` 双上限裁剪，超限丢掉厌战值最低的桶并 WARN，`Import` 也收口。
-- 回滚 backup1/backup2：那两个存档引用为空，走旧 `LC_Memory`，靠**旧存档抢救补丁**（`Server\SaveLoadShim.cs`，给 `BinaryReader.ReadBytes(int)` 挂前缀、负数长度 `+65536` 还原、只对坏条目生效）读回来。存档拷到别的机器而 store 目录没跟过去：游戏照常进，记忆库为空 + WARN，把 store 一起拷过去即可恢复。
+- 回滚 backup1/backup2：那两个存档引用为空，走旧 `LC_Memory`，靠**旧存档抢救补丁**（`Server\SaveLoadShim.cs`，给 `BinaryReader.ReadBytes(int)` 挂前缀、负数长度 `+65536` 还原、只对坏条目生效）读回来；这个补丁现在默认关（`legacy_save_rescue`），只有确实读不动老档时才打开。存档拷到别的机器而 store 目录没跟过去：游戏照常进，记忆库为空 + WARN，把 store 一起拷过去即可恢复。
 ## 读档崩溃兜底（`guard_game_texts`）
 
 客户端读档结束、创建地图界面时，`GameTexts` 可能正处在被 `Campaign.OnDestroy()` 清空还没补回来的窗口，原版 `CampaignUIHelper` 的静态构造撞上第一个 `GameTexts.FindText("str_party_morale")` → `TypeInitializationException` → 顶层 `0xE0434352`；该类型一旦失败就永久失败（CLR 不重跑静态构造）。`Client\GameTextsGuard.cs`（`Env.IsServer` 直接不装）：
 
-1. `GameTexts.ClearInstance` 前缀返回 false 拦掉清空（清了也没意义，下一次 `Game.Initialize()` 会整个换掉）；该方法可能被内联，所以还要靠第 3 层。`Campaign.OnDestroy` 前缀打调用栈（前 5 次）+ 后置检查，文本表不可用就立刻重建。
+1. `GameTexts.ClearInstance` 前缀返回 false 拦掉清空（清了也没意义，下一次 `Game.Initialize()` 会整个换掉）；该方法可能被内联，所以还要靠第 3 层。`Campaign.OnDestroy` 前缀记快照（前 5 次）+ 后置检查，文本表不可用就立刻重建。
 2. 看门狗（每 0.5 秒）：健康判据是**真查一次文字**——`GameTexts.FindText("str_party_morale")` 既不抛异常也不返回 `ERROR: Text with id …`；坏了就重建（失败 5 秒后再试，最多 6 次）并打状态快照。字段非空不等于查得到文字（manager 可能是空壳）。
 3. `WarmupCampaignUIHelper()`：只在文本表健康**且战役已经起来**时才提前跑静态构造，失败过不再重试；时机是 `OnGameStart`、`OnSessionLaunched`、看门狗每次健康检查通过时。`MapInfoVM..ctor` 前缀是最后一道：它的第一行就是 `CampaignUIHelper.GetDenarTooltip()`，前缀里先修文本表再预热。
 
-另有 `GameTexts.Initialize` / `Game.Destroy` 两条只写日志的取证补丁。
+`FindText` 前缀是可选的最后一道保险（`guard_find_text`，默认关）：只在发现文本表已被置空时重建，历史日志里命中 0 次。
 
 ## 对话层
 
@@ -116,7 +115,7 @@ PM `GrudgeBattleBehavior.ProcessThirdPartyInterventions` 的移植。战斗开�
 
 百科人物页在 1.4.8 是**生成式 prefab**，XML 与 `WidgetPrefab.LoadFrom` 都不参与，往 ViewModel 挂假属性也读不到，所以走「加载之后插控件」：`[▸] 人格倾向`（性情 + 组合人格 + 决策倾向 + 10 维数值）。「近期事件」不自己开分区，直接后置 `EncyclopediaHeroPageVM.Refresh()` 把自己实现的 `IEncyclopediaLog`（三成员接口，纯显示层，**不进存档、不进 Coop 同步**）按时间插进原版 `History`，排版 / 日期 / 分隔线 / 名字跳转全由原版模板负责（`Client\EncyclopediaHistoryPatch.cs`）。条目名字可点跳转用 `{=!}{A.LINK}…` + `StringHelpers.SetCharacterProperties`。注入钩子、原版分区控件、折叠交互、布局探针、文本兜底都在公共库 `libs\CoopUiExtender`（本模组只剩「登记分区 + 填行」），游戏或 Coop 更新导致 UI 内部变化时改那边；分区控件必须 `DoNotPassEventsToChildren = true`，否则点击被标题/横线吃掉。插入 1.5 秒后打布局探针，两次都不正常就退回 `Client\EncyclopediaPatch.cs` 的纯文本追加。
 
-事件数据：客户端 `MemoryStore` 只有本机观察到的事，「某人的全部事件」必须问服务端。通道是 Coop 自己的消息总线 `HeroEventsRequest/Response`（契约 `Ipc\HeroEventsMessages.cs`，收发 `Ipc\EventsBridge.cs` → `Ipc\Transport.cs` → `CoopBridge.Msg`；主 DLL 侧经 `IpcBridge` 反射调用）。服务端 `IpcBridge.TickServer()` 每帧在游戏线程 `DrainEventRequests()`，交给 `HeroEventsLines.BuildLines(heroId, 20, out total)` 去重后最多回 20 行。**句子在客户端拼**：服务端只发结构化行 `@1|kind|actorId|targetId|objectId|victimId|兜底`，客户端用自己的语言查名字再拼（专用服务器没有中文语言包，拼进去就翻不了）。应答在 Coop 的 Poller 线程上只写缓存，游戏线程 tick 里 `IpcBridge.TryGet` 再刷 UI。
+事件数据：客户端 `MemoryStore` 只有本机观察到的事，「某人的全部事件」必须问服务端。通道是 `SyncKernel` 的 C 车道（kind `lc.events.get`，实现 `Sync\LcSync.cs`）：客户端按英雄 10 秒节流发请求，服务端在游戏线程交给 `HeroEventsLines.BuildLines(heroId, 20, out total)` 去重后把整包行塞进回执负载。**句子在客户端拼**：服务端只发结构化行 `@1|kind|actorId|targetId|objectId|victimId|兜底`，客户端用自己的语言查名字再拼（专用服务器没有中文语言包，拼进去就翻不了）。回执在游戏线程解包后只写缓存，tick 里 `LcSync.TryGet` 再刷 UI。
 
 这一层只补原版没有的事件：原版日志表里本来就有 `DefeatCharacterLogEntry` / `CharacterMarriedLogEntry` / `EndCaptivityLogEntry` / `ChangeSettlementOwnerLogEntry`，所以 `HeroEventsLines.Resolve` 对 `battle` / `marriage` / `released` / `fief` 直接返回 false（记忆照存、行为照用，只是不显示），`kin_executed` 在看凶手那一页时也不显示。现在补的是掠村 / 亲属被处决 / 复仇誓言 / 第三方介入；去重键用「解出来的方向」而不是原始 observer/subject。
 

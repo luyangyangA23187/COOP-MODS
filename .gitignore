@@ -26,3 +26,7 @@ desktop.ini
 
 # 管理器工具的运行产物（未命中词条清单等）
 tools/manager/out/
+
+# 工作区临时目录 / 归档压缩包
+_scratch/
+*.rar

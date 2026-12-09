@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Reflection;
 using TaleWorlds.CampaignSystem;
 
@@ -14,6 +14,9 @@ namespace LivingCharacters
         public static string LastError = string.Empty;
 
         private static bool _logged;
+        private static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
+        private static long _nextTryMs;
+        private static int _attempts;
 
         public static void Tick()
         {
@@ -21,6 +24,11 @@ namespace LivingCharacters
             {
                 return;
             }
+            if (Clock.ElapsedMilliseconds < _nextTryMs)
+            {
+                return;
+            }
+            _nextTryMs = Clock.ElapsedMilliseconds + 1000;
             if (Env.IsServer)
             {
                 Installed = true;   // 服务端由 PersonalityHooks 负责
@@ -31,8 +39,7 @@ namespace LivingCharacters
             {
                 if (!Config.Current.Enable || !Config.Current.AiEnable)
                 {
-                    Installed = true;
-                    return;
+                    return;   // 配置可能在会话中途打开，保持可重试
                 }
                 if (Campaign.Current == null || Campaign.Current.Models == null)
                 {
@@ -74,9 +81,10 @@ namespace LivingCharacters
             }
             catch (Exception e)
             {
-                Installed = true;   // 别每帧重试
+                _attempts++;
+                Installed = _attempts >= 5;   // 重试 5 次仍失败才放弃
                 LastError = e.GetType().Name + ": " + e.Message;
-                Log.Error("[ai] 客户端模型补丁失败", e);
+                Log.Error("[ai] 客户端模型补丁失败（第 " + _attempts + " 次）", e);
             }
         }
 

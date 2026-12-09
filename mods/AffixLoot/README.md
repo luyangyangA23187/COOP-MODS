@@ -50,8 +50,8 @@
 生成的战旗 modifier 挂在原版没人用的 `ItemModifierGroup.companion` 上；`gen-modifiers.ps1` 的 `$groupAlias`
 与 `tools\selftest-affixloot.ps1` 里的同名表必须一致。
 
-- 只认扛大旗（`RYB_malfoy_banner_*`，与 CoopBattleImmersion 的 `IsLargeBanner` 同一判据）的那一个兵，小旗 `RYB_small_*` 不参与；一个编队只命中第一个大旗手，不叠加。
-- `Models\BannerAffixSource.cs` 从**这个编队的成员**身上找第一面带得起光环的旗（先 `Agent.SpawnEquipment` 再 `Agent.Equipment`，各只扫 5 个武器槽——`MissionEquipment` 只有 5 槽），把 `ItemModifier.StringId` 挂到 `CoopBridge.BannerAffixBridge.Resolver`，CBI 造旗时取用；两个模组只走 CoopBridge 委托，互不引用程序集。
+- 只认**队长**（`Formation.Captain`）自己的旗：原版编队旗只从队长的旗槽来（`GeneralsAndCaptainsAssignmentLogic:262`），普通成员背的旗不参与，小旗 `RYB_small_*` 更不参与；一个编队一条光环，不叠加。
+- `Models\FormationBannerAffixes.cs` 读队长 `Hero.BattleEquipment[EquipmentIndex.ExtraWeaponSlot]`（英雄 spawn 时旗已被清出 `SpawnEquipment`，战役侧是唯一还带 `ItemModifier` 的副本），非英雄队长才退回 `SpawnEquipment`；判旗按原版 `IsBannerItem && BannerComponent != null`。不再依赖 CoopBattleImmersion：关掉视觉模组，光环照样生效。
 - `Models\FormationBannerAffixes.cs` 汇成加成（0.5 秒缓存，`Dictionary<int,…>` + `lock (Gate)`，键 `team.TeamIndex * 64 + (int)FormationIndex`），再由 `Models\AffixAgentStatCalculateModel.cs` / `Models\AffixAgentApplyDamageModel.cs` 两个**追加**模型叠加给该编队；非空光环一旦算出就钉在编队上，直到编队覆灭。
 - 键一律用 int：`Formation.GetHashCode()` 读 `Team.TeamIndex` 且无 `Equals` 覆盖，编队重建 / `Team` 析构时当键会踩坏状态。
 - 七条光环：齐射（编队远程伤害 + 弓箭/弩熟练度）、疾行（编队移速 + 骑术熟练度）、补给（编队箭矢/弩矢）、投矛（编队投掷物 + 投掷熟练度）、军威（编队减伤）、死战（编队生命）、破阵（编队单手/双手/长杆熟练度）。基础值写在 `affix_defs.xml` 的 `formation_*` 属性上（不进 `ItemModifier`，装备上表达不了），实得 = 基础值 × 档位倍率。
@@ -107,9 +107,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-all.ps1
 ## 5. 日志
 
 `Modules\AffixLoot\affix_loot.log`（多开测试服用环境变量 `AFFIXLOOT_LOG_DIR` 分流）。
-标签前缀：`[market]` 城镇补货、`[loot]` 战利品事件与结果、`[enchant]` 附魔台回执与拒绝、`[arena]` 竞技场奖品、`[enemy]` 敌人装备、`[banner-affix]` 编队光环 / 旗子注入扫描 / 实测快照、`[osa]` OSA 审计、`[model]` 模型包装异常、`[patch]` 补丁挂载、`[ui]` tooltip、`[cfg]` 配置、`[totals]` 战役数值汇总、`[probe]` 静态表抽查、`[roster]` roster 替换、`[craft]` 锻造。
+标签前缀：`[market]` 城镇补货、`[loot]` 战利品事件与结果、`[enchant]` 附魔台回执与拒绝、`[arena]` 竞技场奖品、`[enemy]` 敌人装备、`[banner-affix]` 编队光环 / 实测快照、`[osa]` OSA 审计、`[model]` 模型包装异常、`[patch]` 补丁挂载、`[ui]` tooltip、`[cfg]` 配置、`[totals]` 战役数值汇总、`[probe]` 静态表抽查、`[roster]` roster 替换、`[craft]` 锻造。
 
-排错先看 `找不到词缀 ItemModifier:`（`affix_modifiers.xml` 没加载 → 检查 `SubModule.xml` 的 `ItemModifiers` 节点）。`[banner-affix]` 有光环时打 `编队光环 编队=N 来源=大旗手#索引(名字) …`，没有时打 `编队 N 光环=空 编队内没有大旗` / `大旗手#N 旗无词缀(N面)`。
+排错先看 `找不到词缀 ItemModifier:`（`affix_modifiers.xml` 没加载 → 检查 `SubModule.xml` 的 `ItemModifiers` 节点）。`[banner-affix]` 有光环时打 `编队光环 编队=N 来源=队长#索引(名字 战役装备) …`，没有时打 `编队 N 光环=空 编队无队长` / `队长#N(名字) 未装备旗` / `队长#N(名字) 的旗无词缀`。
 
 ## 6. 离线自检（不启动游戏）
 
