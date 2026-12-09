@@ -6,7 +6,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 # --- locate paths -----------------------------------------------------------
 # 换机器时可以先用环境变量覆盖：COOP_SERVER_ROOT / BANNERLORD_ROOT
-$serverRoot = if ($env:COOP_SERVER_ROOT) { $env:COOP_SERVER_ROOT } else { 'D:\Games\steam\steamapps\workshop\content\261550\3770450698\DedicatedServer' }
+$serverRoot = if ($env:COOP_SERVER_ROOT) { $env:COOP_SERVER_ROOT } else { 'D:\File\WorkSpace\dsh-im\coop-mods-workspace\COOP 1.4.8\DedicatedServer' }
 $gameRoot   = if ($env:BANNERLORD_ROOT) { $env:BANNERLORD_ROOT } else { 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord' }
 $docs       = [Environment]::GetFolderPath('MyDocuments')
 

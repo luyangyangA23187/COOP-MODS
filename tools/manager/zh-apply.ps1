@@ -14,7 +14,7 @@ function Find-Install {
     $candidates = @()
     if ($Install) { $candidates += $Install }
     $candidates += @(
-        'D:\Games\steam\steamapps\workshop\content\261550\3770450698\DedicatedServer',
+        'D:\File\WorkSpace\dsh-im\coop-mods-workspace\COOP 1.4.8\DedicatedServer',
         (Join-Path $env:ProgramFiles 'Steam\steamapps\workshop\content\261550\3770450698\DedicatedServer')
     )
     foreach ($c in $candidates) {

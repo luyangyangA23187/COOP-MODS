@@ -46,6 +46,7 @@ $grandparent = Split-Path -Parent $parent
 
 $hit = First-Working @(
     (Join-Path $parent 'tools\dotnet\dotnet.exe'),
+    (Join-Path $grandparent 'tools\dotnet\dotnet.exe'),
     (Join-Path $repo '_build\dotnet\dotnet.exe'),
     (Join-Path $parent '_build\dotnet\dotnet.exe'),
     (Join-Path $grandparent 'coop-zh\_build\dotnet\dotnet.exe'),
