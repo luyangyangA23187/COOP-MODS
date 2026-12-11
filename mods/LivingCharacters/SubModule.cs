@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using TaleWorlds.CampaignSystem;
@@ -313,7 +313,15 @@ namespace LivingCharacters
         private static void OnSessionReset()
         {
             Situation.Reset();
-            PersonalityState.ResetSession();
+            // 服务端读档时恢复的世界状态要跨会话保留，否则整局卡在 world=pending；客户端仍等服务端快照。
+            if (Env.IsServer)
+            {
+                PersonalityState.ResetSessionForServer();
+            }
+            else
+            {
+                PersonalityState.ResetSession();
+            }
             PersonalityDrivePatch.ResetSession();
             ThirdPartyIntervention.ResetSession();
 

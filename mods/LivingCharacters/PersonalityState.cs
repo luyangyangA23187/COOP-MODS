@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Security.Cryptography;
 
@@ -22,6 +22,12 @@ namespace LivingCharacters
         private static ulong _seed;
         private static int _version = LegacyAlgorithmVersion;
 
+        // 服务端最后确认过的世界状态。会话重建会清运行时状态，但服务端不能因此丢掉读档时恢复的种子。
+        private static bool _serverStateKnown;
+        private static int _serverMode = LegacyMode;
+        private static string _serverSeed = string.Empty;
+        private static int _serverVersion = LegacyAlgorithmVersion;
+
         public static bool Ready
         {
             get { lock (Gate) { return _ready; } }
@@ -43,11 +49,43 @@ namespace LivingCharacters
             }
         }
 
+        /// <summary>服务端会话重建：保留最后确认过的世界状态；一次都没确认过才回到 pending。
+        /// 1.5.7 只开新档，存档里没有世界状态时由 EnsureServerState 生成种子。</summary>
+        public static void ResetSessionForServer()
+        {
+            lock (Gate)
+            {
+                if (_serverStateKnown && Apply(_serverMode, _serverSeed, _serverVersion))
+                {
+                    return;
+                }
+                _ready = false;
+                _mode = LegacyMode;
+                _seed = 0UL;
+                _version = LegacyAlgorithmVersion;
+            }
+        }
+
+        /// <summary>服务端每轮安装前调用：还没有世界状态就先按新战役生成，避免整局卡在 pending。</summary>
+        public static void EnsureServerState()
+        {
+            if (Ready)
+            {
+                return;
+            }
+            Log.Info("[personality] 服务端读档后仍无世界状态（新档或未含 LC 数据），按新战役生成种子");
+            BeginNewCampaign();
+        }
+
         /// <summary>新战役只随机一次，之后由存档和双端复算固定。</summary>
         public static void BeginNewCampaign()
         {
             ulong generated = GenerateSeed();
             SetSeeded(generated);
+            lock (Gate)
+            {
+                RecordServerState(SeededMode, SeedText(generated), CurrentAlgorithmVersion);
+            }
             Log.Info("[personality] 新战役世界种子已生成：mode=seeded version="
                 + CurrentAlgorithmVersion + " seed=" + SeedText(generated));
         }
@@ -57,6 +95,10 @@ namespace LivingCharacters
             bool ok = Apply(mode, seedText, version);
             if (ok)
             {
+                lock (Gate)
+                {
+                    RecordServerState(mode, seedText ?? string.Empty, version);
+                }
                 Log.Info("[personality] 服务端世界状态已恢复：" + Describe());
             }
             else
@@ -155,6 +197,14 @@ namespace LivingCharacters
 
             SetSeeded(parsed);
             return true;
+        }
+
+        private static void RecordServerState(int mode, string seedText, int version)
+        {
+            _serverStateKnown = true;
+            _serverMode = mode;
+            _serverSeed = seedText ?? string.Empty;
+            _serverVersion = version;
         }
 
         private static void SetSeeded(ulong seed)

@@ -331,12 +331,23 @@ namespace AffixLoot
         {
             try
             {
-                MethodInfo target = typeof(Mission).GetMethod(
-                    "SpawnAgent",
-                    BindingFlags.Instance | BindingFlags.Public,
-                    null,
-                    new[] { typeof(AgentBuildData), typeof(bool) },
-                    null);
+                // 1.4.8 是 SpawnAgent(AgentBuildData, bool)，1.5.7 加了两个带默认值的参数；
+                // 按名字 + 前两位参数类型匹配，两个版本都能命中。
+                MethodInfo target = null;
+                foreach (MethodInfo candidate in typeof(Mission).GetMethods(BindingFlags.Instance | BindingFlags.Public))
+                {
+                    if (candidate.Name != "SpawnAgent")
+                    {
+                        continue;
+                    }
+
+                    ParameterInfo[] ps = candidate.GetParameters();
+                    if (ps.Length >= 2 && ps[0].ParameterType == typeof(AgentBuildData) && ps[1].ParameterType == typeof(bool))
+                    {
+                        target = candidate;
+                        break;
+                    }
+                }
                 if (target == null)
                 {
                     Log.Warn("[patch] 找不到 Mission.SpawnAgent，敌人装备词缀跳过");

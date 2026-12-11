@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace LivingCharacters
 {
@@ -38,6 +38,13 @@ namespace LivingCharacters
                         Log.Info("[bootstrap] ai disabled, no patch（同步层就绪）");
                     }
                     return;
+                }
+
+                // 1.5.7 只开新档：存档里没有世界状态、或载入后被会话重置清掉就绪位时，服务端自己生成种子，
+                // 否则整局卡在 pending、所有 AI 补丁永不安装。
+                if (!PersonalityState.Ready && TaleWorlds.CampaignSystem.Campaign.Current != null)
+                {
+                    PersonalityState.EnsureServerState();
                 }
 
                 if (!PersonalityState.Ready)
