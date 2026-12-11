@@ -324,6 +324,12 @@ namespace LivingCharacters
             {
                 return;
             }
+            // 1.4.8 只在「加好感」时走性格因子；1.5.7 的 GetEffectiveRelationChange 对正负都会调用，
+            // 这里保持旧语义：掉好感不乘性格因子。
+            if (__result <= 0)
+            {
+                return;
+            }
             try
             {
                 // PM 这一处读双方性格（相似度也算在里面），不是只看一方。
