@@ -237,11 +237,6 @@ namespace LivingCharacters
             return "rev=" + parts[2] + " records=" + parts[4] + " bytes=" + parts[5];
         }
 
-        public static bool IsLegacyOnly(string token)
-        {
-            return string.IsNullOrEmpty(token);
-        }
-
         private static int FirstDataLine(string text, out string headerDigest)
         {
             headerDigest = null;

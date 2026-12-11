@@ -108,28 +108,7 @@
   }
 
   function mergedLivingValues(loaded) {
-    var base = mergedValues('livingCharacters', loaded);
-    var current = (loaded && loaded.livingCharacters) || {};
-    var legacy = (loaded && loaded.warCouncil) || {};
-    var aliases = {
-      enable: 'ai_tactics',
-      no_chase_faster: 'ai_tactics_no_chase',
-      chase_speed_margin: 'ai_tactics_chase_margin',
-      chase_penalty: 'ai_tactics_chase_penalty',
-      caution: 'ai_tactics_caution',
-      caution_min_mult: 'ai_tactics_caution_min',
-      defend_nearby: 'ai_tactics_defend',
-      defend_nearby_boost: 'ai_tactics_defend_boost',
-      siege_no_bypass: 'ai_tactics_siege',
-      bypass_ratio: 'ai_tactics_bypass_ratio',
-      bypass_penalty: 'ai_tactics_bypass_penalty',
-      verbose_log: 'ai_tactics_verbose_log'
-    };
-    Object.keys(aliases).forEach(function (oldKey) {
-      var newKey = aliases[oldKey];
-      if (current[newKey] === undefined && legacy[oldKey] !== undefined) base[newKey] = legacy[oldKey];
-    });
-    return base;
+    return mergedValues('livingCharacters', loaded);
   }
 
   function activateSection(sectionKey) {

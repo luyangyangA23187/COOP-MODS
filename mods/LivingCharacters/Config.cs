@@ -91,9 +91,6 @@ namespace LivingCharacters
         /// <summary>FindText 自愈钩（默认关）：只覆盖「别的环节已把文本表弄成 null」的残余窗口，历史日志里命中 0 次。</summary>
         public bool GuardFindText = false;
 
-        /// <summary>读档溢出兜底（服务端，默认关）：只给 1.4.8 之前写出的、单条目超 int16 的老档留退路。</summary>
-        public bool LegacySaveRescue = false;
-
         public bool EncyclopediaSection = true;
 
         public bool EncyclopediaEvents = true;
@@ -133,7 +130,7 @@ namespace LivingCharacters
             }
             Current = cfg;
             TacticsConfig.Load(section);
-            Log.Info("[tac] 战术建议已并入 LivingCharacters；旧 warCouncil 段仍可兼容读取");
+            Log.Info("[tac] 战术建议已并入 LivingCharacters（ai_tactics_*）");
         }
 
         /// <summary>CoopBridge.Paths.DataRoot 只认 COOPDATA_DIR / 默认文档目录，本模组还认 LC_DATA_DIR / TEST_DATA_DIR / BANNERLORD_USER_DIR。
@@ -208,7 +205,6 @@ namespace LivingCharacters
                     case "debug_log": cfg.DebugLog = s.GetBool(key, cfg.DebugLog); break;
                     case "guard_game_texts": cfg.GuardGameTexts = s.GetBool(key, cfg.GuardGameTexts); break;
                     case "guard_find_text": cfg.GuardFindText = s.GetBool(key, cfg.GuardFindText); break;
-                    case "legacy_save_rescue": cfg.LegacySaveRescue = s.GetBool(key, cfg.LegacySaveRescue); break;
                     case "encyclopedia_section": cfg.EncyclopediaSection = s.GetBool(key, cfg.EncyclopediaSection); break;
                     case "encyclopedia_events": cfg.EncyclopediaEvents = s.GetBool(key, cfg.EncyclopediaEvents); break;
                 }
@@ -238,7 +234,6 @@ namespace LivingCharacters
                 + " debug=" + DebugLog
                 + " guard=" + GuardGameTexts
                 + " findText=" + B(GuardFindText)
-                + " saveRescue=" + B(LegacySaveRescue)
                 + " uiSection=" + EncyclopediaSection
                 + " uiEvents=" + EncyclopediaEvents;
         }

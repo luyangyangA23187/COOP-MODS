@@ -1,4 +1,4 @@
-# 管理器增强（新 tab + 汉化重放）
+﻿# 管理器增强（新 tab + 汉化重放）
 
 目标：Coop 更新后，我们的配置界面和汉化还能继续用，而且不改 Coop 的页面代码（React 组件、样式、路由）。
 两个互相独立的部分：
@@ -25,7 +25,7 @@ resources\app\dist-electron\index.js   末尾追加主进程 IPC：coopmods:load
 ## 新 tab 做了什么
 
 - 左侧导航追加「模组」（找不到导航就退化成右下角浮动按钮；React 重渲染把它冲掉会自动补回）；
-- 面板按模组页签切换，页签使用短名称；字段来自 `schema.json`（`familyRules` / `multipleFix` / `affixLoot` / `livingCharacters` / `battleImmersion` / `hoi`）。`warCouncil` 段只做兼容读取与首次值映射，值写进 `livingCharacters`。
+- 面板按模组页签切换，页签使用短名称；字段来自 `schema.json`（`familyRules` / `multipleFix` / `affixLoot` / `livingCharacters` / `battleImmersion` / `hoi`）。旧 `warCouncil` 段在 1.5.7 起不再读取。
   MultipleFix 用 `pages` 配置 6 个内部功能页签（成长 / 家族 / 王国 / 战斗 / 角色 / 排障），每组用 `page` 归属当前页；常用项直接展示，`advanced: true` 的组收进当前页独立的「高级设置（一般不用动）」。其余模组首页只显示核心玩法、高级项按类别折叠；HOI 只有开关和音量两项，直接展示；
 - 读取/保存 `CoopData\mod-config.json` 的这几个段：
   - 我们自己的 IPC 直接读写文件，不经过 Coop 的 `mod-config:save`（它只认 difficulty/modOptions，会把我们的段丢掉）；

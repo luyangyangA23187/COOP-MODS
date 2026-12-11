@@ -230,8 +230,8 @@ Check '独立 warCouncil 配置页已移除' ($null -eq $schema.sections.warCoun
 Check '独立 WarCouncil 模块定义已移除' (-not (Test-Path (Join-Path $repo 'mods\WarCouncil\ModuleTemplate\SubModule.xml'))) ''
 $mainHook = [System.IO.File]::ReadAllText((Join-Path $repo 'tools\manager\main-append.js'))
 $uiHook = [System.IO.File]::ReadAllText((Join-Path $repo 'tools\manager\coop-mods.js'))
-Check '管理器主进程仍读旧 warCouncil 段用于迁移' ($mainHook.Contains("'warCouncil'")) ''
-Check '管理器界面把旧值映射进 LivingCharacters' ($uiHook.Contains('mergedLivingValues') -and $uiHook.Contains("enable: 'ai_tactics'")) ''
+Check '管理器主进程不再读旧 warCouncil 段' (-not $mainHook.Contains("'warCouncil'")) ''
+Check '管理器界面按 livingCharacters 段读写' ($uiHook.Contains('mergedLivingValues') -and -not $uiHook.Contains("'warCouncil'")) ''
 $driveRaw = [System.IO.File]::ReadAllText((Join-Path $repo 'mods\LivingCharacters\Server\PersonalityDrivePatch.cs'))
 Check '人格驱动读取同一战术意见但保留越权' ($driveRaw.Contains('TacticalRules.Evaluate') -and $driveRaw.Contains('本次由性格越权')) ''
 

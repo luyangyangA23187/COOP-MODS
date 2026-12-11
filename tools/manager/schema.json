@@ -859,7 +859,7 @@
           "title": "存储、兼容与排障",
           "note": "客户端兼容兜底和日志；正常游玩不需要修改。",
           "advanced": true,
-          "fields": ["max_records", "guard_game_texts", "guard_find_text", "legacy_save_rescue", "debug_log"]
+          "fields": ["max_records", "guard_game_texts", "guard_find_text", "debug_log"]
         }
       ],
       "fields": [
@@ -1284,13 +1284,6 @@
           "default": false
         },
         {
-          "key": "legacy_save_rescue",
-          "label": "老存档溢出兜底（服务端）",
-          "description": "服务端专用。读 1.4.8 之前写出的老档时，把超过 int16 的条目按剩余字节截断而不是崩。默认关；只有确实读不动老档时才打开。",
-          "type": "bool",
-          "default": false
-        },
-        {
           "key": "encyclopedia_section",
           "label": "人物百科展示",
           "description": "在人物百科显示性格信息；近期事件等附加项在高级设置中。",
@@ -1323,8 +1316,8 @@
       },
       {
         "title": "战场旗帜",
-        "note": "大旗、小旗分别按每个编队的合格士兵数计算；大旗挑现成士兵并把武器换成单手剑+大旗，小旗背挂现有士兵。比例 0 表示关闭该类型。",
-        "fields": ["banner_enabled", "banner_large_ratio", "banner_small_ratio", "banner_min_tier", "banner_large_scale", "banner_small_scale"]
+        "note": "大旗每个编队固定一面并挑现成士兵、把武器换成单手剑+大旗；小旗背挂现有士兵，按比例生成。",
+        "fields": ["banner_enabled", "banner_small_ratio", "banner_min_tier", "banner_large_scale", "banner_small_scale"]
       },
       {
         "title": "旗帜编队上限与范围",
@@ -1336,7 +1329,7 @@
         "title": "大战场预设与落地旗帜清理",
         "note": "战场人数超过阈值时改用另一套旗帜数量；落在地上的无主旗帜超过设定秒数会被删掉（引擎自己永远不删旗帜）。",
         "advanced": true,
-        "fields": ["banner_big_threshold", "banner_big_large_ratio", "banner_big_small_ratio", "banner_big_large_max_per_formation", "banner_ground_cleanup_seconds"]
+        "fields": ["banner_big_threshold", "banner_big_small_ratio", "banner_big_large_max_per_formation", "banner_ground_cleanup_seconds"]
       },
       {
         "title": "号角阈值与冷却",
@@ -1609,16 +1602,6 @@
         "default": true
       },
       {
-        "key": "banner_large_ratio",
-        "label": "大旗：每 N 人一面（已废弃）",
-        "description": "已不参与计算：大旗现在每个编队固定一面（不足百人的小编队也有）。这个值只留在配置里兼容旧文件。",
-        "type": "number",
-        "default": 100,
-        "min": 0,
-        "max": 10000,
-        "step": 10
-      },
-      {
         "key": "banner_small_ratio",
         "label": "小旗：每 N 人一面",
         "description": "给现有士兵背挂短杆小旗，不新增士兵；计算方式与大旗相同，0 关闭小旗。",
@@ -1691,16 +1674,6 @@
         "min": 0,
         "max": 10000,
         "step": 50
-      },
-      {
-        "key": "banner_big_large_ratio",
-        "label": "大战场：大旗比例（已废弃）",
-        "description": "已不参与计算：大战场预设下大旗同样每个编队固定一面。这个值只留在配置里兼容旧文件。",
-        "type": "number",
-        "default": 300,
-        "min": 0,
-        "max": 10000,
-        "step": 10
       },
       {
         "key": "banner_big_small_ratio",

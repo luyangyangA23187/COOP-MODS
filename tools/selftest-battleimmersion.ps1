@@ -98,7 +98,7 @@ $parseMethod = $cfgType.GetMethod('ParseText', $flags)
 if ($null -eq $parseMethod) { throw 'Config.ParseText not found' }
 
 $args1 = [object[]]::new(2)
-$args1[0] = "# 注释行`r`nenabled = false`r`nplayer_horn_small = 10`r`nunknown_key = 1`r`nshout_delay_min = 5`r`nshout_delay_max = 1`r`nauto_dismount = on`r`nbanner_enabled = on`r`nbanner_min_tier = 4`r`nbanner_large_ratio = 100`r`nbanner_small_ratio = 50`r`nbanner_large_scale = 2.5`r`nbanner_small_scale = 0.35`r`nbanner_big_threshold = 800`r`nbanner_ground_cleanup_seconds = 8"
+$args1[0] = "# 注释行`r`nenabled = false`r`nplayer_horn_small = 10`r`nunknown_key = 1`r`nshout_delay_min = 5`r`nshout_delay_max = 1`r`nauto_dismount = on`r`nbanner_enabled = on`r`nbanner_min_tier = 4`r`nbanner_small_ratio = 50`r`nbanner_large_scale = 2.5`r`nbanner_small_scale = 0.35`r`nbanner_big_threshold = 800`r`nbanner_ground_cleanup_seconds = 8"
 $args1[1] = $null
 $cfg = $parseMethod.Invoke($null, $args1)
 $unknown = $args1[1]
@@ -108,7 +108,7 @@ Check "player_horn_small = 10 生效" ($cfgType.GetField('PlayerHornSmall', $fla
 Check "auto_dismount = on 解析为 true" ($cfgType.GetField('AutoDismount', $flags).GetValue($cfg) -eq $true)
 Check "banner_enabled = on 解析为 true" ($cfgType.GetField('BannerEnabled', $flags).GetValue($cfg) -eq $true)
 Check "banner_min_tier = 4 生效" ($cfgType.GetField('BannerMinTier', $flags).GetValue($cfg) -eq 4)
-Check "大小旗比例生效" ($cfgType.GetField('BannerLargeRatio', $flags).GetValue($cfg) -eq 100 -and $cfgType.GetField('BannerSmallRatio', $flags).GetValue($cfg) -eq 50)
+Check "小旗比例生效" ($cfgType.GetField('BannerSmallRatio', $flags).GetValue($cfg) -eq 50)
 Check "大小旗缩放倍数生效" (([math]::Abs([double]$cfgType.GetField('BannerLargeScale', $flags).GetValue($cfg) - 2.5) -lt 0.0001) -and ([math]::Abs([double]$cfgType.GetField('BannerSmallScale', $flags).GetValue($cfg) - 0.35) -lt 0.0001))
 Check "大战场阈值与无主旗帜清理秒数生效" ($cfgType.GetField('BannerBigThreshold', $flags).GetValue($cfg) -eq 800 -and [math]::Abs([double]$cfgType.GetField('BannerGroundCleanupSeconds', $flags).GetValue($cfg) - 8) -lt 0.0001)
 Check "shout_delay_max 被钳到 >= min" ($cfgType.GetField('ShoutDelayMax', $flags).GetValue($cfg) -eq 5)
@@ -120,7 +120,7 @@ Check "默认大号阈值 250" ($cfgType.GetField('PlayerHornLarge', $flags).Get
 Check "默认自动卸马关闭" ($cfgType.GetField('AutoDismount', $flags).GetValue($defaults) -eq $false)
 Check "默认战场旗手开启" ($cfgType.GetField('BannerEnabled', $flags).GetValue($defaults) -eq $true)
 Check "默认大旗尺寸 1.8、小旗 0.6" (([math]::Abs($cfgType.GetField('BannerLargeScale', $flags).GetValue($defaults) - 1.8) -lt 0.0001) -and ([math]::Abs($cfgType.GetField('BannerSmallScale', $flags).GetValue($defaults) - 0.6) -lt 0.0001))
-Check "默认大战场阈值 1500、比例 300/150、上限 1、落地 5 秒" ($cfgType.GetField('BannerBigThreshold', $flags).GetValue($defaults) -eq 1500 -and $cfgType.GetField('BannerBigLargeRatio', $flags).GetValue($defaults) -eq 300 -and $cfgType.GetField('BannerBigSmallRatio', $flags).GetValue($defaults) -eq 150 -and $cfgType.GetField('BannerBigLargeMaxPerFormation', $flags).GetValue($defaults) -eq 1 -and [math]::Abs([double]$cfgType.GetField('BannerGroundCleanupSeconds', $flags).GetValue($defaults) - 5) -lt 0.0001)
+Check "默认大战场阈值 1500、小旗比例 150、上限 1、落地 5 秒" ($cfgType.GetField('BannerBigThreshold', $flags).GetValue($defaults) -eq 1500 -and $cfgType.GetField('BannerBigSmallRatio', $flags).GetValue($defaults) -eq 150 -and $cfgType.GetField('BannerBigLargeMaxPerFormation', $flags).GetValue($defaults) -eq 1 -and [math]::Abs([double]$cfgType.GetField('BannerGroundCleanupSeconds', $flags).GetValue($defaults) - 5) -lt 0.0001)
 Check "默认敌方号角 host-only" ($cfgType.GetField('EnemyHornsHostOnly', $flags).GetValue($defaults) -eq $true)
 Check "默认开战号角开" ($cfgType.GetField('BattleStartHorn', $flags).GetValue($defaults) -eq $true)
 Check "默认编队选中语音开" ($cfgType.GetField('FormationSelectVoice', $flags).GetValue($defaults) -eq $true)
@@ -299,7 +299,7 @@ Check "大旗改成挑现成士兵，武器换成单手剑+大旗，不再克隆
     $bannerSource -match 'int index = \(int\)\(\(i \+ 0\.5f\) \* ordered\.Count / wanted\);' -and
     $bannerSource -notmatch 'Agent bearer = SpawnOne\(mission, source, item\);' -and
     $bannerSource -notmatch 'MaintainBearerFormationPositions|SwitchUnitLocations|TeleportToPosition|BearerMaxSwapAttempts|_bearerTargetFile')
-Check "战场人数超阈值改用大战场旗帜预设，并按秒删除落地无主旗帜（12:40 用户要求）" ($bannerSource -match 'int largeRatio;' -and $bannerSource -match 'ResolveBannerCounts\(mission\.Agents\.Count, out largeRatio, out smallRatio, out largeMax\);' -and $bannerSource -match '大战场预设已启用' -and $bannerSource -match 'CountLarge\(largeCandidates\.Count, largeMax, largeItems\.Count\);' -and $bannerSource -match 'CountUncapped\(candidates\.Count, smallRatio, smallItems\.Count\);' -and $bannerSource -match 'mission\.OnItemDrop \+= OnBannerItemDropped;' -and $bannerSource -match 'CleanupDroppedBanners\(\);' -and $bannerSource -match 'mission\.ActiveMissionObjects' -and $bannerSource -match 'item\.RequestDeletionOnNextTick\(\);' -and $bannerSource -match 'mission\.OnItemDrop -= OnBannerItemDropped;')
+Check "战场人数超阈值改用大战场旗帜预设，并按秒删除落地无主旗帜（12:40 用户要求）" ($bannerSource -match 'ResolveBannerCounts\(mission\.Agents\.Count, out smallRatio, out largeMax\);' -and $bannerSource -match '大战场预设已启用' -and $bannerSource -match 'CountLarge\(largeCandidates\.Count, largeMax, largeItems\.Count\);' -and $bannerSource -match 'CountUncapped\(candidates\.Count, smallRatio, smallItems\.Count\);' -and $bannerSource -match 'mission\.OnItemDrop \+= OnBannerItemDropped;' -and $bannerSource -match 'CleanupDroppedBanners\(\);' -and $bannerSource -match 'mission\.ActiveMissionObjects' -and $bannerSource -match 'item\.RequestDeletionOnNextTick\(\);' -and $bannerSource -match 'mission\.OnItemDrop -= OnBannerItemDropped;')
 Check "小旗直接背挂现有士兵，不克隆、不清武器、不显式持旗" (
     $bannerSource -match 'if \(!EquipSmallBanner\(source, item, banner\)\)' -and
     $bannerSource -match '小旗已背挂到现有士兵' -and

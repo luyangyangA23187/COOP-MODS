@@ -10,7 +10,7 @@ try {
   const __cmIpc = __cmElectron.ipcMain;
   const __cmShell = __cmElectron.shell;
 
-  const __CM_SECTIONS = ['familyRules', 'multipleFix', 'livingCharacters', 'affixLoot', 'warCouncil', 'battleImmersion', 'hoi'];
+  const __CM_SECTIONS = ['familyRules', 'multipleFix', 'livingCharacters', 'affixLoot', 'battleImmersion', 'hoi'];
 
   function __cmDocuments() {
     // app.getPath 在 app ready 之前有时不可用，兜一层

@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace LivingCharacters
 {
-    /// <summary>主段 ai_tactics_* 优先；旧 warCouncil 段仅作兼容输入。</summary>
+    /// <summary>键名 ai_tactics_*，全部从 livingCharacters 段读取。</summary>
     internal sealed class TacticsConfig
     {
         public static TacticsConfig Current = new TacticsConfig();
@@ -23,7 +23,6 @@ namespace LivingCharacters
         public static TacticsConfig Load(CfgSection primary)
         {
             TacticsConfig cfg = new TacticsConfig();
-            cfg.ApplyLegacy(Cfg.Load("warCouncil"));
 
             if (primary != null)
             {
@@ -45,29 +44,6 @@ namespace LivingCharacters
             Log.Info("[tac] 战术建议配置: " + cfg.Describe());
             return cfg;
         }
-
-        private void ApplyLegacy(CfgSection legacy)
-        {
-            if (legacy == null || legacy.Count == 0)
-            {
-                return;
-            }
-
-            Enable = legacy.GetBool("enable", Enable);
-            NoChaseFaster = legacy.GetBool("no_chase_faster", NoChaseFaster);
-            ChaseSpeedMargin = legacy.GetFloat("chase_speed_margin", ChaseSpeedMargin, 0f, 0.5f);
-            ChasePenalty = legacy.GetFloat("chase_penalty", ChasePenalty, 0f, 1f);
-            Caution = legacy.GetFloat("caution", Caution, 0f, 2f);
-            CautionMinMult = legacy.GetFloat("caution_min_mult", CautionMinMult, 0f, 1f);
-            DefendNearby = legacy.GetBool("defend_nearby", DefendNearby);
-            DefendNearbyBoost = legacy.GetFloat("defend_nearby_boost", DefendNearbyBoost, 0f, 3f);
-            SiegeNoBypass = legacy.GetBool("siege_no_bypass", SiegeNoBypass);
-            BypassRatio = legacy.GetFloat("bypass_ratio", BypassRatio, 0.1f, 1.5f);
-            BypassPenalty = legacy.GetFloat("bypass_penalty", BypassPenalty, 0f, 1f);
-            VerboseLog = legacy.GetBool("verbose_log", VerboseLog);
-            Log.Info("[tac] 已兼容读取旧 warCouncil 配置段");
-        }
-
         public string Describe()
         {
             return string.Format(CultureInfo.InvariantCulture,

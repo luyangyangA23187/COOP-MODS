@@ -76,13 +76,6 @@ namespace LivingCharacters
                 + " | config=" + (Config.ResolvedPath ?? "<defaults>"));
             Log.Info("settings: " + Config.Current.Describe());
 
-            if (Env.IsServer && Config.Current.LegacySaveRescue)
-            {
-                // 必须在读档之前装：旧存档里的超大条目（长度前缀溢出）只有这个补丁能读回来。
-                // 默认关（1.4.8 之后没再产生过这种档，34 次启动命中 0 次）；遇到读不动的老档再开。
-                SaveLoadShim.Install();
-            }
-
             // 这里不要主动探测 0Harmony：`OnSubModuleLoad` 早于 Coop 载入 0Harmony。各补丁在 `OnGameStart` / `OnApplicationTick` 里通过 `HarmonyHost.Create()` 懒解析即可；
             // 程序集尚未加载会继续重试，只有 API 形状不兼容才永久停用。
         }

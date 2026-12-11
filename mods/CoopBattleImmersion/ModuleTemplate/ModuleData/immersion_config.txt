@@ -67,8 +67,6 @@ banner_enabled = true
 # 只有达到该兵种阶数的普通士兵可作为大旗母体或小旗背挂目标；0 表示不限阶。
 banner_min_tier = 6
 # 大旗：每个编队**固定一面**，与人数无关（不足百人的小编队也有）。
-# banner_large_ratio 已废弃，只留在文件里兼容旧配置，不再参与计算。
-banner_large_ratio = 100
 banner_small_ratio = 50
 # 大旗开关：1 = 每编队一面，0 = 关闭大旗。
 # 小旗没有每编队上限：只给现有士兵背挂、不新增 Agent，数量完全由 banner_small_ratio 决定。
@@ -86,8 +84,7 @@ banner_small_scale = 0.6
 # host 在战斗开始 3 秒后结算一次，用当时的 mission.Agents.Count 跟阈值比；
 # banner_big_threshold = 0 表示关闭这套预设，永远用上面的常规配置。
 banner_big_threshold = 1500
-# 大战场预设：大旗同样每编队固定一面（banner_big_large_ratio 已废弃），小旗按比例。
-banner_big_large_ratio = 300
+# 大战场预设：大旗同样每编队固定一面，小旗按比例。
 banner_big_small_ratio = 150
 banner_big_large_max_per_formation = 1
 # 掉在地上的无主旗帜多少秒后删掉（引擎自己不会删旗帜）；0 表示不删。

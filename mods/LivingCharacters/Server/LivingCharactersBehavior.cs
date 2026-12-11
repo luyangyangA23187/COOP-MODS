@@ -220,11 +220,10 @@ namespace LivingCharacters
             }
 
             // 原版存档条目长度是 int16，超过 32767 会把长度写成负数并导致整档不可读。
-            // LC_Memory 只存修订引用；正文由 MemoryArchive 写到外部存储。
+            // 存档只存外部存储的修订引用；正文由 MemoryArchive 写到外部存储。
             try
             {
                 string reference = string.Empty;
-                string legacy = string.Empty;
                 string campaignId = Campaign.Current == null ? null : Campaign.Current.UniqueGameId;
 
                 if (dataStore.IsSaving)
@@ -263,7 +262,6 @@ namespace LivingCharacters
                 else
                 {
                     dataStore.SyncData("LC_MemRef", ref reference);
-                    dataStore.SyncData("LC_Memory", ref legacy);
 
                     string payload;
                     string why;
@@ -276,21 +274,11 @@ namespace LivingCharacters
                         Log.Info("[save] 记忆库 ← 外部存储 " + MemoryArchive.Describe(reference)
                             + " → " + MemoryStore.Instance.Count + " 条");
                     }
-                    else if (!string.IsNullOrEmpty(legacy))
-                    {
-                        // 旧存档或外部存储缺失时从 LC_Memory 迁移，下次保存改写引用。
-                        MemoryStore.Instance.Import(legacy);
-                        _memoryCampaignId = campaignId;
-                        _lastMemRef = null;
-                        _lastMemRefCampaignId = null;
-                        Log.Warn("[save] 外部存储不可用（" + why + "），改用存档内旧 LC_Memory："
-                            + MemoryStore.Instance.Count + " 条 / " + legacy.Length + " 字节；下次存档迁到外部存储");
-                    }
                     else if (IsSameCampaign(_memoryCampaignId, campaignId))
                     {
                         // 同战役的暂时 I/O 失败可以保留内存，下次存档再重试。
                         Log.Warn("[save] 记忆库没读到：外部存储不可用（" + why
-                            + "），存档里也没有旧 LC_Memory；保留当前战役内存 "
+                            + "）；保留当前战役内存 "
                             + MemoryStore.Instance.Count + " 条，下次存档会重试");
                     }
                     else

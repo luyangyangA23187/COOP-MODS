@@ -441,7 +441,7 @@ Write-Host ('  婚姻只经 BeforeHeroesMarried 成功事件=' + $marriageEventO
 
 $patchChecks = @(
     'Server\TargetScorePatch.cs', 'Server\PersonalityDrivePatch.cs', 'Server\ThirdPartyIntervention.cs',
-    'Server\SaveLoadShim.cs', 'Server\PersonalityHooks.cs')
+    'Server\PersonalityHooks.cs')
 foreach ($relative in $patchChecks) {
     $raw = Get-Content -LiteralPath (Join-Path (Join-Path $repo 'mods\LivingCharacters') $relative) -Raw
     $ok = $raw.Contains('if (!harmony.Patch')

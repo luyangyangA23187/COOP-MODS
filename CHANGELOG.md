@@ -17,6 +17,9 @@
   且原版已内置 Honor 因子，这里只补 Mercy/Generosity，避免双重计算。
 - **AffixLoot**：`AgentApplyDamageModel` 移到 `TaleWorlds.MountAndBlade.ComponentInterfaces`，
   被动伤害入口改为 `AttackInformation`；`PartySizeLimitModel.GetPartyMemberSizeLimit` 新增 `isCurrentlyAtSea` 参数。
+- **1.5.7 不再兼容旧档**：删除 `Server\SaveLoadShim.cs` 与配置键 `legacy_save_rescue`、存档内 `LC_Memory`
+  迁移分支、旧 `warCouncil` 配置段读取、MultipleFix 的旧段名 `xpMultiplier` 别名、
+  CoopBattleImmersion 的 `banner_large_ratio` / `banner_big_large_ratio` 废弃键。
 - 1.5.7 全量验证：`build-all` 6/6、13 个自检全过。
 
 ---

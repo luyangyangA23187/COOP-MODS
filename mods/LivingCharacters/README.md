@@ -26,7 +26,7 @@ powershell -File mods\LivingCharacters\build.ps1
 "livingCharacters": {
   "enable": true, "personality_enable": true, "memory_enable": true, "ai_enable": true,
   "ai_tactics": true, "ai_tactics_caution": 0.3, "ai_weight": 0.10,
-  "personality_weight": 1.0, "ai_max_delta": 2.5, "max_records": 10000, "debug_log": false, "legacy_save_rescue": false,
+  "personality_weight": 1.0, "ai_max_delta": 2.5, "max_records": 10000, "debug_log": false,
   "ai_war": true, "ai_peace": true, "ai_join": true, "ai_relation": true, "ai_army_ban": false,
   "ai_alliance": true, "ai_trade": true, "ai_vote": true, "ai_battle": true, "ai_troop_growth": true,
   "ai_wage": true, "ai_size_limit": true, "ai_influence_cost": true,
@@ -38,11 +38,11 @@ powershell -File mods\LivingCharacters\build.ps1
 }
 ```
 
-同段还有 `ai_tactics_no_chase` / `ai_tactics_defend` / `ai_tactics_siege`、`ai_third_party`、`ai_third_party_radius`（PM 45）、`ai_third_party_max`（PM 6）、`ai_third_party_waves`（默认 1，PM 0）、`ai_third_party_skip_player_battle`、`max_war_exhaustion_buckets`（240）、`max_war_exhaustion_bytes`（20000）——后两个不在管理器 schema 里，需要时手改 json。`guard_find_text`（FindText 自愈钩）与 `legacy_save_rescue`（服务端老档溢出兜底）默认都关，只在排障时打开。旧 `warCouncil` 段仍可读取，新段有对应键时优先。键名与 `tools\manager\schema.json` 一一对应，改名会让管理器面板失效。
+同段还有 `ai_tactics_no_chase` / `ai_tactics_defend` / `ai_tactics_siege`、`ai_third_party`、`ai_third_party_radius`（PM 45）、`ai_third_party_max`（PM 6）、`ai_third_party_waves`（默认 1，PM 0）、`ai_third_party_skip_player_battle`、`max_war_exhaustion_buckets`（240）、`max_war_exhaustion_bytes`（20000）——后两个不在管理器 schema 里，需要时手改 json。`guard_find_text`（FindText 自愈钩）默认关，只在排障时打开。键名与 `tools\manager\schema.json` 一一对应，改名会让管理器面板失效。
 
 - `ai_enable` 是性格对 AI 的总开关（宣战/议和/投票/关系/战斗/工资/带兵/影响力/补兵）；`personality_enable` **不是**总开关，只管「行军目标评分」里的性格项与百科分区。
 - `ai_weight`（0.10）：记忆好感对目标评分的强度，`mod = (1 - ai_weight × 好感) × 性格项`，设 0 断开这条系数链。`personality_weight`（1.0）：按 `1 + (PM 系数 - 1) × weight` 等比缩偏离量，0 = 全关，不改公式形状。`ai_max_delta`（2.5）：安全上限，最终乘数收口在 `1 ± ai_max_delta`，比 PM 最宽的劫掠档略紧。
-- `ai_army_ban`（默认关）：越线项，性格不情愿的领主被直接否决拉军团（bool 翻转，不是系数）。`ai_drive`（默认开）是另一个越线项：替 AI 下命令。`ai_war_exhaustion_scale`（0.5）只改累积速度不改效果，`<= 0` 停用累积；`ai_war_exhaustion=false` 时连状态都不记。`guard_game_texts` / `guard_find_text` / `encyclopedia_section` / `encyclopedia_events` / `show_numbers` 仅客户端生效；`legacy_save_rescue` 仅服务端生效。
+- `ai_army_ban`（默认关）：越线项，性格不情愿的领主被直接否决拉军团（bool 翻转，不是系数）。`ai_drive`（默认开）是另一个越线项：替 AI 下命令。`ai_war_exhaustion_scale`（0.5）只改累积速度不改效果，`<= 0` 停用累积；`ai_war_exhaustion=false` 时连状态都不记。`guard_game_texts` / `guard_find_text` / `encyclopedia_section` / `encyclopedia_events` / `show_numbers` 仅客户端生效。
 
 ## 性格如何影响 NPC 行为
 
@@ -92,9 +92,9 @@ PM `GrudgeBattleBehavior.ProcessThirdPartyInterventions` 的移植。战斗开�
 
 - 写：每次存档写一个新修订（`.tmp` + `File.Move` 原子替换），每个战役只留最近 24 个。写失败立即重试一次；仍失败则沿用上一次成功的引用继续写存档。
 - 读：按 `rev` 找文件后重新算 SHA-256，与引用不符就拒绝（`why=摘要不符`）；摘要对得上再校验表头条数 vs 正文行数，不一致只 WARN 并以正文为准重建索引。
-- 降级顺序：引用不可用 → 存档里旧的 `LC_Memory`（WARN，下次存档自动迁走）→ 都没有就保留内存现有内容 + WARN。任何一步失败都是响亮的 WARN，不会静默挂到错误的时间线。
+- 降级顺序：引用不可用 → 保留内存现有内容 + WARN（1.5.7 起不再读写存档内的旧 `LC_Memory`）。任何一步失败都是响亮的 WARN，不会静默挂到错误的时间线。
 - 同一份 int16 上限也管着厌战分桶（`LC_WarExhaustion`）：`Export()` 按 `max_war_exhaustion_buckets` / `max_war_exhaustion_bytes` 双上限裁剪，超限丢掉厌战值最低的桶并 WARN，`Import` 也收口。
-- 回滚 backup1/backup2：那两个存档引用为空，走旧 `LC_Memory`，靠**旧存档抢救补丁**（`Server\SaveLoadShim.cs`，给 `BinaryReader.ReadBytes(int)` 挂前缀、负数长度 `+65536` 还原、只对坏条目生效）读回来；这个补丁现在默认关（`legacy_save_rescue`），只有确实读不动老档时才打开。存档拷到别的机器而 store 目录没跟过去：游戏照常进，记忆库为空 + WARN，把 store 一起拷过去即可恢复。
+- 回滚 backup1/backup2：那两个存档引用为空，1.5.7 起不再兼容这种老档（记忆库从空开始）；存档拷到别的机器而 store 目录没跟过去：游戏照常进，记忆库为空 + WARN，把 store 一起拷过去即可恢复。
 ## 读档崩溃兜底（`guard_game_texts`）
 
 客户端读档结束、创建地图界面时，`GameTexts` 可能正处在被 `Campaign.OnDestroy()` 清空还没补回来的窗口，原版 `CampaignUIHelper` 的静态构造撞上第一个 `GameTexts.FindText("str_party_morale")` → `TypeInitializationException` → 顶层 `0xE0434352`；该类型一旦失败就永久失败（CLR 不重跑静态构造）。`Client\GameTextsGuard.cs`（`Env.IsServer` 直接不装）：

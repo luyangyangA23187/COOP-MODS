@@ -263,17 +263,8 @@ namespace MultipleFix
                 string source = "mod-config.json 的 multipleFix 段（管理器可调）";
                 if (section.Count == 0)
                 {
-                    CfgSection legacy = Cfg.Load("xpMultiplier");
-                    if (legacy.Count > 0)
-                    {
-                        section = legacy;
-                        source = "mod-config.json 的旧段名 xpMultiplier（建议改名 multipleFix）";
-                    }
-                    else
-                    {
-                        section = Cfg.Load("multipleFix", fallback);
-                        source = FallbackRelativePath + "（模块自带默认配置）";
-                    }
+                    section = Cfg.Load("multipleFix", fallback);
+                    source = FallbackRelativePath + "（模块自带默认配置）";
                 }
 
                 config.Apply(section);

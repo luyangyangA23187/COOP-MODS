@@ -80,7 +80,6 @@ mounted_shout_yell = true      # 骑马喊杀用 Yell（替代原 mod 的 MakeVo
 auto_dismount = false          # 自动卸马（仅 host，会改 agent 状态）
 banner_enabled = true          # 战场旗手总开关
 banner_min_tier = 6            # 大旗/小旗目标士兵的最低阶数
-banner_large_ratio = 100       # 大旗：已废弃，不参与数量计算
 banner_small_ratio = 50        # 小旗：每 50 名合格士兵一面；0 关闭
 banner_large_max_per_formation = 1   # 大旗：每编队上限，代码硬夹 0..1（0 关闭，1 每编队一面）
 banner_include_enemies = true  # 敌方也生成；false 仅玩家方与友军
@@ -96,7 +95,7 @@ debug_log = false
 `banner_allow_siege = true`（默认）让攻城部署场也走同一条路：`SiegeDeploymentMissionController` 继承自 `DeploymentMissionController`，字段与流程一致；关闭后只在野战举旗。
 
 - 每个编队分别统计达到 `banner_min_tier` 的普通士兵，英雄、坐骑、已有旗帜的 Agent 排除。
-- **大旗：每个编队固定一面**。`banner_large_ratio` 已废弃、不再参与计算，`banner_large_max_per_formation` 只当开关用（`Config.Clamp` 硬夹 0..1）。编队里没有达到 `banner_min_tier` 的兵时会放宽到任意非英雄士兵，保证小编队也有旗。
+- **大旗：每个编队固定一面**。`banner_large_max_per_formation` 只当开关用（`Config.Clamp` 硬夹 0..1）。编队里没有达到 `banner_min_tier` 的兵时会放宽到任意非英雄士兵，保证小编队也有旗。
 - `banner_small_ratio = 50` 表示每 50 名合格士兵一面小旗，向下取整，0 关闭；小旗只背挂现有士兵、不新增 Agent，所以没有每编队上限。两者都没有全场硬上限。
 - 同一类型在同一编队按正面横向等间隔取样（`PickSpreadAgents`），大旗与小旗不重复占用同一个人。
 - 同时兼容原生 `PartyAgentOrigin` 和 Coop 的 `CoopAgentOrigin`（通过公开 `Party` 属性取所属部队）。

@@ -50,7 +50,6 @@ namespace CoopBattleImmersion
 
         public bool BannerEnabled = true;
         public int BannerMinTier = 6;
-        public int BannerLargeRatio = 100;
         public int BannerSmallRatio = 50;
         public int BannerLargeMaxPerFormation = 1;
         public bool BannerIncludeEnemies = true;
@@ -60,7 +59,6 @@ namespace CoopBattleImmersion
         public float BannerSmallScale = 0.6f;
 
         public int BannerBigThreshold = 1500;
-        public int BannerBigLargeRatio = 300;
         public int BannerBigSmallRatio = 150;
         public int BannerBigLargeMaxPerFormation = 1;
         /// <summary>引擎对 weapon.IsBanner() 使用 float.MaxValue 删除计时，不会自动删旗。</summary>
@@ -153,7 +151,6 @@ namespace CoopBattleImmersion
                 case "auto_dismount": return TryBool(value, ref AutoDismount);
                 case "banner_enabled": return TryBool(value, ref BannerEnabled);
                 case "banner_min_tier": return TryInt(value, ref BannerMinTier);
-                case "banner_large_ratio": return TryInt(value, ref BannerLargeRatio);
                 case "banner_small_ratio": return TryInt(value, ref BannerSmallRatio);
                 case "banner_large_max_per_formation": return TryInt(value, ref BannerLargeMaxPerFormation);
                 case "banner_include_enemies": return TryBool(value, ref BannerIncludeEnemies);
@@ -161,7 +158,6 @@ namespace CoopBattleImmersion
                 case "banner_large_scale": return TryFloat(value, ref BannerLargeScale);
                 case "banner_small_scale": return TryFloat(value, ref BannerSmallScale);
                 case "banner_big_threshold": return TryInt(value, ref BannerBigThreshold);
-                case "banner_big_large_ratio": return TryInt(value, ref BannerBigLargeRatio);
                 case "banner_big_small_ratio": return TryInt(value, ref BannerBigSmallRatio);
                 case "banner_big_large_max_per_formation": return TryInt(value, ref BannerBigLargeMaxPerFormation);
                 case "banner_ground_cleanup_seconds": return TryFloat(value, ref BannerGroundCleanupSeconds);
@@ -193,14 +189,12 @@ namespace CoopBattleImmersion
             ShoutMaxFraction = ClampFloat(ShoutMaxFraction, 0.05f, 1f);
             ShoutCooldown = ClampFloat(ShoutCooldown, 1f, 60f);
             BannerMinTier = ClampInt(BannerMinTier, 0, 11);
-            BannerLargeRatio = ClampInt(BannerLargeRatio, 0, 10000);
             BannerSmallRatio = ClampInt(BannerSmallRatio, 0, 10000);
             // 编队光环只认大旗手，多面大旗无法确定词缀来源，必须夹到 0..1。
             BannerLargeMaxPerFormation = ClampInt(BannerLargeMaxPerFormation, 0, 1);
             BannerLargeScale = ClampFloat(BannerLargeScale, 0.2f, 5f);
             BannerSmallScale = ClampFloat(BannerSmallScale, 0.1f, 3f);
             BannerBigThreshold = ClampInt(BannerBigThreshold, 0, 10000);
-            BannerBigLargeRatio = ClampInt(BannerBigLargeRatio, 0, 10000);
             BannerBigSmallRatio = ClampInt(BannerBigSmallRatio, 0, 10000);
             BannerBigLargeMaxPerFormation = ClampInt(BannerBigLargeMaxPerFormation, 0, 1);
             BannerGroundCleanupSeconds = ClampFloat(BannerGroundCleanupSeconds, 0f, 120f);
@@ -294,14 +288,12 @@ namespace CoopBattleImmersion
             sb.Append(", auto_dismount=").Append(AutoDismount ? "true" : "false");
             sb.Append(", banners=").Append(BannerEnabled ? "true" : "false")
               .Append("(tier>=").Append(BannerMinTier)
-              .Append(", large=1/").Append(BannerLargeRatio)
               .Append(" max ").Append(BannerLargeMaxPerFormation)
               .Append(", small=1/").Append(BannerSmallRatio)
               .Append(", scale=").Append(BannerLargeScale.ToString("0.0", CultureInfo.InvariantCulture))
               .Append('/').Append(BannerSmallScale.ToString("0.0", CultureInfo.InvariantCulture))
               .Append(", enemies=").Append(BannerIncludeEnemies ? "true" : "false")
               .Append(", siege=").Append(BannerAllowSiege ? "true" : "false")
-              .Append(", big=1/").Append(BannerBigLargeRatio)
               .Append(" max ").Append(BannerBigLargeMaxPerFormation)
               .Append(", big-small=1/").Append(BannerBigSmallRatio)
               .Append(" over ").Append(BannerBigThreshold)
@@ -385,9 +377,8 @@ auto_dismount = false
 banner_enabled = true
 # 只有达到该兵种阶数的普通士兵可作为大旗母体或小旗背挂目标；0 表示不限阶。
 banner_min_tier = 6
-# 大旗：每个编队**固定一面**（不再按比例，2026-12-06 17:12 用户口径）；banner_large_ratio 已废弃，只留兼容。
+# 大旗：每个编队**固定一面**（不再按比例）。
 # 小旗每 N 名合格士兵背挂 1 面，向下取整，0 表示关闭小旗。
-banner_large_ratio = 100
 banner_small_ratio = 50
 # 大旗每个编队的数量上限，代码里硬夹在 0..1：0 表示关闭大旗，1 表示每编队最多一面。
 # 为什么只许一面：编队旗子光环只认扛大旗的那个人，多面会让「吃哪面旗的词缀」说不清。
@@ -405,9 +396,8 @@ banner_small_scale = 0.6
 
 # ── 大战场预设（战场人数超过阈值时改用另一套旗帜数量）──────
 # banner_big_threshold = 0 表示关闭这套预设，永远用上面的常规配置。
-# 大战场预设里大旗同样是每编队固定一面，banner_big_large_ratio 已废弃。
+# 大战场预设里大旗同样是每编队固定一面。
 banner_big_threshold = 1500
-banner_big_large_ratio = 300
 banner_big_small_ratio = 150
 banner_big_large_max_per_formation = 1
 # 掉在地上的无主旗帜多少秒后删掉（引擎自己不会删旗帜）；0 表示不删。

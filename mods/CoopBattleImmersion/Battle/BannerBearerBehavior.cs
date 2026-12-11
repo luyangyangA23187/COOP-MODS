@@ -965,10 +965,9 @@ namespace CoopBattleImmersion
                 return;
             }
 
-            int largeRatio;
             int smallRatio;
             int largeMax;
-            ResolveBannerCounts(mission.Agents.Count, out largeRatio, out smallRatio, out largeMax);
+            ResolveBannerCounts(mission.Agents.Count, out smallRatio, out largeMax);
 
             SpawnSummary summary = new SpawnSummary();
             SmallBannerPlan smallPlan = new SmallBannerPlan
@@ -1015,7 +1014,6 @@ namespace CoopBattleImmersion
                     Log.Info("[banner] PLAN team=" + team.Side
                         + ", formation=" + formation.FormationIndex
                         + ", candidates=" + candidates.Count + ", largeCandidates=" + largeCandidates.Count + ", large=" + largeWanted
-                        + "（配置比例 1/" + largeRatio + " 已不参与计算）"
                         + ", small=" + smallWanted + ", missionAgents=" + mission.Agents.Count);
 
                     // 大旗不克隆：克隆兵只能在编队末尾补位，事后改槽位会被引擎按实际站位重算回后排。
@@ -1108,11 +1106,10 @@ namespace CoopBattleImmersion
             }
         }
 
-        private void ResolveBannerCounts(int agentCount, out int largeRatio, out int smallRatio, out int largeMax)
+        private void ResolveBannerCounts(int agentCount, out int smallRatio, out int largeMax)
         {
             if (_cfg.BannerBigThreshold > 0 && agentCount > _cfg.BannerBigThreshold)
             {
-                largeRatio = _cfg.BannerBigLargeRatio;
                 smallRatio = _cfg.BannerBigSmallRatio;
                 largeMax = _cfg.BannerBigLargeMaxPerFormation;
                 Log.Info("[banner] 大战场预设已启用：agents=" + agentCount
@@ -1122,7 +1119,6 @@ namespace CoopBattleImmersion
                 return;
             }
 
-            largeRatio = _cfg.BannerLargeRatio;
             smallRatio = _cfg.BannerSmallRatio;
             largeMax = _cfg.BannerLargeMaxPerFormation;
             Log.Info("[banner] 常规旗帜配置：agents=" + agentCount
