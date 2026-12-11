@@ -27,6 +27,9 @@ namespace LivingCharacters
         /// <summary>已经成功挂上的域（重试时跳过，避免同一个后置被 Harmony 挂两遍、系数乘两次）。</summary>
         private static readonly HashSet<string> PatchedSet = new HashSet<string>(StringComparer.Ordinal);
 
+        /// <summary>关系值是整数：缩放后的小数余量按英雄对累积，避免 ±1 的变化被永远抹平。</summary>
+        private static readonly Dictionary<string, float> RelationCarry = new Dictionary<string, float>(StringComparer.Ordinal);
+
         /// <summary>仅记录需重试的失败域；配置关闭不算失败。</summary>
         private static readonly HashSet<string> FailedTags = new HashSet<string>(StringComparer.Ordinal);
 
@@ -69,7 +72,8 @@ namespace LivingCharacters
                     Config.Current.AiPeace, "peace");
                 TryPatch(diplomacy, "GetScoreOfClanToJoinKingdom", "JoinPostfix",
                     Config.Current.AiJoin, "join");
-                TryPatch(diplomacy, "GetRelationIncreaseFactor", "RelationPostfix",
+                // 1.5.7：GetRelationIncreaseFactor 没了，改成返回整数关系值的 GetEffectiveRelationChange。
+                TryPatch(diplomacy, "GetEffectiveRelationChange", "RelationPostfix",
                     Config.Current.AiRelation, "relation");
 
                 TryPatch(target, "CalculateOffensivePatrollingScoreForSettlement",
@@ -312,7 +316,8 @@ namespace LivingCharacters
             }
         }
 
-        private static void RelationPostfix(object[] __args, ref float __result)
+        /// <summary>1.5.7 的 `GetEffectiveRelationChange` 返回 int（原版的 Charm/Honor 层已在内部乘过），所以这里按倍率缩放整数结果。</summary>
+        private static void RelationPostfix(object[] __args, ref int __result)
         {
             if (!Ready(Config.Current.AiRelation))
             {
@@ -330,8 +335,8 @@ namespace LivingCharacters
 
                 PersonalityVector va = PersonalityCalculator.Compute(a);
                 PersonalityVector? vb = b == null ? (PersonalityVector?)null : PersonalityCalculator.Compute(b);
-                // PM 还会乘「原版特质修正」——那是 PM 自己外加的一层，原版 `DefaultDiplomacyModel` 里并没有；每人 0.68~1.38，成对最高 ×1.9。
-                Apply(a, "好感", PersonalityModifiers.RelationGain(
+                // PM 还会乘「原版特质修正」；1.5.7 原版已把 Honor 算进结果，所以这里只补 Mercy/Generosity，见 VanillaRelation。
+                ApplyRelation(a, b, PersonalityModifiers.RelationGain(
                     va, vb, VanillaRelation(a), b == null ? 1f : VanillaRelation(b),
                     Config.Current.PersonalityWeight), ref __result);
             }
@@ -341,7 +346,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>原版特质层的好感乘子（PM `RelationIncreasePatch.GetVanillaRelationModifier`）。用原版特质等级做输入、不用性格向量：不受向量层缩放影响，双端也必然一致（特质是 Coop 同步过的）。</summary>
+        /// <summary>原版特质层的好感乘子（PM `RelationIncreasePatch.GetVanillaRelationModifier`）。1.5.7 的 `GetEffectiveRelationChange` 已内置 Honor 因子，这里传 0 避免双重计算。</summary>
         private static float VanillaRelation(Hero h)
         {
             if (h == null)
@@ -353,7 +358,7 @@ namespace LivingCharacters
                 return PersonalityModifiers.VanillaRelationModifier(
                     h.GetTraitLevel(DefaultTraits.Mercy),
                     h.GetTraitLevel(DefaultTraits.Generosity),
-                    h.GetTraitLevel(DefaultTraits.Honor));
+                    0);
             }
             catch
             {
@@ -999,6 +1004,49 @@ namespace LivingCharacters
             {
                 Log.Info("[ai] " + domain + " " + Name(actor) + " x" + F(factor));
             }
+        }
+
+        /// <summary>1.5.7 的关系增益是 int：按倍率缩放并四舍五入，余量留在 RelationCarry 里跨次累积。</summary>
+        private static void ApplyRelation(Hero a, Hero b, float factor, ref int result)
+        {
+            factor = PersonalityModifiers.SafetyClamp(factor, Config.Current.AiMaxDelta);
+            if (result == 0 || Math.Abs(factor - 1f) < 0.02f)
+            {
+                return;
+            }
+            if (float.IsNaN(factor) || float.IsInfinity(factor))
+            {
+                return;
+            }
+
+            string key = PairKey(a, b);
+            float carry;
+            RelationCarry.TryGetValue(key, out carry);
+            int before = result;
+            float scaled = before * factor + carry;
+            int rounded = (int)Math.Round(scaled, MidpointRounding.AwayFromZero);
+            if (rounded == 0 && before != 0)
+            {
+                // 性格因子再小也不该把「有增幅」变成 0；符号跟随原值。
+                rounded = before > 0 ? 1 : -1;
+            }
+            RelationCarry[key] = Math.Max(-0.99f, Math.Min(0.99f, scaled - rounded));
+            if (RelationCarry.Count > 4096)
+            {
+                RelationCarry.Clear();
+            }
+            result = rounded;
+            if (AiLog.Allow("好感|" + Id(a)))
+            {
+                Log.Info("[ai] 好感 " + Name(a) + " x" + F(factor) + " " + before + " -> " + rounded);
+            }
+        }
+
+        private static string PairKey(Hero a, Hero b)
+        {
+            string x = Id(a) ?? string.Empty;
+            string y = Id(b) ?? string.Empty;
+            return string.CompareOrdinal(x, y) <= 0 ? x + "|" + y : y + "|" + x;
         }
 
         private static int SafeRelation(Hero a, Hero b)

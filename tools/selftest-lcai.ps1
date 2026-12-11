@@ -51,7 +51,7 @@ $targets = @(
     @('TaleWorlds.CampaignSystem.GameComponents.DefaultDiplomacyModel', 'GetScoreOfDeclaringWar', 5, 'Single', '宣战'),
     @('TaleWorlds.CampaignSystem.GameComponents.DefaultDiplomacyModel', 'GetScoreOfDeclaringPeaceForClan', 5, 'Single', '议和'),
     @('TaleWorlds.CampaignSystem.GameComponents.DefaultDiplomacyModel', 'GetScoreOfClanToJoinKingdom', 2, 'Single', '投靠'),
-    @('TaleWorlds.CampaignSystem.GameComponents.DefaultDiplomacyModel', 'GetRelationIncreaseFactor', 3, 'Single', '好感'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultDiplomacyModel', 'GetEffectiveRelationChange', 3, 'Int32', '好感'),
     @('TaleWorlds.CampaignSystem.GameComponents.DefaultArmyManagementCalculationModel', 'CanLordCreateArmy', 2, 'Boolean', '军团否决'),
     @('TaleWorlds.CampaignSystem.GameComponents.DefaultAllianceModel', 'GetSupportScoreOfStartingAllianceForClan', 5, 'Single', '结盟'),
     @('TaleWorlds.CampaignSystem.GameComponents.DefaultAllianceModel', 'GetScoreOfJoiningWar', 5, 'Single', '参战'),
@@ -60,7 +60,7 @@ $targets = @(
     @('TaleWorlds.CampaignSystem.GameComponents.DefaultTargetScoreCalculatingModel', 'CalculateDefensivePatrollingScoreForSettlement', 3, 'Single', '守势巡逻'),
     @('TaleWorlds.CampaignSystem.GameComponents.DefaultCombatSimulationModel', 'GetBattleAdvantage', 3, 'Void', '自动战斗'),
     @('TaleWorlds.CampaignSystem.GameComponents.DefaultPartyWageModel', 'GetTotalWage', 3, 'ExplainedNumber', '工资'),
-    @('TaleWorlds.CampaignSystem.GameComponents.DefaultPartySizeLimitModel', 'GetPartyMemberSizeLimit', 2, 'ExplainedNumber', '带兵上限'),
+    @('TaleWorlds.CampaignSystem.GameComponents.DefaultPartySizeLimitModel', 'GetPartyMemberSizeLimit', 3, 'ExplainedNumber', '带兵上限'),
     @('TaleWorlds.CampaignSystem.GameComponents.DefaultArmyManagementCalculationModel', 'CalculatePartyInfluenceCost', 2, 'Int32', '军团影响力')
 )
 foreach ($t in $targets) {

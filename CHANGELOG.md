@@ -6,6 +6,20 @@
 
 ---
 
+## 1.5.7 迁移（进行中）
+
+- **MultipleFix**：移除「玩家家族部队不捐兵」「NPC 不征召玩家家族部队」两条补丁 —— 1.5.7 原版
+  `GarrisonTroopsCampaignBehavior` 已默认不对玩家家族部队捐兵，军团征召也改由
+  `PartyConfiguration.CanJoinArmy` / `CanDonateTroopsToGarrison` 按部队粒度在游戏内控制，比全局开关更细。
+- **LivingCharacters**：1.5.7 删除了 `DiplomacyModel.GetRelationIncreaseFactor`，改为
+  `GetEffectiveRelationChange(hero, hero, int) -> int`；性格好感加成改成整数缩放 + 按英雄对的余量累积，
+  且原版已内置 Honor 因子，这里只补 Mercy/Generosity，避免双重计算。
+- **AffixLoot**：`AgentApplyDamageModel` 移到 `TaleWorlds.MountAndBlade.ComponentInterfaces`，
+  被动伤害入口改为 `AttackInformation`；`PartySizeLimitModel.GetPartyMemberSizeLimit` 新增 `isCurrentlyAtSea` 参数。
+- 1.5.7 全量验证：`build-all` 6/6、13 个自检全过。
+
+---
+
 ## 未发布 — 全仓审查与可靠性修复（2026-12-08）
 
 - **版本与协议**：AffixLoot `0.2.1`、CoopBattleImmersion `0.4.1`、CoopFamily `1.1.3`、HOI `0.2.1`、

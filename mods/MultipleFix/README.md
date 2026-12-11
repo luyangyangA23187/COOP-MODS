@@ -7,7 +7,7 @@
 |---|---|---|
 | `Progression` | 技能/兵种经验与升级速度、全英雄最低学习效率、技能精通、技能保底位置与角色待分配提醒 | [成长](docs/成长.md) |
 | `Items` | `item_identity`（恒开）：把 Coop 反序列化产生的物品/词缀对象归一为 `MBObjectManager` 中的正版对象 | [物品](docs/物品.md) |
-| `Clan` | 新建家族部队按 AI 模板补兵并附加六阶精锐、就近征兵、家族部队不自动捐兵、不被 NPC 军团征召 | [家族部队](docs/家族部队.md) |
+| `Clan` | 新建家族部队按 AI 模板补兵并附加六阶精锐、就近征兵 | [家族部队](docs/家族部队.md) |
 | `Kingdom` | 雇佣兵建军团、围城中参与王国决策 | [王国](docs/王国.md) |
 | `Battle` | 服务端战场人数覆盖、Coop 同屏 Agent 预算、双端原生容量与坐骑预算、客户端性能优化、实验缓存与 host 无人马清理 | [战斗](docs/战斗.md) |
 | `Equipment` | `equip.set` 换装提交、COOP 旧装备基线修正、整包异常清槽拦截与真实槽位守恒；防吞恒开 | [装备](docs/装备.md) |
@@ -62,8 +62,6 @@ clan_party_local_recruit = true
 clan_recruit_radius_days = 1.5
 clan_recruit_max_fill = 0.95
 clan_recruit_verbose = false
-player_clan_no_garrison_donate = true
-npc_no_conscript_player_parties = true
 # 王国与战斗（battle_max_live_agents = Coop 同屏 Agent 上限，0 = 使用本机原生容量）
 mercenary_can_create_army = true
 kingdom_decision_during_siege = true
@@ -116,7 +114,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-sync.ps1 -Mod
 | `[identity]` | 物品与词缀对象归一 |
 | `[clan-initial-troops]` | 新建玩家家族 AI 部队的原版模板补兵 |
 | `[clan-recruit]` | 就近征兵与玩家家族判定 |
-| `[no-garrison-donate]` / `[no-npc-conscript]` | 家族部队保护 |
 | `[mercenary-army]` / `[siege-decision]` | 王国功能 |
 | `[battle-size]` / `[battle-native]` / `[battle-horses]` | 战场人数、Agent 容量、生成预算与无人马清理 |
 | `[battle-query-cache]` / `[battle-formation-cache]` / `[battle-authority]` | 默认关闭的托管性能实验与 host 时间片判定 |

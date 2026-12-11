@@ -22,8 +22,6 @@ namespace MultipleFix
             new CharacterScreenFeature(),
             new ClanPartyInitialTroopsFeature(),
             new ClanRecruitFeature(),
-            new PlayerClanNoGarrisonDonateFeature(),
-            new NpcNoConscriptPlayerPartiesFeature(),
             new MercenaryArmyFeature(),
             new SiegeDecisionFeature(),
             new BattleSizeFeature(),

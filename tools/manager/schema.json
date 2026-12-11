@@ -393,11 +393,6 @@
         },
         {
           "page": "clan",
-          "title": "部队保护",
-          "fields": ["player_clan_no_garrison_donate", "npc_no_conscript_player_parties"]
-        },
-        {
-          "page": "clan",
           "title": "就近征兵细则",
           "advanced": true,
           "fields": ["clan_recruit_radius_days", "clan_recruit_max_fill", "clan_recruit_verbose"]
@@ -609,20 +604,6 @@
           "description": "true：把每个追加的候选聚落都写进日志（调半径时用；加速测试时日志量很大）。",
           "type": "bool",
           "default": false
-        },
-        {
-          "key": "player_clan_no_garrison_donate",
-          "label": "家族部队不捐兵",
-          "description": "true：玩家家族的 AI 部队进同势力要塞时不把士兵捐给驻军。原版会按驻军缺口从领主部队里抽兵捐出去，玩家家族的部队被抽几次就废了。只拦 AI 捐兵，玩家手动捐兵和「从驻军补兵」不受影响。",
-          "type": "bool",
-          "default": true
-        },
-        {
-          "key": "npc_no_conscript_player_parties",
-          "label": "NPC 不能征召家族部队",
-          "description": "true：NPC 领主创建军团时不把玩家家族的部队拉进去。原版 AI 军团可以把同王国的领主部队直接征召；联机里等于玩家的部队被 NPC 扣住。玩家自己建军团、主动加入 NPC 军团不受影响。",
-          "type": "bool",
-          "default": true
         },
         {
           "key": "mercenary_can_create_army",

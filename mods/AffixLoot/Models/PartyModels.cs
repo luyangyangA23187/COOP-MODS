@@ -82,9 +82,9 @@ namespace AffixLoot.Models
 
     public sealed class AffixPartySizeLimitModel : DefaultPartySizeLimitModel
     {
-        public override ExplainedNumber GetPartyMemberSizeLimit(PartyBase party, bool includeDescriptions = false)
+        public override ExplainedNumber GetPartyMemberSizeLimit(PartyBase party, bool isCurrentlyAtSea, bool includeDescriptions = false)
         {
-            ExplainedNumber result = base.GetPartyMemberSizeLimit(party, includeDescriptions);
+            ExplainedNumber result = base.GetPartyMemberSizeLimit(party, isCurrentlyAtSea, includeDescriptions);
             try
             {
                 CampaignBonus bonus = ModelMath.Bonus(party);

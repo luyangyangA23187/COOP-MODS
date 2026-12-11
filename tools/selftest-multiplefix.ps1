@@ -77,8 +77,6 @@ $cfgType.GetField('ClanPartyLocalRecruit', $flags).SetValue($cfg, $true)
 $cfgType.GetField('ClanRecruitRadiusDays', $flags).SetValue($cfg, [float]1.5)
 $cfgType.GetField('ClanRecruitMaxFill', $flags).SetValue($cfg, [float]0.95)
 $cfgType.GetField('MercenaryCanCreateArmy', $flags).SetValue($cfg, $true)
-$cfgType.GetField('PlayerClanNoGarrisonDonate', $flags).SetValue($cfg, $true)
-$cfgType.GetField('NpcNoConscriptPlayerParties', $flags).SetValue($cfg, $true)
 
 $subType = $asm.GetType('MultipleFix.MultipleFixSubModule', $true)
 $subType.GetField('Cfg', $flags).SetValue($null, $cfg)
@@ -220,91 +218,6 @@ if ($null -ne $vmAssembly) {
     Write-Host ("target patched: " + $siegePatched.Decisions + "  ->  KingdomDecisionsVM.HandleDecision")
     Write-Host ("OnlySiegeBlocks() 无战役时安全返回 false: " + $siegePredicate)
 }
-
-$noDonateFeatureType = $asm.GetType('MultipleFix.PlayerClanNoGarrisonDonateFeature', $true)
-$noDonateFeature = [Activator]::CreateInstance($noDonateFeatureType, $true)
-$noDonateOk = $noDonateFeatureType.GetMethod('TryEnable', $flags).Invoke($noDonateFeature, [object[]]@())
-
-$noConscriptFeatureType = $asm.GetType('MultipleFix.NpcNoConscriptPlayerPartiesFeature', $true)
-$noConscriptFeature = [Activator]::CreateInstance($noConscriptFeatureType, $true)
-$noConscriptOk = $noConscriptFeatureType.GetMethod('TryEnable', $flags).Invoke($noConscriptFeature, [object[]]@())
-
-$garrisonType = $campaign.GetType('TaleWorlds.CampaignSystem.CampaignBehaviors.GarrisonTroopsCampaignBehavior', $true)
-$leaveTroops = $garrisonType.GetMethod('LeaveTroopsToGarrison', $flags)
-$armyType = $campaign.GetType('TaleWorlds.CampaignSystem.Army', $true)
-$gatherMethod = $null
-foreach ($m in $armyType.GetMethods($flags)) {
-    if ($m.Name -ne 'Gather') { continue }
-    $ps = $m.GetParameters()
-    if ($ps.Length -eq 2 -and $ps[0].ParameterType.FullName -eq 'TaleWorlds.CampaignSystem.Settlements.Settlement') {
-        $gatherMethod = $m
-        break
-    }
-}
-
-if ($null -ne $all) { $patchedMethods = $all.Invoke($null, [object[]]@()) }
-$leavePatched = $false
-$gatherPatched = $false
-foreach ($m in $patchedMethods) {
-    if ($null -ne $leaveTroops -and $m -eq $leaveTroops) { $leavePatched = $true }
-    if ($null -ne $gatherMethod -and $m -eq $gatherMethod) { $gatherPatched = $true }
-}
-Write-Host ("target patched: " + $leavePatched + "  ->  GarrisonTroopsCampaignBehavior.LeaveTroopsToGarrison")
-Write-Host ("target patched: " + $gatherPatched + "  ->  Army.Gather")
-
-# 前缀健壮性：参数缺失时不能抛异常（AI tick 里跑的路径）
-$leavePrefix = $noDonateFeatureType.GetMethod('Prefix', $flags)
-$gatherPrefix = $noConscriptFeatureType.GetMethod('Prefix', $flags)
-$leaveSafe = $false
-$gatherSafe = $false
-try {
-    $leaveSafe = [bool]$leavePrefix.Invoke($null, [object[]]@($null))
-} catch {
-    Write-Host ("LeaveTroopsToGarrison.Prefix 抛异常: " + $_.Exception.InnerException.Message) -ForegroundColor Red
-}
-try {
-    $gatherSafe = [bool]$gatherPrefix.Invoke($null, [object[]]@($null, $null))
-} catch {
-    Write-Host ("Army.Gather.Prefix 抛异常: " + $_.Exception.InnerException.Message) -ForegroundColor Red
-}
-Write-Host ("prefix 空参数安全返回 true: 捐兵=" + $leaveSafe + " / 征召=" + $gatherSafe)
-
-$clanType2 = $campaign.GetType('TaleWorlds.CampaignSystem.Clan', $true)
-$partyType = $campaign.GetType('TaleWorlds.CampaignSystem.Party.MobileParty', $true)
-$coopPlayerClanType = $asm.GetType('MultipleFix.CoopPlayerClan', $true)
-$isPlayerClanPartyMethod = $coopPlayerClanType.GetMethod('IsPlayerClanParty', $flags)
-$isPlayerClanMethod = $coopPlayerClanType.GetMethod('IsPlayerClan', $flags)
-$overrideField = $coopPlayerClanType.GetField('TestPlayerClanOverride', $flags)
-
-$fakePlayerClan = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject($clanType2)
-$fakeOtherClan = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject($clanType2)
-$fakePlayerParty = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject($partyType)
-$partyType.GetProperty('ActualClan').SetValue($fakePlayerParty, $fakePlayerClan)
-
-# 没有 Coop 玩家表时不能认成玩家家族（测试宿主没有战役）
-$defaultJudge = [bool]$isPlayerClanPartyMethod.Invoke($null, [object[]]@([object]$fakePlayerParty))
-
-$overrideField.SetValue($null, $fakePlayerClan)
-$overrideJudge = [bool]$isPlayerClanPartyMethod.Invoke($null, [object[]]@([object]$fakePlayerParty))
-$otherJudge = [bool]$isPlayerClanMethod.Invoke($null, [object[]]@([object]$fakeOtherClan))
-
-$donateArgs = [object[]]::new(1)
-$donateArgs[0] = [object[]]@([object]$fakePlayerParty)
-$donateBlocked = -not [bool]$leavePrefix.Invoke($null, $donateArgs)
-
-$callList = [System.Collections.Generic.List[TaleWorlds.CampaignSystem.Party.MobileParty]]::new()
-$callList.Add($fakePlayerParty)
-$removeMethod = $noConscriptFeatureType.GetMethod('RemovePlayerClanParties', $flags)
-$removeArgs = [object[]]::new(1)
-$removeArgs[0] = $callList
-$removedCount = [int]$removeMethod.Invoke($null, $removeArgs)
-$conscriptFiltered = ($removedCount -eq 1 -and $callList.Count -eq 0)
-
-# 清掉钩子，别影响后面的 OnSubModuleLoad
-$overrideField.SetValue($null, $null)
-
-Write-Host ("玩家家族判定：默认=" + $defaultJudge + " / 强制后=" + $overrideJudge + " / 别的家族=" + $otherJudge)
-Write-Host ("捐兵前缀拦住玩家家族部队: " + $donateBlocked + " / 征召名单剔除数: " + $removedCount + " / 名单清空: " + $conscriptFiltered)
 
 Write-Host ""
 Write-Host "== 新建家族部队补兵 ==" -ForegroundColor Cyan
@@ -1436,15 +1349,6 @@ if (-not $ok) { exit 1 }
 if (-not $armyOk) { exit 1 }
 if (-not $armyPatched) { exit 1 }
 if (-not $mercTrue -or -not $mercFalse -or -not $mercNull) { exit 1 }
-if (-not $noDonateOk) { exit 1 }
-if (-not $noConscriptOk) { exit 1 }
-if (-not $leavePatched) { exit 1 }
-if (-not $gatherPatched) { exit 1 }
-if (-not $leaveSafe -or -not $gatherSafe) { exit 1 }
-if (-not $overrideJudge) { exit 1 }
-if ($otherJudge) { exit 1 }
-if (-not $donateBlocked) { exit 1 }
-if (-not $conscriptFiltered) { exit 1 }
 if (-not $initialTroopsOk) { exit 1 }
 if (-not $initialCfgOk) { exit 1 }
 if (-not $bsClampOk) { exit 1 }

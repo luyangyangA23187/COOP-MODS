@@ -51,10 +51,6 @@ namespace MultipleFix
 
         public bool ClanRecruitVerbose = false;
 
-        public bool PlayerClanNoGarrisonDonate = true;
-
-        public bool NpcNoConscriptPlayerParties = true;
-
         public bool MercenaryCanCreateArmy = true;
 
         public bool KingdomDecisionDuringSiege = true;
@@ -149,18 +145,6 @@ namespace MultipleFix
             "# true = 把每个追加的候选聚落都写进日志（调半径时用；日志量很大）。\r\n" +
             "clan_recruit_verbose = false\r\n" +
             "\r\n" +
-            "# ── 玩家家族部队保护 ────────────────────────────────────────\r\n" +
-            "\r\n" +
-            "# true = 玩家家族的 AI 部队进同势力要塞时，不把士兵捐给驻军。\r\n" +
-            "# 原版按驻军缺口从领主部队里抽兵捐出去，玩家家族的部队被抽几次就废了。\r\n" +
-            "# 只拦 AI 捐兵：玩家自己在城门口手动捐兵、以及「从驻军补兵」都不受影响。\r\n" +
-            "player_clan_no_garrison_donate = true\r\n" +
-            "\r\n" +
-            "# true = NPC 领主创建军团时，不把玩家家族的部队征召进去。\r\n" +
-            "# 原版 AI 军团可以把同王国的领主部队直接拉进军团；联机里等于玩家的部队被 NPC 扣住。\r\n" +
-            "# 玩家自己建军团、主动加入 NPC 军团都不受影响（走的是另外的路径）。\r\n" +
-            "npc_no_conscript_player_parties = true\r\n" +
-            "\r\n" +
             "# ── 军团 ────────────────────────────────────────────────────\r\n" +
             "\r\n" +
             "# true = 做雇佣兵时也能创建军团、征召自己的家族部队。\r\n" +
@@ -226,16 +210,14 @@ namespace MultipleFix
                 CultureInfo.InvariantCulture,
                 "skill_xp={0:0.##}, troop_xp={1:0.##}, level_speed={2:0.##}, player_only={3}, "
                     + "clan_party_local_recruit={4}, clan_recruit_radius_days={5:0.##}, clan_recruit_max_fill={6:0.##}, "
-                    + "clan_recruit_verbose={7}, player_clan_no_garrison_donate={8}, "
-                    + "npc_no_conscript_player_parties={9}, mercenary_can_create_army={10}, "
-                    + "kingdom_decision_during_siege={11}, battle_size_override={12}, battle_size={13}, "
-                    + "battle_performance={14}, battle_animation_interval_ms={15:0.###}, "
-                    + "battle_horse_cleanup={16}, battle_horse_cleanup_delay_seconds={17:0.#}, "
-                    + "battle_managed_query_cache={18}, battle_formation_casualty_cache={19}, debug_log={20}, "
-                    + "appearance={21}, perk_reset={22}, clan_party_initial_troops={23}, clan_party_elite_troops={24}",
+                    + "clan_recruit_verbose={7}, mercenary_can_create_army={8}, "
+                    + "kingdom_decision_during_siege={9}, battle_size_override={10}, battle_size={11}, "
+                    + "battle_performance={12}, battle_animation_interval_ms={13:0.###}, "
+                    + "battle_horse_cleanup={14}, battle_horse_cleanup_delay_seconds={15:0.#}, "
+                    + "battle_managed_query_cache={16}, battle_formation_casualty_cache={17}, debug_log={18}, "
+                    + "appearance={19}, perk_reset={20}, clan_party_initial_troops={21}, clan_party_elite_troops={22}",
                 SkillXpMultiplier, TroopXpMultiplier, LevelSpeedMultiplier, PlayerOnly,
                 ClanPartyLocalRecruit, ClanRecruitRadiusDays, ClanRecruitMaxFill, ClanRecruitVerbose,
-                PlayerClanNoGarrisonDonate, NpcNoConscriptPlayerParties,
                 MercenaryCanCreateArmy, KingdomDecisionDuringSiege,
                 BattleSizeOverride, BattleSize, BattlePerformance, BattleAnimationIntervalMs,
                 BattleHorseCleanup, BattleHorseCleanupDelaySeconds,
@@ -332,8 +314,7 @@ namespace MultipleFix
             ClanRecruitMaxFill = section.GetFloat("clan_recruit_max_fill", ClanRecruitMaxFill, 0.3f, 1f);
             ClanRecruitVerbose = section.GetBool("clan_recruit_verbose", ClanRecruitVerbose);
 
-            PlayerClanNoGarrisonDonate = section.GetBool("player_clan_no_garrison_donate", PlayerClanNoGarrisonDonate);
-            NpcNoConscriptPlayerParties = section.GetBool("npc_no_conscript_player_parties", NpcNoConscriptPlayerParties);
+            MercenaryCanCreateArmy = section.GetBool("mercenary_can_create_army", MercenaryCanCreateArmy);
 
             MercenaryCanCreateArmy = section.GetBool("mercenary_can_create_army", MercenaryCanCreateArmy);
             KingdomDecisionDuringSiege = section.GetBool("kingdom_decision_during_siege", KingdomDecisionDuringSiege);

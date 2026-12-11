@@ -92,9 +92,9 @@ namespace AffixLoot
             return _previous.CalculateAlternativeAttackDamage(in attackInformation, in collisionData, weapon);
         }
 
-        public override float CalculatePassiveAttackDamage(BasicCharacterObject attackerCharacter, in AttackCollisionData collisionData, float baseDamage)
+        public override float CalculatePassiveAttackDamage(in AttackInformation attackInformation, in AttackCollisionData collisionData, float baseDamage)
         {
-            return _previous.CalculatePassiveAttackDamage(attackerCharacter, in collisionData, baseDamage);
+            return _previous.CalculatePassiveAttackDamage(in attackInformation, in collisionData, baseDamage);
         }
 
         public override MeleeCollisionReaction DecidePassiveAttackCollisionReaction(Agent attacker, Agent defender, bool isFatalHit)
