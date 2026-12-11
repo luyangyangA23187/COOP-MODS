@@ -6,6 +6,7 @@
 
 ---
 
+
 ## 1.5.7 迁移（进行中）
 
 - **MultipleFix**：移除「玩家家族部队不捐兵」「NPC 不征召玩家家族部队」两条补丁 —— 1.5.7 原版
@@ -510,3 +511,36 @@ Payload 是 `SyncWriter`/`SyncReader` 的「长度:内容」拼接（不是 prot
   构建时按配置音量把 `declare_war_source.wav` 缩放成 `declare_war.wav`。
 - 播放兜底 `MBSoundEvent.PlaySound` → `CreateEventFromString + Play` → `PlaySound2D` → `StartOneShotEvent`
   （1.4.8 的 `PlaySound2D` 播不了自定义 module_sound）。
+## 未发布 — 只走 LC 对话入口（2026-12-09）
+- **CoopFamily `1.1.4`**：删除 `ClientPolygamyPatches`——客户端不再接管原版求婚对话条件（`conversation_player_eligible_for_marriage_*`）与调情台词改写；
+  结婚入口只走 LivingCharacters 的对话宿主（`DialogueApi` → 服务端 `FamilyRules` 判定）。聘礼价格归零拆成 `MarriageBarterPricePatch`，
+  否则 barter 的「同意」按钮点不动。
+- **自检 / 文档**：`selftest-coopfamily-client` 断言改为「旧补丁类型已移除 + 聘礼补丁已装」，README 同步。
+
+## 未发布 — 通道统一与兜底收口（2026-12-09）
+
+- **LivingCharacters `0.1.2`**：删除 `LivingCharacters.Ipc` 卫星程序集与 `IpcBridge` 反射桥，英雄事件、性格世界状态、
+  性格行为播报全部迁入 `Sync\LcSync.cs`——事件 `lc.events.get`、种子 `lc.seed.get` 走 C 车道（回执带负载），
+  播报走 `lc.action` 文档（序号 + 队列快照，客户端只应用新行）。主 DLL 不再 `Assembly.LoadFrom`，
+  也不再需要 `LivingCharacters.Ipc.dll`（部署目录里那份可以删）。
+- **CoopBridge**：`SyncKernel` 新增 `SendEx(kind, target, fill, SyncReplyHandlerEx)`，回执、超时、会话切换、
+  发送失败四条路径都会把负载交回回调；`Send` 与它共用 `SendCore`。
+- **读档溢出兜底默认关**：`Server\SaveLoadShim.cs` 只为 1.4.8 之前写出的老档保留，键 `legacy_save_rescue`；
+  正常启动不再给 `BinaryReader.ReadBytes` 挂钩（历史 34 次启动命中 0 次）。
+- **GameTextsGuard 瘦身**：删掉 `GameTexts.Initialize` / `Game.Destroy` 两条只写日志的取证补丁；
+  `ClearInstance` / `FindText` 日志不再打调用栈；`FindText` 自愈钩改为 `guard_find_text`（默认关）。
+- **自检**：`selftest-lcipc` 重写（依赖面 / LcSync 入口 / 旧 IPC 归零 / 内核 `SendEx` / 调用点接线）；
+  `selftest-lcguard` 去掉 Initialize 与 Game.Destroy 断言；新增两个配置键已进 `tools\manager\schema.json`。
+
+## 未发布 — 战旗词缀与视觉解耦（2026-12-09）
+
+- **AffixLoot `0.2.2`**：编队光环改回原版语义，只读 `formation.Captain` 的旗帜槽——英雄优先
+  `Hero.BattleEquipment[ExtraWeaponSlot]`（spawn 时旗已被清出装备，战役侧才带 `ItemModifier`），非英雄退回
+  `SpawnEquipment`；判旗补 `IsBannerItem && BannerComponent != null`。不再扫描编队成员、不再认 `RYB_malfoy_banner_*`、
+  不再向 CoopBattleImmersion 注入词缀，`Models\BannerAffixSource.cs` 删除。普通成员背的附魔旗不再产生光环；
+  `Locked` 延续语义不变。**关闭 CoopBattleImmersion 时光环照样生效。**
+- **CoopBridge**：删除跨 DLL 反射桥 `BannerAffixBridge.cs`（源码级共享库的静态字段本就不跨 DLL）。
+- **CoopBattleImmersion `0.4.2`**：只做视觉，造旗与传输不再携带 `ItemModifier`，`SmallBannerEntry` 由 4 字段减到 3 字段。
+  同步帧格式变了，**双端必须同时换新包**（旧端解码 `AtEnd=false` 会整份 `Rejected`），故版本号升到 `0.4.2`。
+- **自检 / 文档**：`selftest-affixloot` 断言光环只从队长旗槽取、桥与注入文件已删除；`selftest-battleimmersion`
+  断言造旗不取词缀、计划无 `ModifierId`、两端传 `null`。AffixLoot README、注释规范里的桥示例与排查记录同步更新。

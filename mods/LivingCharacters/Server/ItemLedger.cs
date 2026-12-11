@@ -1,4 +1,4 @@
-using CoopBridge;
+﻿using CoopBridge;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -20,8 +20,6 @@ namespace LivingCharacters
         private static int _lastTick;
         private static bool _announced;
 
-        private static MethodInfo _isPlayerParty;
-        private static int _probeAttempts;
 
         public static string Dir
         {
@@ -462,7 +460,7 @@ namespace LivingCharacters
                         }
                         continue;
                     }
-                    if (IsPlayerParty(party))
+                    if (PlayerProbe.Of(party) == PlayerKind.Player)
                     {
                         players.Add(party);
                     }
@@ -632,87 +630,6 @@ namespace LivingCharacters
             {
                 return "?";
             }
-        }
-
-        /// <summary>专用服务器 Hero.MainHero 不代表客户端玩家，必须优先 Coop IsPlayerParty，解析失败才用本地启发式。</summary>
-        private static bool IsPlayerParty(MobileParty party)
-        {
-            MethodInfo probe = ResolvePlayerPartyProbe();
-            if (probe != null)
-            {
-                try
-                {
-                    return (bool)probe.Invoke(null, new object[] { party });
-                }
-                catch
-                {
-                    // 落到本地启发式
-                }
-            }
-
-            try
-            {
-                Hero leader = party.LeaderHero;
-                if (leader == null)
-                {
-                    return false;
-                }
-
-                CharacterObject character = leader.CharacterObject;
-                if (character != null && character.IsPlayerCharacter)
-                {
-                    return true;
-                }
-                return Hero.MainHero != null && leader == Hero.MainHero;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        private static MethodInfo ResolvePlayerPartyProbe()
-        {
-            if (_isPlayerParty != null)
-            {
-                return _isPlayerParty;
-            }
-            if (_probeAttempts >= 5)
-            {
-                return null;
-            }
-            _probeAttempts++;
-
-            try
-            {
-                Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
-                for (int i = 0; i < all.Length; i++)
-                {
-                    Assembly assembly = all[i];
-                    if (assembly == null || assembly.IsDynamic)
-                    {
-                        continue;
-                    }
-                    Type type = assembly.GetType(
-                        "GameInterface.Services.MobileParties.Extensions.MobilePartyExtensions", false);
-                    if (type == null)
-                    {
-                        continue;
-                    }
-                    MethodInfo method = type.GetMethod("IsPlayerParty", BindingFlags.Public | BindingFlags.Static,
-                        null, new[] { typeof(MobileParty) }, null);
-                    if (method != null && method.ReturnType == typeof(bool))
-                    {
-                        _isPlayerParty = method;
-                        return method;
-                    }
-                }
-            }
-            catch
-            {
-                // ignore
-            }
-            return null;
         }
 
         private static void PruneDumps(string dir)

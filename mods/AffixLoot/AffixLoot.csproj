@@ -2,9 +2,9 @@
 
   <PropertyGroup>
     <AssemblyName>AffixLoot</AssemblyName>
-    <Version>0.2.1</Version>
-    <AssemblyVersion>0.2.1.0</AssemblyVersion>
-    <FileVersion>0.2.1.0</FileVersion>
+    <Version>0.2.2</Version>
+    <AssemblyVersion>0.2.2.0</AssemblyVersion>
+    <FileVersion>0.2.2.0</FileVersion>
     <RootNamespace>AffixLoot</RootNamespace>
     <!-- TargetFramework / LangVersion / PlatformTarget / 7 条基础游戏引用统一在
          ../../Directory.Build.props 里，本文件只写本模组额外需要的东西。 -->

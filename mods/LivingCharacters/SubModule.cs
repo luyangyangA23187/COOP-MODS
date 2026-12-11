@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using TaleWorlds.CampaignSystem;
@@ -61,7 +61,7 @@ namespace LivingCharacters
             // Refresh() 要早于任何 Env.IsServer 判断：后面 Config/安装表全按它走。
             Env.Refresh();
 
-            // 会话重建（回主菜单换服 / Coop 重建容器）时统一退订再重订阅；`Session.ResetAll` 不直接退订，IPC 在自己的重置回调里清订阅。
+            // 会话重建（回主菜单换服 / Coop 重建容器）时统一退订再重订阅；`Session.ResetAll` 不直接退订，同步层在自己的重置回调里清订阅。
             Session.OnReset("livingCharacters", OnSessionReset);
 
 
@@ -76,9 +76,10 @@ namespace LivingCharacters
                 + " | config=" + (Config.ResolvedPath ?? "<defaults>"));
             Log.Info("settings: " + Config.Current.Describe());
 
-            if (Env.IsServer)
+            if (Env.IsServer && Config.Current.LegacySaveRescue)
             {
                 // 必须在读档之前装：旧存档里的超大条目（长度前缀溢出）只有这个补丁能读回来。
+                // 默认关（1.4.8 之后没再产生过这种档，34 次启动命中 0 次）；遇到读不动的老档再开。
                 SaveLoadShim.Install();
             }
 
@@ -177,8 +178,8 @@ namespace LivingCharacters
 
         private static void TickServer()
         {
-            // 请求在游戏线程处理；物品账本只走文件，必须在 IPC Available 判断前执行。
-            IpcBridge.TickServer();
+            // 请求在游戏线程处理；物品账本只走文件，必须在同步层可用性判断前执行。
+            LcSync.TickServer();
 
             if (_bootstrap != null && !_bootstrap.Done)
             {
@@ -198,7 +199,7 @@ namespace LivingCharacters
             // GameTexts 兜底必须先于其它客户端补丁安装。
             AddClientStep("game-texts-guard", () => GameTextsGuard.TryInstall());
 
-            AddClientStep("ipc-client", () => IpcBridge.TryInstallClient());
+            AddClientStep("sync-client", () => LcSync.TryInstallClient());
 
             // 程序集/Harmony 未就绪必须继续等；只有配置关闭或 API 形状不符才回落纯文本，避免双份 UI。
             AddClientStep("encyclopedia-section", () =>
@@ -248,7 +249,7 @@ namespace LivingCharacters
                 RunInstallStep(ClientSteps[i], _clock);
             }
 
-            bool personalityChanged = IpcBridge.TickClient();
+            bool personalityChanged = LcSync.TickClient();
             ClientNotifierBehavior.TickServerActions();
             if (personalityChanged)
             {
@@ -315,7 +316,7 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>会话重建必须先退订卫星与 CoopBridge.Msg，再重武装 IPC 槽；Harmony 补丁不撤。</summary>
+        /// <summary>会话重建必须先退订卫星与 CoopBridge.Msg，再重武装各安装槽；Harmony 补丁不撤。</summary>
         private static void OnSessionReset()
         {
             Situation.Reset();
@@ -325,11 +326,11 @@ namespace LivingCharacters
 
             try
             {
-                IpcBridge.ResetSession();
+                LcSync.ResetSession();
             }
             catch (Exception e)
             {
-                Log.Warn("[session] 重置 IPC 失败：" + e.GetType().Name + ": " + e.Message);
+                Log.Warn("[session] 重置同步层失败：" + e.GetType().Name + ": " + e.Message);
             }
 
             try
@@ -341,11 +342,6 @@ namespace LivingCharacters
                 Log.Warn("[session] 退订消息失败：" + e.GetType().Name + ": " + e.Message);
             }
 
-            InstallStep ipc = FindClientStep("ipc-client");
-            if (ipc != null)
-            {
-                ipc.Rearm();
-            }
             if (_bootstrap != null)
             {
                 _bootstrap.Rearm();

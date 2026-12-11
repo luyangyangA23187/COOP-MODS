@@ -754,18 +754,33 @@ if ($modelSource -notmatch 'SkillCeiling' -or $modelSource -match 'value > 330f'
 }
 Write-Host "  OK  实测快照从引擎读回数值 + 弹药按差值后补 + 熟练度不夹 330"
 
-$bridgeSource = Get-Content -Raw -Encoding UTF8 (Join-Path $repo 'libs\CoopBridge\BannerAffixBridge.cs')
-if ($bridgeSource -notmatch 'AppDomain\.CurrentDomain\.GetAssemblies\(\)') {
-    throw "BannerAffixBridge 只在本地 Resolver 里找：CoopBridge 是源码级共享库，每个模组 DLL 各有一份静态字段，永远读不到对方那份"
+$formationSource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'Models\FormationBannerAffixes.cs')
+if ($formationSource -notmatch 'formation\.Captain') {
+    throw "光环没有从编队队长取旗：原版编队旗只来自队长自己的旗槽（GeneralsAndCaptainsAssignmentLogic:262）"
 }
-if ($bridgeSource -notmatch 'CoopBridge\.BannerAffixBridge') {
-    throw "BannerAffixBridge 没有按类型全名去找别的模组那份 Resolver"
+if ($formationSource -match 'ApplyActionOnEachUnit') {
+    throw "还在遍历编队成员取旗：普通成员背的旗不参与光环（原版只看队长）"
 }
-$injectSource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'Models\BannerAffixSource.cs')
-if ($injectSource -notmatch '旗子注入扫描') {
-    throw "BannerAffixSource 没有扫描统计日志：造旗一侧不注入时无法分清「没人带附魔旗」和「词缀认不出来」"
+if ($formationSource -match 'RYB_malfoy_banner_') {
+    throw "光环还在认 CBI 的大旗 id：应只认 IsBannerItem，不能依赖视觉模组的物品"
 }
-Write-Host "  OK  跨模组桥按程序集找 Resolver + 注入侧有扫描统计"
+if ($formationSource -notmatch 'BannerComponent != null') {
+    throw "判旗少了 BannerComponent 校验：原版是 IsBannerItem && BannerComponent != null（Mission.cs:4250）"
+}
+if ($formationSource -notmatch 'BattleEquipment') {
+    throw "没有优先读队长战役侧装备：英雄 spawn 时旗已被清出 SpawnEquipment（Mission.cs:4253），只有战役侧带词缀"
+}
+if (Test-Path (Join-Path $repo 'libs\CoopBridge\BannerAffixBridge.cs')) {
+    throw "BannerAffixBridge 应该已删除：AffixLoot 不再向 CoopBattleImmersion 注入词缀"
+}
+if (Test-Path (Join-Path $modRoot 'Models\BannerAffixSource.cs')) {
+    throw "BannerAffixSource 应该已删除：光环不再扫描编队成员"
+}
+$subModuleSource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'SubModule.cs')
+if ($subModuleSource -match 'BannerAffixSource') {
+    throw "SubModule 还在调 BannerAffixSource.Install()"
+}
+Write-Host "  OK  光环只读队长旗槽（战役侧优先）+ 跨模组桥与注入文件已删除"
 
 Write-Host "== 14. 日志 ==" -ForegroundColor Cyan
 $logFile = Join-Path $logDir 'affix_loot.log'

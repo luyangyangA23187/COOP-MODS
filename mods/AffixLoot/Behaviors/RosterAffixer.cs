@@ -97,8 +97,9 @@ namespace AffixLoot.Behaviors
 
                 try
                 {
-                    roster.AddToCounts(original, -1);
+                    // 先加后扣：加失败时原物品还在；反之先扣后加，一旦加失败（满栈/异常）物品就凭空消失。
                     roster.AddToCounts(changed, 1);
+                    roster.AddToCounts(original, -1);
                     applied++;
                 }
                 catch (Exception e)

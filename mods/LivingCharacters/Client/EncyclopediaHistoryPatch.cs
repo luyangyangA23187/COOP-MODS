@@ -205,7 +205,7 @@ namespace LivingCharacters
 
             try
             {
-                IpcBridge.Request(heroId);
+                LcSync.Request(heroId);
             }
             catch (Exception e)
             {
@@ -213,7 +213,7 @@ namespace LivingCharacters
             }
 
             string[] lines = null;
-            if (!IpcBridge.TryGet(heroId, out lines) || lines == null || lines.Length == 0)
+            if (!LcSync.TryGet(heroId, out lines) || lines == null || lines.Length == 0)
             {
                 int total;
                 lines = HeroEventsLines.BuildLines(heroId, MaxRows, out total);

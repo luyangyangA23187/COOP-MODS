@@ -38,8 +38,6 @@ function Show-Hash([string]$path) {
 
 $clientDll = Join-Path $stage 'bin\Win64_Shipping_Client\LivingCharacters.dll'
 $serverDll = Join-Path $stage 'bin\Win64_Shipping_Server\LivingCharacters.dll'
-$clientIpc = Join-Path $stage 'bin\Win64_Shipping_Client\LivingCharacters.Ipc.dll'
-$serverIpc = Join-Path $stage 'bin\Win64_Shipping_Server\LivingCharacters.Ipc.dll'
 # 跨端同步消息（equip.set / appearance.set / perk.reset 都靠它）。必须和主 DLL 放在同一个 bin 目录里，
 # 模块加载期 `SyncKernel` 会从主 DLL 所在目录 `Assembly.LoadFrom` 它；漏了这一份，同步命令全变空操作。
 $clientSync = Join-Path $stage 'bin\Win64_Shipping_Client\CoopSync.dll'
@@ -57,30 +55,25 @@ if ($Check) {
     Show-Hash $clientSync | Write-Host
     Write-Host '== 客户端 ==' -ForegroundColor Cyan
     Show-Hash (Join-Path $clientModule 'bin\Win64_Shipping_Client\LivingCharacters.dll') | Write-Host
-    Show-Hash (Join-Path $clientModule 'bin\Win64_Shipping_Client\LivingCharacters.Ipc.dll') | Write-Host
     Show-Hash (Join-Path $clientModule 'bin\Win64_Shipping_Client\CoopSync.dll') | Write-Host
     Write-Host '== 服务端 ==' -ForegroundColor Cyan
     Show-Hash (Join-Path $serverModule 'bin\Win64_Shipping_Server\LivingCharacters.dll') | Write-Host
-    Show-Hash (Join-Path $serverModule 'bin\Win64_Shipping_Server\LivingCharacters.Ipc.dll') | Write-Host
     Show-Hash (Join-Path $serverModule 'bin\Win64_Shipping_Server\CoopSync.dll') | Write-Host
     exit 0
 }
 
-function Install-Side([string]$label, [string]$moduleDir, [string]$dll, [string]$ipc, [string]$sync, [string]$binSub) {
+function Install-Side([string]$label, [string]$moduleDir, [string]$dll, [string]$sync, [string]$binSub) {
     $targetBin = Join-Path $moduleDir $binSub
     New-Item -ItemType Directory -Force -Path $targetBin | Out-Null
     Copy-Item -LiteralPath $dll -Destination (Join-Path $targetBin 'LivingCharacters.dll') -Force
-    if (Test-Path $ipc) {
-        Copy-Item -LiteralPath $ipc -Destination (Join-Path $targetBin 'LivingCharacters.Ipc.dll') -Force
-    }
     Copy-Item -LiteralPath $sync -Destination (Join-Path $targetBin 'CoopSync.dll') -Force
     Copy-Item -LiteralPath $subModule -Destination (Join-Path $moduleDir 'SubModule.xml') -Force
     Write-Host ("已安装 " + $label + " -> " + $moduleDir) -ForegroundColor Green
 }
 
 try {
-    if (-not $ServerOnly) { Install-Side '客户端' $clientModule $clientDll $clientIpc $clientSync 'bin\Win64_Shipping_Client' }
-    if (-not $ClientOnly) { Install-Side '服务端' $serverModule $serverDll $serverIpc $serverSync 'bin\Win64_Shipping_Server' }
+    if (-not $ServerOnly) { Install-Side '客户端' $clientModule $clientDll $clientSync 'bin\Win64_Shipping_Client' }
+    if (-not $ClientOnly) { Install-Side '服务端' $serverModule $serverDll $serverSync 'bin\Win64_Shipping_Server' }
 } catch [System.IO.IOException] {
     Write-Host ""
     Write-Host ("DLL 被占用（游戏或专用服务器还在跑）：" + $_.Exception.Message) -ForegroundColor Red

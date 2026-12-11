@@ -148,7 +148,8 @@ namespace CoopBattleImmersion
                 _pendingLargeBanners.Add(new PendingBanner
                 {
                     Agent = agent,
-                    Weapon = new MissionWeapon(element.Item, element.ItemModifier, banner),
+                    // 旗帜视觉不承担词缀：原版旗手武器也是 modifier=null（Mission.cs:4280）。
+                    Weapon = new MissionWeapon(element.Item, null, banner),
                 });
             }
             catch (Exception e)
@@ -170,7 +171,6 @@ namespace CoopBattleImmersion
                 DumpVanillaBaselineOnce();
                 CleanupDroppedBanners();
                 SendOutgoingSmallPlan();
-                BannerSpawnDiagnostics.AfterTick(Mission.Current);
                 if (_state == null || _state.SpawnResolved)
                 {
                     return;
@@ -392,15 +392,14 @@ namespace CoopBattleImmersion
                 try
                 {
                     Banner banner = string.IsNullOrEmpty(entry.BannerCode) ? null : new Banner(entry.BannerCode);
-                    ItemModifier modifier = ResolveModifier(entry.ModifierId);
                     if (IsLargeBanner(item))
                     {
-                        MissionWeapon largeWeapon = new MissionWeapon(item, modifier, banner);
+                        MissionWeapon largeWeapon = new MissionWeapon(item, null, banner);
                         EquipLargeBanner(agent, largeWeapon);
                     }
                     else
                     {
-                        EquipSmallBanner(agent, item, banner, modifier);
+                        EquipSmallBanner(agent, item, banner);
                     }
                 }
                 catch (Exception e)
@@ -453,25 +452,7 @@ namespace CoopBattleImmersion
             }
         }
 
-        private static ItemModifier ResolveModifier(string stringId)
-        {
-            if (string.IsNullOrEmpty(stringId) || MBObjectManager.Instance == null)
-            {
-                return null;
-            }
-
-            try
-            {
-                return MBObjectManager.Instance.GetObject<ItemModifier>(stringId);
-            }
-            catch (Exception e)
-            {
-                Log.Warn("[banner] 词缀未加载，按无词缀处理：" + stringId + " (" + e.Message + ")");
-                return null;
-            }
-        }
-
-        private bool EquipSmallBanner(Agent agent, ItemObject item, Banner banner, ItemModifier modifier)
+        private bool EquipSmallBanner(Agent agent, ItemObject item, Banner banner)
         {
             if (agent == null || agent.Equipment == null || item == null
                 || !agent.Equipment[EquipmentIndex.ExtraWeaponSlot].IsEmpty)
@@ -480,7 +461,7 @@ namespace CoopBattleImmersion
             }
 
             // 对齐原生 SmallBanner：只创建 Extra 槽背挂实体，保留全部原武器，不显式持旗。
-            MissionWeapon weapon = new MissionWeapon(item, modifier, banner);
+            MissionWeapon weapon = new MissionWeapon(item, null, banner);
             EnsureClothSimulation(item.StringId);
             agent.EquipWeaponWithNewEntity(EquipmentIndex.ExtraWeaponSlot, ref weapon);
             TrackClothVisibilityMask(agent, item.StringId);
@@ -1017,15 +998,7 @@ namespace CoopBattleImmersion
                         continue;
                     }
 
-                    // 一个编队一条词缀（AffixLoot 通过 CoopBridge 委托回答，只对玩家队伍生效），光环不叠加。
-                    string billModifierId = BannerAffixBridge.Resolve(formation);
-                    ItemModifier bannerModifier = ResolveModifier(billModifierId);
-                    if (bannerModifier != null)
-                    {
-                        Log.Info("[banner] 旗子带词缀：formation=" + formation.FormationIndex
-                            + ", modifier=" + billModifierId);
-                    }
-
+                    // 视觉与词缀解耦：这里只造旗帜视觉，词缀光环由 AffixLoot 按队长旗槽独立计算（见 FormationBannerAffixes）。
                     List<Agent> candidates = CollectCandidates(mission, formation, _cfg.BannerMinTier);
                     List<Agent> largeCandidates = candidates;
                     if (largeMax > 0 && largeCandidates.Count == 0)
@@ -1053,7 +1026,7 @@ namespace CoopBattleImmersion
                         Agent bearer = largePicks[i];
                         ItemObject item = largeItems[(bearer.Index + i) % largeItems.Count];
                         Banner banner = GetOriginBanner(bearer);
-                        MissionWeapon weapon = new MissionWeapon(item, bannerModifier, banner);
+                        MissionWeapon weapon = new MissionWeapon(item, null, banner);
                         if (!EquipLargeBanner(bearer, weapon))
                         {
                             summary.Failed++;
@@ -1070,7 +1043,6 @@ namespace CoopBattleImmersion
                                 AgentId = largeAgentId.ToString(),
                                 ItemId = item.StringId,
                                 BannerCode = banner == null ? string.Empty : banner.Serialize(),
-                                ModifierId = billModifierId,
                             });
                         }
                         else
@@ -1090,7 +1062,7 @@ namespace CoopBattleImmersion
                         ItemObject item = smallItems[(source.Index + i) % smallItems.Count];
                         item = SelectSmallBannerVariant(source, item);
                         Banner banner = GetOriginBanner(source);
-                        if (!EquipSmallBanner(source, item, banner, bannerModifier))
+                        if (!EquipSmallBanner(source, item, banner))
                         {
                             summary.Failed++;
                             continue;
@@ -1106,7 +1078,6 @@ namespace CoopBattleImmersion
                                 AgentId = agentId.ToString(),
                                 ItemId = item.StringId,
                                 BannerCode = banner == null ? string.Empty : banner.Serialize(),
-                                ModifierId = billModifierId,
                             });
                         }
                         else

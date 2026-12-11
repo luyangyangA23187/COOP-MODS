@@ -23,7 +23,7 @@ namespace LivingCharacters
             }
             try
             {
-                IpcBridge.BroadcastAction(kind, actorId, targetId, extraId, placeId);
+                LcSync.BroadcastAction(kind, actorId, targetId, extraId, placeId);
             }
             catch (Exception e)
             {

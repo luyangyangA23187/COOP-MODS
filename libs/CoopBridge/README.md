@@ -48,7 +48,7 @@ protected override void OnSubModuleLoad()
 
 ## 同步层（`Sync\`）
 
-新跨端功能只允许使用 `CoopSync.SyncEnvelope`（编在 `libs\CoopSync`，六个模组双端共装同一份 `CoopSync.dll`）；`LivingCharacters.Ipc` 是尚未迁移的明确例外。别再新增 `IMessage` 实现——Coop 的 `SerializableTypeMapper` 按类型全名登记 id，类型越多越容易在「收到消息时还没注册」上翻车。
+新跨端功能只允许使用 `CoopSync.SyncEnvelope`（编在 `libs\CoopSync`，六个模组双端共装同一份 `CoopSync.dll`）；`LivingCharacters` 的旧 IPC 已于 2026-12 迁入本内核（`SendEx` + `SyncReplyHandlerEx` 回执带负载），现无例外。别再新增 `IMessage` 实现——Coop 的 `SerializableTypeMapper` 按类型全名登记 id，类型越多越容易在「收到消息时还没注册」上翻车。
 
 ```csharp
 // 服务端：一条命令

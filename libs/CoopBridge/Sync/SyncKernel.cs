@@ -22,6 +22,9 @@ namespace CoopBridge.Sync
 
     internal delegate void SyncReplyHandler(bool ok, string reason);
 
+    /// <summary>带回执负载的版本：body 已解析好，ok=false 或没有负载时为 null。</summary>
+    internal delegate void SyncReplyHandlerEx(bool ok, string reason, SyncReader body);
+
     /// <summary>字段已在 Poller 线程拆好，业务侧只能在游戏线程只读访问。</summary>
     internal sealed class SyncRequest
     {
@@ -121,6 +124,7 @@ namespace CoopBridge.Sync
             public string Kind;
             public DateTime Deadline;
             public SyncReplyHandler Callback;
+            public SyncReplyHandlerEx CallbackEx;
         }
 
         private sealed class CachedReply
@@ -258,6 +262,18 @@ namespace CoopBridge.Sync
         /// <summary>false 表示通道未就绪且不回调；reply 在游戏线程执行，超时也以 ok=false 回调。</summary>
         public static bool Send(string kind, string target, Action<SyncWriter> fill, SyncReplyHandler reply)
         {
+            return SendCore(kind, target, fill, reply, null);
+        }
+
+        /// <summary>同 <see cref="Send"/>，但回执能带回负载：ok=false 或没有负载时 body 为 null。</summary>
+        public static bool SendEx(string kind, string target, Action<SyncWriter> fill, SyncReplyHandlerEx reply)
+        {
+            return SendCore(kind, target, fill, null, reply);
+        }
+
+        private static bool SendCore(string kind, string target, Action<SyncWriter> fill,
+            SyncReplyHandler reply, SyncReplyHandlerEx replyEx)
+        {
             if (!Ready() || (!Env.IsServer && (_epoch == 0 || !_gotHello)))
             {
                 return false;
@@ -284,15 +300,17 @@ namespace CoopBridge.Sync
                     Kind = kind,
                     Deadline = DateTime.UtcNow.AddSeconds(ReplyTimeoutSeconds),
                     Callback = reply,
+                    CallbackEx = replyEx,
                 });
             }
 
             if (!Msg.Send(envelope))
             {
                 Pending pending = TakePending(requestId);
-                if (pending != null && pending.Callback != null)
+                if (pending != null)
                 {
-                    pending.Callback(false, "发送失败：" + (Msg.LastError ?? "未知"));
+                    FireReply(pending.Callback, pending.CallbackEx, false,
+                        "发送失败：" + (Msg.LastError ?? "未知"), null);
                 }
 
                 Log.Warn("[sync] kind=" + kind + " req=" + requestId + " 发送失败 (" + _tag + ")");
@@ -641,9 +659,9 @@ namespace CoopBridge.Sync
             {
                 Log.Info("[sync] kind=" + kind + " req=" + item.RequestId + " reply ok=" + item.Ok
                     + " reason=" + (string.IsNullOrEmpty(item.Reason) ? "-" : item.Reason) + " (" + _tag + ")");
-                if (pending.Callback != null)
+                if (pending.Callback != null || pending.CallbackEx != null)
                 {
-                    pending.Callback(item.Ok, item.Reason);
+                    FireReply(pending.Callback, pending.CallbackEx, item.Ok, item.Reason, item.Payload);
                 }
 
                 return;
@@ -1121,18 +1139,31 @@ namespace CoopBridge.Sync
             for (int i = 0; i < abandoned.Count; i++)
             {
                 Pending pending = abandoned[i];
-                if (pending.Callback == null)
+                FireReply(pending.Callback, pending.CallbackEx, false, "游戏会话已经切换，请重新操作。", null);
+            }
+        }
+
+        /// <summary>两种回执委托只会用一个。早先几处只判 Callback，SendEx 的失败/超时路径就被静默吞掉了。</summary>
+        private static void FireReply(SyncReplyHandler callback, SyncReplyHandlerEx callbackEx,
+            bool ok, string reason, string payload)
+        {
+            try
+            {
+                if (callback != null)
                 {
-                    continue;
+                    callback(ok, reason);
+                    return;
                 }
-                try
+
+                if (callbackEx != null)
                 {
-                    pending.Callback(false, "游戏会话已经切换，请重新操作。");
+                    SyncReader body = ok && !string.IsNullOrEmpty(payload) ? SyncReader.Parse(payload) : null;
+                    callbackEx(ok, reason, body);
                 }
-                catch (Exception e)
-                {
-                    Log.Error("[sync] 会话切换回执失败 kind=" + pending.Kind + " req=" + pending.RequestId, e);
-                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[sync] 回执处理异常", e);
             }
         }
 
@@ -1166,10 +1197,7 @@ namespace CoopBridge.Sync
             {
                 Pending p = expired[i];
                 Log.Warn("[sync] kind=" + p.Kind + " req=" + p.RequestId + " 超时没有回执 (" + _tag + ")");
-                if (p.Callback != null)
-                {
-                    p.Callback(false, "服务端没有回执（可能没连上服务器）。");
-                }
+                FireReply(p.Callback, p.CallbackEx, false, "服务端没有回执（可能没连上服务器）。", null);
             }
         }
 

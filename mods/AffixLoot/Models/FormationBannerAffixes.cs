@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CoopBridge;
+using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
 
@@ -309,40 +310,120 @@ namespace AffixLoot
                 + " 编队人数=" + units);
         }
 
+        /// <summary>
+        /// 原版语义：编队旗只从队长自己的旗帜槽来（GeneralsAndCaptainsAssignmentLogic:262 拿 captain.FormationBanner 设编队旗），
+        /// 普通成员背的旗不参与；且英雄 spawn 前旗就被清出装备（Mission.cs:4253），战役侧是唯一还带 ItemModifier 的副本。
+        /// </summary>
         private static FormationBonus Compute(Formation formation, out string note)
         {
-            Agent bearer = null;
-            int banners = 0;
-            FormationBonus found = new FormationBonus();
-            formation.ApplyActionOnEachUnit(delegate(Agent unit)
+            Agent captain = formation.Captain;
+            if (captain == null)
             {
-                if (bearer != null || unit == null || !unit.IsActive())
-                {
-                    return;
-                }
-                FormationBonus bonus = new FormationBonus();
-                int large = AccumulateLargeUnit(unit, bonus);
-                if (large == 0)
-                {
-                    return;
-                }
-                bearer = unit;
-                banners = large;
-                found = bonus;
-            });
+                note = "编队无队长";
+                return new FormationBonus();
+            }
 
-            if (bearer == null)
+            EquipmentElement element;
+            string slot;
+            if (!TryReadCaptainBanner(captain, out element, out slot))
             {
-                note = "编队内没有大旗";
+                note = "队长#" + captain.Index + "(" + AgentName(captain) + ") 未装备旗";
                 return new FormationBonus();
             }
-            if (found.IsEmpty)
+
+            List<AffixDefinition> defs;
+            RarityTier rarity;
+            if (element.ItemModifier == null
+                || !AffixCatalog.TryIdentifyAll(element.ItemModifier, out defs, out rarity)
+                || defs == null
+                || defs.Count == 0)
             {
-                note = "大旗手#" + bearer.Index + " 旗无词缀(" + banners + "面)";
+                note = "队长#" + captain.Index + "(" + AgentName(captain) + ") 的旗无词缀";
                 return new FormationBonus();
             }
-            note = "来源=大旗手#" + bearer.Index + "(" + AgentName(bearer) + ")";
-            return found;
+
+            FormationBonus total = new FormationBonus();
+            for (int i = 0; i < defs.Count; i++)
+            {
+                if (defs[i] != null)
+                {
+                    total.Add(defs[i].FormationAt(rarity));
+                }
+            }
+            if (total.IsEmpty)
+            {
+                note = "队长#" + captain.Index + "(" + AgentName(captain) + ") 的旗无编队词缀";
+                return new FormationBonus();
+            }
+
+            note = "来源=队长#" + captain.Index + "(" + AgentName(captain) + " " + slot + ")";
+            return total;
+        }
+
+        /// <summary>
+        /// 英雄读战役侧：vanilla 在 spawn 前把旗从 equipment 清掉（Mission.cs:4253），对英雄 Agent.SpawnEquipment 恒为空，
+        /// 只有 Hero.BattleEquipment 还留着 ItemModifier。非英雄队长（Coop 里少见）才走 SpawnEquipment 兜底。
+        /// </summary>
+        private static bool TryReadCaptainBanner(Agent captain, out EquipmentElement element, out string slot)
+        {
+            element = default(EquipmentElement);
+            slot = null;
+
+            Hero hero = HeroOf(captain);
+            if (hero != null)
+            {
+                try
+                {
+                    Equipment equipment = hero.BattleEquipment;
+                    if (equipment != null && IsBannerSlot(equipment[EquipmentIndex.ExtraWeaponSlot]))
+                    {
+                        element = equipment[EquipmentIndex.ExtraWeaponSlot];
+                        slot = "战役装备";
+                        return true;
+                    }
+                }
+                catch (Exception)
+                {
+                    // ignore
+                }
+            }
+
+            try
+            {
+                Equipment spawn = captain.SpawnEquipment;
+                if (spawn != null && IsBannerSlot(spawn[EquipmentIndex.ExtraWeaponSlot]))
+                {
+                    element = spawn[EquipmentIndex.ExtraWeaponSlot];
+                    slot = "生成装备";
+                    return true;
+                }
+            }
+            catch (Exception)
+            {
+                // ignore
+            }
+
+            return false;
+        }
+
+        private static Hero HeroOf(Agent agent)
+        {
+            try
+            {
+                CharacterObject character = agent.Character as CharacterObject;
+                return character == null ? null : character.HeroObject;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>vanilla 判旗条件（Mission.cs:4250）：IsBannerItem 且带 BannerComponent。</summary>
+        private static bool IsBannerSlot(EquipmentElement element)
+        {
+            ItemObject item = element.Item;
+            return item != null && item.IsBannerItem && item.BannerComponent != null;
         }
 
         private static string AgentName(Agent agent)
@@ -359,55 +440,6 @@ namespace AffixLoot
                             // ignore
             }
             return "?";
-        }
-
-        private static int AccumulateLargeUnit(Agent agent, FormationBonus total)
-        {
-            MissionEquipment equipment = agent.Equipment;
-            if (equipment == null)
-            {
-                return 0;
-            }
-
-            int banners = 0;
-            // MissionEquipment 只有 5 个武器槽（MissionEquipment.cs:147 `_weaponSlots = new MissionWeapon[5]`），12 槽的 NumEquipmentSetSlots 会越界。
-            for (int i = 0; i < (int)EquipmentIndex.NumAllWeaponSlots; i++)
-            {
-                MissionWeapon weapon = equipment[(EquipmentIndex)i];
-                if (weapon.IsEmpty || weapon.Item == null)
-                {
-                    continue;
-                }
-                if (!IsLargeBanner(weapon.Item))
-                {
-                    continue;
-                }
-                banners++;
-
-                List<AffixDefinition> defs;
-                RarityTier rarity;
-                if (!AffixCatalog.TryIdentifyAll(weapon.ItemModifier, out defs, out rarity) || defs == null)
-                {
-                    continue;
-                }
-                for (int j = 0; j < defs.Count; j++)
-                {
-                    if (defs[j] != null)
-                    {
-                        total.Add(defs[j].FormationAt(rarity));
-                    }
-                }
-            }
-            return banners;
-        }
-
-        /// <summary>大旗 = CBI 的 `RYB_malfoy_banner_*`（见 BannerBearerBehavior.cs:1499-1503 的 IsLargeBanner）。</summary>
-        private static bool IsLargeBanner(ItemObject item)
-        {
-            return item != null
-                && item.IsBannerItem
-                && item.StringId != null
-                && item.StringId.StartsWith("RYB_malfoy_banner_", StringComparison.Ordinal);
         }
     }
 }

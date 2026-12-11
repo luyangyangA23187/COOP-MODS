@@ -159,27 +159,15 @@ if ($null -eq $directType) {
     Write-Host ("  direct isServer=" + $envIsServer + " Installed=" + $directInstalled + " 跳过日志=" + $gateLogged) -ForegroundColor DarkGray
 }
 
-# 原版调情只按玩家性别选词；同性配对必须改按对面性别。
-$polyPatchesType = $asm.GetType('CoopFamily.ClientPolygamyPatches', $true)
-$polyPatchesType.GetMethod('Install', $flags).Invoke($null, [object[]]@()) | Out-Null
-$conditionsOk = [bool]$polyPatchesType.GetProperty('Installed', $flags).GetValue($null, $null)
+# 只走 LC 对话入口：原版求婚条件补丁已删除，只保留聘礼价格归零（barter「同意」按钮）。
+$legacyPoly = $asm.GetType('CoopFamily.ClientPolygamyPatches', $false)
+$conditionsOk = ($null -eq $legacyPoly)
 
-$pickLine = $polyPatchesType.GetMethod('PickFlirtationLine', $flags)
-$expectedLineIds = @{
-    'True:False'  = '{=v1hC6Aem}'
-    'False:False' = '{=bjJs0eeB}'
-    'True:True'   = '{=4iTaEZKg}'
-    'False:True'  = '{=2WnhUBMM}'
-}
-$pickOk = ($null -ne $pickLine)
-foreach ($key in $expectedLineIds.Keys) {
-    $parts = $key.Split(':')
-    $npcFemale = [bool]::Parse($parts[0])
-    $anotherChance = [bool]::Parse($parts[1])
-    $line = [string]$pickLine.Invoke($null, [object[]]@($npcFemale, $anotherChance))
-    $ok = $line.StartsWith($expectedLineIds[$key])
-    if (-not $ok) { $pickOk = $false }
-    Write-Host ("  flirt 对面女=" + $npcFemale + " 再试=" + $anotherChance + " -> " + $line) -ForegroundColor DarkGray
+$barterType = $asm.GetType('CoopFamily.MarriageBarterPricePatch', $false)
+$pickOk = ($null -ne $barterType)
+if ($pickOk) {
+    $barterType.GetMethod('Install', $flags).Invoke($null, [object[]]@()) | Out-Null
+    $pickOk = [bool]$barterType.GetProperty('Installed', $flags).GetValue($null, $null)
 }
 
 # 必须挂 MarriageAction.Apply；Coop 客户端 prefix 会跳过 ApplyInternal。
@@ -472,13 +460,13 @@ if ($rulesOk) { Write-Host 'PASS: 婚姻规则纯逻辑正确（同性 / 近亲 
 else { Write-Host 'FAIL: 婚姻规则纯逻辑不对（服务端会放行不该放行的婚事）' -ForegroundColor Red }
 if ($graphOk) { Write-Host 'PASS: 配偶文档编解码往返一致（含中文 id / 空边 / 多妻）' -ForegroundColor Green }
 else { Write-Host 'FAIL: 配偶文档编解码往返不一致（客户端会落错指针）' -ForegroundColor Red }
-if ($conditionsOk) { Write-Host 'PASS: 原版对话条件补丁已安装（未婚放宽 ×2 + 调情台词按对面性别）' -ForegroundColor Green }
+if ($conditionsOk) { Write-Host 'PASS: 原版求婚条件补丁已移除（只走 LC 对话入口）' -ForegroundColor Green }
 else { Write-Host 'FAIL: 原版对话条件补丁没装上（同性求婚台词会退回原版男性视角）' -ForegroundColor Red }
 if ($polygamyOk) { Write-Host 'PASS: 多配偶补丁已安装（Hero.get_Spouse 闸门 + MarriageAction.Apply，没有挂 ApplyInternal）' -ForegroundColor Green }
 else { Write-Host 'FAIL: 多配偶补丁没挂对（结婚入口挂错方法 = 客户端永远不生效）' -ForegroundColor Red }
 if ($marriageOk) { Write-Host 'PASS: 婚姻规则补丁已安装（DefaultMarriageModel 六个成员，玩家↔玩家仍由 Coop 接管）' -ForegroundColor Green }
 else { Write-Host 'FAIL: 婚姻规则补丁没装全（少挂的方法会退回原版规则）' -ForegroundColor Red }
-if ($pickOk) { Write-Host 'PASS: 调情台词选词规则四种组合全对（同性：女女用「女士…」、男男用「大人…娶妻」）' -ForegroundColor Green }
+if ($pickOk) { Write-Host 'PASS: 聘礼价格归零补丁已安装（barter 同意按钮可用）' -ForegroundColor Green }
 else { Write-Host 'FAIL: 调情台词选词规则不对（同性配对会拿到错性别的台词）' -ForegroundColor Red }
 if ($virileOk) { Write-Host 'PASS: 「儿孙满堂」倍率正确（父母任一方有 → ×1.3，自定义概率档位也会叠）' -ForegroundColor Green }
 else { Write-Host 'FAIL: 「儿孙满堂」倍率不对（自定义生育概率会吞掉这个天赋）' -ForegroundColor Red }

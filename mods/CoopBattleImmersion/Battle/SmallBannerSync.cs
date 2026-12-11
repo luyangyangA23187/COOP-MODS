@@ -10,11 +10,10 @@ namespace CoopBattleImmersion
         internal string AgentId;
         internal string ItemId;
         internal string BannerCode;
-        internal string ModifierId;
 
         internal string Encode()
         {
-            return new SyncWriter().Add(AgentId).Add(ItemId).Add(BannerCode).Add(ModifierId).Encode();
+            return new SyncWriter().Add(AgentId).Add(ItemId).Add(BannerCode).Encode();
         }
 
         internal static SmallBannerEntry Decode(string payload)
@@ -25,15 +24,13 @@ namespace CoopBattleImmersion
                 AgentId = reader.Str(),
                 ItemId = reader.Str(),
                 BannerCode = reader.Str(),
-                ModifierId = reader.Str(),
             };
             Guid id;
             if (reader.Malformed || !reader.AtEnd || !Guid.TryParse(entry.AgentId, out id) || id == Guid.Empty
                 || entry.ItemId == null
                 || (!entry.ItemId.StartsWith("RYB_small_", StringComparison.Ordinal)
                     && !entry.ItemId.StartsWith("RYB_malfoy_banner_", StringComparison.Ordinal))
-                || entry.ItemId.Length > 128 || (entry.BannerCode != null && entry.BannerCode.Length > 32767)
-                || (entry.ModifierId != null && entry.ModifierId.Length > 128))
+                || entry.ItemId.Length > 128 || (entry.BannerCode != null && entry.BannerCode.Length > 32767))
             {
                 return null;
             }

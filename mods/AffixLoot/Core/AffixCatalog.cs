@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -716,41 +716,6 @@ namespace AffixLoot
             element = new EquipmentElement(item, modifier, element.CosmeticItem, element.IsQuestItem);
             Applied++;
             return true;
-        }
-
-        public static bool TryAffixExact(ref EquipmentElement element, string affixId, int rarityLevel)
-        {
-            if (!Loaded || element.Item == null)
-            {
-                return false;
-            }
-
-            AffixDefinition affix = GetById(affixId);
-            RarityTier rarity = RarityTable.Get(rarityLevel);
-            if (affix == null || rarity == null)
-            {
-                return false;
-            }
-
-            string group = ResolveGroup(element.Item);
-            if (!affix.AllowsGroup(group))
-            {
-                return false;
-            }
-
-            ItemModifier modifier = GetModifier(affix, rarityLevel, group);
-            if (modifier == null)
-            {
-                return false;
-            }
-
-            element = new EquipmentElement(element.Item, modifier, element.CosmeticItem, element.IsQuestItem);
-            return true;
-        }
-
-        public static bool IsPlayerOwnedParty(PartyBase party)
-        {
-            return PlayerScope.IsPlayerParty(party);
         }
 
         public static void ProbeRuntime()

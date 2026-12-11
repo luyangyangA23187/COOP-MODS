@@ -1,4 +1,4 @@
-using CoopBridge;
+﻿using CoopBridge;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -66,8 +66,8 @@ namespace MultipleFix
                 }
 
                 // InventoryScreenHelper 在 Helpers 命名空间，版本间可能挪位置，按名字找类型。
-                Type closeType = FindType("Helpers.InventoryScreenHelper")
-                    ?? FindType("TaleWorlds.CampaignSystem.Inventory.InventoryScreenHelper");
+                Type closeType = CoopReflect.FindType("Helpers.InventoryScreenHelper")
+                    ?? CoopReflect.FindType("TaleWorlds.CampaignSystem.Inventory.InventoryScreenHelper");
                 MethodInfo close = closeType == null
                     ? null
                     : closeType.GetMethod("CloseScreen", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
@@ -249,32 +249,6 @@ namespace MultipleFix
                 return null;
             }
             return HeroLookup.Find(id) != null ? id : null;
-        }
-
-        private static Type FindType(string fullName)
-        {
-            try
-            {
-                Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
-                for (int i = 0; i < all.Length; i++)
-                {
-                    Assembly asm = all[i];
-                    if (asm == null)
-                    {
-                        continue;
-                    }
-                    Type type = asm.GetType(fullName, false);
-                    if (type != null)
-                    {
-                        return type;
-                    }
-                }
-            }
-            catch
-            {
-                // ignore
-            }
-            return null;
         }
 
         private static void WarnThrottled(string message)

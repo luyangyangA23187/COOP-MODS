@@ -859,7 +859,7 @@
           "title": "存储、兼容与排障",
           "note": "客户端兼容兜底和日志；正常游玩不需要修改。",
           "advanced": true,
-          "fields": ["max_records", "guard_game_texts", "debug_log"]
+          "fields": ["max_records", "guard_game_texts", "guard_find_text", "legacy_save_rescue", "debug_log"]
         }
       ],
       "fields": [
@@ -1275,6 +1275,20 @@
           "description": "客户端专用。Coop 读档窗口里 GameTexts 可能还没建好，这个兜底会拦住清空并重建文本表。只在客户端生效，服务端忽略。",
           "type": "bool",
           "default": true
+        },
+        {
+          "key": "guard_find_text",
+          "label": "FindText 自愈钩（客户端）",
+          "description": "客户端专用。别的环节已经拦过之后，若仍有人把文本表置空，就在下一次 FindText 时重建。默认关：历史日志里命中 0 次，仅作最后一道保险。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "legacy_save_rescue",
+          "label": "老存档溢出兜底（服务端）",
+          "description": "服务端专用。读 1.4.8 之前写出的老档时，把超过 int16 的条目按剩余字节截断而不是崩。默认关；只有确实读不动老档时才打开。",
+          "type": "bool",
+          "default": false
         },
         {
           "key": "encyclopedia_section",

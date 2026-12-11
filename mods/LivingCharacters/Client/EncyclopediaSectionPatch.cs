@@ -97,7 +97,7 @@ namespace LivingCharacters
         /// <summary>Coop Poller 线程只写缓存；控件只能在游戏线程这里重画。</summary>
         internal static void RefreshArrivedEvents()
         {
-            string[] heroes = IpcBridge.DrainUpdatedHeroes();
+            string[] heroes = LcSync.DrainUpdatedHeroes();
             if (heroes == null || heroes.Length == 0)
             {
                 return;

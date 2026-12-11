@@ -2,7 +2,7 @@
 <Module>
 	<Name value="Living Characters"/>
 	<Id value="LivingCharacters"/>
-	<Version value="v0.1.1"/>
+	<Version value="v0.1.2" />
 	<DefaultModule value="false"/>
 	<ModuleCategory value="Singleplayer"/>
 	<Official value="false"/>

@@ -5,9 +5,9 @@
        全部来自 ..\..\Directory.Build.props，这里只留本模组额外需要的东西。 -->
   <PropertyGroup>
     <AssemblyName>LivingCharacters</AssemblyName>
-    <Version>0.1.1</Version>
-    <AssemblyVersion>0.1.1.0</AssemblyVersion>
-    <FileVersion>0.1.1.0</FileVersion>
+    <Version>0.1.2</Version>
+    <AssemblyVersion>0.1.2.0</AssemblyVersion>
+    <FileVersion>0.1.2.0</FileVersion>
     <RootNamespace>LivingCharacters</RootNamespace>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
@@ -20,10 +20,6 @@
          双端同一份 DLL 是硬要求，所以不再按端排除。 -->
     <Compile Include="..\..\libs\CoopUiExtender\**\*.cs" LinkBase="CoopUiExtender" />
     <Compile Include="..\..\libs\CoopDialogue\**\*.cs" LinkBase="CoopDialogue" />
-    <!-- 卫星程序集（Ipc\**）单独编成 LivingCharacters.Ipc.dll：它是全仓唯一允许引用
-         Coop 的 Common.dll / protobuf-net 的地方。主 DLL 一引用就会在模块类型扫描时
-         "Could not load file or assembly 'Common'" 直接加载失败（实测踩过）。 -->
-    <Compile Remove="Ipc\**\*.cs" />
   </ItemGroup>
 
   <ItemGroup>

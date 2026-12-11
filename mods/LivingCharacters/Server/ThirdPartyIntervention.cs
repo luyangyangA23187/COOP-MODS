@@ -1,8 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using CoopBridge;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.CampaignSystem.Map;
@@ -180,12 +181,7 @@ namespace LivingCharacters
                     + " 每场上限=" + Config.Current.AiThirdPartyMax
                     + " 事件=" + (Config.Current.AiThirdPartyEvents ? "on" : "off")
                     + " 士气=" + (Config.Current.AiThirdPartyMorale ? "on" : "off")
-                    + " 玩家判定=" + PlayerProbeStatus);
-                if (PlayerProbeStatus != "coop")
-                {
-                    Log.Warn("[tp] 没解析到 Coop 的 MobilePartyExtensions.IsPlayerParty，"
-                        + "玩家部队保护退回 MainHero/PlayerClan 兜底 —— 专用服务器上这条对真人基本不成立");
-                }
+                    + " 玩家判定=PlayerProbe");
                 return true;
             }
             catch (Exception e)
@@ -851,8 +847,8 @@ namespace LivingCharacters
                 {
                     continue;
                 }
-                // 玩家的部队绝不能被 AI 拉走。
-                if (IsPlayerOwned(party))
+                // 玩家的部队绝不能被 AI 拉走（PlayerProbe 解析不出时按 Unknown 处理，同样跳过）。
+                if (PlayerProbe.Of(party) != PlayerKind.NotPlayer)
                 {
                     _skippedPlayer++;
                     continue;
@@ -1311,116 +1307,6 @@ namespace LivingCharacters
             try
             {
                 return battle.IsPlayerMapEvent;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        private static MethodInfo _isPlayerPartyProbe;
-        private static int _probeAttempts;
-
-        /// <summary>必须用 Coop MobilePartyExtensions.IsPlayerParty；专用服务器的 Hero.IsHumanPlayerCharacter 只认 MainHero，Clan.PlayerClan 只认 PlayerDefaultFaction。
-        /// 这两个本地判据对真人客户端恒否；反射失败才退回本地启发式。</summary>
-        private static MethodInfo ResolvePlayerPartyProbe()
-        {
-            if (_isPlayerPartyProbe != null)
-            {
-                return _isPlayerPartyProbe;
-            }
-            if (_probeAttempts >= 3)
-            {
-                return null;
-            }
-            _probeAttempts++;
-            try
-            {
-                Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
-                for (int i = 0; i < all.Length; i++)
-                {
-                    Assembly a = all[i];
-                    if (a == null || a.IsDynamic)
-                    {
-                        continue;
-                    }
-                    Type t = a.GetType(
-                        "GameInterface.Services.MobileParties.Extensions.MobilePartyExtensions", false);
-                    if (t == null)
-                    {
-                        continue;
-                    }
-                    MethodInfo m = t.GetMethod("IsPlayerParty", BindingFlags.Public | BindingFlags.Static,
-                        null, new Type[] { typeof(MobileParty) }, null);
-                    if (m != null && m.ReturnType == typeof(bool))
-                    {
-                        _isPlayerPartyProbe = m;
-                        return m;
-                    }
-                }
-            }
-            catch
-            {
-                // ignore
-            }
-            return null;
-        }
-
-        public static string PlayerProbeStatus
-        {
-            get { return ResolvePlayerPartyProbe() != null ? "coop" : "fallback"; }
-        }
-
-        private static bool IsPlayerOwned(MobileParty party)
-        {
-            if (party == null)
-            {
-                return false;
-            }
-
-            try
-            {
-                if (party.IsMainParty)
-                {
-                    return true;
-                }
-                MethodInfo probe = ResolvePlayerPartyProbe();
-                if (probe != null)
-                {
-                    object r = probe.Invoke(null, new object[] { party });
-                    if (r is bool owned)
-                    {
-                        return owned;
-                    }
-                }
-            }
-            catch
-            {
-                // 落到下面的兜底
-            }
-
-            try
-            {
-                if (MobileParty.MainParty == party)
-                {
-                    return true;
-                }
-                PartyBase unit = party.Party;
-                if (unit == null)
-                {
-                    return false;
-                }
-                if (unit.Owner != null && unit.Owner.IsHumanPlayerCharacter)
-                {
-                    return true;
-                }
-                Hero leader = unit.LeaderHero;
-                if (leader != null && leader.IsHumanPlayerCharacter)
-                {
-                    return true;
-                }
-                Clan playerClan = Clan.PlayerClan;
-                return playerClan != null && unit.Owner != null && unit.Owner.Clan == playerClan;
             }
             catch
             {

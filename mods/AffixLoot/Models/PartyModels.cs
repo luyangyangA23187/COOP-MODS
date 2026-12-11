@@ -27,11 +27,13 @@ namespace AffixLoot.Models
                 return;
             }
             float current = number.ResultNumber;
-            if (current == 0f)
+            if (current == 0f || number.BaseNumber == 0f)
             {
                 return;
             }
-            number.Add(current * percent, BonusTexts.Equipment, null);
+            // ExplainedNumber 的结果是 BaseNumber * (1 + SumOfFactors)，Add 只会加到基数上。
+            // 要表达「结果整体乘 1+percent」，只有把差额折成因子：新结果 = current * (1 + percent)。
+            number.AddFactor(current / number.BaseNumber * percent, BonusTexts.Equipment);
         }
 
         public static void AddFlat(ref ExplainedNumber number, int value)
