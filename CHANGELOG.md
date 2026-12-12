@@ -9,9 +9,15 @@
 
 ## 1.5.7 迁移（进行中）
 
+- **MultipleFix**：新增「锻造零件研究速度」`smithing_part_learning_speed`（默认 `3.0`，`1` = 原版）。
+  对 `DefaultSmithingModel` 的冶炼/锻造研究点收益做后置倍率，只放大收益、不改需求公式；
+  版本 `2.3.1 → 2.4.0`。
 - **MultipleFix**：移除「玩家家族部队不捐兵」「NPC 不征召玩家家族部队」两条补丁 —— 1.5.7 原版
   `GarrisonTroopsCampaignBehavior` 已默认不对玩家家族部队捐兵，军团征召也改由
   `PartyConfiguration.CanJoinArmy` / `CanDonateTroopsToGarrison` 按部队粒度在游戏内控制，比全局开关更细。
+- **MultipleFix**：移除「雇佣兵也能创建军团」`mercenary_can_create_army`（prefix/finalizer 临时改写
+  `IsUnderMercenaryService`）—— 该玩法由原版 `CanJoinArmy` 按部队粒度接管，保留它属于重复覆盖；
+  版本 `2.4.0 → 2.4.1`。
 - **LivingCharacters**：1.5.7 删除了 `DiplomacyModel.GetRelationIncreaseFactor`，改为
   `GetEffectiveRelationChange(hero, hero, int) -> int`；性格好感加成改成整数缩放 + 按英雄对的余量累积，
   且原版已内置 Honor 因子，这里只补 Mercy/Generosity，避免双重计算。

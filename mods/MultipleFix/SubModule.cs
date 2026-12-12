@@ -19,10 +19,10 @@ namespace MultipleFix
             new ItemIdentityFeature(),
             new XpFeature(),
             new MasteryFeature(),
+            new SmithingPartLearningFeature(),
             new CharacterScreenFeature(),
             new ClanPartyInitialTroopsFeature(),
             new ClanRecruitFeature(),
-            new MercenaryArmyFeature(),
             new SiegeDecisionFeature(),
             new BattleSizeFeature(),
             new BattleAgentBudgetFeature(),
@@ -123,7 +123,6 @@ namespace MultipleFix
             {
                 PlayerProbe.Invalidate();
                 CoopPlayerClan.Refresh();
-                MercenaryArmyFeature.RestorePending();
                 EquipmentProtectionFeature.ResetSession();
                 EquipmentHook.ResetSession();
                 MasterySync.ResetSession();

@@ -340,10 +340,17 @@ namespace CoopBridge
                     SetPriority(postfixHm, priority.Value);
                     SetPriority(finalizerHm, priority.Value);
                 }
-                HarmonyHost.PatchMethodInfo.Invoke(_harmony, new[]
+                object patched = HarmonyHost.PatchMethodInfo.Invoke(_harmony, new[]
                 {
                     (object)original, prefixHm, postfixHm, null, finalizerHm,
                 });
+                if (patched == null)
+                {
+                    // 真 Harmony 失败会抛；这里兜底反射调用"没抛但也没返回被替换方法"的情况。
+                    HarmonyHost.Record(_id, target, false, "Patch 返回 null");
+                    Log.Error("[harmony] 补丁失败（Patch 返回 null） " + target);
+                    return false;
+                }
 
                 HarmonyHost.Record(_id, target, true, null);
                 return true;

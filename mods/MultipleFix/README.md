@@ -5,7 +5,7 @@
 
 | 分类 | 功能 | 详细文档 |
 |---|---|---|
-| `Progression` | 技能/兵种经验与升级速度、全英雄最低学习效率、技能精通、技能保底位置与角色待分配提醒 | [成长](docs/成长.md) |
+| `Progression` | 技能/兵种经验与升级速度、全英雄最低学习效率、锻造零件研究速度、技能精通、技能保底位置与角色待分配提醒 | [成长](docs/成长.md) |
 | `Items` | `item_identity`（恒开）：把 Coop 反序列化产生的物品/词缀对象归一为 `MBObjectManager` 中的正版对象 | [物品](docs/物品.md) |
 | `Clan` | 新建家族部队按 AI 模板补兵并附加六阶精锐、就近征兵 | [家族部队](docs/家族部队.md) |
 | `Kingdom` | 雇佣兵建军团、围城中参与王国决策 | [王国](docs/王国.md) |
@@ -42,6 +42,8 @@ level_speed = 3.0
 player_only = false
 # 全英雄最低学习效率（含 AI 领主；不受 player_only 限制，0 = 原版）
 minimum_learning_rate = 0.30
+# 锻造零件研究收益倍率（冶炼与锻造都给，1 = 原版）
+smithing_part_learning_speed = 3.0
 # 技能精通：已选二选一专长的一支后，达到更高技能等级可取得另一支
 mastery_enable = true
 mastery_companions = true
@@ -63,7 +65,6 @@ clan_recruit_radius_days = 1.5
 clan_recruit_max_fill = 0.95
 clan_recruit_verbose = false
 # 王国与战斗（battle_max_live_agents = Coop 同屏 Agent 上限，0 = 使用本机原生容量）
-mercenary_can_create_army = true
 kingdom_decision_during_siege = true
 battle_size_override = false
 battle_size = 1000
@@ -114,7 +115,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-sync.ps1 -Mod
 | `[identity]` | 物品与词缀对象归一 |
 | `[clan-initial-troops]` | 新建玩家家族 AI 部队的原版模板补兵 |
 | `[clan-recruit]` | 就近征兵与玩家家族判定 |
-| `[mercenary-army]` / `[siege-decision]` | 王国功能 |
+| `[siege-decision]` | 围城中放行王国决策界面 |
 | `[battle-size]` / `[battle-native]` / `[battle-horses]` | 战场人数、Agent 容量、生成预算与无人马清理 |
 | `[battle-query-cache]` / `[battle-formation-cache]` / `[battle-authority]` | 默认关闭的托管性能实验与 host 时间片判定 |
 | `[appearance]` / `[perkreset]` | 家族页角色工具 |

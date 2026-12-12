@@ -22,6 +22,9 @@ namespace MultipleFix
 
         public float MinimumLearningRate = 0.3f;
 
+        /// <summary>锻造零件研究收益倍率：1 = 原版，默认 3；只放大收益，不改需求公式。</summary>
+        public float SmithingPartLearningSpeed = 3f;
+
         public bool MasteryEnable = true;
         public bool MasteryCompanions = true;
         public bool MasteryAiLords = true;
@@ -50,8 +53,6 @@ namespace MultipleFix
         public float ClanRecruitMaxFill = 0.95f;
 
         public bool ClanRecruitVerbose = false;
-
-        public bool MercenaryCanCreateArmy = true;
 
         public bool KingdomDecisionDuringSiege = true;
 
@@ -102,6 +103,10 @@ namespace MultipleFix
             "# 所有英雄（含 AI 领主）的最低学习效率；0 = 原版，默认 0.30，不受 player_only 限制。\r\n" +
             "minimum_learning_rate = 0.30\r\n" +
             "\r\n" +
+            "# 锻造零件研究收益倍率：冶炼与锻造给的「研究点」按此倍数增加，1 = 原版，默认 3。\r\n" +
+            "# 只放大收益，不改零件需求公式，所以是加速而不是跳档。\r\n" +
+            "smithing_part_learning_speed = 3.0\r\n" +
+            "\r\n" +
             "# 技能精通：已选二选一专长的一支后，达到更高技能等级可取得另一支。\r\n" +
             "mastery_enable = true\r\n" +
             "mastery_companions = true\r\n" +
@@ -144,14 +149,6 @@ namespace MultipleFix
             "\r\n" +
             "# true = 把每个追加的候选聚落都写进日志（调半径时用；日志量很大）。\r\n" +
             "clan_recruit_verbose = false\r\n" +
-            "\r\n" +
-            "# ── 军团 ────────────────────────────────────────────────────\r\n" +
-            "\r\n" +
-            "# true = 做雇佣兵时也能创建军团、征召自己的家族部队。\r\n" +
-            "# 原版：雇佣兵不能创建/管理军团（提示 “Mercenaries cannot create or manage armies.”）。\r\n" +
-            "# 征召自己的家族部队本来就不消耗影响力（原版同家族返回 0），雇佣兵影响力是 0，\r\n" +
-            "# 所以只要拉的是自己家族的部队，就不会被影响力卡住。\r\n" +
-            "mercenary_can_create_army = true\r\n" +
             "\r\n" +
             "# ── 王国决策 ────────────────────────────────────────────────\r\n" +
             "\r\n" +
@@ -210,25 +207,24 @@ namespace MultipleFix
                 CultureInfo.InvariantCulture,
                 "skill_xp={0:0.##}, troop_xp={1:0.##}, level_speed={2:0.##}, player_only={3}, "
                     + "clan_party_local_recruit={4}, clan_recruit_radius_days={5:0.##}, clan_recruit_max_fill={6:0.##}, "
-                    + "clan_recruit_verbose={7}, mercenary_can_create_army={8}, "
-                    + "kingdom_decision_during_siege={9}, battle_size_override={10}, battle_size={11}, "
-                    + "battle_performance={12}, battle_animation_interval_ms={13:0.###}, "
-                    + "battle_horse_cleanup={14}, battle_horse_cleanup_delay_seconds={15:0.#}, "
-                    + "battle_managed_query_cache={16}, battle_formation_casualty_cache={17}, debug_log={18}, "
-                    + "appearance={19}, perk_reset={20}, clan_party_initial_troops={21}, clan_party_elite_troops={22}",
+                    + "clan_recruit_verbose={7}, kingdom_decision_during_siege={8}, battle_size_override={9}, battle_size={10}, "
+                    + "battle_performance={11}, battle_animation_interval_ms={12:0.###}, "
+                    + "battle_horse_cleanup={13}, battle_horse_cleanup_delay_seconds={14:0.#}, "
+                    + "battle_managed_query_cache={15}, battle_formation_casualty_cache={16}, debug_log={17}, "
+                    + "appearance={18}, perk_reset={19}, clan_party_initial_troops={20}, clan_party_elite_troops={21}",
                 SkillXpMultiplier, TroopXpMultiplier, LevelSpeedMultiplier, PlayerOnly,
                 ClanPartyLocalRecruit, ClanRecruitRadiusDays, ClanRecruitMaxFill, ClanRecruitVerbose,
-                MercenaryCanCreateArmy, KingdomDecisionDuringSiege,
+                KingdomDecisionDuringSiege,
                 BattleSizeOverride, BattleSize, BattlePerformance, BattleAnimationIntervalMs,
                 BattleHorseCleanup, BattleHorseCleanupDelaySeconds,
                 BattleManagedQueryCache, BattleFormationCasualtyCache, DebugLog,
                 AppearanceEnable, PerkResetEnable, ClanPartyInitialTroops, ClanPartyEliteTroops)
                 + string.Format(CultureInfo.InvariantCulture,
-                    ", minimum_learning_rate={0:0.##}, mastery={1}, mastery_companions={2}, "
-                        + "mastery_ai_lords={3}, mastery_auto_companions={4}, mastery_auto_player={5}, "
-                        + "mastery_start_offset={6}, mastery_level_step={7}, mastery_disable_safeguards={8}, "
-                        + "skill_limit_display={9}, hero_list_markers={10}",
-                    MinimumLearningRate, MasteryEnable, MasteryCompanions, MasteryAiLords,
+                    ", minimum_learning_rate={0:0.##}, smithing_part_learning_speed={1:0.##}, mastery={2}, mastery_companions={3}, "
+                        + "mastery_ai_lords={4}, mastery_auto_companions={5}, mastery_auto_player={6}, "
+                        + "mastery_start_offset={7}, mastery_level_step={8}, mastery_disable_safeguards={9}, "
+                        + "skill_limit_display={10}, hero_list_markers={11}",
+                    MinimumLearningRate, SmithingPartLearningSpeed, MasteryEnable, MasteryCompanions, MasteryAiLords,
                     MasteryAutoCompanions, MasteryAutoPlayer, MasteryStartOffset, MasteryLevelStep,
                     MasteryDisableSafeguards, SkillLimitDisplay, HeroListMarkers);
         }
@@ -287,6 +283,8 @@ namespace MultipleFix
             LevelSpeedMultiplier = section.GetFloat("level_speed", LevelSpeedMultiplier, 0.1f, 100f);
             PlayerOnly = section.GetBool("player_only", PlayerOnly);
             MinimumLearningRate = section.GetFloat("minimum_learning_rate", MinimumLearningRate, 0f, 1f);
+            SmithingPartLearningSpeed = section.GetFloat(
+                "smithing_part_learning_speed", SmithingPartLearningSpeed, 0.1f, 20f);
             MasteryEnable = section.GetBool("mastery_enable", MasteryEnable);
             MasteryCompanions = section.GetBool("mastery_companions", MasteryCompanions);
             MasteryAiLords = section.GetBool("mastery_ai_lords", MasteryAiLords);
@@ -305,9 +303,6 @@ namespace MultipleFix
             ClanRecruitMaxFill = section.GetFloat("clan_recruit_max_fill", ClanRecruitMaxFill, 0.3f, 1f);
             ClanRecruitVerbose = section.GetBool("clan_recruit_verbose", ClanRecruitVerbose);
 
-            MercenaryCanCreateArmy = section.GetBool("mercenary_can_create_army", MercenaryCanCreateArmy);
-
-            MercenaryCanCreateArmy = section.GetBool("mercenary_can_create_army", MercenaryCanCreateArmy);
             KingdomDecisionDuringSiege = section.GetBool("kingdom_decision_during_siege", KingdomDecisionDuringSiege);
 
             BattleSizeOverride = section.GetBool("battle_size_override", BattleSizeOverride);

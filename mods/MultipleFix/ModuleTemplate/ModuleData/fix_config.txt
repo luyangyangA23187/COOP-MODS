@@ -21,6 +21,10 @@ player_only = false
 # 0 = 原版；默认 0.30；不受 player_only 限制。
 minimum_learning_rate = 0.30
 
+# 锻造零件研究收益倍率：冶炼与锻造给的「研究点」按此倍数增加。
+# 1 = 原版；默认 3。只放大收益，不改零件需求公式。
+smithing_part_learning_speed = 3.0
+
 # 技能精通：已选二选一专长的一支后，达到更高技能等级可取得另一支。
 # 同伴与 AI 领主由服务端每日自动分配；主角默认也自动，关掉 mastery_auto_player 改为手动点击。
 mastery_enable = true
@@ -64,14 +68,6 @@ clan_recruit_max_fill = 0.95
 
 # true = 把每个追加的候选聚落都写进日志（调半径时用；日志量很大）。
 clan_recruit_verbose = false
-
-# ── 军团 ────────────────────────────────────────────────────
-
-# true = 做雇佣兵时也能创建军团、征召自己的家族部队。
-# 原版：雇佣兵不能创建/管理军团（提示 “Mercenaries cannot create or manage armies.”）。
-# 征召自己的家族部队本来就不消耗影响力（原版同家族返回 0），雇佣兵影响力是 0，
-# 所以只要拉的是自己家族的部队，就不会被影响力卡住。
-mercenary_can_create_army = true
 
 # ── 王国决策 ────────────────────────────────────────────────
 

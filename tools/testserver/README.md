@@ -129,7 +129,6 @@ _build\testserver\
 | 想验证什么 | 怎么看 |
 |---|---|
 | MultipleFix 家族部队就近征兵 | 当前实例 `run\<实例>\multiple_fix.log` 里的 `[clan-recruit] ... 共追加 N 个可就近征兵的聚落`；`-Speed 8` 时几分钟能看到多支部队反复扫 |
-| MultipleFix 雇佣兵建军团 | 0 玩家服务器只能验证补丁装上了（`[mercenary-army] 补丁已安装并验证通过: ...CanPlayerCreateArmy`）；真正点界面需要真人客户端，见 `mods\MultipleFix\docs\王国.md` 的「已知限制」 |
 | 经验倍率 | 服务端日志 `[xp] live models bound: ...=True`；界面数值要客户端 |
 | CoopFamily 每日规则（婚姻/生育） | `engine\Modules\CoopFamily\CoopFamily.log`（日志跟着模块走，可用 `COOPFAMILY_LOG_DIR` 改），配合 `coop.debug.hero.list` / `coop.debug.clan.info` |
 | 部队行为 / 权限 | `coop.debug.mobileparty.list`、`coop.debug.mobileparty.verify_ai_authority` |

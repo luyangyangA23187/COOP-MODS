@@ -68,6 +68,45 @@ namespace CoopBridge
             get { return CoopReflect.FindType("Common.ModInformation", "Common") != null; }
         }
 
+        private static Type _containerProvider;
+
+        private static bool _containerProviderFound;
+
+        /// <summary>Coop 是否真在跑一个会话（已连服务器，或本进程已起服务端）。只装了 Coop 模块的单机返回 false。</summary>
+        public static bool InCoopSession
+        {
+            get
+            {
+                Type t = ResolveContainerProvider();
+                if (t == null)
+                {
+                    return false;
+                }
+
+                object alive = CoopReflect.Static(t, "Alive");
+                return alive is bool && (bool)alive;
+            }
+        }
+
+        /// <summary>端判定是否可信：进程身份已确认是服务端，或 Coop 的服务端标志读得到。</summary>
+        public static bool SideKnown
+        {
+            get { return _processSide == Side.Server || ReadCoopServerFlag() >= 0; }
+        }
+
+        private static Type ResolveContainerProvider()
+        {
+            // 找不到时下次再找：Coop 程序集可能晚于本模块加载。
+            if (_containerProviderFound)
+            {
+                return _containerProvider;
+            }
+
+            _containerProvider = CoopReflect.FindType("GameInterface.ContainerProvider", "GameInterface");
+            _containerProviderFound = _containerProvider != null;
+            return _containerProvider;
+        }
+
         private static Side DetectProcess()
         {
             try

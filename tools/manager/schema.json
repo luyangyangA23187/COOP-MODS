@@ -366,7 +366,7 @@
           "page": "growth",
           "title": "经验、升级与学习保底",
           "note": "倍率 1 为原版；最低学习效率默认 0.30，对所有英雄（包括 AI 领主）生效。",
-          "fields": ["skill_xp", "troop_xp", "level_speed", "minimum_learning_rate"]
+          "fields": ["skill_xp", "troop_xp", "level_speed", "minimum_learning_rate", "smithing_part_learning_speed"]
         },
         {
           "page": "growth",
@@ -399,8 +399,8 @@
         },
         {
           "page": "kingdom",
-          "title": "王国便利",
-          "fields": ["mercenary_can_create_army", "kingdom_decision_during_siege"]
+          "title": "王国决策",
+          "fields": ["kingdom_decision_during_siege"]
         },
         {
           "page": "battle",
@@ -484,6 +484,16 @@
           "min": 0,
           "max": 1,
           "step": 0.05
+        },
+        {
+          "key": "smithing_part_learning_speed",
+          "label": "锻造零件研究速度",
+          "description": "冶炼与锻造给的研究点按此倍数增加，1 为原版，默认 3。只放大收益，不改零件需求公式。",
+          "type": "number",
+          "default": 3,
+          "min": 0.1,
+          "max": 20,
+          "step": 0.1
         },
         {
           "key": "mastery_enable",
@@ -604,13 +614,6 @@
           "description": "true：把每个追加的候选聚落都写进日志（调半径时用；加速测试时日志量很大）。",
           "type": "bool",
           "default": false
-        },
-        {
-          "key": "mercenary_can_create_army",
-          "label": "雇佣兵也能建军团",
-          "description": "true：做雇佣兵（IsUnderMercenaryService）时也能创建军团、征召自己的家族部队。原版提示「Mercenaries cannot create or manage armies.」。",
-          "type": "bool",
-          "default": true
         },
         {
           "key": "kingdom_decision_during_siege",

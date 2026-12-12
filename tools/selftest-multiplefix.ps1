@@ -76,7 +76,6 @@ $cfgType.GetField('ClanPartyInitialTroops', $flags).SetValue($cfg, $true)
 $cfgType.GetField('ClanPartyLocalRecruit', $flags).SetValue($cfg, $true)
 $cfgType.GetField('ClanRecruitRadiusDays', $flags).SetValue($cfg, [float]1.5)
 $cfgType.GetField('ClanRecruitMaxFill', $flags).SetValue($cfg, [float]0.95)
-$cfgType.GetField('MercenaryCanCreateArmy', $flags).SetValue($cfg, $true)
 
 $subType = $asm.GetType('MultipleFix.MultipleFixSubModule', $true)
 $subType.GetField('Cfg', $flags).SetValue($null, $cfg)
@@ -85,10 +84,6 @@ $featureType = $asm.GetType('MultipleFix.ClanRecruitFeature', $true)
 $feature = [Activator]::CreateInstance($featureType, $true)
 $enabled = $featureType.GetMethod('IsEnabled', $flags).Invoke($feature, [object[]]@([object]$cfg))
 $ok = $featureType.GetMethod('TryEnable', $flags).Invoke($feature, [object[]]@())
-
-$armyFeatureType = $asm.GetType('MultipleFix.MercenaryArmyFeature', $true)
-$armyFeature = [Activator]::CreateInstance($armyFeatureType, $true)
-$armyOk = $armyFeatureType.GetMethod('TryEnable', $flags).Invoke($armyFeature, [object[]]@())
 
 Write-Host ""
 if ($ok) { Write-Host "PASS: Harmony patch installed" -ForegroundColor Green }
@@ -129,42 +124,6 @@ foreach ($m in $patchedMethods) {
 }
 Write-Host ""
 Write-Host ("target patched: " + $isPatched + "  ->  " + $target.DeclaringType.FullName + "." + $target.Name)
-
-$modelType = $campaign.GetType('TaleWorlds.CampaignSystem.GameComponents.DefaultArmyManagementCalculationModel', $true)
-$canCreateArmy = $modelType.GetMethod('CanPlayerCreateArmy', $flags)
-$armyPatched = $false
-foreach ($m in $patchedMethods) {
-    if ($m -eq $canCreateArmy) { $armyPatched = $true; break }
-}
-Write-Host ("target patched: " + $armyPatched + "  ->  " + $canCreateArmy.DeclaringType.FullName + "." + $canCreateArmy.Name)
-
-# IsUnderMercenaryService 是自动属性，补丁要反射写它的字段；字段名对不上就会是 null
-$mercenaryField = $armyFeatureType.GetField('_mercenaryField', [System.Reflection.BindingFlags]'Static,NonPublic').GetValue($null)
-if ($null -eq $mercenaryField) {
-    Write-Host "Clan 雇佣兵字段: NOT FOUND (功能会自行跳过)" -ForegroundColor Red
-} else {
-    Write-Host ("Clan 雇佣兵字段: " + $mercenaryField.Name + " : " + $mercenaryField.FieldType.Name)
-}
-
-$clanType = $campaign.GetType('TaleWorlds.CampaignSystem.Clan', $true)
-$kingdomType = $campaign.GetType('TaleWorlds.CampaignSystem.Kingdom', $true)
-$fakeClan = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject($clanType)
-$fakeKingdom = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject($kingdomType)
-$clanType.GetField('_kingdom', [System.Reflection.BindingFlags]'Instance,NonPublic').SetValue($fakeClan, $fakeKingdom)
-
-$isMercenary = $armyFeatureType.GetMethod('IsMercenaryClan', $flags)
-$mercenaryFlagField = $clanType.GetField('<IsUnderMercenaryService>k__BackingField', [System.Reflection.BindingFlags]'Instance,NonPublic')
-$mercTrue = $false
-$mercFalse = $false
-$mercNull = $false
-if ($null -ne $mercenaryFlagField) {
-    $mercenaryFlagField.SetValue($fakeClan, $true)
-    $mercTrue = [bool]$isMercenary.Invoke($null, [object[]]@([object]$fakeClan))
-    $mercenaryFlagField.SetValue($fakeClan, $false)
-    $mercFalse = -not [bool]$isMercenary.Invoke($null, [object[]]@([object]$fakeClan))
-}
-$mercNull = -not [bool]$isMercenary.Invoke($null, [object[]]@($null))
-Write-Host ("IsMercenaryClan: 雇佣兵->true? " + $mercTrue + " / 非雇佣兵->false? " + $mercFalse + " / null->false? " + $mercNull)
 
 # 目标在客户端 ViewModelCollection；专用服务器无此程序集时只能跳过。
 $vmAssembly = $null
@@ -269,7 +228,7 @@ Write-Host ("Clamp: 150->$clampLow / 9000->$clampHigh / 1500->$clampMid")
 # COOPDATA_DIR 必须指到临时目录，绝不触碰真实 CoopData。
 $env:COOPDATA_DIR = $logDir
 $tmpModConfig = Join-Path $logDir 'mod-config.json'
-$tmpModJson = '{"multipleFix":{"clan_party_initial_troops":false,"clan_party_elite_troops":33,"battle_size_override":true,"battle_size":5000,"battle_performance":false,"battle_animation_interval_ms":5000,"battle_managed_query_cache":true,"battle_formation_casualty_cache":true,"battle_horse_cleanup":false,"battle_horse_cleanup_delay_seconds":1000,"minimum_learning_rate":0.75,"mastery_enable":false,"mastery_companions":false,"mastery_ai_lords":false,"mastery_auto_companions":false,"mastery_auto_player":false,"mastery_start_offset":120,"mastery_level_step":0,"mastery_disable_safeguards":true,"skill_limit_display":false,"hero_list_markers":false}}'
+$tmpModJson = '{"multipleFix":{"smithing_part_learning_speed":7.5,"clan_party_initial_troops":false,"clan_party_elite_troops":33,"battle_size_override":true,"battle_size":5000,"battle_performance":false,"battle_animation_interval_ms":5000,"battle_managed_query_cache":true,"battle_formation_casualty_cache":true,"battle_horse_cleanup":false,"battle_horse_cleanup_delay_seconds":1000,"minimum_learning_rate":0.75,"mastery_enable":false,"mastery_companions":false,"mastery_ai_lords":false,"mastery_auto_companions":false,"mastery_auto_player":false,"mastery_start_offset":120,"mastery_level_step":0,"mastery_disable_safeguards":true,"skill_limit_display":false,"hero_list_markers":false}}'
 [System.IO.File]::WriteAllText($tmpModConfig, $tmpModJson, (New-Object System.Text.UTF8Encoding($false)))
 $loadMethod = $cfgType.GetMethod('Load', $flags)
 $loadArgs = [object[]]::new(1)
@@ -320,6 +279,46 @@ $growthParsedOk = [float]$cfgType.GetField('MinimumLearningRate', $flags).GetVal
     -and (-not [bool]$cfgType.GetField('HeroListMarkers', $flags).GetValue($bsCfgParsed))
 $growthCfgOk = $growthDefaultsOk -and $growthParsedOk
 Write-Host ("成长配置: 默认 0.30/精通/主角自动/UI=" + $growthDefaultsOk + " / JSON 与范围钳制=" + $growthParsedOk)
+Write-Host ""
+Write-Host "== 锻造零件研究 ==" -ForegroundColor Cyan
+$smithType = $asm.GetType('MultipleFix.SmithingPartLearningFeature', $true)
+$smith = [Activator]::CreateInstance($smithType, $true)
+$smithSpeedField = $cfgType.GetField('SmithingPartLearningSpeed', $flags)
+$smithDefaultOk = ([float]$smithSpeedField.GetValue($cfg) -eq [float]3) -and ([float]$smithSpeedField.GetValue($bsCfgParsed) -eq [float]7.5)
+$smithIsEnabled = $smithType.GetMethod('IsEnabled', $flags)
+$smithSpeedField.SetValue($cfg, [float]3)
+$smithOn = [bool]$smithIsEnabled.Invoke($smith, [object[]]@([object]$cfg))
+$smithSpeedField.SetValue($cfg, [float]1)
+$smithOffAtOne = -not [bool]$smithIsEnabled.Invoke($smith, [object[]]@([object]$cfg))
+$smithSpeedField.SetValue($cfg, [float]0.5)
+$smithOnHalf = [bool]$smithIsEnabled.Invoke($smith, [object[]]@([object]$cfg))
+$smithGain = $smithType.GetMethod('GainPostfix', $flags)
+$smithArgs = [object[]]::new(1)
+$smithSpeedField.SetValue($cfg, [float]3)
+$smithArgs[0] = [int]4
+$null = $smithGain.Invoke($null, $smithArgs)
+$smithG3 = [int]$smithArgs[0]
+$smithSpeedField.SetValue($cfg, [float]1)
+$smithArgs[0] = [int]4
+$null = $smithGain.Invoke($null, $smithArgs)
+$smithG1 = [int]$smithArgs[0]
+$smithSpeedField.SetValue($cfg, [float]0.5)
+$smithArgs[0] = [int]3
+$null = $smithGain.Invoke($null, $smithArgs)
+$smithHalf = [int]$smithArgs[0]
+$smithSpeedField.SetValue($cfg, [float]0.1)
+$smithArgs[0] = [int]1
+$null = $smithGain.Invoke($null, $smithArgs)
+$smithFloor = [int]$smithArgs[0]
+$smithMathOk = ($smithG3 -eq 12) -and ($smithG1 -eq 4) -and ($smithHalf -eq 2) -and ($smithFloor -eq 1)
+$smithCfgFile = Join-Path $repo 'mods\MultipleFix\ModuleTemplate\ModuleData\fix_config.txt'
+$smithCfgFileOk = (Get-Content -LiteralPath $smithCfgFile -Raw -Encoding UTF8).Contains('smithing_part_learning_speed = 3.0')
+$smithSchemaOk = (Get-Content -LiteralPath (Join-Path $repo 'tools\manager\schema.json') -Raw -Encoding UTF8).Contains('"smithing_part_learning_speed"')
+$smithSrc = Get-Content -LiteralPath (Join-Path $repo 'mods\MultipleFix\Features\Smithing\SmithingPartLearningFeature.cs') -Raw -Encoding UTF8
+$smithSrcOk = $smithSrc.Contains('GetPartResearchGainForSmeltingItem') -and $smithSrc.Contains('GetPartResearchGainForSmithingItem') -and $smithSrc.Contains('DefaultSmithingModel')
+$smithRegOk = (Get-Content -LiteralPath (Join-Path $repo 'mods\MultipleFix\SubModule.cs') -Raw -Encoding UTF8).Contains('new SmithingPartLearningFeature()')
+$smithOk = $smithDefaultOk -and $smithOn -and $smithOffAtOne -and $smithOnHalf -and $smithMathOk -and $smithCfgFileOk -and $smithSchemaOk -and $smithSrcOk -and $smithRegOk
+Write-Host ("锻造零件: 默认3.0/JSON 7.5=" + $smithDefaultOk + " / 启用=" + $smithOn + " / 1 时禁用=" + $smithOffAtOne + " / 0.5 时启用=" + $smithOnHalf + " / 4*3->" + $smithG3 + ", 4*1->" + $smithG1 + ", 3*0.5->" + $smithHalf + ", 1*0.1->" + $smithFloor + " / 配置模板=" + $smithCfgFileOk + " / schema=" + $smithSchemaOk + " / 源码目标=" + $smithSrcOk + " / 已注册=" + $smithRegOk)
 
 $slotType = $asm.GetType('MultipleFix.BattleSlotBudget', $true)
 $costsMethod = $slotType.GetMethod('CompositionCosts', $flags)
@@ -822,8 +821,8 @@ try {
     $authorityOk = ($authorityWrites -eq 1) `
         -and [object]::ReferenceEquals($liveSlots[0].Item, $item)
 
-    # Coop 逐槽补丁只换 stelem.ref，拦不到 Equipment.set_Item 的 stelem.any；客户端只能走原生 UpdateEquipmentClients 整包。
-    # 必须验证 EquipmentData/UpdateEquipmentClients 构造器与 IObjectManager.TryGetId 形状。
+    # Coop v0.1.9 起删掉了 UpdateEquipmentClients 整包，改成 NetworkUpdateItemSlots 逐槽。
+    # 旧类型在时不强求新类型；旧类型缺失时，原生通道会自行跳过，权威数据走 equip.auth 文档。
     $broadcast = $protectionType.GetMethod('BroadcastAuthoritativeEquipment', $flags, $null,
         [type[]]@([TaleWorlds.CampaignSystem.Hero]), $null)
     $broadcastShape = ($null -ne $broadcast) -and ($broadcast.ReturnType -eq [bool]) `
@@ -833,9 +832,11 @@ try {
     $equipDataCtor = if ($null -eq $equipDataType) { $null } else {
         $equipDataType.GetConstructor(@([TaleWorlds.Core.Equipment+EquipmentType], [TaleWorlds.Core.EquipmentElement[]]))
     }
-    $updateClientsType = $giAsm.GetType('GameInterface.Services.Inventory.Messages.UpdateEquipmentClients', $true)
+    $updateClientsType = $giAsm.GetType('GameInterface.Services.Inventory.Messages.UpdateEquipmentClients', $false)
+    $nativeChannelPresent = $null -ne $updateClientsType
+    $slotsMessageType = $giAsm.GetType('GameInterface.Services.Equipments.Messages.NetworkUpdateItemSlots', $false)
     $updateClientsCtor = $null
-    if ($null -ne $equipDataType -and $null -ne $updateClientsType) {
+    if ($nativeChannelPresent -and $null -ne $equipDataType) {
         $equipDataArray = $equipDataType.MakeArrayType()
         $dictType = [System.Collections.Generic.Dictionary`2].MakeGenericType([string], $equipDataArray)
         $updateClientsCtor = $updateClientsType.GetConstructor(@($dictType, [string], [string]))
@@ -853,8 +854,14 @@ try {
         -and $broadcastBody.Groups['body'].Value.Contains('bool nativeSent = TryBroadcastNativeEquipment(hero, sets, cause);') `
         -and $broadcastBody.Groups['body'].Value.Contains('bool documentSent = EquipmentAuthoritySync.Publish(hero.StringId, sets, cause);') `
         -and $broadcastBody.Groups['body'].Value.Contains('return nativeSent || documentSent;')
-    $broadcastOk = $broadcastShape -and ($null -ne $equipDataCtor) `
-        -and ($null -ne $updateClientsCtor) -and ($null -ne $tryGetId) -and $channelsDecoupled
+    if ($nativeChannelPresent) {
+        $broadcastOk = $broadcastShape -and ($null -ne $equipDataCtor) `
+            -and ($null -ne $updateClientsCtor) -and ($null -ne $tryGetId) -and $channelsDecoupled
+    } else {
+        $broadcastOk = $broadcastShape -and ($null -ne $equipDataCtor) -and ($null -ne $slotsMessageType) `
+            -and $channelsDecoupled
+        Write-Host "  WARN: Coop 已移除 UpdateEquipmentClients 整包（改用 NetworkUpdateItemSlots 逐槽），原生通道按设计跳过，权威数据走 equip.auth 文档" -ForegroundColor DarkYellow
+    }
 
     # 兜底文档通道：客户端应用不依赖 Harmony，所以两端都要注册；校验 key 与三个入口签名。
     $authorityType = $asm.GetType('MultipleFix.EquipmentAuthoritySync', $false)
@@ -1346,9 +1353,6 @@ try {
 
 if (-not $isPatched) { exit 1 }
 if (-not $ok) { exit 1 }
-if (-not $armyOk) { exit 1 }
-if (-not $armyPatched) { exit 1 }
-if (-not $mercTrue -or -not $mercFalse -or -not $mercNull) { exit 1 }
 if (-not $initialTroopsOk) { exit 1 }
 if (-not $initialCfgOk) { exit 1 }
 if (-not $bsClampOk) { exit 1 }
@@ -1365,6 +1369,7 @@ if (-not $bsRuntimeOk) { exit 1 }
 if (-not $clanOk) { exit 1 }
 if (-not $equipOk) { exit 1 }
 if (-not $growthOk) { exit 1 }
+if (-not $smithOk) { exit 1 }
 if ($null -ne $vmAssembly) {
     if (-not $siegeOk) { exit 1 }
     if (-not $siegePatched.Helper) { exit 1 }
