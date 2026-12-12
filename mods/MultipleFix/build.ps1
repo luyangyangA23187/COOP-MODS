@@ -39,6 +39,15 @@ Copy-Item $dll (Join-Path $modOut 'bin\Win64_Shipping_Server\MultipleFix.dll')
 Copy-Item (Join-Path $src 'ModuleTemplate\SubModule.xml') $modOut
 Copy-Item (Join-Path $src 'ModuleTemplate\ModuleData\fix_config.txt') (Join-Path $modOut 'ModuleData')
 
+# 女性头部美化资源（原 xxFemaleHead 模块）：纯资源 + skins.xslt，无代码。
+# 引擎把 skins.xslt 叠加到 Native\ModuleData\skins.xml 上，替换女性/女童的头部网格、眉毛与面部贴图；
+# pack0.tpac 是这些网格/贴图所在的资产包。两边模块目录都要带（服务端不渲染但会解析皮肤）。
+$assetOut = Join-Path $modOut 'AssetPackages'
+New-Item -ItemType Directory -Force -Path $assetOut | Out-Null
+Copy-Item (Join-Path $src 'ModuleTemplate\AssetPackages\*') $assetOut -Force
+Copy-Item (Join-Path $src 'ModuleTemplate\ModuleData\skins.xml')  (Join-Path $modOut 'ModuleData') -Force
+Copy-Item (Join-Path $src 'ModuleTemplate\ModuleData\skins.xslt') (Join-Path $modOut 'ModuleData') -Force
+
 # 同步信封：全仓共用的自定义消息类型（libs\CoopSync）。运行时 SyncKernel 反射加载它，
 # 缺这份 DLL 时同步会静默停用（日志里只有 "消息通道还没就绪"），所以这里必须一起拷，且两端同文件。
 $syncProj = Join-Path $src '..\..\libs\CoopSync\CoopSync.csproj'

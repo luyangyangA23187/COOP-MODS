@@ -8,7 +8,7 @@
 | `Progression` | 技能/兵种经验与升级速度、全英雄最低学习效率、锻造零件研究速度、技能精通、技能保底位置与角色待分配提醒 | [成长](docs/成长.md) |
 | `Items` | `item_identity`（恒开）：把 Coop 反序列化产生的物品/词缀对象归一为 `MBObjectManager` 中的正版对象 | [物品](docs/物品.md) |
 | `Clan` | 新建家族部队按 AI 模板补兵并附加六阶精锐、就近征兵 | [家族部队](docs/家族部队.md) |
-| `Kingdom` | 雇佣兵建军团、围城中参与王国决策 | [王国](docs/王国.md) |
+| `Kingdom` | 围城中参与王国决策 | [王国](docs/王国.md) |
 | `Battle` | 服务端战场人数覆盖、Coop 同屏 Agent 预算、双端原生容量与坐骑预算、客户端性能优化、实验缓存与 host 无人马清理 | [战斗](docs/战斗.md) |
 | `Equipment` | `equip.set` 换装提交、COOP 旧装备基线修正、整包异常清槽拦截与真实槽位守恒；防吞恒开 | [装备](docs/装备.md) |
 | `ClanPanel` | `appearance_enable` / `perk_reset_enable`：家族页改外观与洗点 | [家族界面](docs/家族界面.md) |
@@ -22,13 +22,29 @@
    Modules\MultipleFix\bin\Win64_Shipping_Client\MultipleFix.dll
    Modules\MultipleFix\bin\Win64_Shipping_Server\MultipleFix.dll
    Modules\MultipleFix\ModuleData\fix_config.txt
+   Modules\MultipleFix\ModuleData\skins.xslt
+   Modules\MultipleFix\AssetPackages\pack0.tpac
    Modules\MultipleFix\System\Limitless.Patcher.dll
    Modules\MultipleFix\System\Limitless.Injector.exe
    ```
 
    不要再安装独立 Limitless 模组；所需原生组件已随 MultipleFix 携带。不要多套一层（`Modules\MultipleFix\MultipleFix\...` 是错的）。
 
+3. **不要再单独安装 `xxFemaleHead`**：它的头部资源已并入本模组（见下节），两份同时装会重复加载同一批资产。
+
 2. 启动器「模组」页勾选 MultipleFix，顺序放在 Coop 之后；服务器端确认 `server-config.json` 的 `modules` 里有 `"MultipleFix"`。**双端必须是同一个包**：Coop 会比较模块 id 与版本，不一致会报 `Wrong version of module` / `Server does not support module`。
+
+## 外观资源（原 xxFemaleHead）
+
+`AssetPackages\pack0.tpac` + `ModuleData\skins.xslt` 来自 1.4.8 用过的 `xxFemaleHead` 模块。它是**纯资源模块**，没有 DLL：
+
+- `skins.xslt` 由引擎叠加到 `Native\ModuleData\skins.xml` 上，把女性/女童皮肤（`woman`、`kid_1_female`、
+  `kid_2_female`、`kid_3_female`、`toddler_female`）的 `face_meta_mesh`、眉毛网格和面部贴图换成
+  `head_xxfemale_a` 一套；
+- `pack0.tpac` 就是这些网格/贴图的资产包。
+
+1.5.7 与 1.4.8 的 `Native\ModuleData\skins.xml` 字节相同，所以这套叠加在 1.5.7 上同样生效；效果只能在游戏里看。
+没有开关——纯资源，不改变任何数值或逻辑；服务端也带这两份文件（不渲染，只为双端模块一致）。
 
 ## 配置
 

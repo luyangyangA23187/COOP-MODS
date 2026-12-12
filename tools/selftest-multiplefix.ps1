@@ -320,6 +320,20 @@ $smithRegOk = (Get-Content -LiteralPath (Join-Path $repo 'mods\MultipleFix\SubMo
 $smithOk = $smithDefaultOk -and $smithOn -and $smithOffAtOne -and $smithOnHalf -and $smithMathOk -and $smithCfgFileOk -and $smithSchemaOk -and $smithSrcOk -and $smithRegOk
 Write-Host ("锻造零件: 默认3.0/JSON 7.5=" + $smithDefaultOk + " / 启用=" + $smithOn + " / 1 时禁用=" + $smithOffAtOne + " / 0.5 时启用=" + $smithOnHalf + " / 4*3->" + $smithG3 + ", 4*1->" + $smithG1 + ", 3*0.5->" + $smithHalf + ", 1*0.1->" + $smithFloor + " / 配置模板=" + $smithCfgFileOk + " / schema=" + $smithSchemaOk + " / 源码目标=" + $smithSrcOk + " / 已注册=" + $smithRegOk)
 
+# 女性头部美化资源（原 xxFemaleHead）：纯资源，靠 ModuleTemplate\AssetPackages + skins.xslt 发布。
+$assetTpac = Join-Path $repo 'mods\MultipleFix\ModuleTemplate\AssetPackages\pack0.tpac'
+$skinXml   = Join-Path $repo 'mods\MultipleFix\ModuleTemplate\ModuleData\skins.xml'
+$skinXslt  = Join-Path $repo 'mods\MultipleFix\ModuleTemplate\ModuleData\skins.xslt'
+$assetFilesOk = (Test-Path $assetTpac) -and ((Get-Item $assetTpac).Length -gt 1MB) -and (Test-Path $skinXml) -and (Test-Path $skinXslt)
+$skinXsltOk = $false
+if (Test-Path $skinXslt) {
+    $xsltSrc = Get-Content -LiteralPath $skinXslt -Raw -Encoding UTF8
+    $skinXsltOk = $xsltSrc.Contains('head_xxfemale_a') -and $xsltSrc.Contains("skin[@name='woman'")
+}
+$buildSrc = Get-Content -LiteralPath (Join-Path $repo 'mods\MultipleFix\build.ps1') -Raw -Encoding UTF8
+$assetPackOk = $buildSrc.Contains('ModuleTemplate\AssetPackages') -and $buildSrc.Contains('skins.xslt')
+Write-Host ("外观资源: tpac=" + (Test-Path $assetTpac) + " / skins.xml=" + (Test-Path $skinXml) + " / xslt 内容=" + $skinXsltOk + " / build 打包=" + $assetPackOk)
+
 $slotType = $asm.GetType('MultipleFix.BattleSlotBudget', $true)
 $costsMethod = $slotType.GetMethod('CompositionCosts', $flags)
 $mountedCosts = [int[]]$costsMethod.Invoke($null, [object[]]@([int]2, [int]2))
@@ -1130,13 +1144,18 @@ try {
     $identityResetOk = -not [bool]$identityType.GetField('_canonicalBuilt', $flags).GetValue($null) `
         -and $identityExact.Count -eq 0 -and $identityLoose.Count -eq 0 -and $identityAmbiguous.Count -eq 0
 
+    # Coop v0.1.9 删了整包广播入口（UpdateEquipmentClients）：旧 API 不在时，防吞/整包补丁按设计 pending，
+    # 不能算失败；权威数据仍走 equip.auth 文档通道。
+    $legacyEquipPack = $nativeChannelPresent
+    $protectionOk = $protectionInstalled -or (-not $legacyEquipPack)
+    $packetPatchedOk = $packetPatched -or (-not $legacyEquipPack)
     $equipOk = $rulesOk -and $shapeOk -and $conserveOk -and $registered `
-        -and $protectionInstalled -and $baselinePatched -and $packetPatched -and $packetRuleOk `
+        -and $protectionOk -and $baselinePatched -and $packetPatchedOk -and $packetRuleOk `
         -and $requestValidationOk -and $authorityOk -and $broadcastOk -and $authorityDocOk -and $identityGroupOk -and $identityResetOk
     Write-Host ('命令与归属=' + $rulesOk + ' 入口形状=' + $shapeOk + ' 守恒规则=' + $conserveOk `
-        + ' 功能注册=' + $registered + ' 防吞补丁安装=' + $protectionInstalled `
+        + ' 功能注册=' + $registered + ' 防吞补丁安装=' + $protectionOk + '(' + $protectionInstalled + ')' `
         + ' RestoreInventoryBackup 已挂=' + $baselinePatched `
-        + ' UpdateEquipmentWithData 已挂=' + $packetPatched + ' 整包拦截规则=' + $packetRuleOk `
+        + ' UpdateEquipmentWithData 已挂=' + $packetPatchedOk + '(' + $packetPatched + ')' + ' 整包拦截规则=' + $packetRuleOk `
         + ' equip.set 预校验=' + $requestValidationOk + ' 权威占用槽补发=' + $authorityOk `
         + ' 权威整包广播形状=' + $broadcastOk + ' 文档解码=' + $authorityDecodeOk `
         + ' 多英雄发布/补发/延迟应用=' + $multiheroOk `
@@ -1370,6 +1389,9 @@ if (-not $clanOk) { exit 1 }
 if (-not $equipOk) { exit 1 }
 if (-not $growthOk) { exit 1 }
 if (-not $smithOk) { exit 1 }
+if (-not $assetFilesOk) { exit 1 }
+if (-not $skinXsltOk) { exit 1 }
+if (-not $assetPackOk) { exit 1 }
 if ($null -ne $vmAssembly) {
     if (-not $siegeOk) { exit 1 }
     if (-not $siegePatched.Helper) { exit 1 }

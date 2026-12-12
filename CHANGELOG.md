@@ -9,6 +9,11 @@
 
 ## 1.5.7 迁移（进行中）
 
+- **MultipleFix**：并入 1.4.8 用过的 `xxFemaleHead` 女性头部美化资源（`AssetPackages\pack0.tpac` +
+  `ModuleData\skins.xslt`）。纯资源、无代码：`skins.xslt` 叠加到 `Native\ModuleData\skins.xml`，替换
+  女性/女童的头部网格、眉毛与面部贴图；1.5.7 与 1.4.8 的 `skins.xml` 字节相同。**不要再单独安装
+  `xxFemaleHead`**（重复资产）。版本 `2.4.1 → 2.4.2`。
+
 - **MultipleFix**：新增「锻造零件研究速度」`smithing_part_learning_speed`（默认 `3.0`，`1` = 原版）。
   对 `DefaultSmithingModel` 的冶炼/锻造研究点收益做后置倍率，只放大收益、不改需求公式；
   版本 `2.3.1 → 2.4.0`。
