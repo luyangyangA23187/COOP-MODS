@@ -4,7 +4,7 @@ using TaleWorlds.Library;
 namespace CoopBridge
 {
     /// <summary>主菜单阶段 InformationManager.DisplayMessage 会抛，提示只能忽略。</summary>
-    public static class Notify
+    internal static class Notify
     {
         public static void Info(string text)
         {

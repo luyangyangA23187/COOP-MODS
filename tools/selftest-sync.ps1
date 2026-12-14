@@ -574,7 +574,8 @@ if (Test-Path $modDll) {
             try {
                 $init = $logType.GetMethod('Init', $flags)
                 $info = $logType.GetMethod('Info', $flags)
-                $init.Invoke($null, [object[]]@([string]'selftest', [string]$tempLog, [bool]$false)) | Out-Null
+                # 显式开 debug=true，避免本机没有 CoopData\mod_log_level.txt 时默认 Error 等级静默跳过 Info。
+                $init.Invoke($null, [object[]]@([string]'selftest', [string]$tempLog, [bool]$true)) | Out-Null
                 $big = [string]::new([char]'x', (4 * 1024 * 1024 + 128))
                 $info.Invoke($null, [object[]]@([string]$big)) | Out-Null
                 $info.Invoke($null, [object[]]@([string]'rotation-marker')) | Out-Null

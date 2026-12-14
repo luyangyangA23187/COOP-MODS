@@ -70,6 +70,8 @@ namespace CoopBridge
 
         private static Type _containerProvider;
 
+        private static MethodInfo _tryGetContainer;
+
         private static bool _containerProviderFound;
 
         /// <summary>Coop 是否真在跑一个会话（已连服务器，或本进程已起服务端）。只装了 Coop 模块的单机返回 false。</summary>
@@ -83,8 +85,22 @@ namespace CoopBridge
                     return false;
                 }
 
-                object alive = CoopReflect.Static(t, "Alive");
-                return alive is bool && (bool)alive;
+                // BannerlordCoop 的 ContainerProvider.Alive 是静态字段初始化器（恒为 false），改调 TryGetContainer 判活。
+                if (_tryGetContainer != null)
+                {
+                    try
+                    {
+                        object[] args = new object[] { null };
+                        object ok = _tryGetContainer.Invoke(null, args);
+                        return ok is bool && (bool)ok;
+                    }
+                    catch
+                    {
+                        return false;
+                    }
+                }
+
+                return CoopNet.Resolve("Common.Network.INetwork") != null;
             }
         }
 
@@ -103,8 +119,38 @@ namespace CoopBridge
             }
 
             _containerProvider = CoopReflect.FindType("GameInterface.ContainerProvider", "GameInterface");
-            _containerProviderFound = _containerProvider != null;
+            if (_containerProvider != null)
+            {
+                _tryGetContainer = FindTryGetContainer(_containerProvider);
+                _containerProviderFound = true;
+            }
             return _containerProvider;
+        }
+
+        private static MethodInfo FindTryGetContainer(Type containerProvider)
+        {
+            try
+            {
+                MethodInfo[] methods = containerProvider.GetMethods(BindingFlags.Public | BindingFlags.Static);
+                for (int i = 0; i < methods.Length; i++)
+                {
+                    MethodInfo m = methods[i];
+                    if (m.Name == "TryGetContainer" && !m.IsGenericMethodDefinition)
+                    {
+                        ParameterInfo[] ps = m.GetParameters();
+                        if (ps.Length == 1 && ps[0].ParameterType.IsByRef)
+                        {
+                            return m;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // ignore
+            }
+
+            return null;
         }
 
         private static Side DetectProcess()

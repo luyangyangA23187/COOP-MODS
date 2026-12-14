@@ -60,14 +60,14 @@ assert.deepStrictEqual(multipleFix.pages.map(page => page.title),
   ['成长', '家族', '王国', '战斗', '角色', '排障']);
 const multiplePageIds = new Set(multipleFix.pages.map(page => page.id));
 multipleFix.groups.forEach(group => assert.ok(multiplePageIds.has(group.page), '分组缺少有效功能页：' + group.title));
-const expectedMultipleBasic = { growth: 10, clan: 3, kingdom: 1, battle: 5, roles: 4, system: 1 };
+const expectedMultipleBasic = { growth: 10, clan: 3, kingdom: 1, battle: 6, roles: 5, system: 1 };
 for (const [page, expected] of Object.entries(expectedMultipleBasic)) {
   const count = multipleFix.groups.filter(group => group.page === page && !group.advanced)
     .flatMap(group => group.fields).length;
   assert.strictEqual(count, expected, 'MultipleFix ' + page + ' 首页核心项数量不符合约定');
 }
-assert.strictEqual(multipleFix.groups.filter(group => group.advanced).flatMap(group => group.fields).length, 11,
-  'MultipleFix 的 11 个细调项必须进入高级设置');
+assert.strictEqual(multipleFix.groups.filter(group => group.advanced).flatMap(group => group.fields).length, 13,
+  'MultipleFix 的 13 个细调项必须进入高级设置');
 const multipleFields = new Map(multipleFix.fields.map(field => [field.key, field]));
 const minimumLearningRate = multipleFields.get('minimum_learning_rate');
 assert.ok(minimumLearningRate && minimumLearningRate.default === 0.3

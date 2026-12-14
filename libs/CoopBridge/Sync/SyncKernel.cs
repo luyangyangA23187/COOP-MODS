@@ -160,6 +160,8 @@ namespace CoopBridge.Sync
         private static bool _needsResync;
         private static DateTime _nextHeartbeat;
         private static DateTime _lastSubscribeTry;
+        private static MethodInfo _tryGetSenderHero;
+        private static bool _tryGetSenderHeroProbed;
         private static MethodInfo _tryGetPlayer;
         private static bool _tryGetPlayerProbed;
         private static bool _resolveWarned;
@@ -464,6 +466,10 @@ namespace CoopBridge.Sync
                 _subscribed = false;
                 _subscribeWarned = false;
                 _lastSubscribeTry = DateTime.MinValue;
+                _tryGetSenderHero = null;
+                _tryGetSenderHeroProbed = false;
+                _tryGetPlayer = null;
+                _tryGetPlayerProbed = false;
                 pendings = Pendings.Count;
                 Pendings.Clear();
                 Inbox.Clear();
@@ -1287,6 +1293,49 @@ namespace CoopBridge.Sync
                     return null;
                 }
 
+                // 优先走 IPlayerManager.TryGetSenderHero(peer, out Hero)，直接经 ObjectManager 反查准确 Hero.StringId。
+                if (!_tryGetSenderHeroProbed)
+                {
+                    _tryGetSenderHeroProbed = true;
+                    MethodInfo[] methods = manager.GetType().GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                    for (int i = 0; i < methods.Length; i++)
+                    {
+                        MethodInfo m = methods[i];
+                        if (m.Name != "TryGetSenderHero" && !m.Name.EndsWith(".TryGetSenderHero", StringComparison.Ordinal))
+                        {
+                            continue;
+                        }
+
+                        ParameterInfo[] ps = m.GetParameters();
+                        if (ps.Length != 2
+                            || !ps[1].ParameterType.IsByRef
+                            || ps[1].ParameterType.GetElementType() != typeof(Hero)
+                            || !ps[0].ParameterType.IsInstanceOfType(peer))
+                        {
+                            continue;
+                        }
+
+                        _tryGetSenderHero = m;
+                        break;
+                    }
+                }
+
+                if (_tryGetSenderHero != null)
+                {
+                    object[] senderArgs = new object[] { peer, null };
+                    object senderOk = CoopReflect.InvokeMethod(_tryGetSenderHero, manager, senderArgs);
+                    Hero senderHero = senderArgs[1] as Hero;
+                    if (senderOk is bool && (bool)senderOk && senderHero != null && !string.IsNullOrEmpty(senderHero.StringId))
+                    {
+                        return senderHero.StringId;
+                    }
+
+                    Log.Once(ref _peerMissWarned, "warn",
+                        "[sync] TryGetSenderHero 认不出对端 " + DescribePeer(peer) + "（" + _tag + "）");
+                    return null;
+                }
+
+                // 兼容不含 TryGetSenderHero 的旧版 Coop：回退到 TryGetPlayer + 剥离 Hero_ 前缀。
                 if (!_tryGetPlayerProbed)
                 {
                     _tryGetPlayerProbed = true;

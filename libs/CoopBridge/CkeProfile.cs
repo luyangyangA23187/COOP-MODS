@@ -7,7 +7,7 @@ namespace CoopBridge
     /// 合并模块（CalradiaKingdomExpansion）的侧别开关。模块根目录的 profile.txt 由 switch-profile.ps1 写入，
     /// 取值 full / rhodok / amazon；rhodok 表示只留罗多克，amazon 表示只留亚马逊。
     /// </summary>
-    public static class CkeProfile
+    internal static class CkeProfile
     {
         private static string _name;
 

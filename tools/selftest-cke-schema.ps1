@@ -8,11 +8,14 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$ModuleDir = 'D:\File\WorkSpace\dsh-im\coop-mods-workspace\COOP 1.5.7\coop-mods-157\mods\CalradiaKingdomExpansion\ModuleTemplate',
+    [string]$ModuleDir = '',
     [string]$GameRoot  = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord'
 )
 
 $ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($ModuleDir)) {
+    $ModuleDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'mods/CalradiaKingdomExpansion/ModuleTemplate'
+}
 $xsdDir = Join-Path $GameRoot 'XmlSchemas'
 $subModule = Join-Path $ModuleDir 'SubModule.xml'
 $mdDir = Join-Path $ModuleDir 'ModuleData'

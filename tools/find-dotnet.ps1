@@ -44,14 +44,19 @@ $repo = Split-Path -Parent $PSScriptRoot
 $parent = Split-Path -Parent $repo
 $grandparent = Split-Path -Parent $parent
 
+$homeDotnet = if ($env:HOME) { Join-Path $env:HOME '.dotnet/dotnet' } else { '' }
 $hit = First-Working @(
     (Join-Path $parent 'tools\dotnet\dotnet.exe'),
     (Join-Path $grandparent 'tools\dotnet\dotnet.exe'),
     (Join-Path $repo '_build\dotnet\dotnet.exe'),
     (Join-Path $parent '_build\dotnet\dotnet.exe'),
     (Join-Path $grandparent 'coop-zh\_build\dotnet\dotnet.exe'),
-    'C:\Program Files\dotnet\dotnet.exe'
+    'C:\Program Files\dotnet\dotnet.exe',
+    '/usr/local/share/dotnet/dotnet',
+    '/opt/homebrew/bin/dotnet',
+    '/usr/bin/dotnet',
+    $homeDotnet
 )
 if ($hit) { Write-Output $hit; return }
 
-throw 'No usable dotnet SDK found. Set COOP_DOTNET to your dotnet.exe path.'
+throw 'No usable dotnet SDK found. Set COOP_DOTNET or install dotnet SDK.'

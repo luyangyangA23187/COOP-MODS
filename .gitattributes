@@ -1,0 +1,4 @@
+coop text eol=lf
+*.sh text eol=lf
+tools/coop.mjs text eol=lf
+tools/testserver/Dockerfile.linux text eol=lf

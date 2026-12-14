@@ -161,16 +161,18 @@ namespace CoopBridge
                 return _partyMethod;
             }
 
-            _partyProbed = true;
             Type t = CoopReflect.FindType(
                 "GameInterface.Services.MobileParties.Extensions.MobilePartyExtensions", "GameInterface");
-            if (t != null)
+            if (t == null)
             {
-                _partyMethod = CoopReflect.Method(t, "IsPlayerParty", typeof(MobileParty));
-                if (_partyMethod != null)
-                {
-                    Log.Info("[player] 通过 Coop MobilePartyExtensions.IsPlayerParty 判定玩家部队");
-                }
+                return null;
+            }
+
+            _partyProbed = true;
+            _partyMethod = CoopReflect.Method(t, "IsPlayerParty", typeof(MobileParty));
+            if (_partyMethod != null)
+            {
+                Log.Info("[player] 通过 Coop MobilePartyExtensions.IsPlayerParty 判定玩家部队");
             }
 
             return _partyMethod;
@@ -183,15 +185,17 @@ namespace CoopBridge
                 return _heroMethod;
             }
 
-            _heroProbed = true;
             Type t = CoopReflect.FindType("GameInterface.Services.Heroes.Extensions.HeroExtensions", "GameInterface");
-            if (t != null)
+            if (t == null)
             {
-                _heroMethod = CoopReflect.Method(t, "IsPlayerHero", typeof(Hero));
-                if (_heroMethod != null)
-                {
-                    Log.Info("[player] 通过 Coop HeroExtensions.IsPlayerHero 判定玩家");
-                }
+                return null;
+            }
+
+            _heroProbed = true;
+            _heroMethod = CoopReflect.Method(t, "IsPlayerHero", typeof(Hero));
+            if (_heroMethod != null)
+            {
+                Log.Info("[player] 通过 Coop HeroExtensions.IsPlayerHero 判定玩家");
             }
 
             return _heroMethod;
@@ -204,16 +208,18 @@ namespace CoopBridge
                 return _clanMethod;
             }
 
-            _clanProbed = true;
             Type t = CoopReflect.FindType("GameInterface.Services.Clans.Extensions.ClanExtensions", "GameInterface")
                 ?? CoopReflect.FindType("GameInterface.Extensions.ClanExtensions", "GameInterface");
-            if (t != null)
+            if (t == null)
             {
-                _clanMethod = CoopReflect.Method(t, "IsPlayerClan", typeof(Clan));
-                if (_clanMethod != null)
-                {
-                    Log.Info("[player] 通过 Coop ClanExtensions.IsPlayerClan 判定玩家家族");
-                }
+                return null;
+            }
+
+            _clanProbed = true;
+            _clanMethod = CoopReflect.Method(t, "IsPlayerClan", typeof(Clan));
+            if (_clanMethod != null)
+            {
+                Log.Info("[player] 通过 Coop ClanExtensions.IsPlayerClan 判定玩家家族");
             }
 
             return _clanMethod;

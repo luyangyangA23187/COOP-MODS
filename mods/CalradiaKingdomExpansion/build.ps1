@@ -40,4 +40,14 @@ Copy-Item $dll (Join-Path $modOut 'bin\Win64_Shipping_Server\CalradiaKingdomExpa
 Copy-Item (Join-Path $src 'ModuleTemplate\SubModule.xml') $modOut
 Copy-Item (Join-Path $src 'ModuleTemplate\ModuleData\*') (Join-Path $modOut 'ModuleData') -Recurse -Force
 
+# 同步信封：全仓共用的自定义消息类型（libs\CoopSync），双端必须带同一份。
+$syncProj = Join-Path $src '..\..\libs\CoopSync\CoopSync.csproj'
+$syncDll  = Join-Path $src '..\..\libs\CoopSync\bin\Release\CoopSync.dll'
+$syncDotnet = & (Join-Path $src '..\..\tools\find-dotnet.ps1')
+& $syncDotnet build $syncProj -c Release --nologo -v quiet | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "CoopSync build failed ($LASTEXITCODE)" }
+if (-not (Test-Path $syncDll)) { throw "CoopSync.dll missing: $syncDll" }
+Copy-Item $syncDll (Join-Path (Join-Path $modOut 'bin\Win64_Shipping_Client') 'CoopSync.dll') -Force
+Copy-Item $syncDll (Join-Path (Join-Path $modOut 'bin\Win64_Shipping_Server') 'CoopSync.dll') -Force
+
 Write-Output "module assembled: $modOut"

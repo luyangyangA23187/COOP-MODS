@@ -1,0 +1,18 @@
+# Minimal linux/amd64 runtime image for Bannerlord Coop Dedicated Server on macOS/Linux.
+FROM --platform=linux/amd64 ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    DOTNET_EnableWriteXorExecute=0
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    libicu74 \
+    libssl3 \
+    libstdc++6 \
+    libgcc-s1 \
+    zlib1g \
+    dotnet-runtime-8.0 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /server

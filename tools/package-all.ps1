@@ -36,7 +36,11 @@ foreach ($dir in Get-ChildItem $modsRoot -Directory | Sort-Object Name) {
 if ($mods.Count -eq 0) { throw "no modules found under $modsRoot" }
 
 if (-not $SkipBuild) {
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'build-all.ps1')
+    if ($PSVersionTable.PSEdition -eq 'Core') {
+        & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'build-all.ps1')
+    } else {
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'build-all.ps1')
+    }
     if ($LASTEXITCODE -ne 0) { throw "build-all failed" }
 }
 
@@ -275,7 +279,11 @@ Get-ChildItem $dist -Filter 'coop-mods-*.zip' -File |
     Remove-Item -Force
 
 foreach ($mod in $mods) {
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'package.ps1') -Mod $mod.Name -SkipBuild | Out-Null
+    if ($PSVersionTable.PSEdition -eq 'Core') {
+        & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'package.ps1') -Mod $mod.Name -SkipBuild | Out-Null
+    } else {
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'package.ps1') -Mod $mod.Name -SkipBuild | Out-Null
+    }
     if ($LASTEXITCODE -ne 0) { throw "package failed for $($mod.Name) ($LASTEXITCODE)" }
 }
 

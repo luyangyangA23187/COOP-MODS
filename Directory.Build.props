@@ -1,8 +1,8 @@
 <Project>
 
-  <!-- 全仓共享的构建属性。目标环境：Bannerlord v1.4.8 + Bannerlord Coop v0.1.7。
+  <!-- 全仓共享的构建属性。目标环境：Bannerlord v1.5.7 + Bannerlord Coop v0.1.9。
        所有模组只编 netstandard2.0：这一份 DLL 在客户端（.NET Framework）和
-       专用服务器（.NET 6）上都能加载，双端同文件、同哈希，部署时不存在"拿错 DLL"。
+       专用服务器（.NET 8）上都能加载，双端同文件、同哈希，部署时不存在"拿错 DLL"。
        Harmony 一律走 CoopBridge.HarmonyHost 的反射桥，不再编译期引用 0Harmony。 -->
 
   <PropertyGroup>
@@ -21,10 +21,13 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <!-- 游戏根目录：优先环境变量 BANNERLORD_DIR，其次本机默认值。
-         换机器时设环境变量即可，不用改任何 csproj。 -->
+    <!-- 游戏根目录：优先 BANNERLORD_DIR，其次本机 Steam 默认路径，再回退到工作区 reference/game-refs（跨平台/无游戏安装环境）。 -->
+    <_DefaultSteamRoot>D:\Games\steam\steamapps\common\Mount &amp; Blade II Bannerlord</_DefaultSteamRoot>
+    <_WorkspaceGameRefs>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\reference\game-refs'))</_WorkspaceGameRefs>
     <BannerlordRoot Condition="'$(BannerlordRoot)' == '' and '$(BANNERLORD_DIR)' != ''">$(BANNERLORD_DIR)</BannerlordRoot>
-    <BannerlordRoot Condition="'$(BannerlordRoot)' == ''">D:\Games\steam\steamapps\common\Mount &amp; Blade II Bannerlord</BannerlordRoot>
+    <BannerlordRoot Condition="'$(BannerlordRoot)' == '' and Exists('$(_DefaultSteamRoot)\bin\Win64_Shipping_Client\TaleWorlds.Core.dll')">$(_DefaultSteamRoot)</BannerlordRoot>
+    <BannerlordRoot Condition="'$(BannerlordRoot)' == '' and Exists('$(_WorkspaceGameRefs)\bin\Win64_Shipping_Client\TaleWorlds.Core.dll')">$(_WorkspaceGameRefs)</BannerlordRoot>
+    <BannerlordRoot Condition="'$(BannerlordRoot)' == ''">$(_DefaultSteamRoot)</BannerlordRoot>
     <BannerlordBin>$(BannerlordRoot)\bin\Win64_Shipping_Client</BannerlordBin>
     <CoopBin>$(BannerlordRoot)\Modules\Coop\bin\Win64_Shipping_Client</CoopBin>
     <CoopServerRoot Condition="'$(CoopServerRoot)' == ''">D:\Games\steam\steamapps\workshop\content\261550\3770450698\DedicatedServer</CoopServerRoot>

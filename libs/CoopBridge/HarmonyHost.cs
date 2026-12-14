@@ -174,6 +174,8 @@ namespace CoopBridge
             }
         }
 
+        private const string ResolverSlotKey = "CoopBridge.HarmonyResolverInstalled";
+
         private static void InstallResolver()
         {
             if (_resolverInstalled)
@@ -184,6 +186,13 @@ namespace CoopBridge
             _resolverInstalled = true;
             try
             {
+                // 多个模组各自编入 CoopBridge，整个进程只挂一次 AssemblyResolve，避免重复磁盘扫描。
+                if (AppDomain.CurrentDomain.GetData(ResolverSlotKey) != null)
+                {
+                    return;
+                }
+
+                AppDomain.CurrentDomain.SetData(ResolverSlotKey, Boolean.TrueString);
                 AppDomain.CurrentDomain.AssemblyResolve += OnResolve;
             }
             catch (Exception e)
@@ -407,6 +416,13 @@ namespace CoopBridge
             }
             try
             {
+                MethodInfo unpatchSelf = _harmony.GetType().GetMethod("UnpatchSelf", Type.EmptyTypes);
+                if (unpatchSelf != null)
+                {
+                    unpatchSelf.Invoke(_harmony, null);
+                    return true;
+                }
+
                 MethodInfo unpatch = _harmony.GetType().GetMethod("UnpatchAll", new[] { typeof(string) });
                 if (unpatch == null)
                 {

@@ -31,7 +31,11 @@ if (Test-Path $subModule) {
 if (-not $version) { throw "cannot read version from $subModule" }
 
 if (-not $SkipBuild) {
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $modDir 'build.ps1')
+    if ($PSVersionTable.PSEdition -eq 'Core') {
+        & pwsh -NoProfile -File (Join-Path $modDir 'build.ps1')
+    } else {
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $modDir 'build.ps1')
+    }
     if ($LASTEXITCODE -ne 0) { throw "build failed" }
 }
 

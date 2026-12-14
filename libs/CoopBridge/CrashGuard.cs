@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,13 +8,18 @@ using System.Threading.Tasks;
 namespace CoopBridge
 {
     /// <summary>Bannerlord 的 rgl_log 与 Coop_client.log 不带托管栈；FirstChanceException 只记录含本模组程序集帧的异常。</summary>
-    public static class CrashGuard
+    internal static class CrashGuard
     {
         private static int _installed;
         private static int _reported;
         private const int MaxReports = 40;
+        private static readonly Assembly OwnAssembly = typeof(CrashGuard).Assembly;
+        private static readonly string OwnPrefix = BuildOwnPrefix();
         private static readonly HashSet<string> Seen = new HashSet<string>();
         private static readonly object Gate = new object();
+
+        [ThreadStatic]
+        private static bool _inHandler;
 
         public static void Install(string tag)
         {
@@ -36,11 +42,24 @@ namespace CoopBridge
 
                 AppDomain.CurrentDomain.FirstChanceException += delegate(object sender, FirstChanceExceptionEventArgs e)
                 {
-                    if (!IsOurs(e.Exception))
+                    if (_inHandler || Volatile.Read(ref _reported) >= MaxReports)
                     {
                         return;
                     }
-                    Report(tag, "本模组代码抛出的异常", e.Exception, false);
+
+                    _inHandler = true;
+                    try
+                    {
+                        if (!IsOurs(e.Exception))
+                        {
+                            return;
+                        }
+                        Report(tag, "本模组代码抛出的异常", e.Exception, false);
+                    }
+                    finally
+                    {
+                        _inHandler = false;
+                    }
                 };
 
                 Log.Info("[crash] 崩溃守卫已挂上（" + tag + "）：未处理异常 / 后台任务异常 / 本模组首次异常都会落盘");
@@ -51,20 +70,33 @@ namespace CoopBridge
             }
         }
 
+        private static string BuildOwnPrefix()
+        {
+            try
+            {
+                string name = OwnAssembly.GetName().Name;
+                return string.IsNullOrEmpty(name) ? null : "at " + name + ".";
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         private static bool IsOurs(Exception e)
         {
-            if (e == null)
+            if (e == null || OwnPrefix == null)
             {
                 return false;
             }
 
-            // CoopBridge 是源码级共享库，编进模组自己的 DLL，所以 typeof(CrashGuard).Assembly 就是所在模组。
+            // CoopBridge 是源码级共享库，编进模组自己的 DLL，所以 OwnAssembly 就是所在模组。
             try
             {
-                string assembly = typeof(CrashGuard).Assembly.GetName().Name;
-                if (string.IsNullOrEmpty(assembly))
+                MethodBase site = e.TargetSite;
+                if (site != null && site.DeclaringType != null && site.DeclaringType.Assembly == OwnAssembly)
                 {
-                    return false;
+                    return true;
                 }
 
                 string stack = e.StackTrace;
@@ -72,7 +104,7 @@ namespace CoopBridge
                 {
                     return false;
                 }
-                return stack.IndexOf("at " + assembly + ".", StringComparison.Ordinal) >= 0;
+                return stack.IndexOf(OwnPrefix, StringComparison.Ordinal) >= 0;
             }
             catch
             {

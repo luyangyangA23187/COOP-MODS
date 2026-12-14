@@ -22,7 +22,11 @@ $env:DOTNET_NOLOGO = '1'
 $env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE = '1'
 
 if (-not $SkipGen) {
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $src 'gen-modifiers.ps1')
+    if ($PSVersionTable.PSEdition -eq 'Core') {
+        & pwsh -NoProfile -File (Join-Path $src 'gen-modifiers.ps1')
+    } else {
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $src 'gen-modifiers.ps1')
+    }
     if ($LASTEXITCODE -ne 0) { throw "词缀表生成失败（exit $LASTEXITCODE）" }
 }
 

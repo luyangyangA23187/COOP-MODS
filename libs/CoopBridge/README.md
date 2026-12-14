@@ -27,6 +27,9 @@ Coop 或游戏更新时只改这里，模组代码不动。
 | `PlayerProbe.cs` | 玩家身份三态判定（`Player` / `NotPlayer` / `Unknown`），含 `Clan.PlayerClan` NRE 兜底 |
 | `Cfg.cs` | 读 `CoopData\mod-config.json` 的一个段（JSONC 容错、按 mtime 缓存、带上下界） |
 | `Session.cs` | 新开局 / 会话结束 / 重连的统一钩子 |
+| `CrashGuard.cs` | 崩溃守卫：捕获未处理异常、后台任务异常与本模组首次异常并落盘 |
+| `HeroLookup.cs` | 英雄按 StringId 查找（兼容战役未就绪与未注册对象） |
+| `Notify.cs` | 客户端屏幕提示（主菜单阶段安全忽略异常） |
 | `Sync\SyncKernel.cs` | 同步内核：订阅唯一的 `CoopSync.SyncEnvelope`、游戏线程队列、epoch / requestId 去重 / rev / 归属解析 / 超时 / `[sync]` 日志 |
 | `Sync\SyncValues.cs` | `SyncWriter` / `SyncReader`：业务 payload 的长度前缀编码，带损坏检测 |
 
