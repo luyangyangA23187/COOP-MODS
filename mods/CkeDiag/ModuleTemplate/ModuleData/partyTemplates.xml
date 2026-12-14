@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<partyTemplates>
+
+	<!-- ===================== RHODOK PARTY TEMPLATES ===================== -->
+	<!-- Lord starting parties — VANILLA BALANCED variant: lords spawn with ~39-72
+	     troops instead of a near-full party. Note: some troop ids differ from their
+	     display names (rhodok_riverskiff = "Bargeman", rhodok_rowman = "Riverskiff",
+	     rhodok_highwayman = "Trained Crossbowman", rhodok_knight = "Sarge"). -->
+	<MBPartyTemplate id="kingdom_hero_party_rhodok_template">
+		<stacks>
+			<!-- Ranged / crossbows -->
+			<PartyTemplateStack min_value="0" max_value="2" troop="NPCCharacter.rhodok_sharpshooter" />
+			<PartyTemplateStack min_value="0" max_value="1" troop="NPCCharacter.rhodok_highwayman" />
+			<PartyTemplateStack min_value="0" max_value="1" troop="NPCCharacter.rhodok_crossbowman" />
+			<PartyTemplateStack min_value="0" max_value="1" troop="NPCCharacter.rhodok_riverman" />
+			<!-- Infantry / melee -->
+			<PartyTemplateStack min_value="0" max_value="1" troop="NPCCharacter.rhodok_pikeman" />
+			<PartyTemplateStack min_value="0" max_value="1" troop="NPCCharacter.rhodok_pikegarde" />
+			<PartyTemplateStack min_value="0" max_value="1" troop="NPCCharacter.rhodok_rivergarde" />
+			<PartyTemplateStack min_value="0" max_value="1" troop="NPCCharacter.rhodok_riverskiff" />
+			<PartyTemplateStack min_value="0" max_value="1" troop="NPCCharacter.rhodok_rowman" />
+			<PartyTemplateStack min_value="0" max_value="1" troop="NPCCharacter.rhodok_knight" />
+			<PartyTemplateStack min_value="0" max_value="1" troop="NPCCharacter.rhodok_veteran_spearman" />
+			<PartyTemplateStack min_value="0" max_value="1" troop="NPCCharacter.rhodok_trained_spearman" />
+			<PartyTemplateStack min_value="0" max_value="5" troop="NPCCharacter.rhodok_spearman" />
+		</stacks>
+	</MBPartyTemplate>
+
+	<!-- Settlement militia party (town/village defenders). -->
+	<MBPartyTemplate id="militia_rhodok_template">
+		<stacks>
+			<PartyTemplateStack min_value="1" max_value="1" troop="NPCCharacter.rhodok_militia_spearman" />
+			<PartyTemplateStack min_value="1" max_value="1" troop="NPCCharacter.rhodok_militia_archer" />
+		</stacks>
+	</MBPartyTemplate>
+
+	<!-- Settlement patrol parties, low -> high tier. -->
+	<MBPartyTemplate id="patrol_party_rhodok_template_level_1">
+		<stacks>
+			<PartyTemplateStack min_value="4" max_value="6" troop="NPCCharacter.rhodok_trained_spearman" />
+			<PartyTemplateStack min_value="5" max_value="7" troop="NPCCharacter.rhodok_sharpshooter" />
+			<PartyTemplateStack min_value="4" max_value="8" troop="NPCCharacter.rhodok_riverson" />
+			<PartyTemplateStack min_value="3" max_value="5" troop="NPCCharacter.rhodok_riverman" />
+		</stacks>
+	</MBPartyTemplate>
+
+	<MBPartyTemplate id="patrol_party_rhodok_template_level_2">
+		<stacks>
+			<PartyTemplateStack min_value="3" max_value="4" troop="NPCCharacter.rhodok_knight" />
+			<PartyTemplateStack min_value="3" max_value="7" troop="NPCCharacter.rhodok_sharpshooter" />
+			<PartyTemplateStack min_value="6" max_value="8" troop="NPCCharacter.rhodok_crossbowman" />
+			<PartyTemplateStack min_value="4" max_value="6" troop="NPCCharacter.rhodok_riverman" />
+		</stacks>
+	</MBPartyTemplate>
+
+	<MBPartyTemplate id="patrol_party_rhodok_template_level_3">
+		<stacks>
+			<PartyTemplateStack min_value="4" max_value="6" troop="NPCCharacter.rhodok_veteran_spearman" />
+			<PartyTemplateStack min_value="7" max_value="8" troop="NPCCharacter.rhodok_sharpshooter" />
+			<PartyTemplateStack min_value="6" max_value="9" troop="NPCCharacter.rhodok_knight" />
+			<PartyTemplateStack min_value="3" max_value="5" troop="NPCCharacter.rhodok_admiral_sharpshooter" />
+		</stacks>
+	</MBPartyTemplate>
+
+	<!-- Rebels that rise on rebellion in a Rhodok settlement. -->
+	<MBPartyTemplate id="rebels_rhodok_template">
+		<stacks>
+			<PartyTemplateStack min_value="4" max_value="8" troop="NPCCharacter.rhodok_spearman" />
+			<PartyTemplateStack min_value="2" max_value="4" troop="NPCCharacter.rhodok_rowman" />
+			<PartyTemplateStack min_value="2" max_value="4" troop="NPCCharacter.rhodok_trained_spearman" />
+			<PartyTemplateStack min_value="1" max_value="2" troop="NPCCharacter.rhodok_sharpshooter" />
+			<PartyTemplateStack min_value="1" max_value="2" troop="NPCCharacter.rhodok_crossbowman" />
+		</stacks>
+	</MBPartyTemplate>
+
+	<!-- Land caravans. -->
+	<MBPartyTemplate id="caravan_template_rhodok">
+		<stacks>
+			<PartyTemplateStack min_value="12" max_value="15" troop="NPCCharacter.rhodok_armed_trader" />
+			<PartyTemplateStack min_value="5" max_value="9" troop="NPCCharacter.rhodok_caravan_guard" />
+			<PartyTemplateStack min_value="3" max_value="5" troop="NPCCharacter.rhodok_veteran_caravan_guard" />
+		</stacks>
+	</MBPartyTemplate>
+
+	<MBPartyTemplate id="elite_caravan_template_rhodok">
+		<stacks>
+			<PartyTemplateStack min_value="8" max_value="18" troop="NPCCharacter.rhodok_armed_trader" />
+			<PartyTemplateStack min_value="7" max_value="14" troop="NPCCharacter.rhodok_caravan_guard" />
+			<PartyTemplateStack min_value="8" max_value="17" troop="NPCCharacter.rhodok_veteran_caravan_guard" />
+		</stacks>
+	</MBPartyTemplate>
+
+	<!-- Village trade parties (goods runs town<->village). Rhodok peasants. -->
+	<MBPartyTemplate id="villager_rhodok_template">
+		<stacks>
+			<PartyTemplateStack min_value="1" max_value="9" troop="NPCCharacter.rhodok_villager" />
+		</stacks>
+	</MBPartyTemplate>
+
+	<!-- Troops granted to a player made a Rhodok vassal. -->
+	<MBPartyTemplate id="vassal_reward_troops_rhodok">
+		<stacks>
+			<PartyTemplateStack min_value="5" max_value="5" troop="NPCCharacter.rhodok_knight" />
+			<PartyTemplateStack min_value="5" max_value="5" troop="NPCCharacter.rhodok_pikegarde" />
+			<PartyTemplateStack min_value="5" max_value="5" troop="NPCCharacter.rhodok_sharpshooter" />
+		</stacks>
+	</MBPartyTemplate>
+
+	<!-- Sons of Beinland: Nord raider troop tree (Drengr t3 -> Warrior t4 -> Veteran Warrior t5) -->
+	<MBPartyTemplate id="bein_sons_party_template">
+		<stacks>
+			<PartyTemplateStack min_value="21" max_value="26" troop="NPCCharacter.bein_sons_drengr" />
+			<PartyTemplateStack min_value="17" max_value="22" troop="NPCCharacter.bein_sons_warrior" />
+			<PartyTemplateStack min_value="10" max_value="18" troop="NPCCharacter.bein_sons_veteran" />
+		</stacks>
+	</MBPartyTemplate>
+
+	<!-- Company of the Iron Thistle: own troop tree (Iron Root t3 -> Iron Bark t4 -> Iron Thorn t5) -->
+	<MBPartyTemplate id="iron_thistle_party_template">
+		<stacks>
+			<PartyTemplateStack min_value="21" max_value="26" troop="NPCCharacter.iron_thistle_root" />
+			<PartyTemplateStack min_value="17" max_value="22" troop="NPCCharacter.iron_thistle_bark" />
+			<PartyTemplateStack min_value="10" max_value="18" troop="NPCCharacter.iron_thistle_thorn" />
+		</stacks>
+	</MBPartyTemplate>
+</partyTemplates>

@@ -205,13 +205,28 @@ namespace LivingCharacters
             {
                 return;
             }
+            // 行动通知默认关（只留日志）：驰援/追击这类每小时都可能发生，全播太吵。赠金稀有，始终弹。
+            if (!Config.Current.AiNotify && !string.Equals(kind, "gift", StringComparison.Ordinal))
+            {
+                return;
+            }
             // 间谍没有完整渗透机制；收到旧/异常包也不播。
             if (string.Equals(kind, "tp_spy", StringComparison.Ordinal))
             {
                 return;
             }
+            // 赠金只播给收礼的本机玩家，避免同阵营或敌对玩家误弹「送给你钱」。
+            if (string.Equals(kind, "gift", StringComparison.Ordinal))
+            {
+                Hero local = Hero.MainHero;
+                if (local == null || string.IsNullOrEmpty(targetId)
+                    || !string.Equals(local.StringId, targetId, StringComparison.Ordinal))
+                {
+                    return;
+                }
+            }
             // 必须按各客户端玩家视角过滤；服务端不能替所有玩家选同一个王国。
-            if (!IsActionRelevant(actorId, targetId, extraId, placeId))
+            else if (!IsActionRelevant(actorId, targetId, extraId, placeId))
             {
                 return;
             }
@@ -358,43 +373,50 @@ namespace LivingCharacters
             switch (action.Kind)
             {
                 case "drive_revenge":
-                    text = "【宿敌追击】" + actor + "旧恨难消，正率军追击" + target + "！";
+                    text = "【宿敌追击】" + actor + "与" + target + "积怨已久，率军追击。";
                     color = Color.FromUint(0xFFE07A5F);
                     return true;
                 case "drive_hunt":
-                    text = "【扑杀弱敌】" + actor + "窥见战机，已向" + target + "发起追猎！";
+                    text = "【进攻弱敌】" + actor + "窥见战机，率军追击" + target + "。";
                     color = Color.FromUint(0xFFE07A5F);
                     return true;
                 case "drive_reinforce":
-                    text = "【驰援友军】" + actor + "闻讯驰援" + target + "，誓与袍泽共进退！";
+                    text = "【驰援友军】" + actor + "率军支援" + target + "。";
                     color = Color.FromUint(0xFF8FCF9B);
                     return true;
                 case "drive_defend":
-                    text = "【回防领地】" + actor + "正率军回防" + place + "。";
+                    text = "【回防领地】" + actor + "率军回防" + place + "。";
                     color = Color.FromUint(0xFF8FCF9B);
                     return true;
+                case "drive_withdraw":
+                    text = "【避战回城】" + actor + "判断形势不利，退回" + place + "。";
+                    color = Color.FromUint(0xFF8FB8CF);
+                    return true;
                 case "tp_reinforce":
-                    text = "【报恩增援】" + actor + "铭记旧恩，已率军加入" + target + "一方！";
+                    text = "【报恩增援】" + actor + "为报旧恩，率军支援" + target + "。";
                     color = Color.FromUint(0xFF8FCF9B);
                     return true;
                 case "tp_chivalry":
-                    text = "【侠义相助】" + actor + "路见不平，已拔刀驰援" + target + "！";
+                    text = "【侠义相助】" + actor + "路见不平，率军支援" + target + "。";
                     return true;
                 case "tp_revenge":
-                    text = "【复仇攻击】" + actor + "已杀入战场，誓向" + target + "讨还旧债！";
+                    text = "【复仇攻击】" + actor + "率军攻击仇人" + target + "。";
                     color = Color.FromUint(0xFFE07A5F);
                     return true;
                 case "tp_betray":
-                    text = "【背刺倒戈】" + actor + "背弃" + target + "的旧恩，倒戈加入"
-                        + extra + "一方！";
+                    text = "【背刺倒戈】" + actor + "假意支援" + target + "，倒戈加入"
+                        + extra + "一方。";
                     color = Color.FromUint(0xFFC48BC2);
                     return true;
                 case "tp_loot":
-                    text = "【趁火打劫】" + actor + "趁乱加入" + target + "一方，战火愈演愈烈！";
+                    text = "【趁火打劫】" + actor + "趁乱加入" + target + "一方，沿途劫掠。";
                     color = Color.FromUint(0xFFC48BC2);
                     return true;
+                case "gift":
+                    text = "【慷慨赠金】" + actor + "听闻你手头拮据，遣信使送来 " + action.ExtraId + " 第纳尔。";
+                    return true;
                 case "revenge_oath":
-                    text = "【复仇立誓】" + actor + "血恨难平，立誓必向" + target + "讨还公道！";
+                    text = "【复仇立誓】" + actor + "发誓要报复" + target + "。";
                     color = Color.FromUint(0xFFD95D62);
                     return true;
                 default:

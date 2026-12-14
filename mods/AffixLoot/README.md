@@ -17,7 +17,7 @@
 | 物品数值 / 金额 | 伤害/攻速/弹速/护甲/耐久/弹药，马的速度/操控/冲锋/生命（倍率），全走原版 `ItemModifier`，零补丁；每档一个 `price_factor` 抬卖价，物品名自带前缀（构建期写进 `ItemModifier.name`） |
 | 战役数值（B 层） | 19 项：队伍上限/俘虏上限/负重/士气/生命上限/队伍移速/工资降低/治疗/食物/视野/战利品数量/品质/声望/影响力/练兵/招降/攻城器械/兵员存活/招募费 |
 | 城镇商店 | 每日给货架补词缀物品，目标数按繁荣度分档，单城有硬上限 |
-| 战斗战利品 | 赢家战利品名单按概率换词缀，只给玩家队伍；订阅原版 `CampaignEvents.OnCollectLootItems`（Coop 的 `MapEventResultsInterface.LootDefeatedPartyItems` 照样派发，不需要 Harmony 钩子） |
+| 战斗战利品 / 战场遗迹 | 赢家战利品名单按概率换词缀，只给玩家队伍；战斗订阅原版 `CampaignEvents.OnCollectLootItems`（Coop 的 `MapEventResultsInterface.LootDefeatedPartyItems` 照样派发），1.5.7 战场遗迹通过 `BattleWreckageCampaignBehavior.AddLootedItem` 前置复用同一套 `battle_*` 配置与幸运加成 |
 | 竞技场奖品 | 玩家夺冠时奖品换成词缀版（替掉原版发奖，不会发两件） |
 | 锻造 | 单机玩家打造的装备按概率换词缀版；联机跳过 |
 | 敌人装备 | 敌方小兵按概率穿词缀装备（各客户端本地生成） |

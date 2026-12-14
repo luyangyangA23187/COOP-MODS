@@ -16,11 +16,12 @@ Coop 或游戏更新时只改这里，模组代码不动。
 | 文件 | 职责 |
 |---|---|
 | `Env.cs` | 单/双端判定与时序（`Side` / `IsServer` / `IsClient` / `Mark` / `Refresh` / `IsCoopLoaded`） |
-| `Log.cs` | 统一日志：`[S]/[C]` 角色标记、4MB 轮转、`Once` 降噪、目录不存在自动建 |
+| `Log.cs` | 统一日志：`[S]/[C]` 角色标记、4MB 轮转、`Once` 降噪、目录不存在自动建；等级默认 `Error`，本机用 `CoopData\mod_log_level.txt`（`off`/`error`/`warn`/`info`/`debug`）或环境变量 `COOP_MOD_LOG` 打开 |
 | `Paths.cs` | `ModuleDir` / `ModuleRoot` / `DataRoot`（CoopData，可 `COOPDATA_DIR` 覆盖）/ `ConfigFile` / `LogFile`（可 `<PREFIX>_LOG_DIR` 覆盖） |
 | `CoopReflect.cs` | 带缓存的反射入口（命中永久缓存、未命中 5 秒 TTL、`Invalidate()` 清空）；`CreateTransientEquipmentScope()` 隔离临时战场装备 |
 | `CoopMissionAccess.cs` | 只读访问 Coop 战场实例与 Agent GUID 注册表：`InstanceId` / `TryGetAgentId` / `TryGetAgent` |
 | `HarmonyHost.cs` | 反射 Coop 已加载的 0Harmony（绝不自带），统一记录补丁成败 |
+| `TranspilerAdapter.cs` | 影子 `CodeInstruction` ↔ 真 `CodeInstruction` 的 Transpiler 适配器（运行时反射 `AssemblyBuilder` 生成，编译期不碰 0Harmony / `System.Reflection.Emit`） |
 | `CoopNet.cs` | 从 `GameInterface.ContainerProvider` 解析服务、广播 `IMessage` |
 | `Msg.cs` | 订阅 / 广播 / 单播 + 强引用保活 + `Reset()` 退订 |
 | `PlayerProbe.cs` | 玩家身份三态判定（`Player` / `NotPlayer` / `Unknown`），含 `Clan.PlayerClan` NRE 兜底 |
@@ -45,6 +46,14 @@ protected override void OnSubModuleLoad()
     Session.OnReset("MyMod", () => { /* 清掉自己缓存的 Coop 对象 */ });
 }
 ```
+
+## 日志开关
+
+分发包默认 `Error`（不刷 INFO/DEBUG）。本机排查用 `CoopData\mod_log_level.txt` 写一行 `info` 或 `debug` 即可；
+环境变量 `COOP_MOD_LOG` 优先于文件，取值 `off`/`error`/`warn`/`info`/`debug`。等级在 `Log.Init` 时读一次，
+`SetDebug(true)`（各模组 `Config.DebugLog`）等价于 `debug`。
+
+高频路径（每帧 / 每英雄）只写 `Debug`，或先判 `Log.InfoEnabled`；一次性提示用 `Log.Once`，别在循环里打 INFO。
 
 ## 同步层（`Sync\`）
 
@@ -72,6 +81,25 @@ SyncKernel.OnDoc("spouse", doc => ApplyGraph(doc.Body));
 ```
 
 规矩：客户端零乐观写；服务端只在游戏线程应用；命令幂等（同 `RequestId` 10 分钟内只执行一次）；文档 `Rev` 只增，handler 返回 `Applied / Deferred / Rejected`，只有已终结版本进入 resync known；Deferred 由内核保留最新文档并限频重试。拒绝要给玩家看得懂的一句话。细节与迁移状态见 `..\..\docs\design\同步层重设计.md`。
+
+## Transpiler 补丁与影子指令类型
+
+`Patch` 的 Transpiler 只能吃模组自己的「影子」`CodeInstruction`（另一个程序集里同样叫 `HarmonyLib.CodeInstruction`），因为主 DLL 不引用 0Harmony：
+
+```csharp
+HarmonyHost.Create("MyMod").Patch(
+    target,
+    transpiler: typeof(MyTranspiler).GetMethod("Transpile"),
+    transpilerInstructionType: typeof(MyShadowCodeInstruction));
+
+static IEnumerable<HarmonyLib.CodeInstruction> Transpile(IEnumerable<HarmonyLib.CodeInstruction> instructions) { ... }
+```
+
+影子类型契约：`public OpCode opcode; public object operand;` 两个 public 字段，加 `(OpCode, object)` 构造器；`Calls(...)` 之类的扩展方法模组自己写。适配器按 (transpiler, 影子类型) 缓存，生成的方法签名固定为 `IEnumerable<真CI>(IEnumerable<真CI>)`。
+
+- 影子对象与真指令一一对应：Transpiler 就地改 `opcode`/`operand` 会写回原来那条真指令，`labels`/`blocks` 保留；只有它新建的指令才真的新建，没有 `labels`/`blocks`。
+- 影子类型没有 `labels`/`blocks`。需要按 label 处理的 Transpiler 不支持。
+- 运行期任何反射失败只写 `Log.Error` 并返回原指令列表（补丁算装上，但改写不生效），异常不会抛到 Harmony 外。`transpiler` 非空而 `transpilerInstructionType` 为空直接返回 `false`。
 
 ## 三条最容易踩的规矩
 

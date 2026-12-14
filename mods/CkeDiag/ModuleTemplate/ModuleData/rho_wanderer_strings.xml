@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rhodok wanderer recruitment backstories. Keyed by wanderer id (spc_wanderer_rhodok_N),
+     same mechanism as SandBox/ModuleData/wanderer_strings.xml. Flow per companion:
+     prebackstory -> backstory_a -> backstory_b -> backstory_c -> (player response_1/2)
+     -> backstory_d (offer) ; generic_backstory = brief re-meet line.
+     Registered as GameText in SubModule.xml. -->
+<strings>
+
+	<!-- 0 — Sawbones: highland field-surgeon and crossbowman -->
+	<string id="prebackstory.spc_wanderer_rhodok_0" text="{=rhw0_pre}Aye, I'll tell it. It's more blood than glory, mind." />
+	<string id="backstory_a.spc_wanderer_rhodok_0" text="{=rhw0_a}I trained as a bonesetter in the Rhodok hill towns. We've no coin for court physicians up there, so we make do — set the bone, pull the arrow, stitch what's left. I learned the crossbow alongside the needle. A surgeon who can't guard his own wounded is a short-lived one." />
+	<string id="backstory_b.spc_wanderer_rhodok_0" text="{=rhw0_b}I followed the town militia from siege to siege. I've seen what a Swadian lance does to a man, and what a Rhodok bolt does to the fool on the horse. I kept more crossbowmen breathing than any priest's prayers ever did." />
+	<string id="backstory_c.spc_wanderer_rhodok_0" text="{=rhw0_c}But there's no silver in mending the poor, and the lords only pay to patch their own. So I took up my needles and my crossbow and took to the road." />
+	<string id="response_1.spc_wanderer_rhodok_0" text="{=rhw0_r1}A healer who can fight. You'd be welcome." />
+	<string id="response_2.spc_wanderer_rhodok_0" text="{=rhw0_r2}Bloody needles and a crossbow. I'm not certain which worries me more." />
+	<string id="backstory_d.spc_wanderer_rhodok_0" text="{=rhw0_d}I can keep your wounded on their feet and put a bolt through whoever knocked them down. That's two honest trades in one mouth to feed." />
+	<string id="generic_backstory.spc_wanderer_rhodok_0" text="{=rhw0_g}I'm a sawbones out of the Rhodok hills — I mend men, and I shoot the ones who break them." />
+
+	<!-- 1 — Pikewarden: third-generation wall pikeman -->
+	<string id="prebackstory.spc_wanderer_rhodok_1" text="{=rhw1_pre}Happy to. There's not much of it, but every word's true." />
+	<string id="backstory_a.spc_wanderer_rhodok_1" text="{=rhw1_a}My family held a pike on the town wall for three generations. When the Swadians came up through the passes we'd no horses and no knights — only a wall of points and the nerve to stand behind them. That's the Rhodok way of war." />
+	<string id="backstory_b.spc_wanderer_rhodok_1" text="{=rhw1_b}I took my grandfather's pike at fifteen. I stood the front rank at the high passes when the heavy horse came on, and they broke on us like water on rock. I didn't run. That is the whole of a pikeman's craft — you set your feet, and you do not run." />
+	<string id="backstory_c.spc_wanderer_rhodok_1" text="{=rhw1_c}Then the fighting stopped, the wall had no more need of me, and a young man with a long stick and no land has to find somewhere to put it." />
+	<string id="response_1.spc_wanderer_rhodok_1" text="{=rhw1_r1}Steady feet in the front rank. I can use that." />
+	<string id="response_2.spc_wanderer_rhodok_1" text="{=rhw1_r2}A boy and a pike. Come back when there's grey in your beard." />
+	<string id="backstory_d.spc_wanderer_rhodok_1" text="{=rhw1_d}Give me a place in your line and a charge to break, and I'll hold the spot where braver men turn and run." />
+	<string id="generic_backstory.spc_wanderer_rhodok_1" text="{=rhw1_g}I'm a Rhodok pikeman. I hold the line and I break cavalry — simple as that." />
+
+	<!-- 2 — Quarrelsmith: maker of crossbow bolts ("quarrels") -->
+	<string id="prebackstory.spc_wanderer_rhodok_2" text="{=rhw2_pre}Gladly. I've been aching to talk to someone who isn't an anvil." />
+	<string id="backstory_a.spc_wanderer_rhodok_2" text="{=rhw2_a}My father forged quarrels — crossbow bolts — for the militia, and his father before him. A Rhodok crossbow is only as good as the bolt it spits, and ours never bent, never split, never turned on plate." />
+	<string id="backstory_b.spc_wanderer_rhodok_2" text="{=rhw2_b}I can judge a man's draw-weight by eye and forge the head to suit it. I made bolts that punched clean through Swadian harness, and the captains knew my mark and paid double for it." />
+	<string id="backstory_c.spc_wanderer_rhodok_2" text="{=rhw2_c}But a forge chains you to one town, and I wanted to see whose armour my work was piercing. So I packed my tools, slung a crossbow of my own, and left." />
+	<string id="response_1.spc_wanderer_rhodok_2" text="{=rhw2_r1}A smith and a marksman both. That's rare." />
+	<string id="response_2.spc_wanderer_rhodok_2" text="{=rhw2_r2}Eighteen and already bored of an honest trade. I'll pass." />
+	<string id="backstory_d.spc_wanderer_rhodok_2" text="{=rhw2_d}I'll keep your crossbows fed with bolts that bite, and loose a fair few myself. There's never a shortage of armour wanting holes." />
+	<string id="generic_backstory.spc_wanderer_rhodok_2" text="{=rhw2_g}I'm a quarrelsmith — I forge crossbow bolts that go through anything, and I shoot straight besides." />
+
+	<!-- 3 — the River Raider: valley boatman and toll-taker -->
+	<string id="prebackstory.spc_wanderer_rhodok_3" text="{=rhw3_pre}Short version, then. I've no patience for long talk." />
+	<string id="backstory_a.spc_wanderer_rhodok_3" text="{=rhw3_a}I grew up where the Rhodok valleys spill down into the lowlands and the rivers run fast. We ran boats — trade when there was trade, and raiding when there wasn't. The lords named us bandits. We named it eating." />
+	<string id="backstory_b.spc_wanderer_rhodok_3" text="{=rhw3_b}I know every shoal and current from the headwaters down. I took toll off Swadian barges that thought the river belonged to their masters. It belongs to whoever's quickest with a boarding hook." />
+	<string id="backstory_c.spc_wanderer_rhodok_3" text="{=rhw3_c}I got too well known for it. A man with a price on his head learns to keep moving — or he learns nothing for very long." />
+	<string id="response_1.spc_wanderer_rhodok_3" text="{=rhw3_r1}A river man who can fight. Handy on the water." />
+	<string id="response_2.spc_wanderer_rhodok_3" text="{=rhw3_r2}A bandit, by your own telling. Why would I trust you?" />
+	<string id="backstory_d.spc_wanderer_rhodok_3" text="{=rhw3_d}I can run a boat, read a river, and take a deck by force. Point me at anything that floats and I'll have it for you." />
+	<string id="generic_backstory.spc_wanderer_rhodok_3" text="{=rhw3_g}I'm a Rhodok river raider — boats, boarding, and toll-taking. Mostly the last one." />
+
+	<!-- 4 — the Billman: levy billhook, and a light-fingered rogue -->
+	<string id="prebackstory.spc_wanderer_rhodok_4" text="{=rhw4_pre}Ha. You're sure? It isn't a pretty tale." />
+	<string id="backstory_a.spc_wanderer_rhodok_4" text="{=rhw4_a}I carried a billhook in the town levy — the poor man's polearm, a hook on the one end to drag a rider down and a blade for everything after. Not every Rhodok can afford a proper pike, so the back ranks make do with a bill." />
+	<string id="backstory_b.spc_wanderer_rhodok_4" text="{=rhw4_b}Truth be told, I was always better at lifting purses than lifting horsemen. The levy and I parted ways over a matter of a missing pay-chest. Their version of it, anyway." />
+	<string id="backstory_c.spc_wanderer_rhodok_4" text="{=rhw4_c}So now it's hire on, get paid, and move along before the questions start. A bill's a bill, whether the work's a battle or a back alley." />
+	<string id="response_1.spc_wanderer_rhodok_4" text="{=rhw4_r1}Honest about being a rogue, at least. Get in." />
+	<string id="response_2.spc_wanderer_rhodok_4" text="{=rhw4_r2}A thief with a polearm. I'll keep my purse, and my distance." />
+	<string id="backstory_d.spc_wanderer_rhodok_4" text="{=rhw4_d}I'll hook a knight off his saddle or watch over your camp's coin — though best not ask me to do both at once. Your choice which you trust me with." />
+	<string id="generic_backstory.spc_wanderer_rhodok_4" text="{=rhw4_g}I'm a billman out of Rhodok — good with a hook, and better with other folk's money." />
+
+	<!-- 5 — Boarbane: highland boar-hunter -->
+	<string id="prebackstory.spc_wanderer_rhodok_5" text="{=rhw5_pre}If you've the patience. I speak slow." />
+	<string id="backstory_a.spc_wanderer_rhodok_5" text="{=rhw5_a}I come from the high forests, where the boars grow bigger than a man and twice as angry. My family hunted them — spear set, feet braced, and let the beast run itself onto the point. It's how Rhodoks have always met a charge, be it four legs or four hooves." />
+	<string id="backstory_b.spc_wanderer_rhodok_5" text="{=rhw5_b}A charging boar teaches a spearman more than any sergeant could. You do not flinch. You set your feet, you trust the haft, and you let the weight and the fear do the dying for you." />
+	<string id="backstory_c.spc_wanderer_rhodok_5" text="{=rhw5_c}But the forests thinned, and the lords claimed the hunting rights, as lords do. A hunter with no wood left to him is just a man holding a spear, looking for something worth the killing." />
+	<string id="response_1.spc_wanderer_rhodok_5" text="{=rhw5_r1}A man who's faced a charging boar won't flinch from cavalry." />
+	<string id="response_2.spc_wanderer_rhodok_5" text="{=rhw5_r2}Sticking pigs isn't war, lad." />
+	<string id="backstory_d.spc_wanderer_rhodok_5" text="{=rhw5_d}Set me in your line with a spear and let the horses come. I've braced for worse than a knight — and the boar never paid half so well." />
+	<string id="generic_backstory.spc_wanderer_rhodok_5" text="{=rhw5_g}They call me Boarbane. I hunted the great boars of the Rhodok highlands, and a horse comes on much the same." />
+
+	<!-- 6 — Ironbolt: coast-hill huntress turned ship-fighter -->
+	<string id="prebackstory.spc_wanderer_rhodok_6" text="{=rhw6_pre}Briefly. I'd sooner shoot than talk." />
+	<string id="backstory_a.spc_wanderer_rhodok_6" text="{=rhw6_a}I'm a huntress out of the coast-hills. We put meat on the table with a crossbow, not a prayer. They took to calling me Ironbolt because I don't miss — and the ones I hit don't get up again." />
+	<string id="backstory_b.spc_wanderer_rhodok_6" text="{=rhw6_b}When the raiders started coming off the water, the men were away at the passes, so the women took the cliffs. I learned to lead a moving boat and put a bolt through the steersman. A ship with no hand on the tiller goes wherever the rocks want it." />
+	<string id="backstory_c.spc_wanderer_rhodok_6" text="{=rhw6_c}After that, a quiet hill town felt very small. The work's on the water now, and I go where the work is." />
+	<string id="response_1.spc_wanderer_rhodok_6" text="{=rhw6_r1}A markswoman who can fight at sea. Aboard, then." />
+	<string id="response_2.spc_wanderer_rhodok_6" text="{=rhw6_r2}Bold words. A hilltop isn't the deck of a pitching ship." />
+	<string id="backstory_d.spc_wanderer_rhodok_6" text="{=rhw6_d}Give me a rail to brace against and I'll thin an enemy deck before they ever close. The crossbow's the same in any weather — it's the aim that's hard to come by." />
+	<string id="generic_backstory.spc_wanderer_rhodok_6" text="{=rhw6_g}I'm Ironbolt, a Rhodok huntress. I don't miss — on land or on the water." />
+
+	<!-- 7 — Swiftquarrel: fast-reloading scout huntress -->
+	<string id="prebackstory.spc_wanderer_rhodok_7" text="{=rhw7_pre}Oh, you'll regret asking — but here it is." />
+	<string id="backstory_a.spc_wanderer_rhodok_7" text="{=rhw7_a}Fastest reload in my whole valley, and I've won the wagers to prove it. Swiftquarrel, they took to calling me — I'll have a second bolt in the air before your first one's hit the dirt." />
+	<string id="backstory_b.spc_wanderer_rhodok_7" text="{=rhw7_b}I ran as a scout for the militia, ranging ahead through the passes, counting Swadian lances and getting back alive to say how many. Speed is the whole of the trade — quick eyes, quick feet, and quick to loose." />
+	<string id="backstory_c.spc_wanderer_rhodok_7" text="{=rhw7_c}Scouting earns nothing when there's no war on, and standing still bores me near to tears. So I went looking for a faster sort of life." />
+	<string id="response_1.spc_wanderer_rhodok_7" text="{=rhw7_r1}Fast eyes and a fast crossbow — just what I need ranging ahead." />
+	<string id="response_2.spc_wanderer_rhodok_7" text="{=rhw7_r2}All speed and swagger. I'll believe it when I see it." />
+	<string id="backstory_d.spc_wanderer_rhodok_7" text="{=rhw7_d}Send me ahead and I'll tell you what's over the next ridge before they know I've looked — and leave two bolts in them if they catch me at it." />
+	<string id="generic_backstory.spc_wanderer_rhodok_7" text="{=rhw7_g}I'm Swiftquarrel — fastest crossbow and fastest feet in the Rhodok hills, and I'll wager on either." />
+
+</strings>

@@ -530,6 +530,24 @@ if ($battleModelsText -notmatch 'LootCasualtyCharacter' -or $battleModelsText -n
 }
 Write-Host '  OK  权重总合 1；玩家每尸件数按配置生效，AI 哨兵不变'
 
+# 1.5.7 战场遗迹（BattleWreckageCampaignBehavior.AddLootedItem）复用 battle_* 词缀逻辑，且联机只在服务端掷点。
+$wreckagePatchType = $asm.GetType('AffixLoot.BattleWreckageLootPatch', $true)
+$wreckageTargetType = [TaleWorlds.CampaignSystem.Campaign].Assembly.GetType('TaleWorlds.CampaignSystem.CampaignBehaviors.BattleWreckageCampaignBehavior', $false)
+if ($null -eq $wreckageTargetType) {
+    throw '1.5.7 找不到 BattleWreckageCampaignBehavior'
+}
+$wreckageAddMethod = $wreckageTargetType.GetMethod('AddLootedItem', [System.Reflection.BindingFlags]'Instance,NonPublic', $null, [Type[]]@([TaleWorlds.CampaignSystem.Roster.ItemRoster]), $null)
+if ($null -eq $wreckageAddMethod) {
+    throw '找不到 BattleWreckageCampaignBehavior.AddLootedItem(ItemRoster)'
+}
+$wreckageSource = Get-Content -Raw -Encoding UTF8 (Join-Path $modRoot 'Patches\BattleWreckageLootPatch.cs')
+if ($affixEntrySource -notmatch 'BattleWreckageLootPatch\.Install\(_harmony\)' -or
+    $wreckageSource -notmatch 'Env\.IsCoopLoaded && !Env\.IsServer' -or
+    $wreckageSource -notmatch 'BattleLootBehavior\.ApplyToRoster\(lootedItems, party, SourceWreckage\)') {
+    throw '战场遗迹词缀补丁未正确接线、缺服务端守卫或未复用 ApplyToRoster'
+}
+Write-Host '  OK  1.5.7 战场遗迹 AddLootedItem 签名匹配、联机仅服务端掷点并复用 battle_* 配置'
+
 # 竞技场发奖事务必须防重入，不能重复发奖。
 $arenaType = $asm.GetType('AffixLoot.ArenaPrizePatch', $true)
 $shouldAward = $arenaType.GetMethod('ShouldApplyCoopPrize', $flagsAll)

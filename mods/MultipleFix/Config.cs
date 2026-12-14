@@ -74,9 +74,24 @@ namespace MultipleFix
 
         public float BattleHorseCleanupDelaySeconds = 30f;
 
+        /// <summary>野战与攻城进场后把场景时间固定为正午（纯显示）。</summary>
+        public bool BattleDayTime = true;
+
         public bool AppearanceEnable = true;
 
         public bool PerkResetEnable = true;
+
+        /// <summary>家族界面允许给已雇佣同伴改名。</summary>
+        public bool CompanionRenameEnable = true;
+
+        /// <summary>家族成员代征兵（对话入口 + 服务端任务）。</summary>
+        public bool CompanionRecruitEnable = true;
+
+        /// <summary>折算距离用的固定部队速度（0.1 里/小时量级之外的原版单位），默认 4.0。</summary>
+        public float CompanionRecruitSpeed = 4f;
+
+        /// <summary>征兵本身固定耗的天数（不含往返赶路）。</summary>
+        public int CompanionRecruitDays = 1;
 
         public bool DebugLog = false;
 
@@ -185,6 +200,10 @@ namespace MultipleFix
             "battle_horse_cleanup = true\r\n" +
             "battle_horse_cleanup_delay_seconds = 30\r\n" +
             "\r\n" +
+            "# 白天战场：野战与攻城进场后把场景时间固定为 12:00。\r\n" +
+            "# 只改光照与火把显示，不动战役时间、不影响战斗结算与行动力。\r\n" +
+            "battle_daytime = true\r\n" +
+            "\r\n" +
             "# ── 家族界面按钮（客户端）───────────────────────────────────\r\n" +
             "\r\n" +
             "# true = 家族界面「成员详情」里加「改外观」按钮，点开原版捏脸界面。\r\n" +
@@ -196,10 +215,25 @@ namespace MultipleFix
             "# 洗完按 C 打开角色界面重新点。\r\n" +
             "perk_reset_enable = true\r\n" +
             "\r\n" +
+            "# true = 家族界面也允许给酒馆雇佣的同伴改名（同步到所有玩家）。\r\n" +
+            "companion_rename_enable = true\r\n" +
+            "\r\n" +
             "# ── 诊断 ────────────────────────────────────────────────────\r\n" +
             "\r\n" +
             "# true = 把补丁安装结果、每次注入的候选聚落写进 multiple_fix.log（排障用，平时关掉）。\r\n" +
-            "debug_log = false\r\n";
+            "debug_log = false\r\n" +
+            "\r\n" +
+            "# ── 家族成员代征兵 ──────────────────────────────────────────\r\n" +
+            "\r\n" +
+            "# true = 跟队伍里的家族成员对话时多一个「我有件事跟你谈谈」→ 派人去选定的国家招兵。\r\n" +
+            "# 兵价用原版征兵公式（基础价 × 兵种等级 × 购买者技能），魅力 1 点解锁 1 个数量档（10/20/50/100/200/300）。\r\n" +
+            "companion_recruit_enable = true\r\n" +
+            "\r\n" +
+            "# 折算来回赶路用的固定部队速度：小时 = 距离 / speed，天数向上取整。\r\n" +
+            "companion_recruit_speed = 4.0\r\n" +
+            "\r\n" +
+            "# 征兵本身固定耗几天（不含往返）。\r\n" +
+            "companion_recruit_days = 1\r\n";
 
         public string Describe()
         {
@@ -226,7 +260,11 @@ namespace MultipleFix
                         + "skill_limit_display={10}, hero_list_markers={11}",
                     MinimumLearningRate, SmithingPartLearningSpeed, MasteryEnable, MasteryCompanions, MasteryAiLords,
                     MasteryAutoCompanions, MasteryAutoPlayer, MasteryStartOffset, MasteryLevelStep,
-                    MasteryDisableSafeguards, SkillLimitDisplay, HeroListMarkers);
+                    MasteryDisableSafeguards, SkillLimitDisplay, HeroListMarkers)
+                + string.Format(CultureInfo.InvariantCulture,
+                    ", companion_recruit={0}, companion_recruit_speed={1:0.##}, companion_recruit_days={2}",
+                    CompanionRecruitEnable, CompanionRecruitSpeed, CompanionRecruitDays)
+                + string.Format(CultureInfo.InvariantCulture, ", battle_daytime={0}, companion_rename={1}", BattleDayTime, CompanionRenameEnable);
         }
 
         public static Config Load(out bool createdDefaultFile)
@@ -315,9 +353,15 @@ namespace MultipleFix
             BattleHorseCleanup = section.GetBool("battle_horse_cleanup", BattleHorseCleanup);
             BattleHorseCleanupDelaySeconds = section.GetFloat(
                 "battle_horse_cleanup_delay_seconds", BattleHorseCleanupDelaySeconds, 5f, 300f);
+            BattleDayTime = section.GetBool("battle_daytime", BattleDayTime);
 
             AppearanceEnable = section.GetBool("appearance_enable", AppearanceEnable);
             PerkResetEnable = section.GetBool("perk_reset_enable", PerkResetEnable);
+            CompanionRenameEnable = section.GetBool("companion_rename_enable", CompanionRenameEnable);
+
+            CompanionRecruitEnable = section.GetBool("companion_recruit_enable", CompanionRecruitEnable);
+            CompanionRecruitSpeed = section.GetFloat("companion_recruit_speed", CompanionRecruitSpeed, 0.5f, 20f);
+            CompanionRecruitDays = section.GetInt("companion_recruit_days", CompanionRecruitDays, 0, 30);
 
             DebugLog = section.GetBool("debug_log", DebugLog);
         }

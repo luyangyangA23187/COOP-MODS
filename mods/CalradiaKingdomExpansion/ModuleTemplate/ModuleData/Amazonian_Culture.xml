@@ -1,0 +1,402 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<SPCultures>
+	<Culture
+		id="amazonian"
+		name="{=name_culture_for_enc}Amazonian"
+		is_main_culture="true"
+		color="0xff541d1a"
+		color2="0xff541d1a"
+		elite_basic_troop="NPCCharacter.amazonian_noble_daughter"
+		basic_troop="NPCCharacter.amazonian_recruit"
+		melee_militia_troop="NPCCharacter.amazonian_militia_spearman"
+		ranged_militia_troop="NPCCharacter.amazonian_militia_archer"
+		melee_elite_militia_troop="NPCCharacter.amazonian_militia_veteran_spearman"
+		ranged_elite_militia_troop="NPCCharacter.amazonian_militia_veteran_archer"
+		can_have_settlement="true"
+		villager_party_template="PartyTemplate.villager_amazonian_template"
+		default_party_template="PartyTemplate.kingdom_hero_party_amazonian_template"
+		settlement_patrol_template_level_1="PartyTemplate.patrol_party_amazonian_template_level_1"
+		settlement_patrol_template_level_2="PartyTemplate.patrol_party_amazonian_template_level_2"
+		settlement_patrol_template_level_3="PartyTemplate.patrol_party_amazonian_template_level_3"
+		militia_party_template="PartyTemplate.militia_amazonian_template"
+		rebels_party_template="PartyTemplate.rebels_amazonian_template"
+		vassal_reward_party_template="PartyTemplate.vassal_reward_troops_amazonian"
+		prosperity_bonus="1"
+		encounter_background_mesh="encounter_amazonian"
+		faction_banner_key="11.1.19.1836.1836.768.788.1.0.-30.340.128.116.243.311.764.501.0.1.359.138.128.116.440.440.629.764.0.1.-1.138.128.116.440.440.899.764.0.0.0"
+		text="{=culture_description}Amazons are brave female warriors who settled around mount Iltan many centuries ago. Their semi-barbaric kingdom became a haven for all the destitute women of Calradia. The Amazon kingdom has experienced conquests more than once, but each time it rebelled stronger than it was. If you want to survive in this world, you need to explore this world and borrow the best from it — this is the principle that Amazons adhere to. For example, the Amazons learned archery and horseback riding from the Khuzaites, and infantry combat tactics from the Sturgians. As a result, the Amazons have a superior and balanced army. Over time, under the pressure of hostile neighbors, the matriarchal kingdom has given the world a unique feudal system where even a man from the commoners can one day lead the kingdom. Men who are ready to defend their kingdom are welcome here."
+		tournament_master="NPCCharacter.tournament_master_amazonian"
+		villager="NPCCharacter.villager_amazonian"
+		caravan_master="NPCCharacter.caravan_master_amazonian"
+		caravan_guard="NPCCharacter.caravan_guard_amazonian"
+		veteran_caravan_guard="NPCCharacter.veteran_caravan_guard_amazonian"
+		prison_guard="NPCCharacter.prison_guard_amazonian"
+		guard="NPCCharacter.guard_amazonian"
+		blacksmith="NPCCharacter.blacksmith_amazonian"
+		weaponsmith="NPCCharacter.weaponsmith_amazonian"
+		townswoman="NPCCharacter.townswoman_amazonian"
+		townswoman_infant="NPCCharacter.townswoman_infant_amazonian"
+		townswoman_child="NPCCharacter.townswoman_child_amazonian"
+		townswoman_teenager="NPCCharacter.townswoman_teenager_amazonian"
+		townsman="NPCCharacter.townsman_amazonian"
+		townsman_infant="NPCCharacter.townsman_infant_amazonian"
+		townsman_child="NPCCharacter.townsman_child_amazonian"
+		village_woman="NPCCharacter.village_woman_amazonian"
+		villager_male_child="NPCCharacter.villager_child_amazonian"
+		villager_male_teenager="NPCCharacter.villager_teenager_amazonian"
+		villager_female_child="NPCCharacter.village_woman_child_amazonian"
+		villager_female_teenager="NPCCharacter.village_woman_teenager_amazonian"
+		townsman_teenager="NPCCharacter.townsman_teenager_amazonian"
+		ransom_broker="NPCCharacter.ransom_broker_amazonian"
+		gangleader_bodyguard="NPCCharacter.gangleader_bodyguard_amazonian"
+		merchant_notary="NPCCharacter.merchant_notary_amazonian"
+		artisan_notary="NPCCharacter.artisan_notary_amazonian"
+		preacher_notary="NPCCharacter.preacher_notary_amazonian"
+		rural_notable_notary="NPCCharacter.rural_notable_notary_amazonian"
+		shop_worker="NPCCharacter.shop_worker_amazonian"
+		tavernkeeper="NPCCharacter.tavernkeeper_amazonian"
+		taverngamehost="NPCCharacter.taverngamehost_amazonian"
+		musician="NPCCharacter.musician_amazonian"
+		tavern_wench="NPCCharacter.tavern_wench_amazonian"
+		armorer="NPCCharacter.armorer_amazonian"
+		horseMerchant="NPCCharacter.horseMerchant_amazonian"
+		barber="NPCCharacter.barber_amazonian"
+		merchant="NPCCharacter.merchant_amazonian"
+		beggar="NPCCharacter.female_beggar_amazonian"
+		female_beggar="NPCCharacter.female_beggar_amazonian"
+		female_dancer="NPCCharacter.female_dancer_amazonian"
+		executioner="NPCCharacter.amazonian_protector_infantry"
+		default_battle_equipment_roster="EquipmentRoster.ama_civ_template_default"
+		default_civilian_equipment_roster="EquipmentRoster.ama_civ_template_default"
+		default_stealth_equipment_roster="EquipmentRoster.default_stealth_equipment_roster"
+		duel_preset_equipment_roster="EquipmentRoster.ama_duel_preset_template"
+		marriage_bride_equipment_roster="EquipmentRoster.marriage_female_ama_cutscene_template"
+		board_game_type="Tablut"
+		default_character_creation_body_property="BodyProperty.default_character_creation_body_property_amazonian"
+		start_point_position_x="720"
+		start_point_position_y="546">
+		<caravan_party_templates>
+			<caravan_party_template
+				id="PartyTemplate.caravan_template_amazonian" />
+		</caravan_party_templates>
+		<elite_caravan_party_templates>
+			<caravan_party_template
+				id="PartyTemplate.elite_caravan_template_amazonian" />
+		</elite_caravan_party_templates>
+		<available_ship_hulls></available_ship_hulls>
+		<vassal_reward_items>
+			<item
+				id="Item.battania_2hsword_4_t4" />
+		</vassal_reward_items>
+		<banner_bearer_replacement_weapons>
+			<item
+				id="Item.sturgia_sword_1_t2" />
+			<item
+				id="Item.sturgia_sword_2_t3" />
+			<item
+				id="Item.sturgia_sword_4_t4" />
+			<item
+				id="Item.sturgia_sword_5_t5" />
+		</banner_bearer_replacement_weapons>
+		<default_policies>
+			<policy id="policy_castle_charters" />
+		</default_policies>
+		<male_names>
+			<name name="{=amazon_name_male_aFgT1wQe}Roland" />
+			<name name="{=amazon_name_male_bHjK2lXy}Dermot" />
+			<name name="{=amazon_name_male_cVbN3mZa}Ulf" />
+			<name name="{=amazon_name_male_dPlO4iUy}Moromir" />
+			<name name="{=amazon_name_male_eRtY5qWe}Kir" />
+			<name name="{=amazon_name_male_fGhJ6kLp}Adam" />
+			<name name="{=amazon_name_male_gZxC7vBn}Gregor" />
+			<name name="{=amazon_name_male_hYuI8oPm}Maron" />
+			<name name="{=amazon_name_male_iKjU9lQw}Nikolas" />
+			<name name="{=amazon_name_male_jMnb0vCx}Lastramir" />
+			<name name="{=amazon_name_male_kLoP1zXc}Volgemir" />
+			<name name="{=amazon_name_male_lQwE2rTy}Ron" />
+			<name name="{=amazon_name_male_mAsD3fGh}Kormak" />
+			<name name="{=amazon_name_male_nZxU4cVb}Mark" />
+			<name name="{=amazon_name_male_oYtR5eWq}Aleff" />
+			<name name="{=amazon_name_male_pFdS6aXz}Veliant" />
+			<name name="{=amazon_name_male_qGbh7jKl}Andrey" />
+			<name name="{=amazon_name_male_rNmu8iOp}Maksimir" />
+			<name name="{=amazon_name_male_sJkw9lQa}Demetry" />
+			<name name="{=amazon_name_male_tYhn0mNb}Voldemar" />
+			<name name="{=amazon_name_male_uVcx1zLk}Marmamir" />
+			<name name="{=amazon_name_male_vBgf2dRt}Garli" />
+			<name name="{=amazon_name_male_wSxe3cFv}Vigland" />
+			<name name="{=amazon_name_male_xZaq4wEr}Gunnfast" />
+			<name name="{=amazon_name_male_yWsd5tGy}Isvarg" />
+			<name name="{=amazon_name_male_zEdf6uHi}Morkved" />
+			<name name="{=amazon_name_male_aQwe7rTz}Sverost" />
+			<name name="{=amazon_name_male_bXcv8yUh}Borisfen" />
+			<name name="{=amazon_name_male_cVfr9iOp}Radholm" />
+			<name name="{=amazon_name_male_dNhg0jKl}Zharvald" />
+			<name name="{=amazon_name_male_eMju1kLp}Kresimir" />
+			<name name="{=amazon_name_male_fBgt2zXc}Robin" />
+			<name name="{=amazon_name_male_gHyu3cVb}Ladomir" />
+			<name name="{=amazon_name_male_hJkl4mNv}Vistung" />
+			<name name="{=amazon_name_male_iQwe5rTy}Dragorad" />
+			<name name="{=amazon_name_male_jZxc6vBn}Sarvag" />
+			<name name="{=amazon_name_male_kAsd7fGh}Kirk" />
+			<name name="{=amazon_name_male_lPoI8uYt}Bari" />
+			<name name="{=amazon_name_male_mNbc9vCx}Langus" />
+			<name name="{=amazon_name_male_nRtY0qWe}Atlas" />
+			<name name="{=amazon_name_male_oFgH1jKl}Alebas" />
+			<name name="{=amazon_name_male_pDfG2zXc}Tugvind" />
+			<name name="{=amazon_name_male_qWer3tYu}Rober" />
+			<name name="{=amazon_name_male_rSdf4gHj}Faminor" />
+			<name name="{=amazon_name_male_sZxc5vBn}Rem" />
+			<name name="{=amazon_name_male_tYui6oPm}Ulemir" />
+			<name name="{=amazon_name_male_uJkl7kLp}Gebb" />
+			<name name="{=amazon_name_male_vBnm8iOp}Welinor" />
+			<name name="{=amazon_name_male_wCxv9zXc}Dalinor" />
+			<name name="{=amazon_name_male_xRtY0qWe}Nilemir" />
+			<name name="{=amazon_name_male_yFgH1jKl}Velimir" />
+			<name name="{=amazon_name_male_zDfG2zXc}Shemir" />
+			<name name="{=amazon_name_male_aQwe3rTy}Iwur" />
+			<name name="{=amazon_name_male_bSdf4gHj}Hajme" />
+			<name name="{=amazon_name_male_cZxc5vBn}Pert" />
+			<name name="{=amazon_name_male_dYui6oPm}Morli" />
+			<name name="{=amazon_name_male_eJkl7kLp}Galeb" />
+			<name name="{=amazon_name_male_fBnm8iOp}Varamir" />
+			<name name="{=amazon_name_male_gCxv9zXc}Selenor" />
+			<name name="{=amazon_name_male_hRtY0qWe}Ney" />
+			<name name="{=amazon_name_male_iFgH1jKl}Moloh" />
+			<name name="{=amazon_name_male_jDfG2zXc}Danimir" />
+			<name name="{=amazon_name_male_kQwe3rTy}Elon" />
+			<name name="{=amazon_name_male_lSdf4gHj}Onar" />
+			<name name="{=amazon_name_male_mZxc5vBn}Kin" />
+			<name name="{=amazon_name_male_nYui6oPm}Kerd" />
+			<name name="{=amazon_name_male_oJkl7kLp}Berd" />
+			<name name="{=amazon_name_male_pBnm8iOp}Ran" />
+			<name name="{=amazon_name_male_qCxv9zXc}Farian" />
+			<name name="{=amazon_name_male_rRtY0qWe}Lem" />
+			<name name="{=amazon_name_male_sFgH1jKl}Hagli" />
+			<name name="{=amazon_name_male_tDfG2zXc}Garimir" />
+			<name name="{=amazon_name_male_uQwe3rTy}Narvi" />
+			<name name="{=amazon_name_male_vSdf4gHj}Yagli" />
+			<name name="{=amazon_name_male_r2t8y4u1}Ajax" />
+			<name name="{=amazon_name_male_k5l9m3n7}Carwin" />
+			<name name="{=amazon_name_male_p1q6r8s2}Dakarius" />
+			<name name="{=amazon_name_male_v4w7x2y9}Luter" />
+			<name name="{=amazon_name_male_b3c8d1e6}Lutik" />
+			<name name="{=amazon_name_male_f9g2h5i7}Maluta" />
+			<name name="{=amazon_name_male_j4k1l8m3}Morihir" />
+			<name name="{=amazon_name_male_n7o2p9q4}Pigmeon" />
+			<name name="{=amazon_name_male_w3x9y2z7}Jakamar" />
+			<name name="{=amazon_name_male_a6b1c4d9}Dragan" />
+			<name name="{=amazon_name_male_e2f7g3h8}Velibor" />
+			<name name="{=amazon_name_male_i5j9k2l6}Lansfer" />
+			<name name="{=amazon_name_male_m1n6o3p8}Gabriel" />
+			<name name="{=amazon_name_male_q4r8s2t7}Mars" />
+			<name name="{=amazon_name_male_u9v3w1x5}Volodar" />
+			<name name="{=amazon_name_male_y2z7a4b9}Svetozar" />
+			<name name="{=amazon_name_male_c6d1e8f3}Dagli" />
+			<name name="{=amazon_name_male_g4h9i2j7}Knud" />
+			<name name="{=amazon_name_male_k8l3m1n5}Heldor" />
+		</male_names>
+		<female_names>
+			<name name="{=amazon_name_female_a1b2c3d4}Eva" />
+			<name name="{=amazon_name_female_e5f6g7h8}Marna" />
+			<name name="{=amazon_name_female_i9j0k1l2}Maarna" />
+			<name name="{=amazon_name_female_m3n4o5p6}Laarta" />
+			<name name="{=amazon_name_female_q7r8s9t0}Zilarta" />
+			<name name="{=amazon_name_female_u1v2w3x4}Gaarna" />
+			<name name="{=amazon_name_female_y5z6a7b8}Mirta" />
+			<name name="{=amazon_name_female_c9d0e1f2}Tibarta" />
+			<name name="{=amazon_name_female_g3h4i5j6}Lara" />
+			<name name="{=amazon_name_female_k7l8m9n0}Saarta" />
+			<name name="{=amazon_name_female_o1p2q3r4}Learta" />
+			<name name="{=amazon_name_female_s5t6u7v8}Haarta" />
+			<name name="{=amazon_name_female_w9x0y1z2}Jemarta" />
+			<name name="{=amazon_name_female_a3b4c5d6}Hanna" />
+			<name name="{=amazon_name_female_e7f8g9h0}Alina" />
+			<name name="{=amazon_name_female_i1j2k3l4}Zarra" />
+			<name name="{=amazon_name_female_m5n6o7p8}Lina" />
+			<name name="{=amazon_name_female_q9r0s1t2}Aigerim" />
+			<name name="{=amazon_name_female_u3v4w5x6}Karina" />
+			<name name="{=amazon_name_female_y7z8a9b0}Gulmira" />
+			<name name="{=amazon_name_female_c1d2e3f4}Hasava" />
+			<name name="{=amazon_name_female_g5h6i7j8}Tigra" />
+			<name name="{=amazon_name_female_k9l0m1n2}Lily" />
+			<name name="{=amazon_name_female_o3p4q5r6}Arianna" />
+			<name name="{=amazon_name_female_s7t8u9v0}Sara" />
+			<name name="{=amazon_name_female_w1x2y3z4}Amira" />
+			<name name="{=amazon_name_female_a5b6c7d8}Elmira" />
+			<name name="{=amazon_name_female_e9f0g1h2}Roza" />
+			<name name="{=amazon_name_female_i3j4k5l6}Amelia" />
+			<name name="{=amazon_name_female_m7n8o9p0}Marta" />
+			<name name="{=amazon_name_female_q1r2s3t4}Timata" />
+			<name name="{=amazon_name_female_u5v6w7x8}Lira" />
+			<name name="{=amazon_name_female_y9z0a1b2}Narra" />
+			<name name="{=amazon_name_female_c3d4e5f6}Taarna" />
+			<name name="{=amazon_name_female_g7h8i9j0}Nastya" />
+			<name name="{=amazon_name_female_k1l2m3n4}Diana" />
+			<name name="{=amazon_name_female_o5p6q7r8}Keit" />
+			<name name="{=amazon_name_female_s9t0u1v2}Katilina" />
+			<name name="{=amazon_name_female_w3x4y5z6}Malina" />
+			<name name="{=amazon_name_female_a7b8c9d0}Jienne" />
+			<name name="{=amazon_name_female_e1f2g3h4}Cruella" />
+			<name name="{=amazon_name_female_i5j6k7l8}Rapira" />
+			<name name="{=amazon_name_female_m9n0o1p2}Kira" />
+			<name name="{=amazon_name_female_q3r4s5t6}Lahta" />
+			<name name="{=amazon_name_female_u7v8w9x0}Astra" />
+			<name name="{=amazon_name_female_y1z2a3b4}Maria" />
+			<name name="{=amazon_name_female_c5d6e7f8}Zeina" />
+			<name name="{=amazon_name_female_g9h0i1j2}Lubka" />
+			<name name="{=amazon_name_female_k3l4m5n6}Semestra" />
+			<name name="{=amazon_name_female_o7p8q9r0}Varya" />
+			<name name="{=amazon_name_female_s1t2u3v4}Mira" />
+			<name name="{=amazon_name_female_w5x6y7z8}Arina" />
+			<name name="{=amazon_name_female_a9b0c1d2}Nika" />
+			<name name="{=amazon_name_female_e3f4g5h6}Sonya" />
+			<name name="{=amazon_name_female_i7j8k9l0}Marina" />
+			<name name="{=amazon_name_female_m1n2o3p4}Vika" />
+			<name name="{=amazon_name_female_q5r6s7t8}Bonya" />
+			<name name="{=amazon_name_female_u9v0w1x2}Zama" />
+			<name name="{=amazon_name_female_y3z4a5b6}Zena" />
+			<name name="{=amazon_name_female_c7d8e9f0}Zelda" />
+			<name name="{=amazon_name_female_g1h2i3j4}Leila" />
+			<name name="{=amazon_name_female_k5l6m7n8}Kristina" />
+			<name name="{=amazon_name_female_o9p0q1r2}Angelika" />
+			<name name="{=amazon_name_female_s3t4u5v6}Nina" />
+			<name name="{=amazon_name_female_w7x8y9z0}Lana" />
+			<name name="{=amazon_name_female_a1b2c3d5}Anika" />
+			<name name="{=amazon_name_female_e4f5g6h7}Anita" />
+			<name name="{=amazon_name_female_i8j9k0l1}Aleina" />
+			<name name="{=amazon_name_female_m2n3o4p5}Janna" />
+			<name name="{=amazon_name_female_q6r7s8t9}Lima" />
+			<name name="{=amazon_name_female_c3d7e1f9}Agava" />
+			<name name="{=amazon_name_female_h5j2k8l4}Megera" />
+			<name name="{=amazon_name_female_n6p1q9r3}Retama" />
+			<name name="{=amazon_name_female_t4u8v2w7}Kuanna" />
+			<name name="{=amazon_name_female_x9y3z5a1}Mirina" />
+			<name name="{=amazon_name_female_b7c2d6e4}Miranda" />
+			<name name="{=amazon_name_female_f1g9h3i8}Antigona" />
+			<name name="{=amazon_name_female_k4l7m2n5}Feba" />
+			<name name="{=amazon_name_female_p8q3r1s6}Hedvig" />
+			<name name="{=amazon_name_female_u5v9w2x4}Oriphia" />
+			<name name="{=amazon_name_female_y1z6a3b8}Andromeda" />
+			<name name="{=amazon_name_female_d4e8f2g7}Kamilla" />
+			<name name="{=amazon_name_female_j3k9l5m1}Aresa" />
+			<name name="{=amazon_name_female_o6p2q8r4}Circeya" />
+			<name name="{=amazon_name_female_s1t7u3v9}Naarta" />
+			<name name="{=amazon_name_female_w5x2y8z6}Matilda" />
+			<name name="{=amazon_name_female_a9b4c1d7}Zlata" />
+			<name name="{=amazon_name_female_e2f6g9h3}Aurora" />
+			<name name="{=amazon_name_female_i7j1k5l8}Umbra" />
+			<name name="{=amazon_name_female_m3n8o2p6}Rita" />
+			<name name="{=amazon_name_female_p4q9r2s7}Zenobia" />
+			<name name="{=amazon_name_female_t6u1v8w3}Markula" />
+			<name name="{=amazon_name_female_x2y7z4a9}Mia" />
+			<name name="{=amazon_name_female_b5c8d1e6}Elektra" />
+		</female_names>
+		<clan_names>
+			<name name="{=amazon_clan_a1b2c3d4}nor Svenis" />
+			<name name="{=amazon_clan_e5f6g7h8}nor Gostis" />
+			<name name="{=amazon_clan_i9j0k1l2}nor Thrymis" />
+			<name name="{=amazon_clan_m3n4o5p6}nor Radegis" />
+			<name name="{=amazon_clan_q7r8s9t0}nor Vargis" />
+			<name name="{=amazon_clan_u1v2w3x4}nor Vigis" />
+			<name name="{=amazon_clan_y5z6a7b8}nor Knutis" />
+			<name name="{=amazon_clan_c9d0e1f2}nor Ragnis" />
+			<name name="{=amazon_clan_g3h4i5j6}nor Svyatis" />
+			<name name="{=amazon_clan_k7l8m9n0}nor Gunnis" />
+			<name name="{=amazon_clan_o1p2q3r4}nor Faeris" />
+			<name name="{=amazon_clan_s5t6u7v8}nor Tyrgis" />
+			<name name="{=amazon_clan_w9x0y1z2}nor Dregis" />
+			<name name="{=amazon_clan_a3b4c5d6}nor Snegis" />
+			<name name="{=amazon_clan_e7f8g9h0}nor Ladis" />
+			<name name="{=amazon_clan_i1j2k3l4}nor Skitis" />
+			<name name="{=amazon_clan_m5n6o7p8}nor Kopis" />
+			<name name="{=amazon_clan_q9r0s1t2}nor Plamis" />
+			<name name="{=amazon_clan_u3v4w5x6}nor Gromis" />
+			<name name="{=amazon_clan_y7z8a9b0}nor Yasenis" />
+			<name name="{=amazon_clan_c1d2e3f4}nor Gridis" />
+			<name name="{=amazon_clan_g5h6i7j8}nor Bulatis" />
+			<name name="{=amazon_clan_k9l0m1n2}nor Khladis" />
+			<name name="{=amazon_clan_o3p4q5r6}nor Skolvis" />
+			<name name="{=amazon_clan_s7t8u9v0}nor Vindris" />
+			<name name="{=amazon_clan_w1x2y3z4}nor Himinis" />
+			<name name="{=amazon_clan_a5b6c7d8}nor Skaldris" />
+			<name name="{=amazon_clan_e9f0g1h2}nor Nattis" />
+			<name name="{=amazon_clan_i3j4k5l6}nor Valhollis" />
+			<name name="{=amazon_clan_m7n8o9p0}nor Blodvigis" />
+			<name name="{=amazon_clan_q1r2s3t4}nor Hrafnis" />
+			<name name="{=amazon_clan_u5v6w7x8}nor Isungis" />
+		</clan_names>
+		<cultural_feats>
+			<feat id="battanian_forest_speed" />
+			<feat id="vlandian_renown_mercenary_income" />
+			<feat id="sturgian_increased_decision_penalty" />
+		</cultural_feats>
+		<possible_clan_banner_icon_ids>
+			<icon id="140" />
+			<icon id="141" />
+			<icon id="142" />
+			<icon id="143" />
+			<icon id="144" />
+			<icon id="145" />
+			<icon id="146" />
+			<icon id="159" />
+			<icon id="205" />
+			<icon id="206" />
+			<icon id="207" />
+			<icon id="417" />
+			<icon id="418" />
+			<icon id="419" />
+			<icon id="300" />
+			<icon id="301" />
+			<icon id="302" />
+			<icon id="303" />
+			<icon id="315" />
+		</possible_clan_banner_icon_ids>
+		<notable_templates>
+			<template name="NPCCharacter.spc_notable_amazonian_merch_1" />
+			<template name="NPCCharacter.spc_notable_amazonian_merch_2" />
+			<template name="NPCCharacter.spc_notable_amazonian_merch_3" />
+			<template name="NPCCharacter.spc_notable_amazonian_artisan_1" />
+			<template name="NPCCharacter.spc_notable_amazonian_artisan_2" />
+			<template name="NPCCharacter.spc_notable_amazonian_gangleader_1" />
+			<template name="NPCCharacter.spc_notable_amazonian_gangleader_2" />
+			<template name="NPCCharacter.spc_notable_amazonian_gangleader_3" />
+			<template name="NPCCharacter.spc_notable_amazonian_headman_1" />
+			<template name="NPCCharacter.spc_notable_amazonian_headman_2" />
+			<template name="NPCCharacter.spc_notable_amazonian_headman_3" />
+			<template name="NPCCharacter.spc_notable_amazonian_rural_1" />
+			<template name="NPCCharacter.spc_notable_amazonian_rural_2" />
+		</notable_templates>
+		<lord_templates>
+			<template name="NPCCharacter.spc_amazonian_noble_template" />
+		</lord_templates>
+		<rebellion_hero_templates>
+			<template name="NPCCharacter.spc_amazonian_noble_template" />
+		</rebellion_hero_templates>
+		<tournament_team_templates_one_participant>
+			<template name="NPCCharacter.tournament_template_amazonian_one_participant_set_v1" />
+			<template name="NPCCharacter.tournament_template_amazonian_one_participant_set_v2" />
+			<template name="NPCCharacter.tournament_template_amazonian_one_participant_set_v3" />
+		</tournament_team_templates_one_participant>
+		<tournament_team_templates_two_participant>
+			<template name="NPCCharacter.tournament_template_amazonian_two_participant_set_v1" />
+			<template name="NPCCharacter.tournament_template_amazonian_two_participant_set_v2" />
+			<template name="NPCCharacter.tournament_template_amazonian_two_participant_set_v3" />
+			<template name="NPCCharacter.tournament_template_amazonian_two_participant_set_v4" />
+		</tournament_team_templates_two_participant>
+		<tournament_team_templates_four_participant>
+			<template name="NPCCharacter.tournament_template_amazonian_four_participant_set_v1" />
+			<template name="NPCCharacter.tournament_template_amazonian_four_participant_set_v2" />
+			<template name="NPCCharacter.tournament_template_amazonian_four_participant_set_v3" />
+			<template name="NPCCharacter.tournament_template_amazonian_four_participant_set_v4" />
+		</tournament_team_templates_four_participant>
+		<basic_mercenary_troops>
+			<template
+				name="NPCCharacter.eastern_mercenary" />
+			<template
+				name="NPCCharacter.western_mercenary" />
+			<template
+				name="NPCCharacter.sword_sisters_sister_t3" />
+		</basic_mercenary_troops>
+	</Culture>
+</SPCultures>

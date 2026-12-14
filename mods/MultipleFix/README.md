@@ -8,8 +8,9 @@
 | `Progression` | 技能/兵种经验与升级速度、全英雄最低学习效率、锻造零件研究速度、技能精通、技能保底位置与角色待分配提醒 | [成长](docs/成长.md) |
 | `Items` | `item_identity`（恒开）：把 Coop 反序列化产生的物品/词缀对象归一为 `MBObjectManager` 中的正版对象 | [物品](docs/物品.md) |
 | `Clan` | 新建家族部队按 AI 模板补兵并附加六阶精锐、就近征兵 | [家族部队](docs/家族部队.md) |
+| `Companion` | `companion_recruit_enable`：跟同部队的家族成员对话，派他去别国招平民/贵族兵，按距离算往返天数，回来把兵和人都还给部队 | [代征兵](docs/代征兵.md) |
 | `Kingdom` | 围城中参与王国决策 | [王国](docs/王国.md) |
-| `Battle` | 服务端战场人数覆盖、Coop 同屏 Agent 预算、双端原生容量与坐骑预算、客户端性能优化、实验缓存与 host 无人马清理 | [战斗](docs/战斗.md) |
+| `Battle` | 服务端战场人数覆盖、Coop 同屏 Agent 预算、双端原生容量与坐骑预算、客户端性能优化、实验缓存、host 无人马清理、野战/攻城固定 12:00（白天战场） | [战斗](docs/战斗.md) |
 | `Equipment` | `equip.set` 换装提交、COOP 旧装备基线修正、整包异常清槽拦截与真实槽位守恒；防吞恒开 | [装备](docs/装备.md) |
 | `ClanPanel` | `appearance_enable` / `perk_reset_enable`：家族页改外观与洗点 | [家族界面](docs/家族界面.md) |
 
@@ -22,29 +23,30 @@
    Modules\MultipleFix\bin\Win64_Shipping_Client\MultipleFix.dll
    Modules\MultipleFix\bin\Win64_Shipping_Server\MultipleFix.dll
    Modules\MultipleFix\ModuleData\fix_config.txt
+   Modules\MultipleFix\ModuleData\skins.xml
    Modules\MultipleFix\ModuleData\skins.xslt
-   Modules\MultipleFix\AssetPackages\pack0.tpac
+   Modules\MultipleFix\ModuleData\project.mbproj
+   Modules\MultipleFix\AssetPackages\*.tpac
    Modules\MultipleFix\System\Limitless.Patcher.dll
    Modules\MultipleFix\System\Limitless.Injector.exe
    ```
 
    不要再安装独立 Limitless 模组；所需原生组件已随 MultipleFix 携带。不要多套一层（`Modules\MultipleFix\MultipleFix\...` 是错的）。
 
-3. **不要再单独安装 `xxFemaleHead`**：它的头部资源已并入本模组（见下节），两份同时装会重复加载同一批资产。
+2. **不要再单独安装 `xxFemaleHead` 或 `XXexpandHairsAndSkin_A/_B`**：资源已在本模组内（见下节），两份同时装会重复加载同一批资产；星星扩展美化包的发型没有贴图，装了也不会出现。
 
-2. 启动器「模组」页勾选 MultipleFix，顺序放在 Coop 之后；服务器端确认 `server-config.json` 的 `modules` 里有 `"MultipleFix"`。**双端必须是同一个包**：Coop 会比较模块 id 与版本，不一致会报 `Wrong version of module` / `Server does not support module`。
+3. 启动器「模组」页勾选 MultipleFix，顺序放在 Coop 之后；服务器端确认 `server-config.json` 的 `modules` 里有 `"MultipleFix"`。**双端必须是同一个包**：Coop 会比较模块 id 与版本，不一致会报 `Wrong version of module` / `Server does not support module`。
 
-## 外观资源（原 xxFemaleHead）
+## 外观资源（xxFemaleHead 女性头部）
 
-`AssetPackages\pack0.tpac` + `ModuleData\skins.xslt` 来自 1.4.8 用过的 `xxFemaleHead` 模块。它是**纯资源模块**，没有 DLL：
+`AssetPackages\pack0.tpac` + `ModuleData\skins.xslt` + `ModuleData\skins.xml` + `ModuleData\project.mbproj` 来自 1.4.8 用过的 `xxFemaleHead`。纯资源，没有 DLL：
 
-- `skins.xslt` 由引擎叠加到 `Native\ModuleData\skins.xml` 上，把女性/女童皮肤（`woman`、`kid_1_female`、
-  `kid_2_female`、`kid_3_female`、`toddler_female`）的 `face_meta_mesh`、眉毛网格和面部贴图换成
-  `head_xxfemale_a` 一套；
-- `pack0.tpac` 就是这些网格/贴图的资产包。
-
-1.5.7 与 1.4.8 的 `Native\ModuleData\skins.xml` 字节相同，所以这套叠加在 1.5.7 上同样生效；效果只能在游戏里看。
-没有开关——纯资源，不改变任何数值或逻辑；服务端也带这两份文件（不渲染，只为双端模块一致）。
+- `project.mbproj` 的 `<file id="soln_skins" name="ModuleData/skins.xml" .../>` 才是引擎的入口：启动时把本模块的皮肤文档登记进原生合并链（`SubModule.xml` 里的 `<Xmls>` 走托管路径，对皮肤无效）。
+- 引擎按模块顺序处理本模块这一层：先对**已合并的文档**套本模块的 `ModuleData\skins.xslt`，再合并本模块的 `skins.xml`。xslt 是「恒等模板 + 12 条替换模板」，只改女性皮肤（`woman`、`kid_1_female`、`kid_2_female`、`kid_3_female`、`toddler_female`）的 `face_meta_mesh`（换成 `head_xxfemale_a`）、眉毛网格、面部贴图，以及身体 `deform_keys`/`constraints`；其余节点原样保留。`pack0.tpac` 是这些网格/贴图的资产包。
+- 因此 Native 以及 War Sails（NavalDLC）追加的 `female_hair_z_j/k/l`、`hair_male_i/j/k`、`tattoo_nord_*` 都会留在列表里，不需要也不应该把它们抄进本模组。
+- `ModuleData\skins.xml` 必须是空壳 `<skins/>`：本模块的皮肤内容全在 xslt 里，xml 里再写一份就会在合并时被当增量并集追加一遍（发型/纹身翻倍）。
+- 改外观 = 改 `skins.xslt` 的替换模板；没有开关——纯资源，不改变数值与逻辑。服务端也带这几份文件（不渲染，只为双端模块一致）。
+- 星星扩展美化包（B 版）的发型/纹身没有并入：它的贴图包是空引用，网格能加载但没贴图，列表里不会好看。
 
 ## 配置
 
@@ -80,6 +82,10 @@ clan_party_local_recruit = true
 clan_recruit_radius_days = 1.5
 clan_recruit_max_fill = 0.95
 clan_recruit_verbose = false
+# 家族成员代征兵（speed = 折算往返天数用的固定速度，单位/小时；days = 到达后停留天数）
+companion_recruit_enable = true
+companion_recruit_speed = 4.0
+companion_recruit_days = 1
 # 王国与战斗（battle_max_live_agents = Coop 同屏 Agent 上限，0 = 使用本机原生容量）
 kingdom_decision_during_siege = true
 battle_size_override = false
@@ -91,6 +97,7 @@ battle_managed_query_cache = false
 battle_formation_casualty_cache = false
 battle_horse_cleanup = true
 battle_horse_cleanup_delay_seconds = 30
+battle_daytime = true
 # 家族界面角色工具（客户端）与排障
 appearance_enable = true
 perk_reset_enable = true
@@ -103,7 +110,7 @@ debug_log = false
 
 ```text
 mods\MultipleFix\
-├─ Features\{Progression,Items,Clan,Kingdom,Battle,Equipment,ClanPanel} + Feature.cs
+├─ Features\{Progression,Items,Clan,Companion,Kingdom,Battle,Equipment,ClanPanel} + Feature.cs
 ├─ Client\ 客户端补丁与角色界面提醒；Server\ 命令入口、归属与资格复核；Coop\ 玩家家族判定适配
 └─ Native\ Limitless 原生组件（发布到 System\）；docs\ 功能文档；Config.cs / SubModule.cs
 ```
@@ -131,8 +138,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-sync.ps1 -Mod
 | `[identity]` | 物品与词缀对象归一 |
 | `[clan-initial-troops]` | 新建玩家家族 AI 部队的原版模板补兵 |
 | `[clan-recruit]` | 就近征兵与玩家家族判定 |
+| `[companion]` | 家族成员代征兵：派出、到货、存档恢复与拒绝原因 |
 | `[siege-decision]` | 围城中放行王国决策界面 |
-| `[battle-size]` / `[battle-native]` / `[battle-horses]` | 战场人数、Agent 容量、生成预算与无人马清理 |
+| `[battle-size]` / `[battle-native]` / `[battle-horses]` / `[daybattle]` | 战场人数、Agent 容量、生成预算、无人马清理与白天战场 |
 | `[battle-query-cache]` / `[battle-formation-cache]` / `[battle-authority]` | 默认关闭的托管性能实验与 host 时间片判定 |
 | `[appearance]` / `[perkreset]` | 家族页角色工具 |
 | `[sync]` | `equip.set` / `appearance.set` / `perk.reset` / `perk.mastery` 的命令、回执与归属结果 |
@@ -150,6 +158,7 @@ dotnet build mods\MultipleFix\MultipleFix.csproj -c Release -p:BannerlordRoot="D
 
 ## 实现约定
 
+- **对话层用 `libs\CoopDialogue`**（源码级编进本模组）：多步菜单走 `Dialogue.Menu`，只在客户端装，服务端不装。代招兵的入口文案与 LivingCharacters 的领主对话入口统一为「我有件事和你谈谈。」；对象和锚点不同（队内同伴 `hero_main_options` vs 领主 `lord_talk_speak_diplomacy_2`），`CoopDialogue` 注册表按程序集隔离，所以统一的是文案不是同一行菜单。
 - **基础设施全部来自 `libs\CoopBridge`**：`Log` / `Env` / `Paths` / `Cfg` / `CoopReflect` / `HarmonyHost` / `PlayerProbe` / `Session`，通过源码级 `<Compile Include>` 编进本模组。
 - **不引用 0Harmony**：`HarmonyHost` 反射使用 Coop 已加载的实例，避免与 Coop 的 MonoMod/Cecil 冲突。
 - **双端同一份 DLL**：不使用编译期分端；服务端与客户端差异由 `Env.IsServer` / `Env.IsClient` 运行时判断。

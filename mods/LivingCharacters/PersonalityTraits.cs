@@ -121,20 +121,18 @@ namespace LivingCharacters
 
         public static string Describe(string heroId)
         {
-            List<string> ids = GetIds(heroId);
-            if (ids.Count == 0)
-            {
-                return string.Empty;
-            }
-
             string result = string.Empty;
+            List<string> ids = GetIds(heroId);
             for (int i = 0; i < ids.Count; i++)
             {
-                if (i > 0)
-                {
-                    result += "、";
-                }
+                result += result.Length > 0 ? "、" : string.Empty;
                 result += NameOf(ids[i]);
+            }
+            string linked = LinkedTraits.NameOf(heroId);
+            if (linked.Length > 0)
+            {
+                result += result.Length > 0 ? "、" : string.Empty;
+                result += linked;
             }
             return result;
         }
@@ -289,7 +287,7 @@ namespace LivingCharacters
         }
 
         /// <summary>FNV-1a，和抖动用的是同一套哈希（避免依赖 string.GetHashCode，跨进程会变）。</summary>
-        private static int Hash(string text, int seed)
+        internal static int Hash(string text, int seed)
         {
             unchecked
             {

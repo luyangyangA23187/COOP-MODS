@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MissionShips>
+	<MissionShip
+		id="ship_rhodok_heavy_longship"
+		prefab="rhodok_heavy_longship_nested"
+		mass="60000"
+		floating_force_multiplier="0.40"
+		maximum_submerged_volume_ratio="0.7"
+		lateral_drag_shift_max="0.1"
+		lateral_drag_shift_critical_angle="40"
+		oars_tip_speed="7.8"
+		oarsmen_force_multiplier="13"
+		oar_friction_multiplier="29"
+		oar_count="18"
+		rudder_blade_length="2.5"
+		rudder_blade_height="1.5"
+		rudder_deflection_coef="5.2"
+		rudder_rotation_max="17"
+		rudder_rotation_rate="4"
+		rudder_force_max="150000"
+		max_linear_speed="13.19"
+		max_linear_acceleration="5.72"
+		max_angular_speed="13.45"
+		max_angular_acceleration="47.13"
+		bow_angle_limit_from_centerline="5"
+		landing_depth="0.3"
+		partial_hit_points_ratio="0.333"
+		ship_physics_reference_id="big_ship_physics">
+		<deployment_area width="11.92" length="45.85" />
+		<rudder_stock_position x="1.15" y="-17.65" z="-1.2" />
+		<sails>
+			<sail type="square" force_multiplier="11" left_rotation_limit="50" right_rotation_limit="50" rotation_rate="24" />
+		</sails>
+		<linear_friction_multiplier side="1.1" forward="0.7" backward="1.0" up="1.0" down="1.0" />
+		<angular_friction_multiplier pitch="1.0" roll="1.0" yaw="0.3" />
+		<moment_of_inertia_multiplier x="0.7" y="1.0" z="1.0" />
+	</MissionShip>
+</MissionShips>

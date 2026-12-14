@@ -1,0 +1,205 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="Français" />
+  </tags>
+  <strings>
+    <string id="0dj20Nox" text="Lancier entraîné rhodok" />
+    <string id="1vUIhkC7" text="Long bâton de frêne rhodok" />
+    <string id="3Dx5MOKn" text="Lame de fauchon étoilé émoussée" />
+    <string id="3swwRJxl" text="Chasseur des rivières rhodok" />
+    <string id="4n5AVfU8" text="Une embarcation fluviale basse et à fond plat, trapue, mais la coque la plus maniable qui soit sur l'eau." />
+    <string id="5ADretA1" text="Fronde de skiff" />
+    <string id="6B744rGW" text="Doyen du village rhodok" />
+    <string id="6KGblfU4" text="Drengr beinlandsk" />
+    <string id="75JMQE4P" text="Arbalétrier vétéran rhodok" />
+    <string id="8CmxJVBy" text="Tabard de tissu sur mailles" />
+    <string id="8OkrrMHr" text="Fer de bill de fer émoussé" />
+    <string id="8bXsIwwr" text="Guerrier beinlandsk" />
+    <string id="AkYckUV0" text="Grand chef" />
+    <string id="BbHUFRQ2" text="Épée gravée rhodok" />
+    <string id="BvigUPFj" text="{FIRSTNAME} le Batelier" />
+    <string id="DASj81ok" text="Tireur d'élite amiral rhodok" />
+    <string id="DHwJGEVQ" text="Arbalétrier entraîné rhodok" />
+    <string id="DSXfrmhZ" text="Fils des rivières rhodok" />
+    <string id="DUiNrlwn" text="Ancien rhodok" />
+    <string id="Ddms2MNU" text="Un navire de guerre fluvial au pont large avec un château central surélevé, redoutable pour les arbalétriers et les tirailleurs dans les engagements à distance." />
+    <string id="E0l0xTrk" text="Guerrier vétéran beinlandsk" />
+    <string id="E1eTEHAK" text="{FIRSTNAME} Carreau-Vif" />
+    <string id="ERLtabTT" text="Voyou rhodok" />
+    <string id="ElQm5sdX" text="Longue hampe de bois dur gainée rhodok" />
+    <string id="GFWKiA51" text="Guerrier des rivières rhodok" />
+    <string id="GKhz15CX" text="Fer d'atgeir émoussé" />
+    <string id="HmlipyMB" text="Tabard de cuir bouilli sur mailles" />
+    <string id="JEqowns2" text="Bannière du mur d'épines" />
+    <string id="KI489tEn" text="Longue hampe de frêne rhodok" />
+    <string id="Kb0FacoP" text="Glaive rhodok" />
+    <string id="Le5Cmm8j" text="Bâton de frêne durci rhodok" />
+    <string id="MWn5CY3G" text="Couperet de guerre de tournoi" />
+    <string id="MhdMIzXs" text="Chef de village rhodok" />
+    <string id="N063xan8" text="Hampe de pin renforcée rhodok" />
+    <string id="N94U3vDZ" text="Longue-serpe rhodok" />
+    <string id="NPCWnCXa" text="{FIRSTNAME} Forge-Carreau" />
+    <string id="Ndtx8PxJ" text="Garde des rivières rhodok" />
+    <string id="QYz3EGy0" text="Grande hache de bandit de tournoi" />
+    <string id="R95UDVkS" text="Tireur d'élite rhodok" />
+    <string id="RJnUkzYx" text="Fer de hache à deux mains courte-serpe" />
+    <string id="RjuXPuBw" text="Skiffeur rhodok" />
+    <string id="RslPcyjx" text="Sergent rhodok" />
+    <string id="SCZlVrYh" text="Bourgeoise rhodok" />
+    <string id="Sz8j1ed8" text="Un cargo large et bas à voile carrée. Lent au combat, mais avec une cale profonde, le knarr transporte les marchandises et les vivres rhodoks le long des rives." />
+    <string id="TQcUn609" text="Chausses de mailles écaillées" />
+    <string id="U5w3CliC" text="Hampe de lance longue en acajou rhodok" />
+    <string id="WFLJoDgl" text="Heaume de commandant rhodok" />
+    <string id="WcJNUhZv" text="Marchand rhodok" />
+    <string id="XaUXhfTN" text="Chapel de fer renforcé à camail" />
+    <string id="YPKKoGq5" text="Hampe de pique en chêne traité rhodok" />
+    <string id="YR82DKcS" text="Artisan rhodok" />
+    <string id="YRa2njpq" text="Bannière du carreau" />
+    <string id="Z0kpkOoT" text="Écailles renforcées sur mailles" />
+    <string id="Z2kX7Vie" text="{FIRSTNAME} Scie-Os" />
+    <string id="Z84yAcxt" text="Chapel de fer à coiffe d'armes maillée" />
+    <string id="Z9vS7OQt" text="Milicien vétéran rhodok" />
+    <string id="ZT2jJ4So" text="{FIRSTNAME} Garde-Pique" />
+    <string id="a9RSQzhq" text="Pique de guerre rhodok" />
+    <string id="bJYaTFFj" text="Gardien des rivières rhodok" />
+    <string id="bYVKeJmx" text="Bannière du rôdeur" />
+    <string id="bqFI6Wb0" text="Courte-serpe de tournoi" />
+    <string id="cJhsprIT" text="Bannière du mur de piques" />
+    <string id="cMjxtDqf" text="Bannière du tireur d'élite" />
+    <string id="d51sBtFB" text="Cuirasse d'écailles rhodok" />
+    <string id="dIhT6QJv" text="Lancier rhodok" />
+    <string id="dJwvH6YJ" text="Paysan rhodok" />
+    <string id="e5TncQNZ" text="Lancier vétéran rhodok" />
+    <string id="eZWUdanO" text="Longue hampe de chêne gainée rhodok" />
+    <string id="f8QOC9Tu" text="Arbalétrier rhodok" />
+    <string id="fATD4y2H" text="Lance de guerre rhodok" />
+    <string id="gc8RRmpS" text="Longue hampe de pin décorée rhodok" />
+    <string id="hNmEYEJp" text="Villageoise rhodok" />
+    <string id="hStKlacE" text="Gants d'écailles renforcés" />
+    <string id="hcYo09jT" text="Arbalétrier de milice vétéran rhodok" />
+    <string id="hvg5jsg1" text="La rébellion rhodok fut déclenchée par Grunwalder, avec les tribus des montagnes et les gens des rivières des environs du Rhin. Grunwalder leur apprit à se défendre de leurs oppresseurs vlandiens." />
+    <string id="kFmZ1j6C" text="Bâton de lance longue en chêne rhodok" />
+    <string id="kfpnPcwI" text="Longue hampe de pin renforcée rhodok" />
+    <string id="lJNlMFN7" text="{FIRSTNAME} Carreau-de-Fer" />
+    <string id="mfnFTaun" text="{FIRSTNAME} Fléau-des-Sangliers" />
+    <string id="oWMWoiZR" text="Hampe d'acajou extra-longue rhodok" />
+    <string id="od77XIEY" text="Piquier rhodok" />
+    <string id="pJNK4Lxk" text="Glaive de tournoi" />
+    <string id="pmaoovp6" text="Épée de montagne rhodok" />
+    <string id="q6gtgDrV" text="Bourgeois rhodok" />
+    <string id="r4FYIK9H" text="{FIRSTNAME} la Serpe" />
+    <string id="r9wjwMpR" text="Bannière de la tempête de carreaux" />
+    <string id="rXWngScD" text="Pavois rhodok" />
+    <string id="rhoD5" text="Négociant rhodok" />
+    <string id="rho_blackfish_armor01" text="Armure d'écailles fluviales" />
+    <string id="rho_boarskin_cape01" text="Cape en peau de sanglier rhodok" />
+    <string id="rho_boarskin_mantle01" text="Capuche en peau de sanglier" />
+    <string id="rho_bronze_scale_shoulders01" text="Épaulières d'écailles de bronze" />
+    <string id="rho_darkscale_armor01" text="Armure d'écailles sombres" />
+    <string id="rho_elite_helm01" text="Heaume d'élite rhodok" />
+    <string id="rho_hunters_shawl01" text="Écharpe des riverains" />
+    <string id="rho_mail_gorget01" text="Gorgerin de mailles" />
+    <string id="rho_pavise_l1" text="Pavois de planches rhodok" />
+    <string id="rho_pavise_l1d" text="Une rangée de solides pavois de planches amarrés au bastingage, offrant à l'équipage un abri et une certaine protection contre les projectiles." />
+    <string id="rho_pavise_l2" text="Pavois de planches renforcés rhodok" />
+    <string id="rho_pavise_l2d" text="Des pavois de planches renforcés le long des flancs, offrant à l'équipage un abri et une protection modérée contre les projectiles." />
+    <string id="rho_pavise_l3" text="Pavois rhodoks" />
+    <string id="rho_pavise_l3d" text="Un mur compact de hauts pavois rhodoks, offrant à l'équipage un abri et une excellente protection contre les projectiles." />
+    <string id="rho_plankshield01" text="Pavois de planches rhodok" />
+    <string id="rho_rough_mail_cape01" text="Cape sylvestre renforcée" />
+    <string id="rho_sarge2_armor01" text="Armure d'écailles de cuir" />
+    <string id="rho_sarge_armor01" text="Brigandine à cuir bouilli" />
+    <string id="rho_sarge_greathelm01" text="Grand heaume de sergent rhodok" />
+    <string id="rho_sloven_c01" text="Tunique matelassée sur mailles" />
+    <string id="rho_svh" text="Fer de voulge de sergent rhodok" />
+    <string id="rho_warlord_armor01" text="Armure de seigneur de guerre en écailles de cuir" />
+    <string id="rho_warlord_boots01" text="Bottes de seigneur de guerre en écailles de cuir" />
+    <string id="rho_warlord_bracers01" text="Mitaines de seigneur de guerre en écailles de cuir" />
+    <string id="rho_warlord_shoulders01" text="Épaulières de seigneur de guerre en écailles de fer" />
+    <string id="rho_warlord_shoulders_b01" text="Épaulières de seigneur de guerre en écailles de bronze" />
+    <string id="rhodok_scale_hood01" text="Capuche d'écailles rhodok" />
+    <string id="rhw0_a" text="J'ai appris le métier de rebouteux dans les villes des collines rhodoks. Là-haut, nous n'avons pas de quoi payer les médecins de cour, alors on se débrouille — remettre l'os, arracher la flèche, recoudre ce qui reste. J'ai appris l'arbalète en même temps que l'aiguille. Un chirurgien incapable de garder ses propres blessés ne vit pas vieux." />
+    <string id="rhw0_b" text="J'ai suivi la milice de la ville de siège en siège. J'ai vu ce qu'une lance swadienne fait à un homme, et ce qu'un carreau rhodok fait au sot qui monte le cheval. J'ai gardé plus d'arbalétriers en vie que les prières d'aucun prêtre." />
+    <string id="rhw0_c" text="Mais il n'y a pas d'argent à soigner les pauvres, et les seigneurs ne paient que pour rapiécer les leurs. Alors j'ai pris mes aiguilles et mon arbalète, et j'ai pris la route." />
+    <string id="rhw0_d" text="Je peux tenir tes blessés debout et loger un carreau dans celui qui les a couchés. Cela fait deux honnêtes métiers pour une seule bouche à nourrir." />
+    <string id="rhw0_g" text="Je suis un charcutier des collines rhodoks — je répare les hommes, et je tire sur ceux qui les brisent." />
+    <string id="rhw0_pre" text="Soit, je la raconterai. Mais il y a plus de sang que de gloire dedans." />
+    <string id="rhw0_r1" text="Un guérisseur qui sait se battre. Tu seras le bienvenu." />
+    <string id="rhw0_r2" text="Des aiguilles sanglantes et une arbalète. Je ne sais pas trop lequel m'inquiète le plus." />
+    <string id="rhw1_a" text="Ma famille a tenu la pique sur le mur de la ville trois générations durant. Quand les Swadiens sont montés par les cols, nous n'avions ni chevaux ni chevaliers — seulement un mur de pointes et le cran de tenir derrière. C'est la façon rhodok de faire la guerre." />
+    <string id="rhw1_b" text="J'ai pris la pique de mon grand-père à quinze ans. J'ai tenu le premier rang aux hauts cols quand la cavalerie lourde a chargé, et ils se sont brisés sur nous comme l'eau sur le roc. Je n'ai pas fui. C'est là tout l'art du piquier — tu plantes tes pieds, et tu ne fuis pas." />
+    <string id="rhw1_c" text="Puis les combats ont cessé, le mur n'a plus eu besoin de moi, et un jeune homme avec un long bâton et pas de terre doit bien trouver où le planter." />
+    <string id="rhw1_d" text="Donne-moi une place dans ta ligne et une charge à briser, et je tiendrai l'endroit où de plus braves tournent les talons." />
+    <string id="rhw1_g" text="Je suis piquier rhodok. Je tiens la ligne et je brise la cavalerie — aussi simple que cela." />
+    <string id="rhw1_pre" text="Volontiers. Il n'y en a pas long, mais chaque mot est vrai." />
+    <string id="rhw1_r1" text="Des pieds solides au premier rang. Cela me servira." />
+    <string id="rhw1_r2" text="Un gamin et une pique. Reviens quand ta barbe aura grisonné." />
+    <string id="rhw2_a" text="Mon père forgeait les carreaux d'arbalète pour la milice, et son père avant lui. Une arbalète rhodok ne vaut que le carreau qu'elle crache, et les nôtres ne pliaient pas, ne fendaient pas, ne ricochaient pas sur la plate." />
+    <string id="rhw2_b" text="Je juge à l'œil la puissance de bandage d'un homme et je forge la pointe qui convient. J'ai fait des carreaux qui traversaient net le harnois swadien, et les capitaines connaissaient ma marque et la payaient double." />
+    <string id="rhw2_c" text="Mais une forge t'enchaîne à une seule ville, et je voulais voir quelles armures mon travail perçait. Alors j'ai remballé mes outils, passé une arbalète à l'épaule, et je suis parti." />
+    <string id="rhw2_d" text="Je nourrirai tes arbalètes de carreaux qui mordent, et j'en décocherai un bon nombre moi-même. Il ne manque jamais d'armure réclamant des trous." />
+    <string id="rhw2_g" text="Je suis forge-carreau — je forge des carreaux qui traversent tout, et je tire droit par-dessus le marché." />
+    <string id="rhw2_pre" text="Avec plaisir. Je mourais d'envie de parler à quelqu'un qui ne soit pas une enclume." />
+    <string id="rhw2_r1" text="Forgeron et tireur à la fois. C'est rare." />
+    <string id="rhw2_r2" text="Dix-huit ans et déjà lassé d'un métier honnête. Je passe mon tour." />
+    <string id="rhw3_a" text="J'ai grandi là où les vallées rhodoks se déversent vers les basses terres et où les rivières courent vite. Nous menions des bateaux — du commerce quand il y en avait, du pillage quand il n'y en avait pas. Les seigneurs nous appelaient bandits. Nous appelions cela manger." />
+    <string id="rhw3_b" text="Je connais chaque haut-fond et chaque courant depuis les sources. J'ai prélevé le péage sur des barges swadiennes qui croyaient la rivière propriété de leurs maîtres. Elle appartient à qui dégaine le grappin le plus vite." />
+    <string id="rhw3_c" text="Je me suis fait trop connaître. Un homme dont la tête est mise à prix apprend à ne pas rester en place — ou il n'apprend plus rien très longtemps." />
+    <string id="rhw3_d" text="Je sais mener un bateau, lire une rivière et prendre un pont de force. Montre-moi n'importe quoi qui flotte et je te le rapporte." />
+    <string id="rhw3_g" text="Je suis un pillard des rivières rhodok — bateaux, abordage et péage. Surtout le dernier." />
+    <string id="rhw3_pre" text="La version courte, alors. Je n'ai pas la patience des longs discours." />
+    <string id="rhw3_r1" text="Un homme des rivières qui sait se battre. Utile sur l'eau." />
+    <string id="rhw3_r2" text="Un bandit, de ton propre aveu. Pourquoi te ferais-je confiance ?" />
+    <string id="rhw4_a" text="J'ai porté la serpe dans la levée de la ville — l'arme d'hast du pauvre, un croc d'un côté pour désarçonner le cavalier et une lame pour tout le reste. Tous les Rhodoks n'ont pas les moyens d'une vraie pique, alors les rangs arrière font avec une serpe." />
+    <string id="rhw4_b" text="À dire vrai, j'ai toujours été meilleur à soulever les bourses qu'à désarçonner les cavaliers. La levée et moi nous sommes séparés au sujet d'un coffre de solde disparu. Selon leur version, du moins." />
+    <string id="rhw4_c" text="Alors désormais c'est : s'engager, se faire payer, et filer avant les questions. Une serpe reste une serpe, que le travail soit une bataille ou une ruelle." />
+    <string id="rhw4_d" text="Je décrocherai un chevalier de sa selle ou je veillerai sur la caisse de ton camp — mais mieux vaut ne pas me demander les deux à la fois. À toi de choisir ce que tu me confies." />
+    <string id="rhw4_g" text="Je suis une serpe de Rhodok — bon avec un croc, et meilleur avec l'argent d'autrui." />
+    <string id="rhw4_pre" text="Ha. Tu es sûr ? Ce n'est pas une jolie histoire." />
+    <string id="rhw4_r1" text="Au moins honnête sur sa canaillerie. Monte." />
+    <string id="rhw4_r2" text="Un voleur avec une arme d'hast. Je garde ma bourse, et mes distances." />
+    <string id="rhw5_a" text="Je viens des hautes forêts, où les sangliers deviennent plus gros qu'un homme et deux fois plus hargneux. Ma famille les chassait — épieu calé, pieds plantés, et on laisse la bête se jeter sur la pointe. C'est ainsi que les Rhodoks ont toujours reçu une charge, sur quatre pattes ou sur quatre sabots." />
+    <string id="rhw5_b" text="Un sanglier qui charge apprend plus à un porteur d'épieu que n'importe quel sergent. Tu ne bronches pas. Tu plantes tes pieds, tu te fies à la hampe, et tu laisses le poids et la peur faire mourir à ta place." />
+    <string id="rhw5_c" text="Mais les forêts se sont clairsemées, et les seigneurs ont revendiqué les droits de chasse, comme font les seigneurs. Un chasseur sans bois n'est plus qu'un homme tenant un épieu, en quête de quelque chose qui vaille d'être tué." />
+    <string id="rhw5_d" text="Mets-moi dans ta ligne avec un épieu et laisse venir les chevaux. J'ai encaissé pire qu'un chevalier — et le sanglier ne payait pas la moitié aussi bien." />
+    <string id="rhw5_g" text="On m'appelle Fléau-des-Sangliers. J'ai chassé les grands sangliers des hautes terres rhodoks, et un cheval arrive à peu près pareil." />
+    <string id="rhw5_pre" text="Si tu as la patience. Je parle lentement." />
+    <string id="rhw5_r1" text="Un homme qui a affronté un sanglier chargeant ne bronchera pas devant la cavalerie." />
+    <string id="rhw5_r2" text="Piquer le cochon n'est pas la guerre, petit." />
+    <string id="rhw6_a" text="Je suis chasseresse des collines côtières. Nous mettons la viande sur la table à l'arbalète, pas à la prière. On s'est mis à m'appeler Carreau-de-Fer parce que je ne manque pas — et ceux que je touche ne se relèvent plus." />
+    <string id="rhw6_b" text="Quand les pillards ont commencé à venir de l'eau, les hommes étaient aux cols, alors les femmes ont tenu les falaises. J'ai appris à devancer un bateau en mouvement et à loger un carreau dans le barreur. Un navire sans main à la barre va où les rochers le veulent." />
+    <string id="rhw6_c" text="Après cela, une paisible ville de collines m'a paru bien petite. Le travail est sur l'eau désormais, et je vais où est le travail." />
+    <string id="rhw6_d" text="Donne-moi un bastingage où m'appuyer et j'éclaircirai un pont ennemi avant même qu'ils n'accostent. L'arbalète est la même par tous les temps — c'est la visée qui manque." />
+    <string id="rhw6_g" text="Je suis Carreau-de-Fer, chasseresse rhodok. Je ne manque pas — à terre comme sur l'eau." />
+    <string id="rhw6_pre" text="Brièvement. Je préfère tirer que parler." />
+    <string id="rhw6_r1" text="Une tireuse capable de se battre en mer. À bord, alors." />
+    <string id="rhw6_r2" text="Grands mots. Un sommet de colline n'est pas le pont d'un navire qui roule." />
+    <string id="rhw7_a" text="Le rechargement le plus rapide de toute ma vallée, et j'ai gagné les paris pour le prouver. Carreau-Vif, m'a-t-on surnommée — j'ai un second carreau en l'air avant que le tien ait touché terre." />
+    <string id="rhw7_b" text="J'ai servi d'éclaireur pour la milice, en avant dans les cols, à compter les lances swadiennes et à revenir vivante pour dire combien. La vitesse est tout le métier — œil vif, pied vif, et vif à décocher." />
+    <string id="rhw7_c" text="L'éclairage ne rapporte rien sans guerre, et rester immobile m'ennuie à en pleurer. Alors je suis partie chercher une vie plus rapide." />
+    <string id="rhw7_d" text="Envoie-moi devant et je te dirai ce qu'il y a derrière la crête avant qu'ils sachent que j'ai regardé — et je leur laisserai deux carreaux s'ils m'y surprennent." />
+    <string id="rhw7_g" text="Je suis Carreau-Vif — l'arbalète la plus rapide et les pieds les plus rapides des collines rhodoks, et je parie sur les deux." />
+    <string id="rhw7_pre" text="Oh, tu regretteras d'avoir demandé — mais la voici." />
+    <string id="rhw7_r1" text="Œil vif et arbalète rapide — exactement ce qu'il me faut en éclaireur." />
+    <string id="rhw7_r2" text="Que de vitesse et de fanfaronnade. Je le croirai quand je le verrai." />
+    <string id="ru8PhMHf" text="Heaume de chef rhodok" />
+    <string id="sCyzhtcX" text="Long manche noueux gainé de cuir" />
+    <string id="sarcf7LK" text="Fer de hache de bandit émoussé" />
+    <string id="tS6J4ps8" text="Fer de glaive de guerre des hautes terres" />
+    <string id="trxOem9Z" text="Prêcheur rhodok" />
+    <string id="uKT7EYbB" text="Longue hampe d'acajou rhodok" />
+    <string id="ubVJNMam" text="Mitaines de mailles d'acier" />
+    <string id="vGIuAGeq" text="Bâton de frêne renforcé rhodok" />
+    <string id="vNk7Dmwa" text="Membre de tribu rhodok" />
+    <string id="vhClekkJ" text="Garde-pique rhodok" />
+    <string id="x5wrWZMg" text="Couperet de guerre rhodok" />
+    <string id="x6CbYpyo" text="Bannière des piques calées" />
+    <string id="xSi9s8i9" text="Tabard renforcé sur mailles" />
+    <string id="yLnC04f9" text="Carreaux en paquet" />
+    <string id="z4TJef4r" text="Bannière de l'arbalète" />
+    <string id="z5iKy4Rf" text="Batelier rhodok" />
+    <string id="zNnm9IYa" text="Hampe de pilum rhodok" />
+    <string id="zibHkaLZ" text="Bannière du tireur" />
+  </strings>
+</base>

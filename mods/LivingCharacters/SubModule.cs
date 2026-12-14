@@ -213,6 +213,7 @@ namespace LivingCharacters
 
             AddClientStep("enmity-dialogue", () => EnmityDialoguePatch.TryInstall());
 
+            AddClientStep("decision-ui", () => DecisionUiPatch.TryInstall());
 
         }
 
@@ -324,6 +325,11 @@ namespace LivingCharacters
             }
             PersonalityDrivePatch.ResetSession();
             ThirdPartyIntervention.ResetSession();
+            WorldInitiative.Clear();
+            SettlementGovernance.Clear();
+            NaturalRelations.Clear();
+            PersonalityHooks.ResetSession();
+            LocalModelPatches.ResetSession();
 
             try
             {
@@ -346,6 +352,10 @@ namespace LivingCharacters
             if (_bootstrap != null)
             {
                 _bootstrap.Rearm();
+            }
+            for (int i = 0; i < ClientSteps.Count; i++)
+            {
+                ClientSteps[i].Rearm();
             }
         }
 

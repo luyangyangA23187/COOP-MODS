@@ -27,7 +27,11 @@ namespace LivingCharacters
                 Dialogue.Error = Log.Error;
                 Dialogue.MeProvider = CoopFamilyBridge.LocalPlayer;
 
+                // 顺序有讲究：先建统一入口，再由各子项挂选项，最后校验并注册（Dialogue.Register 校验节点引用）。
+                TalkDialogue.Register();
                 MarriageDialogue.Register();
+                GiftDialogue.Register();
+                TalkDialogue.Commit();
 
                 Log.Info("[dlg] 对话入口就绪：prefix=" + Dialogue.Prefix
                     + " marker=「" + Dialogue.Marker + "」"

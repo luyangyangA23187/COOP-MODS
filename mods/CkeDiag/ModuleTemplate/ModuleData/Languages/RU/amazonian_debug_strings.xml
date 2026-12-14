@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='utf-8'?>
+<base type="string">
+  <tags>
+    <tag language="Русский" />
+  </tags>
+  <strings>
+    <string id="amazon_debug_marriage_title" text="Проверка браков" />
+    <string id="amazon_debug_tournament_title" text="Проверка турнирных комплектов" />
+    <string id="amazon_debug_load_campaign" text="Загрузи кампанию и открой настройки модов из меню паузы." />
+    <string id="amazon_debug_error" text="Не удалось завершить проверку. Подробности записаны в журнал игры." />
+    <string id="amazon_debug_close" text="ОК" />
+    <string id="amazon_debug_ai_amazons" text="Амазонцы под управлением игры" />
+    <string id="amazon_debug_blocked" text="Брак с другой культурой запрещён." />
+    <string id="amazon_debug_amazon_pair" text="Два амазонца" />
+    <string id="amazon_debug_normal_pair" text="Могут пожениться по обычным правилам." />
+    <string id="amazon_debug_other_cultures" text="Персонажи других культур" />
+    <string id="amazon_debug_normal_rules" text="Браки работают как обычно." />
+    <string id="amazon_debug_your_hero" text="Твой герой" />
+    <string id="amazon_debug_your_clan" text="Твой клан" />
+    <string id="amazon_debug_failure_block" text="Сбой. Игра разрешила брак с другой культурой." />
+    <string id="amazon_debug_failure_chance" text="Сбой. Ограничение изменило шанс брака." />
+    <string id="amazon_debug_skipped" text="Пока не проверено. В этом сейве нет подходящей пары." />
+    <string id="amazon_debug_gear_on" text="Настройка включена: обычное оружие." />
+    <string id="amazon_debug_gear_off" text="Настройка выключена: старые комплекты с камнями и Пугио." />
+    <string id="amazon_debug_group" text="Отладка" />
+    <string id="amazon_debug_run" text="Запустить" />
+    <string id="amazon_debug_marriage_button" text="Проверить браки" />
+    <string id="amazon_debug_tournament_button" text="Проверить турнирные комплекты" />
+    <string id="amazon_debug_marriage_hint" text="Сравнить шансы брака на парах из загруженной кампании." />
+    <string id="amazon_debug_tournament_hint" text="Проверить, какое оружие игра подбирает в обоих режимах." />
+    <string id="amazon_debug_clan_leader" text="Убить главу клана" />
+    <string id="amazon_debug_clan_leader_hint" text="Выбери амазонский клан под управлением игры и запусти обычное наследование." />
+    <string id="amazon_debug_clan_fallback" text="Проверить клан без наследниц" />
+    <string id="amazon_debug_clan_fallback_hint" text="Убить подходящих наследниц выбранного клана, затем его главу." />
+    <string id="amazon_debug_ruler" text="Убить правителя Амазонии" />
+    <string id="amazon_debug_ruler_hint" text="Запустить обычную смену власти в Амазонии." />
+    <string id="amazon_debug_kingdom_fallback" text="Проверить Амазонию без кандидаток" />
+    <string id="amazon_debug_kingdom_fallback_hint" text="Убить взрослых лордих Амазонии за пределами твоего клана, затем правителя." />
+    <string id="amazon_debug_no_clans" text="Подходящий амазонский клан под управлением игры не найден." />
+    <string id="amazon_debug_choose_clan" text="Выбери амазонский клан" />
+    <string id="amazon_debug_use_test_save" text="Используй отдельный тестовый сейв. Персонажи погибнут в текущей кампании." />
+    <string id="amazon_debug_next" text="Далее" />
+    <string id="amazon_debug_cancel" text="Отмена" />
+    <string id="amazon_debug_no_ruler" text="Подходящий правитель Амазонии не найден. Твой герой и клан исключены из проверки." />
+    <string id="amazon_debug_already_queued" text="Проверка уже в очереди. Закрой настройки модов и меню паузы, чтобы продолжить." />
+    <string id="amazon_debug_targets_changed" text="Список персонажей изменился. Открой «Отладка» и выбери проверку ещё раз." />
+    <string id="amazon_debug_death_title" text="Подтверди проверку наследования" />
+    <string id="amazon_debug_death_confirm" text="Глава: {VALUE0}. Персонажей погибнет: {VALUE1}. После проверки загрузи тестовое сохранение заново." />
+    <string id="amazon_debug_no_fallback_clans" text="В этом сохранении нет подходящего амазонского клана со взрослым наследником-мужчиной." />
+    <string id="amazon_debug_return_to_map" text="Закрой настройки модов и меню паузы. Проверка продолжится на карте или в меню города." />
+    <string id="amazon_debug_death_stopped" text="Проверка остановилась до гибели главы. Погибло персонажей: {VALUE0} из {VALUE1}. Загрузи тестовое сохранение заново." />
+    <string id="amazon_debug_successor" text="Сейчас во главе: {VALUE0}." />
+    <string id="amazon_debug_no_successor" text="Нового главы нет." />
+    <string id="amazon_debug_tournament_pass" text="Все 11 комплектов работают в обоих режимах." />
+    <string id="amazon_debug_tournament_failed" text="Прошли проверку {VALUE0} из {VALUE1} комплектов. Всего должно быть 11. Подробности в журнале игры." />
+    <string id="amazon_debug_culture_missing" text="Амазонская культура не загружена." />
+    <string id="amazon_debug_succession_title" text="Проверка наследования" />
+    <string id="amazon_debug_no_ready_clans" text="Сейчас ни один клан не готов к проверке. {VALUE0} Дай пройти времени в игре и попробуй снова." />
+    <string id="amazon_debug_target_unavailable" text="Персонаж {VALUE0} больше не подходит для проверки. Выбери клан заново." />
+    <string id="amazon_debug_target_in_battle" text="Персонаж {VALUE0} сейчас участвует в бою." />
+    <string id="amazon_debug_target_in_siege" text="Персонаж {VALUE0} сейчас участвует в осаде." />
+    <string id="amazon_debug_death_not_applied" text="Игра не завершила действие для персонажа {VALUE0}." />
+    <string id="amazon_debug_captor_in_battle" text="Персонаж {VALUE0} в плену у отряда, который сейчас сражается." />
+    <string id="amazon_debug_captor_in_siege" text="Персонаж {VALUE0} в плену у отряда, который сейчас участвует в осаде." />
+  </strings>
+</base>

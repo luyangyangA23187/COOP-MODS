@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<partyTemplates>
+  <!-- Standard Noble template, I've kept it around 40-60 troops-->
+  <MBPartyTemplate id="kingdom_hero_party_amazonian_template">
+    <stacks>
+      <PartyTemplateStack min_value="10" max_value="10" troop="NPCCharacter.amazonian_recruit" />
+      <PartyTemplateStack min_value="6" max_value="6" troop="NPCCharacter.amazonian_servant_infantry" />
+      <PartyTemplateStack min_value="6" max_value="6"
+        troop="NPCCharacter.amazonian_true_servant_infantry" />
+      <PartyTemplateStack min_value="2" max_value="2"
+        troop="NPCCharacter.amazonian_veteran_servant_infantry" />
+
+      <PartyTemplateStack min_value="10" max_value="10" troop="NPCCharacter.amazonian_archer" />
+      <PartyTemplateStack min_value="4" max_value="4" troop="NPCCharacter.amazonian_bowwoman" />
+      <PartyTemplateStack min_value="1" max_value="1" troop="NPCCharacter.amazonian_sagittarius" />
+
+      <PartyTemplateStack min_value="4" max_value="5" troop="NPCCharacter.amazonian_noble_daughter" />
+      <PartyTemplateStack min_value="4" max_value="5" troop="NPCCharacter.amazonian_horsearcher_trained" />
+      <PartyTemplateStack min_value="4" max_value="5"
+        troop="NPCCharacter.amazonian_knight_master" />
+    </stacks>
+  </MBPartyTemplate>
+
+  <MBPartyTemplate id="elite_caravan_template_amazonian">
+    <stacks>
+      <PartyTemplateStack min_value="8" max_value="18" troop="NPCCharacter.armed_trader_amazonian" />
+      <PartyTemplateStack min_value="7" max_value="14" troop="NPCCharacter.caravan_guard_amazonian" />
+      <PartyTemplateStack min_value="8" max_value="17"
+        troop="NPCCharacter.veteran_caravan_guard_amazonian" />
+      <PartyTemplateStack min_value="2" max_value="2" troop="NPCCharacter.caravan_master_amazonian" />
+    </stacks>
+  </MBPartyTemplate>
+
+  <MBPartyTemplate id="caravan_template_amazonian">
+    <stacks>
+      <PartyTemplateStack min_value="12" max_value="15" troop="NPCCharacter.armed_trader_amazonian" />
+      <PartyTemplateStack min_value="5" max_value="9" troop="NPCCharacter.caravan_guard_amazonian" />
+      <PartyTemplateStack min_value="3" max_value="5"
+        troop="NPCCharacter.veteran_caravan_guard_amazonian" />
+    </stacks>
+  </MBPartyTemplate>
+
+  <MBPartyTemplate id="militia_amazonian_template">
+    <stacks>
+      <PartyTemplateStack min_value="1" max_value="1"
+        troop="NPCCharacter.amazonian_militia_spearman" />
+      <PartyTemplateStack min_value="1" max_value="1"
+        troop="NPCCharacter.amazonian_militia_archer" />
+    </stacks>
+  </MBPartyTemplate>
+
+  <MBPartyTemplate id="rebels_amazonian_template">
+    <stacks>
+      <PartyTemplateStack min_value="24" max_value="32" troop="NPCCharacter.amazonian_veteran_servant_infantry"/>
+      <PartyTemplateStack min_value="2" max_value="3" troop="NPCCharacter.amazonian_protector_infantry"/>
+      <PartyTemplateStack min_value="2" max_value="3" troop="NPCCharacter.amazonian_sagittarius"/>
+    </stacks>
+  </MBPartyTemplate>
+
+  <MBPartyTemplate id="villager_amazonian_template">
+    <stacks>
+      <PartyTemplateStack min_value="15" max_value="30" troop="NPCCharacter.villager_amazonian" />
+    </stacks>
+  </MBPartyTemplate>
+
+  <MBPartyTemplate id="patrol_party_amazonian_template_level_1">
+    <stacks>
+      <PartyTemplateStack min_value="8" max_value="8" troop="NPCCharacter.amazonian_veteran_servant_infantry" />
+      <PartyTemplateStack min_value="4" max_value="4" troop="NPCCharacter.amazonian_bowwoman" />
+      <PartyTemplateStack min_value="2" max_value="2" troop="NPCCharacter.amazonian_veteran_servant_horseman" />
+      <PartyTemplateStack min_value="1" max_value="1" troop="NPCCharacter.amazonian_oathsworned_horseman" />
+    </stacks>
+  </MBPartyTemplate>
+
+  <MBPartyTemplate id="patrol_party_amazonian_template_level_2">
+    <stacks>
+      <PartyTemplateStack min_value="8" max_value="8" troop="NPCCharacter.amazonian_veteran_servant_infantry" />
+      <PartyTemplateStack min_value="4" max_value="4" troop="NPCCharacter.amazonian_bowwoman" />
+      <PartyTemplateStack min_value="2" max_value="2" troop="NPCCharacter.amazonian_sagittarius" />
+      <PartyTemplateStack min_value="4" max_value="4" troop="NPCCharacter.amazonian_oathsworned_horseman" />
+      <PartyTemplateStack min_value="2" max_value="2" troop="NPCCharacter.amazonian_knight_destroyer" />
+    </stacks>
+  </MBPartyTemplate>
+
+  <MBPartyTemplate id="patrol_party_amazonian_template_level_3">
+    <stacks>
+      <PartyTemplateStack min_value="10" max_value="10" troop="NPCCharacter.amazonian_protector_infantry" />
+      <PartyTemplateStack min_value="6" max_value="6" troop="NPCCharacter.amazonian_sagittarius" />
+      <PartyTemplateStack min_value="2" max_value="2" troop="NPCCharacter.amazonian_bowwoman" />
+      <PartyTemplateStack min_value="2" max_value="2" troop="NPCCharacter.amazonian_oathsworned_horseman" />
+      <PartyTemplateStack min_value="3" max_value="3" troop="NPCCharacter.amazonian_knight_destroyer" />
+      <PartyTemplateStack min_value="2" max_value="2" troop="NPCCharacter.amazonian_spider" />
+    </stacks>
+  </MBPartyTemplate>
+
+  <!-- Reward troops given to Vassels -->
+  <MBPartyTemplate id="vassal_reward_troops_amazonian">
+    <stacks>
+      <PartyTemplateStack min_value="1" max_value="1"
+        troop="NPCCharacter.amazonian_knight_destroyer" />
+      <PartyTemplateStack min_value="5" max_value="5"
+        troop="NPCCharacter.amazonian_horsearcher_heavy_conqueror" />
+    </stacks>
+  </MBPartyTemplate>
+
+</partyTemplates>

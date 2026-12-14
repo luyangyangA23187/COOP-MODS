@@ -111,6 +111,21 @@ namespace MultipleFix
                     return false;
                 }
 
+                MethodInfo coopPostfix = FindCoopBarberPostfix();
+                if (coopPostfix != null)
+                {
+                    MethodInfo suppressPrefix = typeof(AppearanceEditor).GetMethod(
+                        nameof(SuppressCoopBarberPostfix), BindingFlags.Static | BindingFlags.NonPublic);
+                    if (suppressPrefix != null && harmony.Patch(coopPostfix, suppressPrefix, null, null))
+                    {
+                        Log.Info("[appearance] 已拦截 Coop 理发师 Postfix（改外观期间不覆写主角）");
+                    }
+                    else
+                    {
+                        Log.Warn("[appearance] 拦截 Coop 理发师 Postfix 失败");
+                    }
+                }
+
                 _installed = true;
                 Log.Info("[appearance] 捏脸补丁已装（BodyGeneratorView 前缀 + SaveCurrentCharacter 前缀）");
                 return true;
@@ -154,15 +169,49 @@ namespace MultipleFix
             }
         }
 
-        private static void SaveCurrentCharacterPrefix(BodyGenerator __instance)
+        private static MethodInfo FindCoopBarberPostfix()
+        {
+            Type patchesType = Type.GetType(
+                "GameInterface.Services.Barbers.Patches.BodyGeneratorPatches, GameInterface",
+                false);
+            if (patchesType == null)
+            {
+                Assembly[] loaded = AppDomain.CurrentDomain.GetAssemblies();
+                for (int i = 0; i < loaded.Length; i++)
+                {
+                    if (string.Equals(loaded[i].GetName().Name, "GameInterface", StringComparison.OrdinalIgnoreCase))
+                    {
+                        patchesType = loaded[i].GetType(
+                            "GameInterface.Services.Barbers.Patches.BodyGeneratorPatches",
+                            false);
+                        break;
+                    }
+                }
+            }
+            if (patchesType == null)
+            {
+                return null;
+            }
+            return patchesType.GetMethod(
+                "SaveCurrentCharacterPostfix",
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        }
+
+        private static bool SuppressCoopBarberPostfix()
+        {
+            return _pendingHero == null;
+        }
+
+        private static bool SaveCurrentCharacterPrefix(BodyGenerator __instance)
         {
             if (_pendingHero == null || __instance == null)
             {
-                return;
+                return true;
             }
             _captured = __instance.CurrentBodyProperties;
             _capturedReady = true;
             Log.Info("[appearance] 捏脸完成，抓到外观：" + Describe(_pendingHero));
+            return false;
         }
 
         public static void Open(Hero hero, Action onApplied)

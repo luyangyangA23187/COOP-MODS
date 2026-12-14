@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 单目标 netstandard2.0，客户端与专用服务器同一份 DLL；端差异全在运行时 Env.IsServer 判定。
+       引用 View/Gauntlet 程序集是编译期需要：服务端没有这些程序集，所以服务端不得 JIT 到这些类型。 -->
+  <PropertyGroup>
+    <AssemblyName>CoopRtsCamera</AssemblyName>
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <RootNamespace>CoopRtsCamera</RootNamespace>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 7 条基础引用由 Directory.Build.props 提供，这里只列额外需要的。 -->
+    <Reference Include="TaleWorlds.Engine">
+      <HintPath>$(BannerlordBin)\TaleWorlds.Engine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.DotNet">
+      <HintPath>$(BannerlordBin)\TaleWorlds.DotNet.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.InputSystem">
+      <HintPath>$(BannerlordBin)\TaleWorlds.InputSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.ScreenSystem">
+      <HintPath>$(BannerlordBin)\TaleWorlds.ScreenSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.TwoDimension">
+      <HintPath>$(BannerlordBin)\TaleWorlds.TwoDimension.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.GauntletUI">
+      <HintPath>$(BannerlordBin)\TaleWorlds.GauntletUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.MountAndBlade.ViewModelCollection">
+      <HintPath>$(BannerlordBin)\TaleWorlds.MountAndBlade.ViewModelCollection.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- View 程序集在 Native 模块目录，不在根 bin。 -->
+    <Reference Include="TaleWorlds.MountAndBlade.View">
+      <HintPath>$(NativeBin)\TaleWorlds.MountAndBlade.View.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 中间层源码级编入：Log / Paths / Env / Session / Cfg / HarmonyHost。 -->
+    <Compile Include="..\..\libs\CoopBridge\**\*.cs" LinkBase="CoopBridge" />
+  </ItemGroup>
+
+  <!-- 不引用 0Harmony：所有补丁都通过 CoopBridge.HarmonyHost 反射安装。
+       也不碰 Coop 的口令/语音补丁（PlayOrderGestures、OrderVoiceContextPatch、AgentVoicePatch）。 -->
+
+</Project>

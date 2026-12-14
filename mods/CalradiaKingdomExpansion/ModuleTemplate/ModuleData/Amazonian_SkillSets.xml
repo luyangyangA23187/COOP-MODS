@@ -1,0 +1,426 @@
+<SkillSets>
+
+    <!-- Lords -->
+
+    <!-- id="spc_intriguer_skills_ruler" -->
+    <SkillSet id="amazonian_kingdom_leader_template_skills">
+        <skill id="OneHanded" value="210" />
+        <skill id="TwoHanded" value="160" />
+        <skill id="Polearm" value="150" />
+        <skill id="Bow" value="170" />
+        <skill id="Crossbow" value="10" />
+        <skill id="Throwing" value="170" />
+        <skill id="Riding" value="230" />
+        <skill id="Athletics" value="160" />
+        <skill id="Crafting" value="30" />
+        <skill id="Scouting" value="200" />
+        <skill id="Tactics" value="200" />
+        <skill id="Roguery" value="100" />
+        <skill id="Charm" value="210" />
+        <skill id="Leadership" value="180" />
+        <skill id="Trade" value="170" />
+        <skill id="Steward" value="200" />
+        <skill id="Medicine" value="120" />
+        <skill id="Engineering" value="60" />
+    </SkillSet>
+
+    <!-- id="spc_faris_skills" -->
+    <SkillSet id="amazonian_clan_leader_template_skills">
+        <skill id="OneHanded" value="160" />
+        <skill id="TwoHanded" value="110" />
+        <skill id="Polearm" value="150" />
+        <skill id="Bow" value="150" />
+        <skill id="Crossbow" value="5" />
+        <skill id="Throwing" value="100" />
+        <skill id="Riding" value="230" />
+        <skill id="Athletics" value="150" />
+        <skill id="Crafting" value="30" />
+        <skill id="Scouting" value="190" />
+        <skill id="Tactics" value="150" />
+        <skill id="Roguery" value="70" />
+        <skill id="Charm" value="110" />
+        <skill id="Leadership" value="130" />
+        <skill id="Trade" value="60" />
+        <skill id="Steward" value="100" />
+        <skill id="Medicine" value="70" />
+        <skill id="Engineering" value="30" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_noble_lady_template_skills">
+        <skill id="OneHanded" value="90" />
+        <skill id="TwoHanded" value="50" />
+        <skill id="Polearm" value="70" />
+        <skill id="Bow" value="100" />
+        <skill id="Throwing" value="40" />
+        <skill id="Crossbow" value="10" />
+        <skill id="Athletics" value="50" />
+        <skill id="Riding" value="100" />
+        <skill id="Scouting" value="50" />
+        <skill id="Tactics" value="25" />
+        <skill id="Roguery" value="25" />
+        <skill id="Charm" value="40" />
+        <skill id="Leadership" value="40" />
+        <skill id="Trade" value="10" />
+        <skill id="Steward" value="75" />
+        <skill id="Medicine" value="40" />
+        <skill id="Engineering" value="5" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_noble_man_template_skills">
+        <skill id="OneHanded" value="110" />
+        <skill id="TwoHanded" value="70" />
+        <skill id="Polearm" value="70" />
+        <skill id="Bow" value="50" />
+        <skill id="Throwing" value="75" />
+        <skill id="Crossbow" value="10" />
+        <skill id="Athletics" value="90" />
+        <skill id="Riding" value="75" />
+        <skill id="Scouting" value="25" />
+        <skill id="Tactics" value="25" />
+        <skill id="Roguery" value="60" />
+        <skill id="Charm" value="10" />
+        <skill id="Leadership" value="50" />
+        <skill id="Trade" value="10" />
+        <skill id="Steward" value="55" />
+        <skill id="Medicine" value="30" />
+        <skill id="Engineering" value="10" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_custom_taarna_daughters_template_skills">
+        <skill id="OneHanded" value="160" />
+        <skill id="TwoHanded" value="110" />
+        <skill id="Polearm" value="170" />
+        <skill id="Bow" value="200" />
+        <skill id="Crossbow" value="40" />
+        <skill id="Throwing" value="100" />
+        <skill id="Riding" value="230" />
+        <skill id="Athletics" value="150" />
+        <skill id="Crafting" value="70" />
+        <skill id="Scouting" value="190" />
+        <skill id="Tactics" value="150" />
+        <skill id="Roguery" value="70" />
+        <skill id="Charm" value="200" />
+        <skill id="Leadership" value="170" />
+        <skill id="Trade" value="60" />
+        <skill id="Steward" value="200" />
+        <skill id="Medicine" value="60" />
+        <skill id="Engineering" value="30" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_custom_ulf_template_skills">
+        <skill id="OneHanded" value="110" />
+        <skill id="TwoHanded" value="50" />
+        <skill id="Polearm" value="70" />
+        <skill id="Bow" value="50" />
+        <skill id="Throwing" value="75" />
+        <skill id="Crossbow" value="10" />
+        <skill id="Athletics" value="90" />
+        <skill id="Riding" value="75" />
+        <skill id="Scouting" value="25" />
+        <skill id="Tactics" value="25" />
+        <skill id="Roguery" value="60" />
+        <skill id="Charm" value="10" />
+        <skill id="Leadership" value="50" />
+        <skill id="Trade" value="10" />
+        <skill id="Steward" value="55" />
+        <skill id="Medicine" value="220" />
+        <skill id="Engineering" value="10" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_custom_dianis_template_skills">
+        <skill id="OneHanded" value="90" />
+        <skill id="TwoHanded" value="50" />
+        <skill id="Polearm" value="70" />
+        <skill id="Bow" value="100" />
+        <skill id="Throwing" value="40" />
+        <skill id="Crossbow" value="10" />
+        <skill id="Athletics" value="50" />
+        <skill id="Riding" value="100" />
+        <skill id="Scouting" value="200" />
+        <skill id="Tactics" value="25" />
+        <skill id="Roguery" value="170" />
+        <skill id="Charm" value="80" />
+        <skill id="Leadership" value="40" />
+        <skill id="Trade" value="10" />
+        <skill id="Steward" value="100" />
+        <skill id="Medicine" value="20" />
+        <skill id="Engineering" value="5" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_custom_nika_template_skills">
+        <skill id="OneHanded" value="90" />
+        <skill id="TwoHanded" value="50" />
+        <skill id="Polearm" value="70" />
+        <skill id="Bow" value="100" />
+        <skill id="Throwing" value="40" />
+        <skill id="Crossbow" value="10" />
+        <skill id="Athletics" value="50" />
+        <skill id="Riding" value="150" />
+        <skill id="Scouting" value="50" />
+        <skill id="Tactics" value="25" />
+        <skill id="Roguery" value="25" />
+        <skill id="Charm" value="40" />
+        <skill id="Leadership" value="40" />
+        <skill id="Trade" value="10" />
+        <skill id="Steward" value="240" />
+        <skill id="Medicine" value="180" />
+        <skill id="Engineering" value="125" />
+    </SkillSet>
+
+    <!-- based on amazonian_custom_taarna_daughters_template_skills -->
+    <SkillSet id="amazonian_super_lady_template_skills">
+        <skill id="OneHanded" value="160" />
+        <skill id="TwoHanded" value="110" />
+        <skill id="Polearm" value="170" />
+        <skill id="Bow" value="200" />
+        <skill id="Crossbow" value="40" />
+        <skill id="Throwing" value="100" />
+        <skill id="Riding" value="230" />
+        <skill id="Athletics" value="150" />
+        <skill id="Crafting" value="70" />
+        <skill id="Scouting" value="190" />
+        <skill id="Tactics" value="150" />
+        <skill id="Roguery" value="20" />
+        <skill id="Charm" value="200" />
+        <skill id="Leadership" value="170" />
+        <skill id="Trade" value="60" />
+        <skill id="Steward" value="200" />
+        <skill id="Medicine" value="80" />
+        <skill id="Engineering" value="30" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_super_archer_template_skills">
+        <skill id="OneHanded" value="170" />
+        <skill id="TwoHanded" value="170" />
+        <skill id="Polearm" value="170" />
+        <skill id="Bow" value="250" />
+        <skill id="Crossbow" value="100" />
+        <skill id="Throwing" value="100" />
+        <skill id="Riding" value="230" />
+        <skill id="Athletics" value="200" />
+        <skill id="Crafting" value="10" />
+        <skill id="Scouting" value="220" />
+        <skill id="Tactics" value="150" />
+        <skill id="Roguery" value="20" />
+        <skill id="Charm" value="200" />
+        <skill id="Leadership" value="170" />
+        <skill id="Trade" value="30" />
+        <skill id="Steward" value="100" />
+        <skill id="Medicine" value="60" />
+        <skill id="Engineering" value="30" />
+    </SkillSet>
+
+    <!-- Wanderers -->
+
+    <SkillSet id="amazonian_wanderer_braverider_template_skills">
+        <skill id="OneHanded" value="170" />
+        <skill id="TwoHanded" value="100" />
+        <skill id="Polearm" value="170" />
+        <skill id="Bow" value="20" />
+        <skill id="Crossbow" value="0" />
+        <skill id="Throwing" value="170" />
+        <skill id="Riding" value="170" />
+        <skill id="Athletics" value="100" />
+        <skill id="Crafting" value="0" />
+        <skill id="Scouting" value="30" />
+        <skill id="Tactics" value="100" />
+        <skill id="Roguery" value="0" />
+        <skill id="Charm" value="40" />
+        <skill id="Leadership" value="100" />
+        <skill id="Trade" value="0" />
+        <skill id="Steward" value="40" />
+        <skill id="Medicine" value="40" />
+        <skill id="Engineering" value="40" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_wanderer_ranger_template_skills">
+        <skill id="OneHanded" value="100" />
+        <skill id="TwoHanded" value="170" />
+        <skill id="Polearm" value="50" />
+        <skill id="Bow" value="190" />
+        <skill id="Crossbow" value="50" />
+        <skill id="Throwing" value="30" />
+        <skill id="Riding" value="50" />
+        <skill id="Athletics" value="140" />
+        <skill id="Crafting" value="0" />
+        <skill id="Scouting" value="50" />
+        <skill id="Tactics" value="130" />
+        <skill id="Roguery" value="0" />
+        <skill id="Charm" value="70" />
+        <skill id="Leadership" value="100" />
+        <skill id="Trade" value="0" />
+        <skill id="Steward" value="100" />
+        <skill id="Medicine" value="25" />
+        <skill id="Engineering" value="35" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_wanderer_merchant_template_skills">
+        <skill id="OneHanded" value="50" />
+        <skill id="TwoHanded" value="0" />
+        <skill id="Polearm" value="50" />
+        <skill id="Bow" value="50" />
+        <skill id="Crossbow" value="0" />
+        <skill id="Throwing" value="0" />
+        <skill id="Riding" value="70" />
+        <skill id="Athletics" value="20" />
+        <skill id="Crafting" value="0" />
+        <skill id="Scouting" value="100" />
+        <skill id="Tactics" value="0" />
+        <skill id="Roguery" value="0" />
+        <skill id="Charm" value="100" />
+        <skill id="Leadership" value="50" />
+        <skill id="Trade" value="200" />
+        <skill id="Steward" value="180" />
+        <skill id="Medicine" value="40" />
+        <skill id="Engineering" value="10" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_wanderer_servant_template_skills">
+        <skill id="OneHanded" value="150" />
+        <skill id="TwoHanded" value="150" />
+        <skill id="Polearm" value="140" />
+        <skill id="Bow" value="40" />
+        <skill id="Crossbow" value="0" />
+        <skill id="Throwing" value="130" />
+        <skill id="Riding" value="20" />
+        <skill id="Athletics" value="150" />
+        <skill id="Crafting" value="0" />
+        <skill id="Scouting" value="0" />
+        <skill id="Tactics" value="0" />
+        <skill id="Roguery" value="0" />
+        <skill id="Charm" value="0" />
+        <skill id="Leadership" value="100" />
+        <skill id="Trade" value="0" />
+        <skill id="Steward" value="20" />
+        <skill id="Medicine" value="20" />
+        <skill id="Engineering" value="0" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_wanderer_healer_template_skills">
+        <skill id="OneHanded" value="30" />
+        <skill id="TwoHanded" value="30" />
+        <skill id="Polearm" value="30" />
+        <skill id="Bow" value="75" />
+        <skill id="Crossbow" value="0" />
+        <skill id="Throwing" value="10" />
+        <skill id="Riding" value="50" />
+        <skill id="Athletics" value="100" />
+        <skill id="Crafting" value="0" />
+        <skill id="Scouting" value="30" />
+        <skill id="Tactics" value="10" />
+        <skill id="Roguery" value="100" />
+        <skill id="Charm" value="170" />
+        <skill id="Leadership" value="10" />
+        <skill id="Trade" value="0" />
+        <skill id="Steward" value="20" />
+        <skill id="Medicine" value="180" />
+        <skill id="Engineering" value="10" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_wanderer_mother_soldiers_template_skills">
+        <skill id="OneHanded" value="175" />
+        <skill id="TwoHanded" value="175" />
+        <skill id="Polearm" value="200" />
+        <skill id="Bow" value="130" />
+        <skill id="Crossbow" value="70" />
+        <skill id="Throwing" value="150" />
+        <skill id="Riding" value="180" />
+        <skill id="Athletics" value="200" />
+        <skill id="Crafting" value="0" />
+        <skill id="Scouting" value="170" />
+        <skill id="Tactics" value="150" />
+        <skill id="Roguery" value="40" />
+        <skill id="Charm" value="80" />
+        <skill id="Leadership" value="180" />
+        <skill id="Trade" value="25" />
+        <skill id="Steward" value="180" />
+        <skill id="Medicine" value="80" />
+        <skill id="Engineering" value="80" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_wanderer_rogue_template_skills">
+        <skill id="OneHanded" value="150" />
+        <skill id="TwoHanded" value="40" />
+        <skill id="Polearm" value="40" />
+        <skill id="Bow" value="40" />
+        <skill id="Crossbow" value="15" />
+        <skill id="Throwing" value="100" />
+        <skill id="Riding" value="40" />
+        <skill id="Athletics" value="130" />
+        <skill id="Crafting" value="20" />
+        <skill id="Scouting" value="20" />
+        <skill id="Tactics" value="20" />
+        <skill id="Roguery" value="200" />
+        <skill id="Charm" value="70" />
+        <skill id="Leadership" value="70" />
+        <skill id="Trade" value="0" />
+        <skill id="Steward" value="130" />
+        <skill id="Medicine" value="50" />
+        <skill id="Engineering" value="0" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_wanderer_avenger_template_skills">
+        <skill id="OneHanded" value="40" />
+        <skill id="TwoHanded" value="20" />
+        <skill id="Polearm" value="100" />
+        <skill id="Bow" value="170" />
+        <skill id="Crossbow" value="10" />
+        <skill id="Throwing" value="30" />
+        <skill id="Riding" value="170" />
+        <skill id="Athletics" value="75" />
+        <skill id="Crafting" value="0" />
+        <skill id="Scouting" value="180" />
+        <skill id="Tactics" value="0" />
+        <skill id="Roguery" value="20" />
+        <skill id="Charm" value="30" />
+        <skill id="Leadership" value="20" />
+        <skill id="Trade" value="0" />
+        <skill id="Steward" value="40" />
+        <skill id="Medicine" value="30" />
+        <skill id="Engineering" value="0" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_wanderer_smith_template_skills">
+        <skill id="OneHanded" value="75" />
+        <skill id="TwoHanded" value="90" />
+        <skill id="Polearm" value="30" />
+        <skill id="Bow" value="40" />
+        <skill id="Crossbow" value="20" />
+        <skill id="Throwing" value="40" />
+        <skill id="Riding" value="40" />
+        <skill id="Athletics" value="125" />
+        <skill id="Crafting" value="170" />
+        <skill id="Scouting" value="0" />
+        <skill id="Tactics" value="20" />
+        <skill id="Roguery" value="0" />
+        <skill id="Charm" value="0" />
+        <skill id="Leadership" value="40" />
+        <skill id="Trade" value="30" />
+        <skill id="Steward" value="80" />
+        <skill id="Medicine" value="25" />
+        <skill id="Engineering" value="40" />
+    </SkillSet>
+
+    <SkillSet id="amazonian_wanderer_refugee_template_skills">
+        <skill id="OneHanded" value="25" />
+        <skill id="TwoHanded" value="0" />
+        <skill id="Polearm" value="0" />
+        <skill id="Bow" value="40" />
+        <skill id="Crossbow" value="0" />
+        <skill id="Throwing" value="0" />
+        <skill id="Riding" value="0" />
+        <skill id="Athletics" value="40" />
+        <skill id="Crafting" value="0" />
+        <skill id="Scouting" value="0" />
+        <skill id="Tactics" value="0" />
+        <skill id="Roguery" value="0" />
+        <skill id="Charm" value="0" />
+        <skill id="Leadership" value="0" />
+        <skill id="Trade" value="0" />
+        <skill id="Steward" value="0" />
+        <skill id="Medicine" value="5" />
+        <skill id="Engineering" value="0" />
+    </SkillSet>
+
+
+</SkillSets>

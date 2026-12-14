@@ -230,6 +230,86 @@ else {
 }
 
 Write-Host ''
+Write-Host '== 2b. 票权层（PM WarPeaceDecisionInfluence，加性 ±18）==' -ForegroundColor Cyan
+$voteType = $asm.GetType('LivingCharacters.VoteInfluence')
+if ($null -eq $voteType) {
+    Write-Host '  VoteInfluence 不在 DLL 里' -ForegroundColor Red
+    $failures.Add('VoteInfluence missing')
+}
+else {
+    function Invoke-Vote([string]$name, $arguments) {
+        return [single]$voteType.GetMethod($name).Invoke($null, [object[]]$arguments)
+    }
+    function Check-Points([string]$name, [single]$actual, [single]$expected) {
+        $ok = [math]::Abs($actual - $expected) -le 0.01
+        $mark = 'FAIL'
+        if ($ok) { $mark = 'PASS' }
+        Write-Host ("  {0}  {1,-18} 实际={2:0.00}  期望={3:0.00}" -f $mark, $name, $actual, $expected) -ForegroundColor $(if ($ok) { 'DarkGray' } else { 'Red' })
+        if (-not $ok) { $script:failures.Add($name) }
+    }
+
+    # 全高向量：主战 +0.42*18 = 7.56，主和 -0.37*18 = -6.66。
+    Check-Points 'War 全高' (Invoke-Vote 'War' @($high, [single]0.0, [single]0.0)) 7.56
+    Check-Points 'War 全低' (Invoke-Vote 'War' @($low, [single]0.0, [single]0.0)) -7.56
+    Check-Points 'Peace 全高' (Invoke-Vote 'Peace' @($high, [single]0.0, [single]0.0)) -6.66
+    Check-Points 'Peace 全低' (Invoke-Vote 'Peace' @($low, [single]0.0, [single]0.0)) 6.66
+
+    # 厌战 1.0 + 对敌好感 1.0：Peace 的 pull = (0.16+0.14)*22 = 6.6。
+    Check-Points 'Peace 厌战+好感' (Invoke-Vote 'Peace' @($low, [single]1.0, [single]1.0)) 13.26
+    # 好感取 5.0（非法值）验证 ±18 收口。
+    Check-Points 'War 收口 -18' (Invoke-Vote 'War' @($low, [single]1.0, [single]5.0)) -18.0
+
+    # 政策：全高向量 + 平等派权重 1 = 1.0*1.0*18 = 18；反号与「未执行」都要联动。
+    Check-Points 'Policy 平等 通过' (Invoke-Vote 'Policy' @($high, [single]1.0, [single]0.0, [single]0.0, $true, $false)) 18.0
+    Check-Points 'Policy 平等 否决' (Invoke-Vote 'Policy' @($high, [single]1.0, [single]0.0, [single]0.0, $false, $false)) -18.0
+    Check-Points 'Policy 反号 通过' (Invoke-Vote 'Policy' @($high, [single]1.0, [single]0.0, [single]0.0, $true, $true)) -18.0
+    Check-Points 'Policy 反号 否决' (Invoke-Vote 'Policy' @($high, [single]1.0, [single]0.0, [single]0.0, $false, $true)) 18.0
+
+    Check-Points 'TownStress 最差' (Invoke-Vote 'TownStress' @([single]0.0, [single]0.0)) 1.0
+    Check-Points 'TownStress 最好' (Invoke-Vote 'TownStress' @([single]100.0, [single]100.0)) 0.0
+    Check-Points 'Instability 均值' (Invoke-Vote 'Instability' @([single]1.5, [int]2)) 0.75
+    Check-Points 'Instability 无城' (Invoke-Vote 'Instability' @([single]0.0, [int]0)) 0.0
+}
+
+Write-Host ''
+Write-Host '== 2c. 联动特质（PM InternalLinkedTraitCatalog，65% 一条）==' -ForegroundColor Cyan
+$linkedType = $asm.GetType('LivingCharacters.LinkedTraits')
+if ($null -eq $linkedType) {
+    Write-Host '  LinkedTraits 不在 DLL 里' -ForegroundColor Red
+    $failures.Add('LinkedTraits missing')
+}
+else {
+    $flags = [System.Reflection.BindingFlags]'Static,Instance,Public,NonPublic'
+    $count = [int]$linkedType.GetProperty('Count').GetValue($null)
+    Write-Host ("  目录条数 = {0}（期望 19）" -f $count)
+    if ($count -ne 19) { $failures.Add('LinkedTraits count') }
+
+    # Legacy 档下 Material 就是 StringId，不用真起战役就能验分布与确定性。
+    $stateType = $asm.GetType('LivingCharacters.PersonalityState', $true)
+    $loaded = [bool]$stateType.GetMethod('LoadServer', $flags).Invoke($null, [object[]]@([int]0, [string]'', [int]0))
+    $nameOf = $linkedType.GetMethod('NameOf', $flags)
+    $picked = 0
+    $unstable = 0
+    $sample = 400
+    for ($i = 0; $i -lt $sample; $i++) {
+        $id = 'lt_hero_' + $i
+        $name = [string]$nameOf.Invoke($null, [object[]]@($id))
+        if ($name.Length -gt 0) {
+            $picked++
+        }
+        if (-not ($name -ceq [string]$nameOf.Invoke($null, [object[]]@($id)))) { $unstable++ }
+    }
+    $ratio = $picked / $sample
+    Write-Host ("  Legacy 就绪={0}  400 人命中 {1} 人（{2:0.000}，期望 0.65±0.08），重复计算不一致 {3} 人" -f $loaded, $picked, $ratio, $unstable)
+    if (-not $loaded) { $failures.Add('LinkedTraits state') }
+    if ([math]::Abs($ratio - 0.65) -gt 0.08) { $failures.Add('LinkedTraits ratio') }
+    if ($unstable -ne 0) { $failures.Add('LinkedTraits stable') }
+
+    $describe = [string]$asm.GetType('LivingCharacters.PersonalityTraits', $true).GetMethod('Describe', $flags).Invoke($null, [object[]]@('lt_hero_0'))
+    Write-Host ("  Describe(lt_hero_0) = '{0}'" -f $describe)
+}
+
+Write-Host ''
 Write-Host '== 3. 第三方介入（PM 的 8 档动作）==' -ForegroundColor Cyan
 
 $tpShapes = @(
@@ -451,7 +531,7 @@ foreach ($relative in $patchChecks) {
 
 Write-Host ''
 if ($failures.Count -eq 0) {
-    Write-Host 'PASS: 原版决策方法形状没变；公式全部落在 PM 的档位内，weight=0 恒为 1.0；第三方介入 8 档动作与优先级与 PM 一致；背刺士气/记忆由正常入场与小时核单共同延迟到实际到场；间谍不播；组合人格边界与顺序' -ForegroundColor Green
+    Write-Host 'PASS: 原版决策方法形状没变；公式全部落在 PM 的档位内，weight=0 恒为 1.0；第三方介入 8 档动作与优先级与 PM 一致；背刺士气/记忆由正常入场与小时核单共同延迟到实际到场；间谍不播；组合人格边界与顺序；票权层照 PM 1.0.4 加性与 ±18 封顶；联动特质 65% 命中率可复算' -ForegroundColor Green
     exit 0
 }
 Write-Host ('FAIL: ' + ($failures -join '; ')) -ForegroundColor Red

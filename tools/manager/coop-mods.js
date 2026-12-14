@@ -159,7 +159,7 @@
     var box = el('div');
     box.id = 'coop-mods-panel';
     var header = el('header');
-    var h2 = el('h2', null, '模组配置');
+    var h2 = el('h2', null, '模组增强');
     var sub = el('div', 'sub');
     sub.className = 'sub';
     sub.textContent = '按模组分页；常用玩法优先，高级调参默认折叠（与 Coop 自己的配置互不影响）';
@@ -516,12 +516,19 @@
     var nodes = document.querySelectorAll('button, a, [role="tab"], [role="button"]');
     var hits = [];
     for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].id === 'coop-mods-nav') continue;
       var text = (nodes[i].textContent || '').trim();
       if (KNOWN.indexOf(text) >= 0) hits.push(nodes[i]);
     }
     if (hits.length < 2) return null;
     var parent = hits[0].parentElement;
-    return parent ? { template: hits[0], parent: parent } : null;
+    // 优先克隆「模组配置」那一项，图标语义最接近；没有就用第一项
+    var preferred = hits[0];
+    for (var k = 0; k < hits.length; k++) {
+      var t = (hits[k].textContent || '').trim();
+      if (t === '模组配置' || t === 'Mod Config') { preferred = hits[k]; break; }
+    }
+    return parent ? { template: preferred, parent: parent } : null;
   }
 
   function attachNav() {
@@ -531,20 +538,21 @@
     if (navButton && navButton.parentElement === navHost) return true;
 
     var btn = found.template.cloneNode(true);
+    btn.id = 'coop-mods-nav';
     btn.removeAttribute('aria-current');
     btn.classList.remove('active');
     var spans = btn.querySelectorAll('span,div,svg');
     for (var i = 0; i < spans.length; i++) {
-      if (spans[i].tagName.toLowerCase() === 'svg') spans[i].remove();
-      else if (!spans[i].children.length) spans[i].textContent = '';
+      if (spans[i].tagName.toLowerCase() === 'svg') continue;
+      if (!spans[i].children.length) spans[i].textContent = '';
     }
     var textNode = null;
     for (var j = 0; j < btn.childNodes.length; j++) {
       if (btn.childNodes[j].nodeType === 3) { textNode = btn.childNodes[j]; break; }
     }
-    if (textNode) textNode.textContent = '模组';
-    else btn.appendChild(document.createTextNode('模组'));
-    if (!btn.textContent.trim()) btn.textContent = '模组';
+    if (textNode) textNode.textContent = '模组增强';
+    else btn.appendChild(document.createTextNode('模组增强'));
+    if (!btn.textContent.trim()) btn.textContent = '模组增强';
 
     btn.addEventListener('click', function (e) {
       e.preventDefault();
@@ -559,7 +567,7 @@
 
   function attachFab() {
     if (document.getElementById('coop-mods-fab')) return;
-    var fab = el('button', null, '模组配置');
+    var fab = el('button', null, '模组增强');
     fab.id = 'coop-mods-fab';
     fab.addEventListener('click', open);
     document.body.appendChild(fab);

@@ -17,6 +17,7 @@
 | [AffixLoot](mods/AffixLoot) | 词缀战利品：商店/战利品/竞技场/锻造/敌人装备挂词缀，附魔台 | 是 | [README](mods/AffixLoot/README.md) |
 | [CoopBattleImmersion](mods/CoopBattleImmersion) | 战场氛围、大小旗、增量旗帜色板与玩家颜色跨存档恢复；战场氛围不打 Harmony，与 Coop 的口令语音同步共存 | 是（色板与存档修复；战场音画不挂服务端） | [README](mods/CoopBattleImmersion/README.md) |
 | [HOI](mods/HOI) | 任意两个王国开战时在玩家大地图客户端播 HOI4 宣战音效（战场里不播），音量与试听在管理器里 | 是（只记日志，不播音） | [README](mods/HOI/README.md) |
+| [CoopRtsCamera](mods/CoopRtsCamera) | 战场自由相机（默认开）与命令指挥层（默认关）：划阵线、相对位置移动、队列、宽度、冲锋/防守/面朝敌/跟随、齐射、集火；命令全走 `PlayerOrderController`，零 Harmony，不用同步通道 | 是（只读配置，不装相机与指挥） | [README](mods/CoopRtsCamera/README.md) |
 
 各模组版本号以 `mods\<Mod>\ModuleTemplate\SubModule.xml` 为准。
 
@@ -25,7 +26,7 @@
 | 库 | 作用 |
 |---|---|
 | [CoopBridge](libs/CoopBridge) | 中间层：日志、路径、配置解析、Coop 反射、Harmony 宿主、网络与消息、玩家身份、会话重置、同步内核 `Sync\` |
-| [CoopSync](libs/CoopSync) | 主同步消息 `SyncEnvelope`：编成 `CoopSync.dll`，六个模组双端各装同一份；LC 旧 IPC 例外见同步层设计 |
+| [CoopSync](libs/CoopSync) | 主同步消息 `SyncEnvelope`：编成 `CoopSync.dll`，各模组双端各装同一份；LC 旧 IPC 例外见同步层设计 |
 | [CoopUiExtender](libs/CoopUiExtender) | 在既有 Gauntlet 页面里追加可折叠分区、追加按钮 |
 | [CoopDialogue](libs/CoopDialogue) | 声明式对话：条件、置灰提示、选项与结果 |
 
@@ -46,7 +47,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File mods\CoopFamily\install.ps1
 
 产物在各模组的 `stage\<Mod>\`，把整个目录拷到 `Modules\`（客户端）或
 `…\DedicatedServer\engine\Modules\`（服务器）即可。两端装同一份 DLL（单目标 `netstandard2.0`），
-再加一份 `CoopSync.dll`（六个模组共用，`build.ps1` 会一起拷；`package-all.ps1` 校验双端与跨模组同哈希）。
+再加一份 `CoopSync.dll`（各模组共用，`build.ps1` 会一起拷；`package-all.ps1` 校验双端与跨模组同哈希）。
 
 构建环境：`tools\find-dotnet.ps1` 自动找 SDK（`COOP_DOTNET` → PATH → 工作区便携 SDK）；
 游戏与专用服务器路径在 `Directory.Build.props` 里，换机器用 `BANNERLORD_DIR` 或
@@ -82,13 +83,12 @@ powershell -File tools\testserver\run-server.ps1 -SaveSource "...\某存档.sav"
 
 ## 版本与发布
 
-每个模组独立版本号，发布时同步三处。`tools\bump-version.ps1` 自动改前两处，`CHANGELOG.md` 手工更新：
+每个模组独立版本号，发布时同步两处，`tools\bump-version.ps1` 自动改：
 
 1. `mods\<Mod>\<Mod>.csproj` 的 `<Version>` / `<AssemblyVersion>` / `<FileVersion>`
 2. `mods\<Mod>\ModuleTemplate\SubModule.xml` 的 `<Version value="vX.Y.Z"/>`
-3. `CHANGELOG.md` 里对应模组的一节
 
-Tag 规则：`<Mod>-vX.Y.Z`。发布流程：`bump-version.ps1` → 改 `CHANGELOG.md` 与 `release-docs\安装说明.txt`
+Tag 规则：`<Mod>-vX.Y.Z`。发布流程：`bump-version.ps1` → 改 `release-docs\安装说明.txt`
 → `package-all.ps1` → commit + tag。
 
 ## 新增一个模组
@@ -97,7 +97,7 @@ Tag 规则：`<Mod>-vX.Y.Z`。发布流程：`bump-version.ps1` → 改 `CHANGEL
 2. csproj 里 `<Compile Include="..\..\libs\CoopBridge\**\*.cs" />`（不要自己写 Log/配置解析/Harmony 宿主）；
    跨端消息只走 `libs\CoopSync` 的 `SyncKernel`，不要新建消息类型或卫星程序集（见[中间层规范](docs/design/中间层规范.md)）；
 3. 写 `build.ps1`（`find-dotnet.ps1` 取 SDK，产物落 `stage\<NewMod>\`），`build-all` 会自动发现；
-4. 写 `README.md`、加 `CHANGELOG.md` 一节、需要配置就加 `tools\manager\schema.json`；
+4. 写 `README.md`、需要配置就加 `tools\manager\schema.json`；
 5. 提交并打 tag。
 
 ## 管理器增强（与模组解耦）
@@ -121,7 +121,6 @@ coop-mods\
 ├─ tools\             # 构建、打包、版本、自检、测试服务器、管理器增强
 ├─ docs\              # design\（中间层与同步层设计） research\（两份排查记录） + 注释与文档规范.md
 ├─ Directory.Build.props   # 目标框架、基础引用、游戏/Coop 路径（唯一来源）
-├─ CHANGELOG.md       # 最近几个版本；更早的条目查 git 历史
 └─ README.md
 ```
 

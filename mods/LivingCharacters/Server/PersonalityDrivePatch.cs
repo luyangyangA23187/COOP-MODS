@@ -19,10 +19,10 @@ namespace LivingCharacters
 
         private const float CooldownHours = 6f;
 
-        private const float WeakEnough = 0.7f;
+        private const float WeakEnough = 0.5f;
 
         /// <summary>找敌人的最大地图距离（PM 是 45，我们放宽到 80，因为我们的向量分布不同）。</summary>
-        private const float HuntRadius = 80f;
+        private const float HuntRadius = 45f;
 
         /// <summary>找「宿敌」的半径（PM 就是 50）。</summary>
         private const float RivalRadius = 50f;
@@ -32,6 +32,9 @@ namespace LivingCharacters
 
         /// <summary>离家多远才值得回防（PM 就是 30）。</summary>
         private const float HomeFarEnough = 30f;
+
+        /// <summary>找「兵力压倒自己的敌军」的半径（PM 就是 25）。</summary>
+        private const float WithdrawRadius = 25f;
 
         private static readonly Dictionary<string, float> LastDrivenHour =
             new Dictionary<string, float>(StringComparer.Ordinal);
@@ -50,6 +53,7 @@ namespace LivingCharacters
         private static int _defendChecked;
         private static int _homeFar;
         private static int _homeBesieged;
+        private static int _withdrawChecked;
         private static long _heartbeatBucket = -1;
 
         public static bool Install()
@@ -135,6 +139,7 @@ namespace LivingCharacters
             _defendChecked = 0;
             _homeFar = 0;
             _homeBesieged = 0;
+            _withdrawChecked = 0;
             _heartbeatBucket = -1;
         }
 
@@ -163,7 +168,8 @@ namespace LivingCharacters
                 {
                     return;
                 }
-                if (mobileParty.MapEvent != null || mobileParty.CurrentSettlement != null)
+                if (mobileParty.MapEvent != null || mobileParty.SiegeEvent != null
+                    || mobileParty.CurrentSettlement != null)
                 {
                     return;
                 }
@@ -210,6 +216,7 @@ namespace LivingCharacters
                             + "（积怨=" + F(MemoryStore.Instance.GetHarm(leader, rival.LeaderHero))
                             + " 好战=" + F(v.Aggression) + Advisory(mobileParty, rival) + "）");
                         ActionBroadcast.Publish("drive_revenge", leader, rival.LeaderHero);
+                        MapActionTracking.NoteRevenge(mobileParty, rival);
                         if (Config.Current.AiDriveMove)
                         {
                             TryMoveToParty(mobileParty, rival);
@@ -218,7 +225,8 @@ namespace LivingCharacters
                     }
                 }
 
-                if (v.Aggression > 0.5f || v.Raiding > 0.4f)
+                if ((PersonalityTraits.HasTag(tag, "pm_ruthless") || v.Aggression > 0.5f || v.Raiding > 0.4f)
+                    && mobileParty.Party.NumberOfHealthyMembers >= 30)
                 {
                     _huntChecked++;
                     MobileParty victim = FindWeakEnemy(mobileParty);
@@ -238,6 +246,7 @@ namespace LivingCharacters
                             + Name(victim.LeaderHero) + "（好战=" + F(v.Aggression)
                             + " 劫掠=" + F(v.Raiding) + Advisory(mobileParty, victim) + "）");
                         ActionBroadcast.Publish("drive_hunt", leader, victim.LeaderHero);
+                        MapActionTracking.NoteHunt(mobileParty, victim);
                         if (Config.Current.AiDriveMove)
                         {
                             TryMoveToParty(mobileParty, victim);
@@ -280,6 +289,7 @@ namespace LivingCharacters
             _defendChecked = 0;
             _homeFar = 0;
             _homeBesieged = 0;
+            _withdrawChecked = 0;
         }
 
         private static bool RateOk(float now)
@@ -315,10 +325,12 @@ namespace LivingCharacters
                 _defendChecked = 0;
                 _homeFar = 0;
                 _homeBesieged = 0;
+                _withdrawChecked = 0;
 
                 int scanned = 0;
                 int reinforced = 0;
                 int defended = 0;
+                int withdrew = 0;
                 var all = MobileParty.All;
                 for (int i = 0; i < all.Count; i++)
                 {
@@ -345,11 +357,16 @@ namespace LivingCharacters
                     {
                         defended++;
                     }
+                    else if (outcome == 3)
+                    {
+                        withdrew++;
+                    }
                 }
 
-                if (_reinforceChecked + _defendChecked > 0)
+                if (_reinforceChecked + _defendChecked + _withdrawChecked > 0)
                 {
                     Log.Info("[ai] drive 巡 部队=" + scanned
+                        + " 避战条件=" + _withdrawChecked + " 避战=" + withdrew
                         + " 驰援条件=" + _reinforceChecked + " 有友军=" + _reinforceFound + " 驰援=" + reinforced
                         + " 回防条件=" + _defendChecked + " 离家远=" + _homeFar
                         + " 被围放弃=" + _homeBesieged + " 回防=" + defended);
@@ -377,7 +394,7 @@ namespace LivingCharacters
             {
                 return 0;
             }
-            if (party.MapEvent != null || party.CurrentSettlement != null)
+            if (party.MapEvent != null || party.SiegeEvent != null || party.CurrentSettlement != null)
             {
                 return 0;
             }
@@ -405,6 +422,36 @@ namespace LivingCharacters
             PersonalityVector v = PersonalityCalculator.Compute(leader);
             string tag = TagId(leader);
 
+            // 谨慎避战（PM Withdraw，1.0.4 新增、在评估里排最前）：胆小或守成够高的领主，自家领地被压倒性敌军压境时带兵退回城里。
+            // PM 的强度 = max(胆小 ? 0.68 : 0, 守成)，CanDrive 要求 ≥ 0.5，所以胆小特质或守成 ≥ 0.5 才会真掉头。
+            bool coward = PersonalityTraits.HasTag(tag, "pm_coward");
+            if (coward || v.Defensiveness >= 0.5f)
+            {
+                Settlement ownHome = Home(party);
+                if (ownHome != null && !ownHome.IsUnderSiege
+                    && ownHome.OwnerClan != null && ownHome.OwnerClan == leader.Clan)
+                {
+                    _withdrawChecked++;
+                    MobileParty threat = FindOverwhelmingEnemy(party);
+                    if (threat != null)
+                    {
+                        if (!AlreadyGoingToSettlement(party, ownHome) && HomeReachable(party, ownHome)
+                            && RateOk(now))
+                        {
+                            TryMoveToSettlement(party, ownHome);
+                            MarkDriven(id, now);
+                            Log.Info("[ai] 驱动 " + Name(leader) + " → 避战回城 " + SafeName(ownHome)
+                                + "（守成=" + F(v.Defensiveness) + (coward ? " 胆小" : string.Empty)
+                                + " 敌军=" + Name(threat.LeaderHero) + "）");
+                            ActionBroadcast.Publish("drive_withdraw", leader, threat.LeaderHero, null, ownHome);
+                            MapActionTracking.NoteWithdraw(party, ownHome);
+                            return 3;
+                        }
+                        return 0;
+                    }
+                }
+            }
+
             // 驰援友军（PM ReinforceAlly）：PM 的 Evaluate 只要 忠诚 > 0.35，但 CanDrive 还要求「强度 ≥ 0.5」（强度 = max(侠义?0.8:0, 忠诚)），不带侠义特质时真正门槛是忠诚 ≥ 0.5。
             if (Config.Current.AiDriveReinforce
                 && (PersonalityTraits.HasTag(tag, "pm_chivalrous") || v.Loyalty >= 0.5f))
@@ -425,14 +472,14 @@ namespace LivingCharacters
                             + "（忠诚=" + F(v.Loyalty)
                             + (PersonalityTraits.HasTag(tag, "pm_chivalrous") ? " 侠义" : string.Empty) + "）");
                         ActionBroadcast.Publish("drive_reinforce", leader, ally.LeaderHero);
+                        MapActionTracking.NoteReinforce(party, ally);
                         return 1;
                     }
                 }
-                return 0;
             }
 
-            // 回防老家（PM DefendHomeland）：自家的老家 + 离家 > 30 + 老家没被围（围城自有守城逻辑接管，PM 在同一处也挡了两次）。
-            if (v.Defensiveness > 0.45f)
+            // 回防老家（PM DefendHomeland）：胆小或守成 > 0.45，自家的老家 + 离家 > 30 + 老家没被围。
+            if (coward || v.Defensiveness > 0.45f)
             {
                 _defendChecked++;
                 Settlement home = Home(party);
@@ -452,6 +499,7 @@ namespace LivingCharacters
                         Log.Info("[ai] 驱动 " + Name(leader) + " → 回防 " + SafeName(home)
                             + "（守成=" + F(v.Defensiveness) + "）");
                         ActionBroadcast.Publish("drive_defend", leader, place: home);
+                        MapActionTracking.NoteDefend(party, home);
                         return 2;
                     }
                 }
@@ -570,7 +618,7 @@ namespace LivingCharacters
                 for (MobileParty other = MobileParty.FindNextLocatable(ref data); other != null;
                      other = MobileParty.FindNextLocatable(ref data))
                 {
-                    if (other == self || !other.IsActive || other.IsMainParty)
+                    if (other == self || !other.IsActive || !SameMedium(self, other))
                     {
                         continue;
                     }
@@ -654,7 +702,9 @@ namespace LivingCharacters
                 for (MobileParty other = MobileParty.FindNextLocatable(ref data); other != null;
                      other = MobileParty.FindNextLocatable(ref data))
                 {
-                    if (other == party || other.LeaderHero == null || !SameMedium(party, other))
+                    if (other == party || !other.IsActive || other.IsBandit
+                        || (other.MapFaction != null && other.MapFaction.IsBanditFaction)
+                        || other.LeaderHero == null || !SameMedium(party, other))
                     {
                         continue;
                     }
@@ -672,6 +722,53 @@ namespace LivingCharacters
                         continue;
                     }
                     float distance = Distance(party, other);
+                    if (distance < bestDistance)
+                    {
+                        bestDistance = distance;
+                        best = other;
+                    }
+                }
+                return best;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>半径 25 内、交战方、健康人数 ≥ max(30, 自己 × 1.6) 的部队（PM `FindOverwhelmingEnemy`）。</summary>
+        private static MobileParty FindOverwhelmingEnemy(MobileParty self)
+        {
+            try
+            {
+                float needed = Math.Max(30f, self.Party.NumberOfHealthyMembers * 1.6f);
+                MobileParty best = null;
+                float bestDistance = WithdrawRadius;
+
+                LocatableSearchData<MobileParty> data =
+                    MobileParty.StartFindingLocatablesAroundPosition(self.Position.ToVec2(), WithdrawRadius);
+                for (MobileParty other = MobileParty.FindNextLocatable(ref data); other != null;
+                     other = MobileParty.FindNextLocatable(ref data))
+                {
+                    if (other == self || !other.IsActive || !SameMedium(self, other))
+                    {
+                        continue;
+                    }
+                    if (other.MapEvent != null || other.SiegeEvent != null)
+                    {
+                        continue;
+                    }
+                    if (other.MapFaction == null || self.MapFaction == null
+                        || !self.MapFaction.IsAtWarWith(other.MapFaction))
+                    {
+                        continue;
+                    }
+                    if (other.LeaderHero == null || other.LeaderHero.IsDead
+                        || other.Party.NumberOfHealthyMembers < needed)
+                    {
+                        continue;
+                    }
+                    float distance = Distance(self, other);
                     if (distance < bestDistance)
                     {
                         bestDistance = distance;

@@ -48,6 +48,9 @@ namespace CoopDialogue
 
         public DialogueDefinition Definition;
 
+        /// <summary>菜单里的行才有值。</summary>
+        public DialogueMenu Menu;
+
         /// <summary>只有在算 outcome 条件时才有值。</summary>
         public DialogueOutcome Outcome;
 

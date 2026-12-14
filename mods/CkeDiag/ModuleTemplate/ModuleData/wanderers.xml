@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NPCCharacters>
+	<!-- Rhodok wanderers: lore-friendly hill/river/crossbow folk. NS-style epithets.
+	     Wanderers 6 & 7 are female huntresses with custom Rhodok skill sets.
+	     All spawn lightly armoured with a peasant crossbow + light bolts + one melee. -->
+	<NPCCharacter
+		id="spc_wanderer_rhodok_0"
+		name="{=Z2kX7Vie}{FIRSTNAME} 医生"
+		voice="earnest"
+		age="29"
+		default_group="Ranged"
+		is_template="true"
+		is_hero="false"
+		culture="Culture.rhodok"
+		occupation="Wanderer"
+		skill_template="SkillSet.rho_wanderer_sawbones_skills">
+		<face>
+			<face_key_template
+				value="BodyProperty.fighter_rhodok" />
+		</face>
+		<Traits>
+			<Trait id="Mercy" value="0" />
+			<Trait id="Generosity" value="-1" />
+		</Traits>
+		<Equipments>
+			<EquipmentSet id="rho_wanderer_civ" equipmentType="Civilian" />
+			<EquipmentSet id="rho_wanderer_0" />
+			<EquipmentRoster>
+				<Equipment slot="Body" id="Item.sackcloth_tunic" />
+				<Equipment slot="Leg" id="Item.ragged_boots" />
+			</EquipmentRoster>
+		
+		</Equipments>
+	</NPCCharacter>
+	<NPCCharacter
+		id="spc_wanderer_rhodok_1"
+		name="{=ZT2jJ4So}{FIRSTNAME} 长矛守卫"
+		voice="earnest"
+		age="21"
+		default_group="Infantry"
+		is_template="true"
+		is_hero="false"
+		culture="Culture.rhodok"
+		occupation="Wanderer"
+		skill_template="SkillSet.rho_wanderer_warden_skills">
+		<face>
+			<face_key_template
+				value="BodyProperty.fighter_rhodok" />
+		</face>
+		<Traits>
+			<Trait id="Valor" value="1" />
+			<Trait id="Generosity" value="-1" />
+			<Trait id="Calculating" value="-1" />
+		</Traits>
+		<Equipments>
+			<EquipmentSet id="rho_wanderer_civ" equipmentType="Civilian" />
+			<EquipmentSet id="rho_wanderer_1" />
+			<EquipmentRoster>
+				<Equipment slot="Body" id="Item.sackcloth_tunic" />
+				<Equipment slot="Leg" id="Item.ragged_boots" />
+			</EquipmentRoster>
+		
+		</Equipments>
+	</NPCCharacter>
+	<NPCCharacter
+		id="spc_wanderer_rhodok_2"
+		name="{=NPCWnCXa}{FIRSTNAME} 护民官"
+		voice="earnest"
+		age="18"
+		default_group="Ranged"
+		is_template="true"
+		is_hero="false"
+		culture="Culture.rhodok"
+		occupation="Wanderer"
+		skill_template="SkillSet.rho_wanderer_quarrel_smith_skills">
+		<face>
+			<face_key_template
+				value="BodyProperty.fighter_rhodok" />
+		</face>
+		<Traits>
+			<Trait id="Valor" value="1" />
+			<Trait id="Honor" value="1" />
+		</Traits>
+		<Equipments>
+			<EquipmentSet id="rho_wanderer_civ" equipmentType="Civilian" />
+			<EquipmentSet id="rho_wanderer_2" />
+			<EquipmentRoster>
+				<Equipment slot="Body" id="Item.sackcloth_tunic" />
+				<Equipment slot="Leg" id="Item.ragged_boots" />
+			</EquipmentRoster>
+		
+		</Equipments>
+	</NPCCharacter>
+	<NPCCharacter
+		id="spc_wanderer_rhodok_3"
+		name="{=BvigUPFj}{FIRSTNAME} 船夫"
+		voice="curt"
+		age="27"
+		default_group="Infantry"
+		is_template="true"
+		is_hero="false"
+		culture="Culture.rhodok"
+		occupation="Wanderer"
+		skill_template="SkillSet.rho_wanderer_river_raider_skills">
+		<face>
+			<face_key_template
+				value="BodyProperty.fighter_rhodok" />
+		</face>
+		<Traits>
+			<Trait id="Honor" value="1" />
+		</Traits>
+		<Equipments>
+			<EquipmentSet id="rho_wanderer_civ" equipmentType="Civilian" />
+			<EquipmentSet id="rho_wanderer_3" />
+			<EquipmentRoster>
+				<Equipment slot="Body" id="Item.sackcloth_tunic" />
+				<Equipment slot="Leg" id="Item.ragged_boots" />
+			</EquipmentRoster>
+		
+		</Equipments>
+	</NPCCharacter>
+	<NPCCharacter
+		id="spc_wanderer_rhodok_4"
+		name="{=r4FYIK9H}{FIRSTNAME} 守卫"
+		voice="ironic"
+		age="24"
+		default_group="Infantry"
+		is_template="true"
+		is_hero="false"
+		culture="Culture.rhodok"
+		occupation="Wanderer"
+		skill_template="SkillSet.rho_wanderer_billman_skills">
+		<face>
+			<face_key_template
+				value="BodyProperty.fighter_rhodok" />
+		</face>
+		<Traits>
+			<Trait id="Honor" value="-1" />
+			<Trait id="Generosity" value="-1" />
+		</Traits>
+		<Equipments>
+			<EquipmentSet id="rho_wanderer_civ" equipmentType="Civilian" />
+			<EquipmentSet id="rho_wanderer_4" />
+			<EquipmentRoster>
+				<Equipment slot="Body" id="Item.sackcloth_tunic" />
+				<Equipment slot="Leg" id="Item.ragged_boots" />
+			</EquipmentRoster>
+		
+		</Equipments>
+	</NPCCharacter>
+	<NPCCharacter
+		id="spc_wanderer_rhodok_5"
+		name="{=mfnFTaun}{FIRSTNAME} 野猪"
+		voice="softspoken"
+		age="20"
+		default_group="Infantry"
+		is_template="true"
+		is_hero="false"
+		culture="Culture.rhodok"
+		occupation="Wanderer"
+		skill_template="SkillSet.rho_wanderer_boarbane_skills">
+		<face>
+			<face_key_template
+				value="BodyProperty.fighter_rhodok" />
+		</face>
+		<Traits>
+			<Trait id="Honor" value="1" />
+			<Trait id="Generosity" value="1" />
+		</Traits>
+		<Equipments>
+			<EquipmentSet id="rho_wanderer_civ" equipmentType="Civilian" />
+			<EquipmentSet id="rho_wanderer_5" />
+			<EquipmentRoster>
+				<Equipment slot="Body" id="Item.sackcloth_tunic" />
+				<Equipment slot="Leg" id="Item.ragged_boots" />
+			</EquipmentRoster>
+		
+		</Equipments>
+	</NPCCharacter>
+	<NPCCharacter
+		id="spc_wanderer_rhodok_6"
+		name="{=lJNlMFN7}{FIRSTNAME} 铁栓"
+		voice="curt"
+		age="26"
+		is_female="true"
+		default_group="Ranged"
+		is_template="true"
+		is_hero="false"
+		culture="Culture.rhodok"
+		occupation="Wanderer"
+		skill_template="SkillSet.rho_wanderer_huntress_ship_skills">
+		<face>
+			<face_key_template
+				value="BodyProperty.townswoman_rhodok" />
+		</face>
+		<Traits>
+			<Trait id="Valor" value="1" />
+			<Trait id="Calculating" value="1" />
+		</Traits>
+		<Equipments>
+			<EquipmentSet id="rho_wanderer_civ" equipmentType="Civilian" />
+			<EquipmentSet id="rho_wanderer_6" />
+			<EquipmentRoster>
+				<Equipment slot="Body" id="Item.sackcloth_tunic" />
+				<Equipment slot="Leg" id="Item.ragged_boots" />
+			</EquipmentRoster>
+		
+		</Equipments>
+	</NPCCharacter>
+	<NPCCharacter
+		id="spc_wanderer_rhodok_7"
+		name="{=E1eTEHAK}{FIRSTNAME} 荆棘"
+		voice="ironic"
+		age="21"
+		is_female="true"
+		default_group="Ranged"
+		is_template="true"
+		is_hero="false"
+		culture="Culture.rhodok"
+		occupation="Wanderer"
+		skill_template="SkillSet.rho_wanderer_huntress_scout_skills">
+		<face>
+			<face_key_template
+				value="BodyProperty.townswoman_rhodok" />
+		</face>
+		<Traits>
+			<Trait id="Valor" value="1" />
+			<Trait id="Generosity" value="-1" />
+		</Traits>
+		<Equipments>
+			<EquipmentSet id="rho_wanderer_civ" equipmentType="Civilian" />
+			<EquipmentSet id="rho_wanderer_7" />
+			<EquipmentRoster>
+				<Equipment slot="Body" id="Item.sackcloth_tunic" />
+				<Equipment slot="Leg" id="Item.ragged_boots" />
+			</EquipmentRoster>
+		
+		</Equipments>
+	</NPCCharacter>
+</NPCCharacters>

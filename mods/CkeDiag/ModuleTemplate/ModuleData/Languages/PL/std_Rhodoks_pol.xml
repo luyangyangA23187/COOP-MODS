@@ -1,0 +1,205 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="Polski" />
+  </tags>
+  <strings>
+    <string id="0dj20Nox" text="Wyszkolony rodocki włócznik" />
+    <string id="1vUIhkC7" text="Rodocki długi kij jesionowy" />
+    <string id="3Dx5MOKn" text="Tępa klinga gwiaździstego kordelasa" />
+    <string id="3swwRJxl" text="Rodocki łowca rzeczny" />
+    <string id="4n5AVfU8" text="Niska, płaskodenna łódź rzeczna, przysadzista, lecz najzwrotniejszy kadłub na wodzie." />
+    <string id="5ADretA1" text="Proca z łodzi" />
+    <string id="6B744rGW" text="Rodocki starszy wsi" />
+    <string id="6KGblfU4" text="Beinlandzki drengr" />
+    <string id="75JMQE4P" text="Rodocki weteran kusznik" />
+    <string id="8CmxJVBy" text="Tabard z tkaniny na kolczudze" />
+    <string id="8OkrrMHr" text="Tępa głowica żelaznego billa" />
+    <string id="8bXsIwwr" text="Beinlandzki wojownik" />
+    <string id="AkYckUV0" text="Wielki Wódz" />
+    <string id="BbHUFRQ2" text="Rodocki rytowany miecz" />
+    <string id="BvigUPFj" text="{FIRSTNAME} Przewoźnik" />
+    <string id="DASj81ok" text="Rodocki admiralski strzelec" />
+    <string id="DHwJGEVQ" text="Wyszkolony rodocki kusznik" />
+    <string id="DSXfrmhZ" text="Rodocki syn rzeki" />
+    <string id="DUiNrlwn" text="Rodocki starszy" />
+    <string id="Ddms2MNU" text="Rzeczny okręt wojenny o szerokim pokładzie z podniesionym kasztelem środkowym, zabójczy dla kuszników i harcowników w walce dystansowej." />
+    <string id="E0l0xTrk" text="Beinlandzki weteran wojownik" />
+    <string id="E1eTEHAK" text="{FIRSTNAME} Chyży Bełt" />
+    <string id="ERLtabTT" text="Rodocki zbir" />
+    <string id="ElQm5sdX" text="Rodocki długi owinięty trzonek z twardego drewna" />
+    <string id="GFWKiA51" text="Rodocki wojownik rzeczny" />
+    <string id="GKhz15CX" text="Tępa głowica atgeira" />
+    <string id="HmlipyMB" text="Tabard z warzonej skóry na kolczudze" />
+    <string id="JEqowns2" text="Sztandar ciernistego muru" />
+    <string id="KI489tEn" text="Rodocki długi trzonek jesionowy" />
+    <string id="Kb0FacoP" text="Rodocka glewia" />
+    <string id="Le5Cmm8j" text="Rodocki hartowany kij jesionowy" />
+    <string id="MWn5CY3G" text="Turniejowy tasak bojowy" />
+    <string id="MhdMIzXs" text="Rodocki sołtys" />
+    <string id="N063xan8" text="Rodocki wzmocniony trzonek sosnowy" />
+    <string id="N94U3vDZ" text="Rodocki długi bill" />
+    <string id="NPCWnCXa" text="{FIRSTNAME} Bełtokuj" />
+    <string id="Ndtx8PxJ" text="Rodocka straż rzeczna" />
+    <string id="QYz3EGy0" text="Turniejowy wielki topór bandycki" />
+    <string id="R95UDVkS" text="Rodocki strzelec wyborowy" />
+    <string id="RJnUkzYx" text="Dwuręczna głowica topora z krótkim billem" />
+    <string id="RjuXPuBw" text="Rodocka łódź rzeczna" />
+    <string id="RslPcyjx" text="Rodocki sierżant" />
+    <string id="SCZlVrYh" text="Rodocka mieszczka" />
+    <string id="Sz8j1ed8" text="Szeroki, niski żaglowiec towarowy z żaglem rejowym. Powolny w walce, lecz z głęboką ładownią knarr wozi rodockie towary i zaopatrzenie wzdłuż rzecznych brzegów." />
+    <string id="TQcUn609" text="Kolcze nogawice łuskowe" />
+    <string id="U5w3CliC" text="Rodocki długi trzonek włóczni z mahoniu" />
+    <string id="WFLJoDgl" text="Hełm rodockiego dowódcy" />
+    <string id="WcJNUhZv" text="Rodocki handlarz" />
+    <string id="XaUXhfTN" text="Wzmocniona kapalina z kolczym kapturem" />
+    <string id="YPKKoGq5" text="Rodocki trzonek piki z sezonowanego dębu" />
+    <string id="YR82DKcS" text="Rodocki rzemieślnik" />
+    <string id="YRa2njpq" text="Sztandar bełtu" />
+    <string id="Z0kpkOoT" text="Wzmocnione łuski na kolczudze" />
+    <string id="Z2kX7Vie" text="{FIRSTNAME} Kostorzeź" />
+    <string id="Z84yAcxt" text="Kapalina z kolczym czepcem" />
+    <string id="Z9vS7OQt" text="Rodocki weteran milicji" />
+    <string id="ZT2jJ4So" text="{FIRSTNAME} Strażnik Pik" />
+    <string id="a9RSQzhq" text="Rodocka pika bojowa" />
+    <string id="bJYaTFFj" text="Rodocki strażnik rzeki" />
+    <string id="bYVKeJmx" text="Sztandar zwiadowcy" />
+    <string id="bqFI6Wb0" text="Turniejowy krótki bill" />
+    <string id="cJhsprIT" text="Sztandar muru pik" />
+    <string id="cMjxtDqf" text="Sztandar strzelca wyborowego" />
+    <string id="d51sBtFB" text="Rodocki kirys łuskowy" />
+    <string id="dIhT6QJv" text="Rodocki włócznik" />
+    <string id="dJwvH6YJ" text="Rodocki chłop" />
+    <string id="e5TncQNZ" text="Rodocki weteran włócznik" />
+    <string id="eZWUdanO" text="Rodocki długi owinięty trzonek dębowy" />
+    <string id="f8QOC9Tu" text="Rodocki kusznik" />
+    <string id="fATD4y2H" text="Rodocka włócznia bojowa" />
+    <string id="gc8RRmpS" text="Rodocki zdobiony długi trzonek sosnowy" />
+    <string id="hNmEYEJp" text="Rodocka wieśniaczka" />
+    <string id="hStKlacE" text="Wzmocnione rękawice łuskowe" />
+    <string id="hcYo09jT" text="Rodocki weteran kusznik milicji" />
+    <string id="hvg5jsg1" text="Rodocką rebelię wzniecił Grunwalder wraz z plemionami górskimi i ludem rzecznym znad Rhinu. Grunwalder nauczył ich bronić się przed wlandyjskimi ciemięzcami." />
+    <string id="kFmZ1j6C" text="Rodocki długi kij włóczni z dębu" />
+    <string id="kfpnPcwI" text="Rodocki wzmocniony długi trzonek sosnowy" />
+    <string id="lJNlMFN7" text="{FIRSTNAME} Żelazny Bełt" />
+    <string id="mfnFTaun" text="{FIRSTNAME} Zguba Dzików" />
+    <string id="oWMWoiZR" text="Rodocki wyjątkowo długi trzonek mahoniowy" />
+    <string id="od77XIEY" text="Rodocki pikinier" />
+    <string id="pJNK4Lxk" text="Turniejowa glewia" />
+    <string id="pmaoovp6" text="Rodocki miecz górski" />
+    <string id="q6gtgDrV" text="Rodocki mieszczanin" />
+    <string id="r4FYIK9H" text="{FIRSTNAME} Bill" />
+    <string id="r9wjwMpR" text="Sztandar burzy bełtów" />
+    <string id="rXWngScD" text="Rodocka pawęż" />
+    <string id="rhoD5" text="Rodocki kupiec" />
+    <string id="rho_blackfish_armor01" text="Zbroja z łusek rzecznych" />
+    <string id="rho_boarskin_cape01" text="Rodocki płaszcz z dziczej skóry" />
+    <string id="rho_boarskin_mantle01" text="Kaptur z dziczej skóry" />
+    <string id="rho_bronze_scale_shoulders01" text="Naramienniki z łusek brązowych" />
+    <string id="rho_darkscale_armor01" text="Zbroja z ciemnych łusek" />
+    <string id="rho_elite_helm01" text="Rodocki hełm elitarny" />
+    <string id="rho_hunters_shawl01" text="Szal rzecznego ludu" />
+    <string id="rho_mail_gorget01" text="Kolczy kołnierz" />
+    <string id="rho_pavise_l1" text="Rodockie tarcze z desek" />
+    <string id="rho_pavise_l1d" text="Rząd solidnych tarcz z desek przywiązanych do relingu, dający załodze osłonę i pewną ochronę przed pociskami." />
+    <string id="rho_pavise_l2" text="Rodockie wzmocnione tarcze z desek" />
+    <string id="rho_pavise_l2d" text="Wzmocnione tarcze z desek wzdłuż burt, dające załodze osłonę i umiarkowaną ochronę przed pociskami." />
+    <string id="rho_pavise_l3" text="Rodockie pawęże" />
+    <string id="rho_pavise_l3d" text="Zwarta ściana wysokich rodockich pawęży, dająca załodze osłonę i doskonałą ochronę przed pociskami." />
+    <string id="rho_plankshield01" text="Rodocka tarcza z desek" />
+    <string id="rho_rough_mail_cape01" text="Wzmocniony leśny płaszcz" />
+    <string id="rho_sarge2_armor01" text="Zbroja z łusek skórzanych" />
+    <string id="rho_sarge_armor01" text="Brygantyna z warzonej skóry" />
+    <string id="rho_sarge_greathelm01" text="Wielki hełm rodockiego sierżanta" />
+    <string id="rho_sloven_c01" text="Pikowana tunika na kolczudze" />
+    <string id="rho_svh" text="Głowica woulge rodockiego sierżanta" />
+    <string id="rho_warlord_armor01" text="Zbroja wodza z łusek skórzanych" />
+    <string id="rho_warlord_boots01" text="Buty wodza z łusek skórzanych" />
+    <string id="rho_warlord_bracers01" text="Rękawice wodza z łusek skórzanych" />
+    <string id="rho_warlord_shoulders01" text="Naramienniki wodza z łusek żelaznych" />
+    <string id="rho_warlord_shoulders_b01" text="Naramienniki wodza z łusek brązowych" />
+    <string id="rhodok_scale_hood01" text="Rodocki kaptur łuskowy" />
+    <string id="rhw0_a" text="Uczyłem się nastawiania kości w rodockich miasteczkach na wzgórzach. Na dworskich medyków nie mamy tam grosza, więc radzimy sobie sami: nastawić kość, wyrwać strzałę, zszyć resztę. Kuszy uczyłem się razem z igłą. Chirurg, który nie potrafi obronić własnych rannych, długo nie pożyje." />
+    <string id="rhw0_b" text="Szedłem za miejską milicją od oblężenia do oblężenia. Widziałem, co swadyjska kopia robi z człowiekiem i co rodocki bełt robi z głupcem na koniu. Utrzymałem przy oddechu więcej kuszników niż modlitwy jakiegokolwiek kapłana." />
+    <string id="rhw0_c" text="Ale na leczeniu biedaków srebra nie ma, a panowie płacą tylko za łatanie swoich. Wziąłem więc igły i kuszę i ruszyłem w drogę." />
+    <string id="rhw0_d" text="Utrzymam twoich rannych na nogach i wpakuję bełt w tego, kto ich powalił. To dwa uczciwe fachy na jedną gębę do wyżywienia." />
+    <string id="rhw0_g" text="Jestem kostorzezem z rodockich wzgórz: naprawiam ludzi i strzelam do tych, co ich łamią." />
+    <string id="rhw0_pre" text="Dobrze, opowiem. Ale więcej w tym krwi niż chwały." />
+    <string id="rhw0_r1" text="Uzdrowiciel, który umie walczyć. Będziesz mile widziany." />
+    <string id="rhw0_r2" text="Krwawe igły i kusza. Nie wiem, co niepokoi mnie bardziej." />
+    <string id="rhw1_a" text="Moja rodzina trzymała pikę na miejskim murze przez trzy pokolenia. Gdy Swadyjczycy weszli przez przełęcze, nie mieliśmy koni ani rycerzy, tylko ścianę grotów i hart, by za nią stać. Taki jest rodocki sposób prowadzenia wojny." />
+    <string id="rhw1_b" text="Pikę dziadka wziąłem w wieku piętnastu lat. Stałem w pierwszym szeregu na wysokich przełęczach, gdy nadeszła ciężka jazda, i rozbili się o nas jak woda o skałę. Nie uciekłem. W tym cała sztuka pikiniera: wrastasz stopami i nie uciekasz." />
+    <string id="rhw1_c" text="Potem walki ustały, mur przestał mnie potrzebować, a młody człowiek z długim kijem i bez ziemi musi gdzieś go wetknąć." />
+    <string id="rhw1_d" text="Daj mi miejsce w szyku i szarżę do złamania, a utrzymam to miejsce, z którego odważniejsi zawracają." />
+    <string id="rhw1_g" text="Jestem rodockim pikinierem. Trzymam szyk i łamię jazdę, tak po prostu." />
+    <string id="rhw1_pre" text="Chętnie. Niewiele tego, ale każde słowo prawdziwe." />
+    <string id="rhw1_r1" text="Pewne stopy w pierwszym szeregu. To mi się przyda." />
+    <string id="rhw1_r2" text="Chłopak i pika. Wróć, gdy siwizna wejdzie ci w brodę." />
+    <string id="rhw2_a" text="Mój ojciec kuł bełty dla milicji, a przed nim jego ojciec. Rodocka kusza warta jest tyle, co bełt, który wypluwa, a nasze się nie gięły, nie pękały i nie ślizgały po płycie." />
+    <string id="rhw2_b" text="Na oko oceniam siłę naciągu i kuję grot pod niego. Robiłem bełty, które przechodziły czysto przez swadyjską zbroję, a kapitanowie znali mój znak i płacili podwójnie." />
+    <string id="rhw2_c" text="Ale kuźnia przykuwa cię do jednego miasta, a ja chciałem zobaczyć, czyją zbroję przebija moja robota. Spakowałem narzędzia, zarzuciłem własną kuszę i odszedłem." />
+    <string id="rhw2_d" text="Zapewnię twoim kusznikom bełty, które kąsają, i sam niejeden wypuszczę. Zbroi proszącej się o dziury nigdy nie brakuje." />
+    <string id="rhw2_g" text="Jestem bełtokujem: kuję bełty, które przechodzą przez wszystko, a do tego strzelam prosto." />
+    <string id="rhw2_pre" text="Z przyjemnością. Marzyłem, by pogadać z kimś, kto nie jest kowadłem." />
+    <string id="rhw2_r1" text="Kowal i strzelec zarazem. To rzadkość." />
+    <string id="rhw2_r2" text="Osiemnaście lat i już znudzony uczciwym fachem. Podziękuję." />
+    <string id="rhw3_a" text="Dorastałem tam, gdzie rodockie doliny schodzą w niziny, a rzeki płyną szybko. Pływaliśmy łodziami: handel, gdy był handel, i łupienie, gdy go nie było. Panowie zwali nas bandytami. My zwaliśmy to jedzeniem." />
+    <string id="rhw3_b" text="Znam każdą mieliznę i prąd od samych źródeł. Brałem myto od swadyjskich barek przekonanych, że rzeka należy do ich panów. Należy do tego, kto szybszy z bosakiem." />
+    <string id="rhw3_c" text="Za bardzo się z tego wsławiłem. Człowiek z ceną na głowie uczy się nie stać w miejscu, albo już niczego długo się nie nauczy." />
+    <string id="rhw3_d" text="Poprowadzę łódź, odczytam rzekę i wezmę pokład siłą. Wskaż mi cokolwiek, co pływa, a ci to przywiozę." />
+    <string id="rhw3_g" text="Jestem rodockim rzecznym najeźdźcą: łodzie, abordaż i myto. Głównie to ostatnie." />
+    <string id="rhw3_pre" text="Zatem w skrócie. Nie mam cierpliwości do długich mów." />
+    <string id="rhw3_r1" text="Człowiek rzeki, który umie walczyć. Przyda się na wodzie." />
+    <string id="rhw3_r2" text="Bandyta, wedle własnych słów. Czemu miałbym ci ufać?" />
+    <string id="rhw4_a" text="Nosiłem billa w miejskim pospolitym ruszeniu: drzewce dla biedaka, hak z jednej strony, by ściągnąć jeźdźca, i ostrze na całą resztę. Nie każdego Rodoka stać na prawdziwą pikę, więc tylne szeregi radzą sobie billem." />
+    <string id="rhw4_b" text="Prawdę mówiąc, lepiej mi zawsze szło podnoszenie sakiewek niż jeźdźców. Z pospolitym ruszeniem rozstaliśmy się przez zaginioną skrzynię z żołdem. W ich wersji, przynajmniej." />
+    <string id="rhw4_c" text="Więc teraz jest tak: zaciągnąć się, wziąć zapłatę i ruszyć dalej, zanim zaczną się pytania. Bill to bill, czy robota to bitwa, czy zaułek." />
+    <string id="rhw4_d" text="Ściągnę rycerza z siodła albo popilnuję kasy obozu, ale lepiej nie proś o oba naraz. Tobie decydować, co mi powierzysz." />
+    <string id="rhw4_g" text="Jestem billmanem z Rodoku: dobry z hakiem, a lepszy z cudzymi pieniędzmi." />
+    <string id="rhw4_pre" text="Ha. Na pewno? To nieładna opowieść." />
+    <string id="rhw4_r1" text="Przynajmniej szczery co do bycia łotrem. Wsiadaj." />
+    <string id="rhw4_r2" text="Złodziej z drzewcem. Zatrzymam sakiewkę i dystans." />
+    <string id="rhw5_a" text="Pochodzę z wysokich lasów, gdzie dziki rosną większe od człowieka i dwa razy wścieklejsze. Moja rodzina na nie polowała: oszczep oparty, stopy wryte, i pozwalasz bestii samej nabić się na grot. Tak Rodocy zawsze przyjmowali szarżę, czy to na czterech łapach, czy na czterech kopytach." />
+    <string id="rhw5_b" text="Szarżujący dzik nauczy włócznika więcej niż jakikolwiek sierżant. Nie drgniesz. Wrastasz stopami, ufasz drzewcu i pozwalasz, by ciężar i strach zrobiły umieranie za ciebie." />
+    <string id="rhw5_c" text="Ale lasy przerzedły, a panowie zagarnęli prawa łowieckie, jak to panowie. Myśliwy bez boru to tylko człowiek z oszczepem szukający czegoś wartego zabicia." />
+    <string id="rhw5_d" text="Postaw mnie w szyku z włócznią i puść konie. Wytrzymałem gorsze niż rycerz, a dzik nie płacił nawet w połowie tak dobrze." />
+    <string id="rhw5_g" text="Zwą mnie Zgubą Dzików. Polowałem na wielkie dziki rodockich wyżyn, a koń nadchodzi mniej więcej tak samo." />
+    <string id="rhw5_pre" text="Jeśli masz cierpliwość. Mówię wolno." />
+    <string id="rhw5_r1" text="Człowiek, który stanął przed szarżującym dzikiem, nie drgnie przed jazdą." />
+    <string id="rhw5_r2" text="Kłucie świń to nie wojna, chłopcze." />
+    <string id="rhw6_a" text="Jestem łowczynią z nadmorskich wzgórz. Mięso na stół kładziemy kuszą, nie modlitwą. Zaczęli mnie zwać Żelaznym Bełtem, bo nie chybiam, a ci, których trafię, już nie wstają." />
+    <string id="rhw6_b" text="Gdy najeźdźcy zaczęli przychodzić od wody, mężczyźni byli na przełęczach, więc klify obsadziły kobiety. Nauczyłam się brać poprawkę na płynącą łódź i wbijać bełt w sternika. Statek bez ręki na sterze idzie tam, gdzie chcą skały." />
+    <string id="rhw6_c" text="Po tym ciche miasteczko na wzgórzach wydało mi się bardzo małe. Robota jest teraz na wodzie, a ja idę tam, gdzie robota." />
+    <string id="rhw6_d" text="Daj mi reling, o który się oprę, a przerzedzę wrogi pokład, zanim zdążą podejść. Kusza jest ta sama przy każdej pogodzie, trudno tylko o celne oko." />
+    <string id="rhw6_g" text="Jestem Żelazny Bełt, rodocka łowczyni. Nie chybiam, ani na lądzie, ani na wodzie." />
+    <string id="rhw6_pre" text="Krótko. Wolę strzelać niż mówić." />
+    <string id="rhw6_r1" text="Strzelczyni, która umie walczyć na morzu. Zatem na pokład." />
+    <string id="rhw6_r2" text="Śmiałe słowa. Szczyt wzgórza to nie pokład kołyszącego się statku." />
+    <string id="rhw7_a" text="Najszybsze przeładowanie w całej mojej dolinie, i wygrałam zakłady, by to udowodnić. Nazwali mnie Chyżym Bełtem: mam drugi bełt w powietrzu, nim twój dotknie ziemi." />
+    <string id="rhw7_b" text="Byłam zwiadowczynią przy milicji, szłam przodem przez przełęcze, liczyłam swadyjskie kopie i wracałam żywa, by powiedzieć ile. Szybkość to cały fach: szybkie oko, szybka noga i szybki strzał." />
+    <string id="rhw7_c" text="Zwiad nic nie daje bez wojny, a stanie w miejscu nudzi mnie do łez. Poszłam więc szukać szybszego życia." />
+    <string id="rhw7_d" text="Poślij mnie przodem, a powiem ci, co jest za następnym grzbietem, zanim się zorientują, że patrzyłam, i zostawię im dwa bełty, jeśli mnie przyłapią." />
+    <string id="rhw7_g" text="Jestem Chyży Bełt: najszybsza kusza i najszybsze nogi rodockich wzgórz, i stawiam na oba." />
+    <string id="rhw7_pre" text="Och, pożałujesz pytania, ale proszę bardzo." />
+    <string id="rhw7_r1" text="Szybkie oko i szybka kusza, dokładnie czego potrzebuję na przedzie." />
+    <string id="rhw7_r2" text="Sama prędkość i buta. Uwierzę, gdy zobaczę." />
+    <string id="ru8PhMHf" text="Hełm rodockiego wodza" />
+    <string id="sCyzhtcX" text="Sękaty długi trzonek obszyty skórą" />
+    <string id="sarcf7LK" text="Tępa głowica bandyckiego topora" />
+    <string id="tS6J4ps8" text="Głowica góralskiej glewii bojowej" />
+    <string id="trxOem9Z" text="Rodocki kaznodzieja" />
+    <string id="uKT7EYbB" text="Rodocki długi trzonek mahoniowy" />
+    <string id="ubVJNMam" text="Stalowe rękawice kolcze" />
+    <string id="vGIuAGeq" text="Rodocki wzmocniony kij jesionowy" />
+    <string id="vNk7Dmwa" text="Rodocki plemieniec" />
+    <string id="vhClekkJ" text="Rodocki strażnik pik" />
+    <string id="x5wrWZMg" text="Rodocki tasak bojowy" />
+    <string id="x6CbYpyo" text="Sztandar wspartych pik" />
+    <string id="xSi9s8i9" text="Wzmocniony tabard na kolczudze" />
+    <string id="yLnC04f9" text="Spakowane bełty" />
+    <string id="z4TJef4r" text="Sztandar kuszy" />
+    <string id="z5iKy4Rf" text="Rodocki przewoźnik" />
+    <string id="zNnm9IYa" text="Rodocki trzonek pilum" />
+    <string id="zibHkaLZ" text="Sztandar strzelca" />
+  </strings>
+</base>

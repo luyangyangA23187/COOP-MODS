@@ -54,10 +54,40 @@ namespace LivingCharacters
 
         public bool AiWarExhaustion = true;
 
-        /// <summary>PM WarExhaustionScale 默认 1.0、范围 0.2~3.0；此处 &lt;=0 禁用累积。</summary>
-        public float AiWarExhaustionScale = 0.5f;
+        /// <summary>PM WarExhaustionScale 默认 1.0、范围 0.2~3.0，这里同样默认 1.0；&lt;=0 禁用累积。</summary>
+        public float AiWarExhaustionScale = 1f;
 
         public bool AiArmyBan = false;
+
+        /// <summary>PM WorldInitiativeBehavior：诸侯自建军团救援被围要地、久战家族主动请和。只在服务端判定并执行。</summary>
+        public bool AiWorldInitiative = true;
+
+        /// <summary>PM SettlementGovernanceBehavior：每 21 天按领主性格给封地选一项施政（抚恤/市集/民兵/积蓄/加税/安抚）。</summary>
+        public bool AiGovernance = true;
+
+        /// <summary>PM HonorDebtBehavior：报恩（被救或被释放过的领主带兵来救）与恩情记账。</summary>
+    public bool AiHonorDebt = true;
+    /// <summary>PM GenerosityGiftBehavior：慷慨领主每天给缺钱的玩家送钱。</summary>
+    public bool AiGenerosityGift = true;
+    /// <summary>对话送礼：向领主赠送 10k/50k/100k/200k 第纳尔换好感，同一领主三天冷却。服务端权威，客户端只置灰选项。</summary>
+    public bool GiftOffer = true;
+    /// <summary>客户端是否把 AI 行动（追击/驰援/回防/第三方介入/复仇立誓）弹成左侧通知；默认只写日志。</summary>
+    public bool AiNotify;
+
+        /// <summary>PM MapActionTrackingBehavior：给驱动下达的行军指令记账，并在小时巡里核对结果。</summary>
+        public bool AiTrack = true;
+
+        /// <summary>PM SocialBondBehavior：同处一地的领主每天累积交情、每周衰减 3%，供关系演化与界面读取。</summary>
+        public bool AiSocialBonds = true;
+
+        /// <summary>PM NaturalRelationsBehavior：每小时把成对领主的关系朝性格/文化/家族/记忆推出的目标值推进 1 点。PM 默认关。</summary>
+        public bool AiNaturalRelations = false;
+
+        /// <summary>PM NaturalRelationPointsPerYear 默认 6。</summary>
+        public int AiNaturalRelationPointsPerYear = 6;
+
+        /// <summary>PM AdmirationBehavior：记战场胜仗/阵斩/竞技场胜场，算出别人对领主的敬仰 0~1。</summary>
+        public bool AiAdmiration = true;
 
         /// <summary>PM GrudgeBattleBehavior.ProcessThirdPartyInterventions。</summary>
         public bool AiThirdParty = true;
@@ -192,6 +222,17 @@ namespace LivingCharacters
                     case "ai_battle_stance": cfg.AiBattleStance = s.GetBool(key, cfg.AiBattleStance); break;
                     case "ai_war_exhaustion": cfg.AiWarExhaustion = s.GetBool(key, cfg.AiWarExhaustion); break;
                     case "ai_war_exhaustion_scale": cfg.AiWarExhaustionScale = s.GetFloat(key, cfg.AiWarExhaustionScale, 0f, 3f); break;
+                    case "ai_world_initiative": cfg.AiWorldInitiative = s.GetBool(key, cfg.AiWorldInitiative); break;
+                    case "ai_governance": cfg.AiGovernance = s.GetBool(key, cfg.AiGovernance); break;
+            case "ai_honor_debt": cfg.AiHonorDebt = s.GetBool(key, cfg.AiHonorDebt); break;
+            case "ai_generosity_gift": cfg.AiGenerosityGift = s.GetBool(key, cfg.AiGenerosityGift); break;
+            case "gift_offer": cfg.GiftOffer = s.GetBool(key, cfg.GiftOffer); break;
+            case "ai_notify": cfg.AiNotify = s.GetBool(key, cfg.AiNotify); break;
+                    case "ai_track": cfg.AiTrack = s.GetBool(key, cfg.AiTrack); break;
+                    case "ai_social_bonds": cfg.AiSocialBonds = s.GetBool(key, cfg.AiSocialBonds); break;
+                    case "ai_natural_relations": cfg.AiNaturalRelations = s.GetBool(key, cfg.AiNaturalRelations); break;
+                    case "ai_natural_relation_points_per_year": cfg.AiNaturalRelationPointsPerYear = s.GetInt(key, cfg.AiNaturalRelationPointsPerYear, 0, 60); break;
+                    case "ai_admiration": cfg.AiAdmiration = s.GetBool(key, cfg.AiAdmiration); break;
                     case "ai_third_party": cfg.AiThirdParty = s.GetBool(key, cfg.AiThirdParty); break;
                     case "ai_third_party_radius": cfg.AiThirdPartyRadius = s.GetFloat(key, cfg.AiThirdPartyRadius, 0f, 300f); break;
                     case "ai_third_party_max": cfg.AiThirdPartyMax = s.GetInt(key, cfg.AiThirdPartyMax, 0, 50); break;

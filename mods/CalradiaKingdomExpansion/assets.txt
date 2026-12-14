@@ -1,0 +1,9 @@
+# 客户端发行包资产清单（相对 coop-assets\CalradiaKingdomExpansion\）。
+# 严禁加入 AssetSources 或 RuntimeDataCache（否则引擎改读无像素 stub，导致装备透明与创角图空白）。
+set=CalradiaKingdomExpansion
+AssetPackages
+Assets
+GUI
+Music
+SceneObj/Main_map
+ModuleData/DistanceCaches

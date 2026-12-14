@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+    <!-- Amazonian Lord Banner (Tier 1: +15% infantry movement speed) -->
+    <Item
+        id="amazonian_banner_speed_t1"
+        name="{=ama_banner_speed_t1}Amazonian War Standard"
+        is_merchandise="false"
+        body_name="bo_mace_a"
+        recalculate_body="true"
+        mesh="vlandia_tier_1_banner"
+        prefab="vlandia_tier_1_banner"
+        culture="Culture.amazonian"
+        weight="0.2"
+        Type="Banner"
+        using_tableau="true"
+        item_holsters="abdomen_left">
+        <ItemComponent>
+            <Banner
+                banner_level="1"
+                weapon_class="Banner"
+                effect="IncreasedTroopMovementSpeed"
+                weapon_balance="100"
+                thrust_speed="78"
+                speed_rating="97"
+                missile_speed="0"
+                weapon_length="150"
+                swing_damage="6"
+                swing_damage_type="Blunt"
+                item_usage="banner"
+                physics_material="metal_weapon"
+                position="0.0, 0.0, -0.8" />
+        </ItemComponent>
+        <Flags
+            DropOnWeaponChange="true"
+            ForceAttachOffHandPrimaryItemBone="true"
+            HeldInOffHand="true"
+            HasToBeHeldUp="true"
+            CanBePickedUpFromCorpse="false" />
+    </Item>
+
+    <!-- Amazonian Royal Banner (Tier 3: +30% infantry movement speed) -->
+    <Item
+        id="amazonian_banner_speed_t3"
+        name="{=ama_banner_speed_t3}Amazonian Royal Standard"
+        is_merchandise="false"
+        body_name="bo_mace_a"
+        recalculate_body="true"
+        mesh="vlandia_tier_3_banner"
+        prefab="vlandia_tier_3_banner"
+        culture="Culture.amazonian"
+        weight="0.2"
+        Type="Banner"
+        using_tableau="true"
+        item_holsters="abdomen_left">
+        <ItemComponent>
+            <Banner
+                banner_level="3"
+                weapon_class="Banner"
+                effect="IncreasedTroopMovementSpeed"
+                weapon_balance="100"
+                thrust_speed="78"
+                speed_rating="97"
+                missile_speed="0"
+                weapon_length="150"
+                swing_damage="6"
+                swing_damage_type="Blunt"
+                item_usage="banner"
+                physics_material="metal_weapon"
+                position="0.0, 0.0, -0.8" />
+        </ItemComponent>
+        <Flags
+            DropOnWeaponChange="true"
+            ForceAttachOffHandPrimaryItemBone="true"
+            HeldInOffHand="true"
+            HasToBeHeldUp="true"
+            CanBePickedUpFromCorpse="false" />
+    </Item>
+</Items>

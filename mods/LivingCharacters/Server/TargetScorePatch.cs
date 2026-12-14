@@ -104,15 +104,20 @@ namespace LivingCharacters
                 {
                     return;
                 }
-
-                Hero leader = mobileParty.LeaderHero;
-                Hero targetLeader = targetSettlement.OwnerClan.Leader;
-                if (targetLeader == null || leader == targetLeader)
+                // PM 只改独立行动部队的目标分：玩家队、军团成员、正在围城的部队一律原样放行。
+                if (__result <= 0f || PlayerProbe.Of(mobileParty) != PlayerKind.NotPlayer
+                    || mobileParty.Army != null || mobileParty.SiegeEvent != null)
                 {
                     return;
                 }
 
-                Impression imp = MemoryStore.Instance.GetImpression(leader, targetLeader);
+                Hero leader = mobileParty.LeaderHero;
+                Hero targetLeader = targetSettlement.OwnerClan.Leader;
+                bool otherOwner = targetLeader != null && leader != targetLeader;
+
+                Impression imp = otherOwner
+                    ? MemoryStore.Instance.GetImpression(leader, targetLeader)
+                    : default(Impression);
 
                 float weight = Config.Current.PersonalityWeight;
                 PersonalityVector v = PersonalityCalculator.Compute(leader);
@@ -125,33 +130,43 @@ namespace LivingCharacters
                         PersonalityCombos.CombatBonus(leader), PersonalityCombos.DefenseBonus(leader));
                 }
 
-                float affFactor = 1f - Config.Current.AiWeight * imp.Affinity;
-
-                // 恩怨偏向（PM `GrudgeSystem`）：打谁 / 救谁。只对「围城+劫掠」「守城」两档生效，和 PM 的 missionType 判断完全一致。
-                float relation = SafeRelation(leader, targetLeader);
-                float grudgeFactor = 1f;
-                if (missionType == Army.ArmyTypes.Besieger || missionType == Army.ArmyTypes.Raider)
+                // 进攻/劫掠时好感越高越不想打（1 - w*aff），守城驰援时好感越高越愿意救（1 + w*aff）。
+                float affFactor = 1f;
+                if (otherOwner)
                 {
-                    grudgeFactor = PersonalityModifiers.Blend(
-                        PersonalityModifiers.TargetAttackBias(
-                            PersonalityCalculator.Compute(targetLeader), IdOf(leader),
-                            relation, imp.Affinity), weight);
+                    affFactor = missionType == Army.ArmyTypes.Defender
+                        ? 1f + Config.Current.AiWeight * imp.Affinity
+                        : 1f - Config.Current.AiWeight * imp.Affinity;
                 }
-                else if (missionType == Army.ArmyTypes.Defender)
+
+                // 恩怨偏向（PM `GrudgeSystem`）：打谁 / 救谁。只对「围城+劫掠」「守城」两档且非自家封地生效。
+                float grudgeFactor = 1f;
+                if (otherOwner)
                 {
-                    bool sameFaction = false;
-                    try
+                    float relation = SafeRelation(leader, targetLeader);
+                    if (missionType == Army.ArmyTypes.Besieger || missionType == Army.ArmyTypes.Raider)
                     {
-                        sameFaction = leader.MapFaction != null
-                            && leader.MapFaction == targetLeader.MapFaction;
+                        grudgeFactor = PersonalityModifiers.Blend(
+                            PersonalityModifiers.TargetAttackBias(
+                                PersonalityCalculator.Compute(targetLeader), IdOf(leader),
+                                relation, imp.Affinity), weight);
                     }
-                    catch
+                    else if (missionType == Army.ArmyTypes.Defender)
                     {
-                        sameFaction = false;
+                        bool sameFaction = false;
+                        try
+                        {
+                            sameFaction = leader.MapFaction != null
+                                && leader.MapFaction == targetLeader.MapFaction;
+                        }
+                        catch
+                        {
+                            sameFaction = false;
+                        }
+                        grudgeFactor = PersonalityModifiers.Blend(
+                            PersonalityModifiers.TargetReinforceBias(IdOf(leader), relation, sameFaction),
+                            weight);
                     }
-                    grudgeFactor = PersonalityModifiers.Blend(
-                        PersonalityModifiers.TargetReinforceBias(IdOf(leader), relation, sameFaction),
-                        weight);
                 }
 
                 // 围魏救赵（PM `StratagemSystem.GetWeiZhaoBias`）。
@@ -161,10 +176,10 @@ namespace LivingCharacters
 
                 float mod = affFactor * persFactor * grudgeFactor * weiZhao;
 
-                // PM 的收口顺序：先把总乘数钳到 0.6~1.6，再对「自己正在围攻的那座城」额外 ×1.4。
-                if (mod < 0.6f) mod = 0.6f;
+                // PM 的收口：整体钳到 0.6~1.6；劫掠档没有军团时地板放宽到 0.35（军团守卫在上方已排除）。
+                float floor = missionType == Army.ArmyTypes.Raider ? 0.35f : 0.6f;
+                if (mod < floor) mod = floor;
                 else if (mod > 1.6f) mod = 1.6f;
-                if (IsBesieging(leader, targetSettlement)) mod *= 1.4f;
 
                 mod = PersonalityModifiers.SafetyClamp(mod, Config.Current.AiMaxDelta);
                 if (Math.Abs(mod - 1f) < 0.001f)
@@ -237,24 +252,6 @@ namespace LivingCharacters
             catch
             {
                 return 0f;
-            }
-        }
-
-        /// <summary>这支部队此刻是不是正在围攻这座城（PM 在收口之后额外 ×1.4）。</summary>
-        private static bool IsBesieging(Hero leader, Settlement targetSettlement)
-        {
-            try
-            {
-                MobileParty party = leader == null ? null : leader.PartyBelongedTo;
-                if (party == null || party.SiegeEvent == null)
-                {
-                    return false;
-                }
-                return party.SiegeEvent.BesiegedSettlement == targetSettlement;
-            }
-            catch
-            {
-                return false;
             }
         }
 

@@ -74,8 +74,17 @@ namespace LivingCharacters
                         "CalculatePartyInfluenceCost", "InfluenceCostPostfix") ? 1 : 0;
                 }
 
-                Installed = true;
-                LastError = patched > 0 ? string.Empty : "no model patched";
+                if (patched > 0)
+                {
+                    Installed = true;
+                    LastError = string.Empty;
+                }
+                else
+                {
+                    _attempts++;
+                    Installed = _attempts >= 5;
+                    LastError = "no model patched";
+                }
                 Log.Info("[ai] 客户端模型补丁：" + patched + " 处（工资/带兵上限/军团影响力）"
                     + (patched == 0 ? "，全部跳过" : string.Empty));
             }
@@ -85,6 +94,16 @@ namespace LivingCharacters
                 Installed = _attempts >= 5;   // 重试 5 次仍失败才放弃
                 LastError = e.GetType().Name + ": " + e.Message;
                 Log.Error("[ai] 客户端模型补丁失败（第 " + _attempts + " 次）", e);
+            }
+        }
+
+        internal static void ResetSession()
+        {
+            if (Installed && !string.IsNullOrEmpty(LastError))
+            {
+                Installed = false;
+                _attempts = 0;
+                _nextTryMs = 0;
             }
         }
 
@@ -99,7 +118,7 @@ namespace LivingCharacters
                     return false;
                 }
 
-                MethodInfo target = model.GetType().GetMethod(methodName);
+                MethodInfo target = CoopReflect.Method(model.GetType(), methodName);
                 if (target == null)
                 {
                     Log.Warn("[ai] 客户端跳过 " + methodName + "：方法不在 "

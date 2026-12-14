@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+	<!-- 阿塞莱六级骑枪，沿用原版 TwoHandedPolearm 的部件组合；YBKZ 自带物品里唯一没有原版对应的一件。 -->
+	<CraftedItem
+	id="FLSQQ"
+	name="法里斯骑枪"
+	crafting_template="TwoHandedPolearm"
+	culture="Culture.aserai"
+	modifier_group="polearm">
+	<Pieces>
+	<Piece
+	id="spear_blade_27"
+	Type="Blade"
+	scale_factor="105" />
+	<Piece
+	id="spear_handle_17"
+	Type="Handle"
+	scale_factor="95" />
+	<Piece
+	id="default_polearm_pommel"
+	Type="Pommel" />
+	</Pieces>
+	</CraftedItem>
+</Items>

@@ -149,7 +149,7 @@ namespace LivingCharacters
 
         private static bool Ready(bool domainOn)
         {
-            return Config.Current.Enable && Config.Current.AiEnable && domainOn;
+            return Config.Current.Enable && Config.Current.AiEnable && domainOn && PersonalityState.Ready;
         }
 
         /// <summary>军团里取军团长，否则取队伍领袖（PM `GetEffectiveLeader`）。</summary>

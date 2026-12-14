@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SPCultures>
+
+	<Culture id="rhodok"
+		name="{=*}罗多克"
+		is_main_culture="true"
+		color="0xff2D3F1D" color2="0xff2D2D2D"
+		basic_troop="NPCCharacter.rhodok_hillman"
+		elite_basic_troop="NPCCharacter.rhodok_riverson"
+		executioner="NPCCharacter.rhodok_knight"
+		melee_militia_troop="NPCCharacter.rhodok_militia_spearman"
+		ranged_militia_troop="NPCCharacter.rhodok_militia_archer"
+		melee_elite_militia_troop="NPCCharacter.rhodok_veteran_militiaman"
+		ranged_elite_militia_troop="NPCCharacter.rhodok_veteran_militia_crossbowman"
+		can_have_settlement="true"
+		prosperity_bonus="1"
+		militia_bonus="1"
+		naval_factor="0.2"
+		villager_party_template="PartyTemplate.villager_rhodok_template"
+		default_party_template="PartyTemplate.kingdom_hero_party_rhodok_template"
+		encounter_background_mesh="encounter_vlandia"
+		militia_party_template="PartyTemplate.militia_rhodok_template"
+		settlement_patrol_template_level_1="PartyTemplate.patrol_party_rhodok_template_level_1"
+		settlement_patrol_template_level_2="PartyTemplate.patrol_party_rhodok_template_level_2"
+		settlement_patrol_template_level_3="PartyTemplate.patrol_party_rhodok_template_level_3"
+		settlement_patrol_template_coastal="PartyTemplate.patrol_party_rhodok_template_coastal"
+		fishing_party_template="PartyTemplate.fishing_party_template_rhodok"
+		shipwright="NPCCharacter.shipwright_vlandia"
+		shipyard_worker="NPCCharacter.shipyard_worker_vlandia"
+		rebels_party_template="PartyTemplate.rebels_rhodok_template"
+		vassal_reward_party_template="PartyTemplate.vassal_reward_troops_rhodok"
+		text="{=*}罗多克人是卡拉迪克定居者与瓦兰迪亚本土部落居民的后裔，他们在瓦兰迪亚以西的河谷与高地山口开辟了家园。罗多克人以其长枪方阵、纪律严明的弩手以及对防御工事的顽强坚守而闻名，长期以来一直抵制被吞并入更大的帝国。他们的社会建立在由誓言与血缘维系的群山社区之上，自由民选举自己的议会首领，争端则通过武力决斗来解决。在格伦瓦尔德的领导下，这些四分五裂的氏族在同一面旗帜——罗多克之熊——下团结起来，从这个分崩离析的世界的混乱中锻造出了一个独立的王国。"
+		tournament_master="NPCCharacter.tournament_master_vlandia"
+		villager="NPCCharacter.rhodok_villager"
+		caravan_master="NPCCharacter.rhodok_caravan_master"
+		caravan_guard="NPCCharacter.rhodok_caravan_guard"
+		veteran_caravan_guard="NPCCharacter.rhodok_veteran_caravan_guard"
+		prison_guard="NPCCharacter.prison_guard_vlandia"
+		guard="NPCCharacter.guard_vlandia"
+		blacksmith="NPCCharacter.blacksmith_vlandia"
+		weaponsmith="NPCCharacter.weaponsmith_vlandia"
+		townswoman="NPCCharacter.rhodok_townswoman"
+		townswoman_infant="NPCCharacter.townswoman_infant_vlandia"
+		townswoman_child="NPCCharacter.townswoman_child_vlandia"
+		townswoman_teenager="NPCCharacter.townswoman_teenager_vlandia"
+		townsman="NPCCharacter.rhodok_townsman"
+		townsman_infant="NPCCharacter.townsman_infant_vlandia"
+		townsman_child="NPCCharacter.townsman_child_vlandia"
+		townsman_teenager="NPCCharacter.townsman_teenager_vlandia"
+		village_woman="NPCCharacter.rhodok_village_woman"
+		villager_male_child="NPCCharacter.villager_child_vlandia"
+		villager_male_teenager="NPCCharacter.villager_teenager_vlandia"
+		villager_female_child="NPCCharacter.village_woman_child_vlandia"
+		villager_female_teenager="NPCCharacter.village_woman_teenager_vlandia"
+		ransom_broker="NPCCharacter.ransom_broker_vlandia"
+		gangleader_bodyguard="NPCCharacter.rhodok_gangleader_bodyguard"
+		merchant_notary="NPCCharacter.rhodok_merchant_notary"
+		artisan_notary="NPCCharacter.rhodok_artisan_notary"
+		preacher_notary="NPCCharacter.rhodok_preacher_notary"
+		rural_notable_notary="NPCCharacter.rhodok_rural_notable_notary"
+		shop_worker="NPCCharacter.shop_worker_vlandia"
+		tavernkeeper="NPCCharacter.tavernkeeper_vlandia"
+		taverngamehost="NPCCharacter.taverngamehost_vlandia"
+		musician="NPCCharacter.musician_vlandia"
+		tavern_wench="NPCCharacter.tavern_wench_vlandia"
+		armorer="NPCCharacter.armorer_vlandia"
+		horseMerchant="NPCCharacter.horseMerchant_vlandia"
+		barber="NPCCharacter.barber_vlandia"
+		merchant="NPCCharacter.rhodok_merchant"
+		beggar="NPCCharacter.beggar_vlandia"
+		female_beggar="NPCCharacter.female_beggar_vlandia"
+		female_dancer="NPCCharacter.female_dancer_vlandia"
+		default_character_creation_body_property="BodyProperty.default_character_creation_body_property_rhodok"
+		faction_banner_key="31.90.90.1836.1836.768.788.0.0.-30.315.116.90.464.464.935.677.0.1.-17.138.116.90.647.647.768.786.0.1.0"
+		default_battle_equipment_roster="EquipmentRoster.rho_civ_commoner_m"
+		default_civilian_equipment_roster="EquipmentRoster.rho_civ_commoner_m"
+		default_stealth_equipment_roster="EquipmentRoster.default_stealth_equipment_roster"
+		duel_preset_equipment_roster="EquipmentRoster.vla_duel_preset_template"
+		marriage_bride_equipment_roster="EquipmentRoster.marriage_female_vla_cutscene_template"
+		start_point_position_x="207.04"
+		start_point_position_y="389.04"
+		board_game_type="Seega">
+		<tournament_team_templates_one_participant>
+			<template name="NPCCharacter.tournament_template_rhodok_one_participant_set_v1" />
+			<template name="NPCCharacter.tournament_template_rhodok_one_participant_set_v2" />
+			<template name="NPCCharacter.tournament_template_rhodok_one_participant_set_v3" />
+			<template name="NPCCharacter.tournament_template_rhodok_one_participant_set_v4" />
+			<template name="NPCCharacter.tournament_template_rhodok_one_participant_set_v5" />
+		</tournament_team_templates_one_participant>
+		<tournament_team_templates_two_participant>
+			<template name="NPCCharacter.tournament_template_rhodok_two_participant_set_v1" />
+			<template name="NPCCharacter.tournament_template_rhodok_two_participant_set_v2" />
+			<template name="NPCCharacter.tournament_template_rhodok_two_participant_set_v3" />
+		</tournament_team_templates_two_participant>
+		<tournament_team_templates_four_participant>
+			<template name="NPCCharacter.tournament_template_rhodok_four_participant_set_v1" />
+			<template name="NPCCharacter.tournament_template_rhodok_four_participant_set_v2" />
+			<template name="NPCCharacter.tournament_template_rhodok_four_participant_set_v3" />
+		</tournament_team_templates_four_participant>
+		<vassal_reward_items>
+			<item id="Item.rho_sarge_greathelm2" />
+			<item id="Item.rho_sword_1_t6" />
+		</vassal_reward_items>
+		<banner_bearer_replacement_weapons>
+			<item id="Item.vlandia_sword_1_t2" />
+			<item id="Item.vlandia_sword_2_t3" />
+			<item id="Item.vlandia_sword_3_t4" />
+			<item id="Item.vlandia_sword_5_t5" />
+		</banner_bearer_replacement_weapons>
+		<caravan_party_templates>
+			<caravan_party_template id="PartyTemplate.caravan_template_rhodok" />
+			<caravan_party_template id="PartyTemplate.naval_caravan_template_rhodok" />
+		</caravan_party_templates>
+		<elite_caravan_party_templates>
+			<caravan_party_template id="PartyTemplate.elite_caravan_template_rhodok" />
+			<caravan_party_template id="PartyTemplate.elite_naval_caravan_template_rhodok" />
+		</elite_caravan_party_templates>
+		<male_names>
+			<name name="{=*}奥尔杜恩" />
+			<name name="{=*}贝兰德" />
+			<name name="{=*}卡尔德里斯" />
+			<name name="{=*}杜马尔克" />
+			<name name="{=*}埃斯特雷克" />
+			<name name="{=*}法尔德雷克" />
+			<name name="{=*}加利安" />
+			<name name="{=*}海伦克" />
+			<name name="{=*}伊奥蒙特" />
+			<name name="{=*}乔维尔德" />
+			<name name="{=*}克瑞文" />
+			<name name="{=*}洛伦" />
+			<name name="{=*}马尔卢克" />
+			<name name="{=*}诺瓦斯" />
+			<name name="{=*}奥维斯" />
+			<name name="{=*}珀莫特" />
+			<name name="{=*}奎兰德" />
+			<name name="{=*}雷杜因" />
+			<name name="{=*}塞尔武克" />
+			<name name="{=*}特尔万德" />
+			<name name="{=*}乌尔蒙德" />
+			<name name="{=*}维尔兰德" />
+			<name name="{=*}韦尔万" />
+			<name name="{=*}尤雷思" />
+			<name name="{=*}布兰内克" />
+			<name name="{=*}科尔梅尔德" />
+			<name name="{=*}德鲁萨尔" />
+			<name name="{=*}加努克" />
+			<name name="{=*}泰拉瑞斯" />
+			<name name="{=*}维兰德" />
+			<name name="{=*}耶雷穆斯" />
+			<name name="{=*}马尔尼德" />
+			<name name="{=*}菲伦蒂斯" />
+			<name name="{=*}布杜克" />
+			<name name="{=*}阿拉延" />
+			<name name="{=*}罗卢克" />
+			<name name="{=*}卡斯托" />
+			<name name="{=*}富德莱姆" />
+			<name name="{=*}马特亚斯" />
+			<name name="{=*}瑞奇森" />
+			<name name="{=*}塔尔奇亚斯" />
+			<name name="{=*}特里比丹" />
+			<name name="{=*}特里姆鲍" />
+			<name name="{=*}尼尔查" />
+		</male_names>
+		<female_names>
+			<name name="{=*}阿达拉" />
+			<name name="{=*}贝林斯" />
+			<name name="{=*}卡韦纳" />
+			<name name="{=*}德洛拉" />
+			<name name="{=*}埃斯维纳" />
+			<name name="{=*}法莱斯" />
+			<name name="{=*}格温娜拉" />
+			<name name="{=*}海琳卡" />
+			<name name="{=*}伊丝维斯" />
+			<name name="{=*}乔维拉" />
+			<name name="{=*}科瑞达" />
+			<name name="{=*}莱萨拉" />
+			<name name="{=*}马林斯" />
+			<name name="{=*}诺雷拉" />
+			<name name="{=*}纹达拉" />
+			<name name="{=*}佩拉达" />
+			<name name="{=*}罗维娜" />
+			<name name="{=*}塞文卡" />
+			<name name="{=*}塔林斯" />
+			<name name="{=*}乌尔维娜" />
+			<name name="{=*}维拉达" />
+			<name name="{=*}温内拉" />
+			<name name="{=*}伊索达" />
+			<name name="{=*}阿黛丽莎" />
+			<name name="{=*}阿加西亚" />
+			<name name="{=*}艾琳娜" />
+			<name name="{=*}阿奈斯" />
+			<name name="{=*}苞西娅" />
+			<name name="{=*}埃莱安德拉" />
+			<name name="{=*}福布斯" />
+			<name name="{=*}格蕾娜" />
+			<name name="{=*}格韦纳埃尔" />
+			<name name="{=*}梅赛德斯" />
+			<name name="{=*}米莱亚" />
+			<name name="{=*}萨拉" />
+			<name name="{=*}蒂梅蒂" />
+		</female_names>
+		<clan_names>
+			<name name="{=*}德尔·阿尔梅拉" />
+			<name name="{=*}德尔·布夫兰" />
+			<name name="{=*}德尔·查扎" />
+			<name name="{=*}德尔·切莱兹" />
+			<name name="{=*}德尔·迪里内" />
+			<name name="{=*}德尔·杜马尔" />
+			<name name="{=*}德尔·埃默" />
+			<name name="{=*}德尔·埃佩斯" />
+			<name name="{=*}德尔·埃尔盖隆" />
+			<name name="{=*}德尔·费德纳" />
+			<name name="{=*}德尔·格伦马尔" />
+			<name name="{=*}德尔·伊布德莱斯" />
+			<name name="{=*}德尔·伊尔维亚" />
+			<name name="{=*}德尔·伊斯蒂尔" />
+			<name name="{=*}德尔·贾米切" />
+			<name name="{=*}德尔·马拉斯" />
+			<name name="{=*}德尔·帕古恩杜尔" />
+			<name name="{=*}德尔·雷韦兰" />
+			<name name="{=*}德尔·鲁尔迪" />
+			<name name="{=*}德尔·萨伦" />
+			<name name="{=*}德尔·萨里米什" />
+			<name name="{=*}德尔·迪亚尔" />
+			<name name="{=*}德尔·韦达尔" />
+		</clan_names>
+		<!-- Rhodok identity: river/coastal naval people + productive bound villages,
+		     with a penalty reflecting their fractious, council-led clans that resist
+		     forming grand armies. nord_ship_movemenet_increase is defined by NavalDLC
+		     (same feat nord uses); the vlandian feats are base-game.
+		     NOTE: do NOT put comments INSIDE <cultural_feats> — CultureObject.Deserialize
+		     iterates every child node and reads node.Attributes["id"], which NREs on a
+		     comment node and aborts the whole culture's deserialization. -->
+		<cultural_feats>
+			<feat id="nord_ship_movemenet_increase" />
+			<feat id="vlandian_villages_production_bonus" />
+			<feat id="vlandian_increased_army_influence_cost" />
+		</cultural_feats>
+		<possible_clan_banner_icon_ids>
+			<icon id="100" />
+			<icon id="102" />
+			<icon id="103" />
+			<icon id="106" />
+			<icon id="110" />
+			<icon id="115" />
+			<icon id="138" />
+			<icon id="155" />
+			<icon id="156" />
+			<icon id="157" />
+			<icon id="315" />
+			<icon id="316" />
+		</possible_clan_banner_icon_ids>
+		<notable_templates>
+			<template name="NPCCharacter.spc_notable_rhodok_merch1" />
+			<template name="NPCCharacter.spc_notable_rhodok_merch2" />
+			<template name="NPCCharacter.spc_notable_rhodok_merch3" />
+			<template name="NPCCharacter.spc_notable_rhodok_artisan1" />
+			<template name="NPCCharacter.spc_notable_rhodok_gangleader1" />
+			<template name="NPCCharacter.spc_notable_rhodok_gangleader2" />
+			<template name="NPCCharacter.spc_notable_rhodok_rural1" />
+			<template name="NPCCharacter.spc_notable_rhodok_rural2" />
+			<template name="NPCCharacter.spc_notable_rhodok_headman1" />
+			<template name="NPCCharacter.spc_notable_rhodok_headman2" />
+		</notable_templates>
+		<lord_templates>
+			<template name="NPCCharacter.iron_thistle_leader" />
+			<template name="NPCCharacter.iron_thistle_hero1" />
+			<template name="NPCCharacter.iron_thistle_hero2" />
+			<template name="NPCCharacter.iron_thistle_hero3" />
+		</lord_templates>
+		<rebellion_hero_templates>
+			<template name="NPCCharacter.iron_thistle_leader" />
+			<template name="NPCCharacter.iron_thistle_hero1" />
+		</rebellion_hero_templates>
+		<basic_mercenary_troops>
+			<template name="NPCCharacter.rhodok_hillman" />
+		</basic_mercenary_troops>
+	</Culture>
+
+</SPCultures>

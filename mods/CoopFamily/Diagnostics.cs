@@ -131,7 +131,8 @@ namespace CoopFamily
                   .Append(" withinOneLess=").Append(nearLimit)
                   .Append(" playerClanChildren=").Append(playerClanChildren)
                   .Append(" limits=").Append(Config.Current.PlayerMaxChildren)
-                  .Append("/").Append(Config.Current.LordMaxChildren);
+                  .Append("/").Append(Config.Current.LordMaxChildren)
+                  .Append(" perHero=").Append(Config.Current.PerHeroChildLimit);
 
                 sb.Append(" | heroes=").Append(totalHeroes)
                   .Append(" withMother=").Append(withMother)
@@ -348,6 +349,8 @@ namespace CoopFamily
                     + ")/父(" + (FamilyPregnancyModel.HasVirile(father) ? "儿孙满堂" : "无") + ")"
                     + " 母亲家族是玩家家族=" + FamilyRules.IsPlayerClan(mother.Clan)
                     + " 有生育容量=" + capacity
+                    + " 各自孩子=母(" + FamilyRules.GetLivingChildCountOfHero(mother)
+                    + ")/父(" + FamilyRules.GetLivingChildCountOfHero(father) + ")"
                     + " 模型概率=" + (chance < 0f ? "<err>" : (chance * 100f).ToString("0.##") + "%")
                     + " 距离内概率=" + (((sameSettlement || sameParty) && !IsBusy(mother) && !IsBusy(father))
                         ? (chance < 0f ? "?" : (chance * 100f).ToString("0.##") + "%")

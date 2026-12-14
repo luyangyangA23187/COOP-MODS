@@ -202,23 +202,32 @@ if (-not (Test-Path $entryPath)) {
         }
     }
 
-    # 「门槛不满足要置灰，不许再藏」：求婚那条必须是 BlockedBy，而不是 When
+    # 「门槛不满足要置灰，不许再藏」：求婚选项必须是 option.Block，而不是 When 直接把门槛藏掉
     $marriagePath = Join-Path $dlgDir 'MarriageDialogue.cs'
     if (Test-Path $marriagePath) {
         $check++
         $marriageRaw = [System.IO.File]::ReadAllText($marriagePath, [System.Text.Encoding]::UTF8)
-        if ($marriageRaw -match '\.BlockedBy\(') {
-            Ok '求婚选项用 BlockedBy（置灰 + 悬停提示），不再整条藏掉'
+        if ($marriageRaw -match 'option\.Block\s*=') {
+            Ok '求婚选项用 option.Block（置灰 + 悬停提示），不再整条藏掉'
         } else {
-            Bad '求婚选项没有 BlockedBy —— 门槛不满足时又会"选项直接消失"'
+            Bad '求婚选项没有 option.Block —— 门槛不满足时又会"选项直接消失"'
         }
 
         $check++
-        if ($marriageRaw.Contains('此事且待回音') -and -not $marriageRaw.Contains('.Outcome(')) {
-            Ok '异步求婚只有中性等待结局，不读取旧 LastBarterIsAccepted'
+        if ($marriageRaw.Contains('StartBarter') -and -not ($marriageRaw -match '\.Outcome\(')) {
+            Ok '求婚走 StartBarter 的异步回执，不按上一次 barter 结果显示成败'
         } else {
             Bad '异步求婚仍可能按上一次 barter 结果显示成功/失败'
         }
+    }
+
+    # 领主对话只留一条入口，子项必须挂到 TalkDialogue.Start 上
+    $talkPath = Join-Path $dlgDir 'TalkDialogue.cs'
+    $check++
+    if ((Test-Path $talkPath) -and ($entryRaw -match 'TalkDialogue\.Register\(\)') -and ($entryRaw -match 'TalkDialogue\.Commit\(\)')) {
+        Ok '领主对话走统一入口 TalkDialogue（子项挂完再 Commit）'
+    } else {
+        Bad '缺少统一入口 TalkDialogue，或 RegisterAll 没有先 Register 再 Commit'
     }
 }
 
@@ -227,11 +236,15 @@ $check++
 $behaviorPath = Join-Path $root 'libs\CoopDialogue\DialogueBehavior.cs'
 $behaviorRaw = [System.IO.File]::ReadAllText($behaviorPath, [System.Text.Encoding]::UTF8)
 $addPlayerLines = [regex]::Matches($behaviorRaw, 'starter\.AddPlayerLine\(').Count
-$clickableArgs = [regex]::Matches($behaviorRaw, 'MakeClickable\(definition\)').Count
-if ($addPlayerLines -gt 0 -and $addPlayerLines -eq $clickableArgs) {
-    Ok ('AddPlayerLine ' + $addPlayerLines + ' 处全部带了 MakeClickable（可点条件真的接上了）')
+$playerLineCalls = [regex]::Matches($behaviorRaw, 'starter\.AddPlayerLine\((?s).*?\);')
+$noClickable = 0
+foreach ($call in $playerLineCalls) {
+    if ($call.Value -notmatch '(?s),\s*[A-Za-z_]*Clickable\(') { $noClickable++ }
+}
+if ($addPlayerLines -gt 0 -and $noClickable -eq 0 -and $playerLineCalls.Count -eq $addPlayerLines) {
+    Ok ('AddPlayerLine ' + $addPlayerLines + ' 处全部带了可点条件委托（置灰 / tooltip 真的接上了）')
 } else {
-    Bad ('AddPlayerLine ' + $addPlayerLines + ' 处，但 MakeClickable 只传了 ' + $clickableArgs + ' 处')
+    Bad ('AddPlayerLine ' + $addPlayerLines + ' 处，缺可点条件 ' + $noClickable + ' 处（漏了第 8 个参数 = 永远可点）')
 }
 
 # CoopFamily 必须彻底退出对话层（否则两边都会注册，出现重复选项）

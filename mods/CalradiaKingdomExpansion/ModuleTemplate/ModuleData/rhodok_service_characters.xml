@@ -1,0 +1,750 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<NPCCharacters>
+  <!-- Rhodok service troops: identical to Vlandian/NavalDLC equivalents, renamed + culture=rhodok. -->
+  <NPCCharacter id="rhodok_caravan_master" default_group="Infantry" level="26" name="罗多克商队头领" occupation="CaravanGuard" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="130" />
+      <skill id="Riding" value="130" />
+      <skill id="OneHanded" value="160" />
+      <skill id="TwoHanded" value="80" />
+      <skill id="Polearm" value="60" />
+      <skill id="Bow" value="80" />
+      <skill id="Crossbow" value="20" />
+      <skill id="Throwing" value="50" />
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.Rho_cleaver_2hsword_t3" />
+        <equipment slot="Head" id="Item.guards_kettle_over_padded_coif" />
+        <equipment slot="Cape" id="Item.battania_scarf_a" />
+        <equipment slot="Body" id="Item.banded_leather_over_mail" />
+        <equipment slot="Leg" id="Item.battania_leather_boots" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_mace_2_t4" />
+        <equipment slot="Cape" id="Item.battania_cloak_b" />
+        <equipment slot="Head" id="Item.kettle_helmet_over_padded_cap" />
+        <equipment slot="Body" id="Item.banded_leather_over_mail" />
+        <equipment slot="Leg" id="Item.battania_leather_boots" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_caravan_guard" default_group="Cavalry" level="21" name="罗多克商队护卫" upgrade_requires="ItemCategory.horse" occupation="CaravanGuard" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="40" />
+      <skill id="Riding" value="100" />
+      <skill id="OneHanded" value="110" />
+      <skill id="TwoHanded" value="15" />
+      <skill id="Polearm" value="160" />
+      <skill id="Bow" value="40" />
+      <skill id="Crossbow" value="60" />
+      <skill id="Throwing" value="15" />
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_cleaver_sword_6_t5" />
+        <equipment slot="Item1" id="Item.sling_war" />
+        <equipment slot="Item2" id="Item.sling_ironammo" />
+        <equipment slot="Item3" id="Item.sling_ironammo" />
+        <equipment slot="Head" id="Item.kettle_helmet_over_arming_coif" />
+        <equipment slot="Body" id="Item.empire_horseman_armor" />
+        <equipment slot="Cape" id="Item.green_hood" />
+        <equipment slot="Leg" id="Item.empire_horseman_boots" />
+        <equipment slot="Gloves" id="Item.rho_leather_gloves" />
+      </EquipmentRoster>
+      <equipment slot="Horse" id="Item.vlandia_horse" />
+      <equipment slot="HorseHarness" id="Item.light_harness" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_veteran_caravan_guard" default_group="Cavalry" level="26" name="罗多克资深商队护卫" occupation="CaravanGuard" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="80" />
+      <skill id="Riding" value="130" />
+      <skill id="OneHanded" value="130" />
+      <skill id="TwoHanded" value="80" />
+      <skill id="Polearm" value="160" />
+      <skill id="Bow" value="50" />
+      <skill id="Crossbow" value="60" />
+      <skill id="Throwing" value="20" />
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.Rho_Glaive_polearm_noble" />
+        <equipment slot="Head" id="Item.rho_kettle_helmet_with_leather" />
+        <equipment slot="Body" id="Item.rho_scale_cuirass" />
+        <equipment slot="Cape" id="Item.battania_scarf_a" />
+        <equipment slot="Leg" id="Item.leather_cavalier_boots" />
+        <equipment slot="Gloves" id="Item.mail_mitten_e" />
+      </EquipmentRoster>
+      <equipment slot="Horse" id="Item.vlandia_horse" />
+      <equipment slot="HorseHarness" id="Item.stripped_leather_harness" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_armed_trader" default_group="Ranged" level="16" name="罗多克武装商人" occupation="CaravanGuard" culture="Culture.rhodok" is_basic_troop="true">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="80" />
+      <skill id="Riding" value="10" />
+      <skill id="OneHanded" value="60" />
+      <skill id="TwoHanded" value="40" />
+      <skill id="Polearm" value="40" />
+      <skill id="Bow" value="30" />
+      <skill id="Crossbow" value="70" />
+      <skill id="Throwing" value="30" />
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow_a" />
+        <equipment slot="Item1" id="Item.bolt_a" />
+        <equipment slot="Item2" id="Item.falchion_sword_t2" />
+        <equipment slot="Head" id="Item.cervelliere_over_arming_coif" />
+        <equipment slot="Cape" id="Item.padded_leather_shoulders" />
+        <equipment slot="Body" id="Item.ragged_robes" />
+        <equipment slot="Leg" id="Item.leather_cavalier_boots" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_militia_spearman" default_group="Infantry" level="11" name="罗多克民兵长矛兵" occupation="Soldier" culture="Culture.rhodok" skill_template="SkillSet.infantry_heavyinfantry_level11_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_vlandia" />
+    </face>
+    <skills>
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.nord_spear_2_t2" />
+        <equipment slot="Item1" id="Item.rho_mace_1_t2" />
+        <equipment slot="Item2" id="Item.old_kite_shield" />
+        <equipment slot="Head" id="Item.cervelliere_over_padded_cap" />
+        <equipment slot="Gloves" id="Item.rho_leather_gloves" />
+        <equipment slot="Body" id="Item.nord_casual_tunic" />
+        <equipment slot="Leg" id="Item.leather_shoes" />
+        <equipment slot="Cape" id="Item.hood" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.imperial_spear_t2" />
+        <equipment slot="Item1" id="Item.peasant_pickaxe_1_t1" />
+        <equipment slot="Item2" id="Item.old_kite_shield" />
+        <equipment slot="Head" id="Item.arming_cap" />
+        <equipment slot="Gloves" id="Item.rho_leather_gloves" />
+        <equipment slot="Body" id="Item.bandit_envelope_dress_v1" />
+        <equipment slot="Leg" id="Item.leather_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.western_spear_1_t2" />
+        <equipment slot="Item1" id="Item.falchion_sword_t2" />
+        <equipment slot="Item2" id="Item.old_kite_shield" />
+        <equipment slot="Item3" id="Item.peasant_hammer_2_t1" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Gloves" id="Item.rho_leather_gloves" />
+        <equipment slot="Cape" id="Item.hood" />
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Leg" id="Item.leather_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Item0" id="Item.western_spear_1_t2" />
+        <equipment slot="Item1" id="Item.peasant_hammer_1_t1" />
+        <equipment slot="Item2" id="Item.bracketed_heater_shield" />
+        <equipment slot="Item3" id="Item.falchion_sword_t2" />
+        <equipment slot="Head" id="Item.cervelliere_over_padded_cap" />
+        <equipment slot="Cape" id="Item.green_hood" />
+        <equipment slot="Body" id="Item.battania_civil_a" />
+        <equipment slot="Leg" id="Item.leather_shoes" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_militia_archer" default_group="Ranged" level="11" name="罗多克民兵弩手" occupation="Soldier" culture="Culture.rhodok" skill_template="SkillSet.ranged_skirmisher_level11_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_vlandia" />
+    </face>
+    <skills>
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow_i" />
+        <equipment slot="Item1" id="Item.bolt_a" />
+        <equipment slot="Item2" id="Item.bolt_a" />
+        <equipment slot="Item3" id="Item.peasant_hammer_1_t1" />
+        <equipment slot="Head" id="Item.laced_coif" />
+        <equipment slot="Body" id="Item.layered_robe" />
+        <equipment slot="Leg" id="Item.leather_shoes" />
+        <equipment slot="Cape" id="Item.rough_tied_boots" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow_i" />
+        <equipment slot="Item1" id="Item.bolt_a" />
+        <equipment slot="Item2" id="Item.bolt_a" />
+        <equipment slot="Item3" id="Item.peasant_pickaxe_1_t1" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Body" id="Item.bandit_gambeson" />
+        <equipment slot="Leg" id="Item.rough_tied_boots" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow_i" />
+        <equipment slot="Item1" id="Item.bolt_a" />
+        <equipment slot="Item2" id="Item.bolt_a" />
+        <equipment slot="Item3" id="Item.peasant_hatchet_1_t1" />
+        <equipment slot="Body" id="Item.hemp_tunic" />
+        <equipment slot="Cape" id="Item.hood" />
+        <equipment slot="Leg" id="Item.rough_tied_boots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_m" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_naval_armed_trader" default_group="Ranged" level="16" name="罗多克商队商人" occupation="CaravanGuard" culture="Culture.rhodok" is_basic_troop="true">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <Traits>
+      <Trait id="NavalSoldier" value="1" />
+    </Traits>
+    <skills>
+      <skill id="Athletics" value="80" />
+      <skill id="Riding" value="10" />
+      <skill id="OneHanded" value="60" />
+      <skill id="TwoHanded" value="40" />
+      <skill id="Polearm" value="40" />
+      <skill id="Bow" value="30" />
+      <skill id="Crossbow" value="70" />
+      <skill id="Throwing" value="30" />
+      <skill id="Mariner" value="50" />
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow_a" />
+        <equipment slot="Item1" id="Item.bolt_a" />
+        <equipment slot="Item2" id="Item.falchion_sword_t2" />
+        <equipment slot="Head" id="Item.cervelliere_over_arming_coif" />
+        <equipment slot="Cape" id="Item.padded_leather_shoulders" />
+        <equipment slot="Body" id="Item.ragged_robes" />
+        <equipment slot="Leg" id="Item.leather_cavalier_boots" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_naval_caravan_guard" default_group="Infantry" level="21" name="罗多克商队护卫" occupation="CaravanGuard" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <Traits>
+      <Trait id="NavalSoldier" value="1" />
+    </Traits>
+    <skills>
+      <skill id="Athletics" value="100" />
+      <skill id="Riding" value="10" />
+      <skill id="OneHanded" value="100" />
+      <skill id="TwoHanded" value="15" />
+      <skill id="Polearm" value="100" />
+      <skill id="Bow" value="40" />
+      <skill id="Crossbow" value="60" />
+      <skill id="Throwing" value="15" />
+      <skill id="Mariner" value="50" />
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_cleaver_sword_6_t5" />
+        <equipment slot="Item1" id="Item.sling_war" />
+        <equipment slot="Item2" id="Item.sling_ironammo" />
+        <equipment slot="Item3" id="Item.sling_ironammo" />
+        <equipment slot="Head" id="Item.kettle_helmet_over_arming_coif" />
+        <equipment slot="Body" id="Item.buckled_wildsman_armor" />
+        <equipment slot="Cape" id="Item.padded_leather_shoulders" />
+        <equipment slot="Leg" id="Item.leather_cavalier_boots" />
+        <equipment slot="Gloves" id="Item.splinted_bracers" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_naval_veteran_caravan_guard" default_group="Infantry" level="26" name="罗多克老练商队护卫" occupation="CaravanGuard" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <Traits>
+      <Trait id="NavalSoldier" value="1" />
+    </Traits>
+    <skills>
+      <skill id="Athletics" value="120" />
+      <skill id="Riding" value="30" />
+      <skill id="OneHanded" value="110" />
+      <skill id="TwoHanded" value="80" />
+      <skill id="Polearm" value="120" />
+      <skill id="Bow" value="50" />
+      <skill id="Crossbow" value="40" />
+      <skill id="Throwing" value="40" />
+      <skill id="Mariner" value="70" />
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.Rho_Glaive_polearm_noble" />
+        <equipment slot="Head" id="Item.rho_kettle_helmet_with_leather" />
+        <equipment slot="Body" id="Item.rho_scale_cuirass" />
+        <equipment slot="Cape" id="Item.battania_scarf_a" />
+        <equipment slot="Leg" id="Item.leather_cavalier_boots" />
+        <equipment slot="Gloves" id="Item.mail_mitten_e" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+  <!-- ==================== VILLAGER ==================== -->
+  <!-- Rhodok village peasant. Upgrades into the Rhodok basic recruit so that
+	     villagers recruited from Rhodok villages become Rhodok soldiers (not
+	     Vlandian recruits). Used by Culture.villager and villager_rhodok_template. -->
+  <NPCCharacter id="rhodok_villager" default_group="Infantry" level="1" name="{=dJwvH6YJ}罗多克农民" occupation="Villager" culture="Culture.rhodok" skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.villager_rhodok" />
+    </face>
+    <skills />
+    <upgrade_targets>
+      <upgrade_target id="NPCCharacter.rhodok_hillman" />
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_hammer_1_t1" />
+        <equipment slot="Body" id="Item.burlap_waistcoat" />
+        <equipment slot="Head" id="Item.nordic_civilian_hat" />
+        <equipment slot="Gloves" id="Item.rho_leather_gloves" />
+        <equipment slot="Leg" id="Item.ragged_boots" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_pickaxe_1_t1" />
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Cape" id="Item.rho_hunters_shawl" />
+        <equipment slot="Leg" id="Item.nord_casual_boots" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_pitchfork_1_t1" />
+        <equipment slot="Body" id="Item.roughcloth_shortcoat" />
+        <equipment slot="Head" id="Item.rho_boarskin_mantle" />
+        <equipment slot="Leg" id="Item.ragged_boots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_m" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- ==================== RHODOK SETTLEMENT POPULATION ==================== -->
+  <!-- Townsfolk, village women + notable templates. Battanian-faced
+	     (BodyProperty.townsman_rhodok / townswoman_rhodok), Rhodok civilian gear.
+	     Wired into spcultures.xml so settlements stop spawning Vlandians. -->
+  <NPCCharacter id="rhodok_townsman" default_group="Infantry" level="1" name="{=q6gtgDrV}罗多克镇民" occupation="Townsfolk" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Gloves" id="Item.rho_leather_gloves" />
+        <equipment slot="Leg" id="Item.ragged_boots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_m" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_townswoman" default_group="Infantry" level="1" is_female="true" name="{=SCZlVrYh}罗多克城镇妇人" occupation="Townsfolk" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.townswoman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Body" id="Item.battania_female_civil_a" />
+        <equipment slot="Leg" id="Item.strapped_jackboots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_f" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_village_woman" default_group="Infantry" level="1" is_female="true" name="{=hNmEYEJp}罗多克农村妇女" occupation="Villager" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.townswoman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Body" id="Item.battania_female_civil_a" />
+        <equipment slot="Leg" id="Item.strapped_jackboots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_f" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_merchant_notary" default_group="Infantry" level="1" name="{=rhoD5}罗多克商人" occupation="Townsfolk" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_sword_1_t6" />
+        <equipment slot="Head" id="Item.open_padded_coif" />
+        <equipment slot="Body" id="Item.merchants_fur_coat" />
+        <equipment slot="Leg" id="Item.northman_raider_boot" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_heavy" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_artisan_notary" default_group="Infantry" level="1" name="{=YR82DKcS}罗多克工匠" occupation="Townsfolk" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Gloves" id="Item.rho_leather_gloves" />
+        <equipment slot="Leg" id="Item.ragged_boots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_m" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_preacher_notary" default_group="Infantry" level="1" name="{=trxOem9Z}罗多克传教士" occupation="Townsfolk" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Gloves" id="Item.rho_leather_gloves" />
+        <equipment slot="Leg" id="Item.ragged_boots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_m" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_rural_notable_notary" default_group="Infantry" level="1" name="{=6B744rGW}罗多克村长" occupation="Townsfolk" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Gloves" id="Item.rho_leather_gloves" />
+        <equipment slot="Leg" id="Item.ragged_boots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_m" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_gangleader_bodyguard" default_group="Infantry" level="1" name="{=ERLtabTT}罗多克暴徒" occupation="Townsfolk" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.cleaver_sword_t3" />
+        <equipment slot="Body" id="Item.studded_fur_armor" />
+        <equipment slot="Leg" id="Item.northman_raider_boot" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_thug" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_merchant" default_group="Infantry" level="1" name="{=WcJNUhZv}罗多克商人" occupation="GoodsTrader" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Item0" id="Item.rho_sword_1_t6" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Body" id="Item.merchants_fur_coat" />
+        <equipment slot="Leg" id="Item.northman_raider_boot" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_sword_1_t6" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Body" id="Item.merchants_fur_coat" />
+        <equipment slot="Leg" id="Item.northman_raider_boot" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+  <!-- ==================== RHODOK NOTABLE TEMPLATES ==================== -->
+  <!-- Referenced by spcultures.xml <notable_templates>. Settlement notable
+	     heroes (merchant/artisan/gang leader/rural notable/headman) are created
+	     from these; their gear = the template's civilian equipment, face =
+	     the Battanian-keyed townsman_rhodok / townswoman_rhodok templates. -->
+  <NPCCharacter id="spc_notable_rhodok_merch1" is_hero="false" occupation="Merchant" culture="Culture.rhodok" name="{=rhoD5}罗多克商人">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_sword_1_t6" />
+        <equipment slot="Head" id="Item.open_padded_coif" />
+        <equipment slot="Body" id="Item.merchants_fur_coat" />
+        <equipment slot="Leg" id="Item.northman_raider_boot" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_heavy" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_notable_rhodok_merch2" is_hero="false" occupation="Merchant" culture="Culture.rhodok" name="{=rhoD5}罗多克商人">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Gloves" id="Item.rho_leather_gloves" />
+        <equipment slot="Leg" id="Item.ragged_boots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_m" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_notable_rhodok_merch3" is_hero="false" is_female="true" occupation="Merchant" culture="Culture.rhodok" name="{=rhoD5}罗多克商人">
+    <face>
+      <face_key_template value="BodyProperty.townswoman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Body" id="Item.battania_female_civil_a" />
+        <equipment slot="Leg" id="Item.strapped_jackboots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_f" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_notable_rhodok_artisan1" is_hero="false" occupation="Artisan" culture="Culture.rhodok" name="{=YR82DKcS}罗多克工匠">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Gloves" id="Item.rho_leather_gloves" />
+        <equipment slot="Leg" id="Item.ragged_boots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_m" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_notable_rhodok_gangleader1" is_hero="false" occupation="GangLeader" culture="Culture.rhodok" name="{=ERLtabTT}罗多克暴徒">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.cleaver_sword_t3" />
+        <equipment slot="Body" id="Item.studded_fur_armor" />
+        <equipment slot="Leg" id="Item.northman_raider_boot" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_thug" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_notable_rhodok_gangleader2" is_hero="false" occupation="GangLeader" culture="Culture.rhodok" name="{=ERLtabTT}罗多克暴徒">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.cleaver_sword_t3" />
+        <equipment slot="Body" id="Item.studded_fur_armor" />
+        <equipment slot="Leg" id="Item.northman_raider_boot" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_thug" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_notable_rhodok_rural1" is_hero="false" occupation="RuralNotable" culture="Culture.rhodok" name="{=DUiNrlwn}罗多克村长">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Gloves" id="Item.rho_leather_gloves" />
+        <equipment slot="Leg" id="Item.ragged_boots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_m" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_notable_rhodok_rural2" is_hero="false" is_female="true" occupation="RuralNotable" culture="Culture.rhodok" name="{=DUiNrlwn}罗多克村长">
+    <face>
+      <face_key_template value="BodyProperty.townswoman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Body" id="Item.battania_female_civil_a" />
+        <equipment slot="Leg" id="Item.strapped_jackboots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_f" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_notable_rhodok_headman1" is_hero="false" occupation="Headman" culture="Culture.rhodok" name="{=MhdMIzXs}罗多克部族首领">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Gloves" id="Item.rho_leather_gloves" />
+        <equipment slot="Leg" id="Item.ragged_boots" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_m" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_notable_rhodok_headman2" is_hero="false" occupation="Headman" culture="Culture.rhodok" name="{=MhdMIzXs}罗多克部族首领">
+    <face>
+      <face_key_template value="BodyProperty.townsman_rhodok" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_sword_1_t6" />
+        <equipment slot="Head" id="Item.open_padded_coif" />
+        <equipment slot="Body" id="Item.merchants_fur_coat" />
+        <equipment slot="Leg" id="Item.northman_raider_boot" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_heavy" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- ==================== ELITE MILITIA ==================== -->
+  <!-- Veteran town/village militia. Wired to Culture.melee_elite_militia_troop
+	     and ranged_elite_militia_troop so high-loyalty Rhodok settlements field
+	     these instead of the basic militia. -->
+  <NPCCharacter id="rhodok_veteran_militiaman" default_group="Infantry" level="16" name="{=Z9vS7OQt}罗多克资深民兵" occupation="Soldier" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="80" />
+      <skill id="Riding" value="20" />
+      <skill id="OneHanded" value="80" />
+      <skill id="TwoHanded" value="40" />
+      <skill id="Polearm" value="90" />
+      <skill id="Bow" value="20" />
+      <skill id="Crossbow" value="20" />
+      <skill id="Throwing" value="60" />
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_spear_1_t3" />
+        <equipment slot="Item1" id="Item.cleaver_sword_t3" />
+        <equipment slot="Item2" id="Item.worn_kite_shield" />
+        <equipment slot="Body" id="Item.buckled_wildsman_armor" />
+        <equipment slot="Head" id="Item.cervelliere_over_laced_coif" />
+        <equipment slot="Leg" id="Item.nord_poor_boot" />
+        <equipment slot="Gloves" id="Item.padded_vambrace" />
+        <equipment slot="Cape" id="Item.battania_woodland_cloak" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_spear_1_t3" />
+        <equipment slot="Item1" id="Item.rho_axe1" />
+        <equipment slot="Item2" id="Item.bracketed_heater_shield" />
+        <equipment slot="Body" id="Item.vlandia_bandit_a" />
+        <equipment slot="Head" id="Item.segmented_cervelliere_over_padded_cloth" />
+        <equipment slot="Leg" id="Item.rough_tied_boots" />
+        <equipment slot="Gloves" id="Item.nord_casual_bracers" />
+        <equipment slot="Cape" id="Item.chainmail_shoulder_armor_b" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_m" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rhodok_veteran_militia_crossbowman" default_group="Ranged" level="16" name="{=hcYo09jT}罗多克资深民兵弩手" occupation="Soldier" culture="Culture.rhodok">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="70" />
+      <skill id="Riding" value="20" />
+      <skill id="OneHanded" value="60" />
+      <skill id="TwoHanded" value="30" />
+      <skill id="Polearm" value="40" />
+      <skill id="Bow" value="20" />
+      <skill id="Crossbow" value="100" />
+      <skill id="Throwing" value="40" />
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow_b" />
+        <equipment slot="Item1" id="Item.bolt_c" />
+        <equipment slot="Item2" id="Item.short_sword_t3" />
+        <equipment slot="Item3" id="Item.bolt_c" />
+        <equipment slot="Body" id="Item.battania_civil_a" />
+        <equipment slot="Head" id="Item.kettle_helmet_over_arming_coif" />
+        <equipment slot="Leg" id="Item.rough_tied_boots" />
+        <equipment slot="Gloves" id="Item.highland_gloves" />
+        <equipment slot="Cape" id="Item.battania_woodland_cloak" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow_i" />
+        <equipment slot="Item1" id="Item.bolt_a" />
+        <equipment slot="Item2" id="Item.falchion_sword_t2" />
+        <equipment slot="Item3" id="Item.bolt_a" />
+        <equipment slot="Body" id="Item.sleeveless_padded_coat" />
+        <equipment slot="Head" id="Item.mail_coif" />
+        <equipment slot="Gloves" id="Item.mail_mitten" />
+        <equipment slot="Leg" id="Item.nord_poor_boot" />
+        <equipment slot="Cape" id="Item.battania_scarf_a" />
+      </EquipmentRoster>
+      <EquipmentSet id="rho_civ_commoner_m" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="gear_practice_dummy_rhodok" default_group="Infantry" is_hero="false" occupation="Special" culture="Culture.rhodok" name="{=!}罗多克装备假人" skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.guard" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_sickle_1_t1" />
+        <equipment slot="Head" id="Item.padded_coif" />
+        <equipment slot="Body" id="Item.cloth_tunic" />
+        <equipment slot="Leg" id="Item.leather_cavalier_boots" />
+        <equipment slot="Gloves" id="Item.leather_gloves" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_sickle_1_t1" />
+        <equipment slot="Body" id="Item.long_woolen_tunic" />
+        <equipment slot="Leg" id="Item.leather_cavalier_boots" />
+        <equipment slot="Gloves" id="Item.leather_gloves" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_sickle_1_t1" />
+        <equipment slot="Body" id="Item.cloth_tunic" />
+        <equipment slot="Leg" id="Item.leather_cavalier_boots" />
+      </EquipmentRoster>
+      <EquipmentSet id="npc_wanderer_equipment_template_vlandia" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+</NPCCharacters>

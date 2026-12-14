@@ -636,8 +636,14 @@ namespace LivingCharacters
                         {
                             stillGoing = false;
                         }
-                        // 目标销毁后原版会 SetMoveModeHold；必须要求目标存活，避免每小时对销毁对象重复下单。
-                        if (!stillGoing && order.Target != null && order.Target.IsActive && order.Retries < 2)
+                        // 目标销毁或原战斗已结束时不补令，避免拉出新的非预期遭遇战。
+                        bool targetInBattle = order.Target != null && order.Target.IsActive
+                            && order.Target.MapEvent != null
+                            && string.Equals(BattleId(order.Target.MapEvent), order.BattleId, StringComparison.Ordinal);
+                        bool canReissue = !party.IsDisbanding && party.CurrentSettlement == null
+                            && party.SiegeEvent == null
+                            && (party.Army == null || party.Army.LeaderParty == party);
+                        if (!stillGoing && targetInBattle && canReissue && order.Retries < 2)
                         {
                             try
                             {
@@ -819,7 +825,8 @@ namespace LivingCharacters
                 {
                     continue;
                 }
-                if (!party.IsActive || party.MapEvent != null || party.CurrentSettlement != null)
+                if (!party.IsActive || party.MapEvent != null || party.SiegeEvent != null
+                    || party.CurrentSettlement != null)
                 {
                     continue;
                 }
@@ -1077,7 +1084,7 @@ namespace LivingCharacters
             // 原版 EncounterManager.StartPartyEncounter:79-88 / StartBattleAction.Apply:25-30：与被追者同阵营就站同侧，跨阵营就站对面。
             // 因此必须追「对面」队长；追「想加入方」只在同王国碰巧正确，同盟/中立/跨王国会分错边。
             MobileParty target = MobilePartyOf(enemySideRef);
-            if (target == null)
+            if (target == null || party.IsCurrentlyAtSea != target.IsCurrentlyAtSea)
             {
                 return false;
             }
@@ -1198,14 +1205,14 @@ namespace LivingCharacters
                     kind = "tp_reinforce";
                     valence = 0.4f;
                     salience = 0.6f;
-                    summary = Name(third) + " 率军赶来增援。";
+                    summary = Name(third) + "为报旧恩，率军支援。";
                     break;
                 case PersonalityModifiers.ThirdPartyAction.Chivalry:
                     affected = joinedLeader;
                     kind = "tp_chivalry";
                     valence = 0.5f;
                     salience = 0.6f;
-                    summary = Name(third) + " 路见不平，率部驰援。";
+                    summary = Name(third) + "路见不平，率军支援。";
                     break;
                 case PersonalityModifiers.ThirdPartyAction.Revenge:
                     // 被复仇的是对面那个仇人（他才是「受害者」）。
@@ -1213,7 +1220,7 @@ namespace LivingCharacters
                     kind = "tp_revenge";
                     valence = -0.3f;
                     salience = 0.6f;
-                    summary = Name(third) + " 闻讯赶来，向仇人杀来。";
+                    summary = Name(third) + "率军攻击仇人。";
                     break;
                 case PersonalityModifiers.ThirdPartyAction.Betray:
                     // 被辜负的是「他声称要帮的那一方」= 对面的守/攻方。
@@ -1221,21 +1228,21 @@ namespace LivingCharacters
                     kind = "tp_betray";
                     valence = -0.7f;
                     salience = 0.8f;
-                    summary = Name(third) + " 假意增援，实则倒戈。";
+                    summary = Name(third) + "假意支援后倒戈。";
                     break;
                 case PersonalityModifiers.ThirdPartyAction.Spy:
                     affected = joinedLeader;
                     kind = "tp_spy";
                     valence = -0.2f;
                     salience = 0.5f;
-                    summary = Name(third) + " 率部混入阵营，意图不明。";
+                    summary = Name(third) + "趁乱加入。";
                     break;
                 case PersonalityModifiers.ThirdPartyAction.Loot:
                     affected = joinedLeader;
                     kind = "tp_loot";
                     valence = -0.3f;
                     salience = 0.5f;
-                    summary = Name(third) + " 趁乱逼近。";
+                    summary = Name(third) + "趁乱加入，沿途劫掠。";
                     break;
                 default:
                     return;
@@ -1306,12 +1313,29 @@ namespace LivingCharacters
         {
             try
             {
-                return battle.IsPlayerMapEvent;
+                if (battle == null) return false;
+                if (battle.IsPlayerMapEvent) return true;
+                return SideHasPlayer(battle.AttackerSide) || SideHasPlayer(battle.DefenderSide);
             }
             catch
             {
                 return false;
             }
+        }
+
+        private static bool SideHasPlayer(MapEventSide side)
+        {
+            if (side == null || side.Parties == null) return false;
+            for (int i = 0; i < side.Parties.Count; i++)
+            {
+                MapEventParty mep = side.Parties[i];
+                MobileParty mp = mep != null && mep.Party != null ? mep.Party.MobileParty : null;
+                if (mp != null && PlayerProbe.Of(mp) == PlayerKind.Player)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static float Distance(MobileParty party, Vec2 position)

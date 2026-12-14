@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+	<Name value="Coop RTS Camera"/>
+	<Id value="CoopRtsCamera"/>
+	<Version value="v0.1.0" />
+	<DefaultModule value="false"/>
+	<ModuleCategory value="Singleplayer"/>
+	<Official value="false"/>
+	<DependedModules>
+		<DependedModule Id="Native"/>
+		<DependedModule Id="SandBoxCore"/>
+		<DependedModule Id="Sandbox"/>
+		<DependedModule Id="Coop"/>
+	</DependedModules>
+	<SubModules>
+		<SubModule>
+			<Name value="CoopRtsCamera"/>
+			<DLLName value="CoopRtsCamera.dll"/>
+			<SubModuleClassType value="CoopRtsCamera.CoopRtsCameraSubModule"/>
+			<!-- 双端必须装同一份：服务端加载后只读配置就早退，相机与指挥都在代码里按 Env.IsServer 挡掉。 -->
+			<Tags>
+				<Tag key="IsNoRenderModeElement" value="false"/>
+			</Tags>
+		</SubModule>
+	</SubModules>
+</Module>

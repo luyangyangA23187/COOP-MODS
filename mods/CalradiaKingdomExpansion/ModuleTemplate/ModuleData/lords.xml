@@ -1,0 +1,1735 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<NPCCharacters>
+  <NPCCharacter id="rho_lord_graverth" name="{=lord.rho_lord_graverth}格拉弗斯" age="33" voice="ironic" default_group="Infantry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="33.1" weight="0.5695" build="0.6202" key="000A8C0ACB58009C767ABAC516883A774C22A9DD6D43799AD865A58DBB92487C03399635033A266700000000000000000000000000000000000000004A742042" />
+    </face>
+    <Traits>
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <skills>
+      <skill id="OneHanded" value="154" />
+      <skill id="TwoHanded" value="112" />
+      <skill id="Polearm" value="249" />
+      <skill id="Crossbow" value="196" />
+      <skill id="Throwing" value="94" />
+      <skill id="Riding" value="26" />
+      <skill id="Athletics" value="235" />
+      <skill id="Crafting" value="92" />
+      <skill id="Scouting" value="58" />
+      <skill id="Tactics" value="156" />
+      <skill id="Roguery" value="80" />
+      <skill id="Charm" value="95" />
+      <skill id="Trade" value="59" />
+      <skill id="Steward" value="152" />
+      <skill id="Medicine" value="115" />
+      <skill id="Engineering" value="146" />
+      <skill id="Leadership" value="147" />
+      <skill id="Mariner" value="240" />
+      <skill id="Boatswain" value="200" />
+      <skill id="Shipmaster" value="230" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_heavy" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_tellrogen" name="{=lord.rho_lord_tellrogen}特尔罗根" age="31" voice="ironic" default_group="Infantry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="31.1" weight="0.6312" build="0" key="000A8C0AE15807CD767ABAC516883A774C22A9DD6D43799AD865A58DBB92487C03609635063A266700000000000000000000000000000000000000004AC42042" />
+    </face>
+    <Traits>
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Valor" value="2" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <skills>
+      <skill id="OneHanded" value="188" />
+      <skill id="TwoHanded" value="178" />
+      <skill id="Polearm" value="180" />
+      <skill id="Crossbow" value="193" />
+      <skill id="Throwing" value="86" />
+      <skill id="Riding" value="47" />
+      <skill id="Athletics" value="213" />
+      <skill id="Crafting" value="90" />
+      <skill id="Scouting" value="77" />
+      <skill id="Tactics" value="172" />
+      <skill id="Roguery" value="63" />
+      <skill id="Charm" value="86" />
+      <skill id="Trade" value="60" />
+      <skill id="Steward" value="180" />
+      <skill id="Medicine" value="184" />
+      <skill id="Engineering" value="79" />
+      <skill id="Leadership" value="126" />
+      <skill id="Mariner" value="190" />
+      <skill id="Boatswain" value="127" />
+      <skill id="Shipmaster" value="129" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_medium" />
+      <EquipmentSet id="rhodok_civ_template_heavy" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_adalinth" name="{=lord.rho_lord_adalinth}阿达林斯" age="29" voice="softspoken" default_group="Infantry" is_hero="true" is_female="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="29.23" weight="0.3" build="0.7838" key="001870062458100188CB65D933956BAD6866B53767DDA6A8A88824294989839B00CC46030C56954200000000000000000000000000000000000000005F8C2042" />
+    </face>
+    <Traits>
+      <Trait id="Honor" value="1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Valor" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <skills>
+      <skill id="OneHanded" value="250" />
+      <skill id="TwoHanded" value="167" />
+      <skill id="Polearm" value="160" />
+      <skill id="Crossbow" value="239" />
+      <skill id="Throwing" value="119" />
+      <skill id="Riding" value="15" />
+      <skill id="Athletics" value="243" />
+      <skill id="Crafting" value="97" />
+      <skill id="Scouting" value="129" />
+      <skill id="Tactics" value="107" />
+      <skill id="Roguery" value="99" />
+      <skill id="Charm" value="117" />
+      <skill id="Trade" value="116" />
+      <skill id="Steward" value="163" />
+      <skill id="Medicine" value="115" />
+      <skill id="Engineering" value="141" />
+      <skill id="Leadership" value="185" />
+      <skill id="Mariner" value="163" />
+      <skill id="Boatswain" value="75" />
+      <skill id="Shipmaster" value="125" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_lady" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_etroqen" name="{=lord.rho_lord_etroqen}埃特罗肯" age="34" voice="curt" default_group="Infantry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="34.1" weight="0.5695" build="0.6202" key="000A640ACB5800CB3A7ABAC516883A774C22A892C7CB6A75D865A58DBB92487C03999635093A266700000000000000000000000000000000000000004B3C7042" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="167" />
+      <skill id="TwoHanded" value="94" />
+      <skill id="Polearm" value="192" />
+      <skill id="Crossbow" value="235" />
+      <skill id="Throwing" value="67" />
+      <skill id="Riding" value="49" />
+      <skill id="Athletics" value="279" />
+      <skill id="Crafting" value="154" />
+      <skill id="Scouting" value="197" />
+      <skill id="Tactics" value="184" />
+      <skill id="Roguery" value="100" />
+      <skill id="Charm" value="64" />
+      <skill id="Trade" value="124" />
+      <skill id="Steward" value="217" />
+      <skill id="Medicine" value="75" />
+      <skill id="Engineering" value="110" />
+      <skill id="Leadership" value="195" />
+      <skill id="Mariner" value="151" />
+      <skill id="Boatswain" value="122" />
+      <skill id="Shipmaster" value="118" />
+    </skills>
+    <Traits>
+      <Trait id="Honor" value="1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Valor" value="2" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_flamboyant" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_grunwalder" name="{=lord.rho_lord_grunwalder}格伦瓦尔德" age="47" is_female="false" voice="ironic" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="47" weight="0.4954" build="0.3843" key="00154C0795581105235998DD8B46D5B83745C7BADE65F6B3857B9687B4BA657503B676350B8E4B930000000000000000000000000000000000000000336C1042" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="237" />
+      <skill id="TwoHanded" value="121" />
+      <skill id="Polearm" value="192" />
+      <skill id="Crossbow" value="186" />
+      <skill id="Throwing" value="130" />
+      <skill id="Riding" value="39" />
+      <skill id="Athletics" value="231" />
+      <skill id="Crafting" value="58" />
+      <skill id="Scouting" value="64" />
+      <skill id="Tactics" value="275" />
+      <skill id="Roguery" value="78" />
+      <skill id="Charm" value="53" />
+      <skill id="Trade" value="83" />
+      <skill id="Steward" value="229" />
+      <skill id="Medicine" value="97" />
+      <skill id="Engineering" value="197" />
+      <skill id="Leadership" value="220" />
+      <skill id="Mariner" value="135" />
+      <skill id="Boatswain" value="134" />
+      <skill id="Shipmaster" value="177" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="2" />
+      <Trait id="Honor" value="-2" />
+      <Trait id="Generosity" value="-1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_king_template_bat_m" />
+      <EquipmentSet id="rhodok_king_template_civ_m" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_raich" name="莱希" age="22" is_female="false" voice="softspoken" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="22.12" weight="0" build="1" key="000D4C078F5820CE3E4D957573867770179767926C957A5CA4C93B7C7BA79677008F0603086BB339000000000000000000000000000000000000000015144042" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="220" />
+      <skill id="TwoHanded" value="190" />
+      <skill id="Polearm" value="228" />
+      <skill id="Crossbow" value="218" />
+      <skill id="Throwing" value="138" />
+      <skill id="Riding" value="49" />
+      <skill id="Athletics" value="265" />
+      <skill id="Crafting" value="70" />
+      <skill id="Scouting" value="103" />
+      <skill id="Tactics" value="187" />
+      <skill id="Roguery" value="93" />
+      <skill id="Charm" value="86" />
+      <skill id="Trade" value="132" />
+      <skill id="Steward" value="268" />
+      <skill id="Medicine" value="97" />
+      <skill id="Engineering" value="180" />
+      <skill id="Leadership" value="143" />
+      <skill id="Mariner" value="134" />
+      <skill id="Boatswain" value="97" />
+      <skill id="Shipmaster" value="123" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="-2" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_woodsman" />
+      <EquipmentSet id="rhodok_civ_template_heavy" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_yvinka" name="伊文卡" age="39" is_female="true" voice="softspoken" default_group="Ranged" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="39.21" weight="0.496" build="0.6528" key="00135000234400047588B8888BC86A7485987C4CD1C68ABB676D955B989B677300BA76030B285828000000000000000000000000000000000000000023843043" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="217" />
+      <skill id="TwoHanded" value="183" />
+      <skill id="Polearm" value="223" />
+      <skill id="Crossbow" value="214" />
+      <skill id="Throwing" value="67" />
+      <skill id="Riding" value="13" />
+      <skill id="Athletics" value="292" />
+      <skill id="Crafting" value="117" />
+      <skill id="Scouting" value="103" />
+      <skill id="Tactics" value="193" />
+      <skill id="Roguery" value="69" />
+      <skill id="Charm" value="118" />
+      <skill id="Trade" value="145" />
+      <skill id="Steward" value="201" />
+      <skill id="Medicine" value="202" />
+      <skill id="Engineering" value="166" />
+      <skill id="Leadership" value="168" />
+      <skill id="Mariner" value="117" />
+      <skill id="Boatswain" value="105" />
+      <skill id="Shipmaster" value="132" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_medium" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_falsevor" name="法尔瑟沃" age="22" is_female="false" voice="ironic" default_group="Infantry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="22.16" weight="0.5602" build="0.5814" key="001054078A5822CD43575468A8C6247566739767B8A227BB5866CE6358566A8700A986030A28749C000000000000000000000000000000000000000053547004" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="165" />
+      <skill id="TwoHanded" value="135" />
+      <skill id="Polearm" value="255" />
+      <skill id="Crossbow" value="190" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="9" />
+      <skill id="Athletics" value="236" />
+      <skill id="Crafting" value="98" />
+      <skill id="Scouting" value="106" />
+      <skill id="Tactics" value="186" />
+      <skill id="Roguery" value="91" />
+      <skill id="Charm" value="135" />
+      <skill id="Trade" value="52" />
+      <skill id="Steward" value="188" />
+      <skill id="Medicine" value="179" />
+      <skill id="Engineering" value="120" />
+      <skill id="Leadership" value="209" />
+      <skill id="Mariner" value="104" />
+      <skill id="Boatswain" value="90" />
+      <skill id="Shipmaster" value="86" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="2" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_heavy" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_talbar" name="{=lord.rho_lord_talbar}塔尔巴" age="22" is_female="false" voice="curt" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="22.13" weight="0.5231" build="0.5015" key="001384009D0037CE47777A56CC7757249632424E88D6A5A74CBCDB5298C4B69400B886030BDC3BA50000000000000000000000000000000000000000416C4145" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="159" />
+      <skill id="TwoHanded" value="146" />
+      <skill id="Polearm" value="173" />
+      <skill id="Crossbow" value="320" />
+      <skill id="Throwing" value="129" />
+      <skill id="Riding" value="44" />
+      <skill id="Athletics" value="280" />
+      <skill id="Crafting" value="85" />
+      <skill id="Scouting" value="52" />
+      <skill id="Tactics" value="106" />
+      <skill id="Roguery" value="89" />
+      <skill id="Charm" value="107" />
+      <skill id="Trade" value="140" />
+      <skill id="Steward" value="228" />
+      <skill id="Medicine" value="186" />
+      <skill id="Engineering" value="181" />
+      <skill id="Leadership" value="186" />
+      <skill id="Mariner" value="167" />
+      <skill id="Boatswain" value="101" />
+      <skill id="Shipmaster" value="89" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="2" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="-1" />
+      <Trait id="Honor" value="0" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_heavy" />
+      <EquipmentSet id="rhodok_civ_template_heavy" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_urien" name="尤里安" age="28" is_female="false" voice="curt" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="22.13" weight="0.5884" build="0.4653" key="0018A4078A44191CC57797ADA65BE8DAA8E659E66DBB7A94A29A4A5596A2479900B796030B786A5A00000000000000000000000000000000000000003F741145" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="211" />
+      <skill id="TwoHanded" value="190" />
+      <skill id="Polearm" value="251" />
+      <skill id="Crossbow" value="200" />
+      <skill id="Throwing" value="73" />
+      <skill id="Riding" value="37" />
+      <skill id="Athletics" value="251" />
+      <skill id="Crafting" value="161" />
+      <skill id="Scouting" value="71" />
+      <skill id="Tactics" value="143" />
+      <skill id="Roguery" value="76" />
+      <skill id="Charm" value="85" />
+      <skill id="Trade" value="108" />
+      <skill id="Steward" value="168" />
+      <skill id="Medicine" value="142" />
+      <skill id="Engineering" value="134" />
+      <skill id="Leadership" value="116" />
+      <skill id="Mariner" value="129" />
+      <skill id="Boatswain" value="103" />
+      <skill id="Shipmaster" value="138" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="-1" />
+      <Trait id="Honor" value="2" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_medium" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_neala" name="内拉" age="22" is_female="true" voice="earnest" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="22.13" weight="0.1207" build="0.6079" key="0010640792B430078799358DD96B575696BA7D64657BC76E95929AB84B886BCB0099260309D68CB9000000000000000000000000000000000000000031343004" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="163" />
+      <skill id="TwoHanded" value="84" />
+      <skill id="Polearm" value="217" />
+      <skill id="Crossbow" value="215" />
+      <skill id="Throwing" value="119" />
+      <skill id="Riding" value="31" />
+      <skill id="Athletics" value="296" />
+      <skill id="Crafting" value="86" />
+      <skill id="Scouting" value="90" />
+      <skill id="Tactics" value="180" />
+      <skill id="Roguery" value="62" />
+      <skill id="Charm" value="63" />
+      <skill id="Trade" value="77" />
+      <skill id="Steward" value="233" />
+      <skill id="Medicine" value="99" />
+      <skill id="Engineering" value="86" />
+      <skill id="Leadership" value="167" />
+      <skill id="Mariner" value="192" />
+      <skill id="Boatswain" value="105" />
+      <skill id="Shipmaster" value="187" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="2" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="-1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_medium" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_oryn" name="奥林" age="45" is_female="false" voice="softspoken" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="45.13" weight="0.6262" build="0.2366" key="0013A40411B420C3AA76956788D558A3541635745C9A69139575CBC49735484600A496030AD7746700000000000000000000000000000000000000003F648105" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="216" />
+      <skill id="TwoHanded" value="181" />
+      <skill id="Polearm" value="184" />
+      <skill id="Crossbow" value="230" />
+      <skill id="Throwing" value="64" />
+      <skill id="Riding" value="25" />
+      <skill id="Athletics" value="241" />
+      <skill id="Crafting" value="162" />
+      <skill id="Scouting" value="109" />
+      <skill id="Tactics" value="116" />
+      <skill id="Roguery" value="100" />
+      <skill id="Charm" value="142" />
+      <skill id="Trade" value="146" />
+      <skill id="Steward" value="173" />
+      <skill id="Medicine" value="201" />
+      <skill id="Engineering" value="165" />
+      <skill id="Leadership" value="218" />
+      <skill id="Mariner" value="153" />
+      <skill id="Boatswain" value="107" />
+      <skill id="Shipmaster" value="109" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="0" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_heavy" />
+      <EquipmentSet id="rhodok_civ_template_heavy" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_fraich" name="弗莱希" age="25" is_female="false" voice="ironic" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="25.13" weight="0.6262" build="0.2366" key="0013A4041BB4234BAA76956788D558A3541635745C9A69139575CBC49735484600A496030AD7746700000000000000000000000000000000000000003F648105" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="168" />
+      <skill id="TwoHanded" value="172" />
+      <skill id="Polearm" value="151" />
+      <skill id="Crossbow" value="246" />
+      <skill id="Throwing" value="109" />
+      <skill id="Riding" value="18" />
+      <skill id="Athletics" value="286" />
+      <skill id="Crafting" value="86" />
+      <skill id="Scouting" value="127" />
+      <skill id="Tactics" value="154" />
+      <skill id="Roguery" value="87" />
+      <skill id="Charm" value="119" />
+      <skill id="Trade" value="114" />
+      <skill id="Steward" value="238" />
+      <skill id="Medicine" value="157" />
+      <skill id="Engineering" value="118" />
+      <skill id="Leadership" value="147" />
+      <skill id="Mariner" value="115" />
+      <skill id="Boatswain" value="109" />
+      <skill id="Shipmaster" value="158" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="2" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="-2" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_heavy" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_verluc" name="{=lord.rho_lord_verluc}维尔卢克" age="43" is_female="false" voice="curt" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="44.01" weight="0" build="0.2423" key="0018840B9244154C27AA896A64B32B34A778DB69752B66DA6E7C35E2B59B3BC800F406030F37C613000000000000000000000000000000000000000039FC40C2" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="151" />
+      <skill id="TwoHanded" value="128" />
+      <skill id="Polearm" value="169" />
+      <skill id="Crossbow" value="197" />
+      <skill id="Throwing" value="147" />
+      <skill id="Riding" value="37" />
+      <skill id="Athletics" value="221" />
+      <skill id="Crafting" value="111" />
+      <skill id="Scouting" value="193" />
+      <skill id="Tactics" value="190" />
+      <skill id="Roguery" value="58" />
+      <skill id="Charm" value="128" />
+      <skill id="Trade" value="147" />
+      <skill id="Steward" value="201" />
+      <skill id="Medicine" value="275" />
+      <skill id="Engineering" value="133" />
+      <skill id="Leadership" value="164" />
+      <skill id="Mariner" value="163" />
+      <skill id="Boatswain" value="107" />
+      <skill id="Shipmaster" value="94" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="-1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_heavy" />
+      <EquipmentSet id="rhodok_civ_template_heavy" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_dumont" name="{=lord.rho_lord_dumont}杜蒙" age="37" is_female="false" voice="curt" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="37.13" weight="0.4997" build="0.6695" key="0005540A404430CFB891A887A763BBBADB95D44C68788D4673B85AC366179D6300AA76030A2A6934000000000000000000000000000000000000000047444146" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="197" />
+      <skill id="TwoHanded" value="196" />
+      <skill id="Polearm" value="188" />
+      <skill id="Crossbow" value="202" />
+      <skill id="Throwing" value="65" />
+      <skill id="Riding" value="5" />
+      <skill id="Athletics" value="225" />
+      <skill id="Crafting" value="61" />
+      <skill id="Scouting" value="94" />
+      <skill id="Tactics" value="169" />
+      <skill id="Roguery" value="220" />
+      <skill id="Charm" value="56" />
+      <skill id="Trade" value="82" />
+      <skill id="Steward" value="252" />
+      <skill id="Medicine" value="77" />
+      <skill id="Engineering" value="117" />
+      <skill id="Leadership" value="114" />
+      <skill id="Mariner" value="134" />
+      <skill id="Boatswain" value="130" />
+      <skill id="Shipmaster" value="174" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="-1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="2" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_heavy" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- ==================== DEL GRUNWALD FAMILY ==================== -->
+  <NPCCharacter id="lord_rhodok_grunhild" name="格伦希尔德" age="19" is_female="true" voice="softspoken" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="18.21" weight="0.5355" build="0.341" key="000D7C078758300FA67A97ABDA963EB16D54B757987A295B63886EB6663A6363005586030571B35D00000000000000000000000000000000000000005EAC3084" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="184" />
+      <skill id="TwoHanded" value="180" />
+      <skill id="Polearm" value="230" />
+      <skill id="Crossbow" value="219" />
+      <skill id="Throwing" value="128" />
+      <skill id="Riding" value="30" />
+      <skill id="Athletics" value="246" />
+      <skill id="Crafting" value="127" />
+      <skill id="Scouting" value="154" />
+      <skill id="Tactics" value="123" />
+      <skill id="Roguery" value="63" />
+      <skill id="Charm" value="87" />
+      <skill id="Trade" value="142" />
+      <skill id="Steward" value="261" />
+      <skill id="Medicine" value="110" />
+      <skill id="Engineering" value="88" />
+      <skill id="Leadership" value="137" />
+      <skill id="Mariner" value="153" />
+      <skill id="Boatswain" value="96" />
+      <skill id="Shipmaster" value="78" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_lady" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_mythilda" name="米希尔达" age="18" is_female="true" voice="softspoken" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="18.21" weight="0.5664" build="0.2701" key="00136C07A9001001A886D93B96693B52C9BB4BB968B6587986677AD78C4B558900748603074B7574000000000000000000000000000000000000000070E42084" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="181" />
+      <skill id="TwoHanded" value="164" />
+      <skill id="Polearm" value="248" />
+      <skill id="Crossbow" value="250" />
+      <skill id="Throwing" value="150" />
+      <skill id="Riding" value="15" />
+      <skill id="Athletics" value="219" />
+      <skill id="Crafting" value="125" />
+      <skill id="Scouting" value="126" />
+      <skill id="Tactics" value="190" />
+      <skill id="Roguery" value="58" />
+      <skill id="Charm" value="66" />
+      <skill id="Trade" value="59" />
+      <skill id="Steward" value="180" />
+      <skill id="Medicine" value="112" />
+      <skill id="Engineering" value="111" />
+      <skill id="Leadership" value="156" />
+      <skill id="Mariner" value="160" />
+      <skill id="Boatswain" value="90" />
+      <skill id="Shipmaster" value="119" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="2" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_heavy" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_ulnrik" name="乌尔尼克" age="58" is_female="false" voice="softspoken" default_group="Infantry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="58" weight="0.6012" build="0.3641" key="0000B80166001202A47A215C874CB9DCB282B5A8A7772186A6B884975C6BA2B40375963507C4796800000000000000000000000000000000000000004CEC4002" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="166" />
+      <skill id="TwoHanded" value="161" />
+      <skill id="Polearm" value="204" />
+      <skill id="Crossbow" value="220" />
+      <skill id="Throwing" value="60" />
+      <skill id="Riding" value="34" />
+      <skill id="Athletics" value="228" />
+      <skill id="Crafting" value="146" />
+      <skill id="Scouting" value="184" />
+      <skill id="Tactics" value="162" />
+      <skill id="Roguery" value="86" />
+      <skill id="Charm" value="118" />
+      <skill id="Trade" value="87" />
+      <skill id="Steward" value="217" />
+      <skill id="Medicine" value="88" />
+      <skill id="Engineering" value="171" />
+      <skill id="Leadership" value="123" />
+      <skill id="Mariner" value="168" />
+      <skill id="Boatswain" value="119" />
+      <skill id="Shipmaster" value="76" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="2" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_heavy" />
+      <EquipmentSet id="rhodok_civ_template_heavy" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_reland" name="雷兰" age="29" is_female="false" voice="curt" default_group="Infantry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="22.21" weight="0.6682" build="0.6682" key="001588061F58030B6B6AC47546673685CBBDCA1889449BC837677C6E846B74A700BAA6030B77D34500000000000000000000000000000000000000003F748082" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="153" />
+      <skill id="TwoHanded" value="154" />
+      <skill id="Polearm" value="212" />
+      <skill id="Crossbow" value="199" />
+      <skill id="Throwing" value="50" />
+      <skill id="Riding" value="21" />
+      <skill id="Athletics" value="254" />
+      <skill id="Crafting" value="120" />
+      <skill id="Scouting" value="76" />
+      <skill id="Tactics" value="131" />
+      <skill id="Roguery" value="81" />
+      <skill id="Charm" value="77" />
+      <skill id="Trade" value="81" />
+      <skill id="Steward" value="244" />
+      <skill id="Medicine" value="169" />
+      <skill id="Engineering" value="134" />
+      <skill id="Leadership" value="169" />
+      <skill id="Mariner" value="108" />
+      <skill id="Boatswain" value="121" />
+      <skill id="Shipmaster" value="108" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="2" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="-1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_heavy" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_brina" name="布里娜" age="22" is_female="true" voice="softspoken" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="22.21" weight="0.6267" build="0.534" key="000A800C64442015876A5A4ADA67747CD584D86BA878AC759D57662A8E27985B0078960307179875000000000000000000000000000000000000000070FC2002" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="232" />
+      <skill id="TwoHanded" value="194" />
+      <skill id="Polearm" value="151" />
+      <skill id="Crossbow" value="214" />
+      <skill id="Throwing" value="52" />
+      <skill id="Riding" value="37" />
+      <skill id="Athletics" value="259" />
+      <skill id="Crafting" value="51" />
+      <skill id="Scouting" value="50" />
+      <skill id="Tactics" value="132" />
+      <skill id="Roguery" value="57" />
+      <skill id="Charm" value="137" />
+      <skill id="Trade" value="93" />
+      <skill id="Steward" value="209" />
+      <skill id="Medicine" value="163" />
+      <skill id="Engineering" value="146" />
+      <skill id="Leadership" value="155" />
+      <skill id="Mariner" value="197" />
+      <skill id="Boatswain" value="138" />
+      <skill id="Shipmaster" value="163" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_woodsman" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- ==================== DEL VELUCALD FAMILY ==================== -->
+  <NPCCharacter id="lord_rhodok_reada" name="雷达" age="43" is_female="true" voice="softspoken" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="43.21" weight="0.4762" build="0.5968" key="00181C0A5114200B395DBBA673961396567B831A57968A7297A18948374D367C00897603089A5DDC000000000000000000000000000000000000000045144042" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="218" />
+      <skill id="TwoHanded" value="186" />
+      <skill id="Polearm" value="169" />
+      <skill id="Crossbow" value="217" />
+      <skill id="Throwing" value="130" />
+      <skill id="Riding" value="11" />
+      <skill id="Athletics" value="285" />
+      <skill id="Crafting" value="116" />
+      <skill id="Scouting" value="135" />
+      <skill id="Tactics" value="150" />
+      <skill id="Roguery" value="100" />
+      <skill id="Charm" value="101" />
+      <skill id="Trade" value="109" />
+      <skill id="Steward" value="243" />
+      <skill id="Medicine" value="103" />
+      <skill id="Engineering" value="172" />
+      <skill id="Leadership" value="208" />
+      <skill id="Mariner" value="195" />
+      <skill id="Boatswain" value="80" />
+      <skill id="Shipmaster" value="169" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_lady" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_rimusk" name="里穆斯克" age="21" is_female="false" voice="earnest" default_group="Infantry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="22.21" weight="0.4762" build="0.5968" key="00181C0A5F1422C5395DBBA673961396567B831A57968A7297A18948374D367C00897603089A5DDC000000000000000000000000000000000000000045142002" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="198" />
+      <skill id="TwoHanded" value="109" />
+      <skill id="Polearm" value="260" />
+      <skill id="Crossbow" value="191" />
+      <skill id="Throwing" value="93" />
+      <skill id="Riding" value="1" />
+      <skill id="Athletics" value="229" />
+      <skill id="Crafting" value="163" />
+      <skill id="Scouting" value="119" />
+      <skill id="Tactics" value="129" />
+      <skill id="Roguery" value="79" />
+      <skill id="Charm" value="135" />
+      <skill id="Trade" value="84" />
+      <skill id="Steward" value="198" />
+      <skill id="Medicine" value="173" />
+      <skill id="Engineering" value="119" />
+      <skill id="Leadership" value="156" />
+      <skill id="Mariner" value="129" />
+      <skill id="Boatswain" value="133" />
+      <skill id="Shipmaster" value="102" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_medium" />
+      <EquipmentSet id="rhodok_civ_template_heavy" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_laruchen" name="拉鲁琴" age="33" is_female="false" voice="curt" default_group="Infantry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="33.21" weight="0.2565" build="0.4262" key="00136C06CF4431C53355E566926BBAEDA523936E7B447459962B848A5D77665300B646030B2576880000000000000000000000000000000000000000516C5042" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="223" />
+      <skill id="TwoHanded" value="70" />
+      <skill id="Polearm" value="181" />
+      <skill id="Crossbow" value="219" />
+      <skill id="Throwing" value="125" />
+      <skill id="Riding" value="4" />
+      <skill id="Athletics" value="208" />
+      <skill id="Crafting" value="86" />
+      <skill id="Scouting" value="75" />
+      <skill id="Tactics" value="142" />
+      <skill id="Roguery" value="69" />
+      <skill id="Charm" value="125" />
+      <skill id="Trade" value="111" />
+      <skill id="Steward" value="257" />
+      <skill id="Medicine" value="179" />
+      <skill id="Engineering" value="152" />
+      <skill id="Leadership" value="166" />
+      <skill id="Mariner" value="182" />
+      <skill id="Boatswain" value="89" />
+      <skill id="Shipmaster" value="143" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_flamboyant" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_gutlans" name="古特兰斯" age="38" is_female="false" voice="curt" default_group="Infantry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="38.21" weight="0.9335" build="0.7459" key="00132807A10020C08D28083C54A986A378A8243A87564C9C4C75558B3EB5B73E00CBE6030CD4C66900000000000000000000000000000000000000002B847006" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="168" />
+      <skill id="TwoHanded" value="161" />
+      <skill id="Polearm" value="220" />
+      <skill id="Crossbow" value="188" />
+      <skill id="Throwing" value="92" />
+      <skill id="Riding" value="41" />
+      <skill id="Athletics" value="203" />
+      <skill id="Crafting" value="166" />
+      <skill id="Scouting" value="106" />
+      <skill id="Tactics" value="191" />
+      <skill id="Roguery" value="85" />
+      <skill id="Charm" value="127" />
+      <skill id="Trade" value="119" />
+      <skill id="Steward" value="273" />
+      <skill id="Medicine" value="118" />
+      <skill id="Engineering" value="195" />
+      <skill id="Leadership" value="188" />
+      <skill id="Mariner" value="114" />
+      <skill id="Boatswain" value="121" />
+      <skill id="Shipmaster" value="91" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="2" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="0" />
+      <Trait id="Generosity" value="-1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_woodsman" />
+      <EquipmentSet id="rhodok_civ_template_heavy" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_aneth" name="茴香" age="28" is_female="true" voice="softspoken" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="28.13" weight="0.5361" build="0.2795" key="00104009801430163692C38CA3C29874666B864A5DAB6AC6B36AA994D569782E0074860307E19356000000000000000000000000000000000000000038FC30C2" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="190" />
+      <skill id="TwoHanded" value="134" />
+      <skill id="Polearm" value="250" />
+      <skill id="Crossbow" value="217" />
+      <skill id="Throwing" value="60" />
+      <skill id="Riding" value="5" />
+      <skill id="Athletics" value="257" />
+      <skill id="Crafting" value="143" />
+      <skill id="Scouting" value="167" />
+      <skill id="Tactics" value="174" />
+      <skill id="Roguery" value="76" />
+      <skill id="Charm" value="114" />
+      <skill id="Trade" value="137" />
+      <skill id="Steward" value="204" />
+      <skill id="Medicine" value="111" />
+      <skill id="Engineering" value="128" />
+      <skill id="Leadership" value="175" />
+      <skill id="Mariner" value="126" />
+      <skill id="Boatswain" value="81" />
+      <skill id="Shipmaster" value="135" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_medium" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- ==================== DEL CULMARR FAMILY ==================== -->
+  <NPCCharacter id="lord_rhodok_elae" name="埃莱" age="19" is_female="true" voice="softspoken" default_group="Ranged" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="19.13" weight="0.5213" build="0.3438" key="001878042AFC30024874A677CC986B7CA4E98B6A82685B783843803FACE7492600A586030A748686000000000000000000000000000000000000000043444084" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="184" />
+      <skill id="TwoHanded" value="69" />
+      <skill id="Polearm" value="188" />
+      <skill id="Crossbow" value="203" />
+      <skill id="Throwing" value="110" />
+      <skill id="Riding" value="11" />
+      <skill id="Athletics" value="217" />
+      <skill id="Crafting" value="164" />
+      <skill id="Scouting" value="138" />
+      <skill id="Tactics" value="181" />
+      <skill id="Roguery" value="69" />
+      <skill id="Charm" value="99" />
+      <skill id="Trade" value="139" />
+      <skill id="Steward" value="161" />
+      <skill id="Medicine" value="88" />
+      <skill id="Engineering" value="130" />
+      <skill id="Leadership" value="166" />
+      <skill id="Mariner" value="143" />
+      <skill id="Boatswain" value="100" />
+      <skill id="Shipmaster" value="200" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_flamboyant" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_aela" name="艾拉" age="19" is_female="true" voice="earnest" default_group="Ranged" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="19.13" weight="0.5213" build="0.3438" key="00187804224430104874A677CC986B7CA4E98B6A82685B783843803FACE7492600A586030A748686000000000000000000000000000000000000000043444084" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="171" />
+      <skill id="TwoHanded" value="161" />
+      <skill id="Polearm" value="193" />
+      <skill id="Crossbow" value="208" />
+      <skill id="Throwing" value="78" />
+      <skill id="Riding" value="7" />
+      <skill id="Athletics" value="292" />
+      <skill id="Crafting" value="163" />
+      <skill id="Scouting" value="118" />
+      <skill id="Tactics" value="109" />
+      <skill id="Roguery" value="58" />
+      <skill id="Charm" value="84" />
+      <skill id="Trade" value="132" />
+      <skill id="Steward" value="271" />
+      <skill id="Medicine" value="202" />
+      <skill id="Engineering" value="88" />
+      <skill id="Leadership" value="105" />
+      <skill id="Mariner" value="192" />
+      <skill id="Boatswain" value="95" />
+      <skill id="Shipmaster" value="76" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_lady" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- ==================== DEL JALENALD FAMILY ==================== -->
+  <NPCCharacter id="lord_rhodok_claudora" name="克劳多拉" age="25" is_female="true" voice="softspoken" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="25.13" weight="0.5214" build="0.1292" key="0010340C5114000DA7D5AB8B93B79B7172A82B9538BA7727742B4736C98A188700728603073BA5C200000000000000000000000000000000000000003EF410C4" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="188" />
+      <skill id="TwoHanded" value="54" />
+      <skill id="Polearm" value="240" />
+      <skill id="Crossbow" value="202" />
+      <skill id="Throwing" value="61" />
+      <skill id="Riding" value="47" />
+      <skill id="Athletics" value="231" />
+      <skill id="Crafting" value="68" />
+      <skill id="Scouting" value="101" />
+      <skill id="Tactics" value="197" />
+      <skill id="Roguery" value="95" />
+      <skill id="Charm" value="116" />
+      <skill id="Trade" value="106" />
+      <skill id="Steward" value="217" />
+      <skill id="Medicine" value="168" />
+      <skill id="Engineering" value="183" />
+      <skill id="Leadership" value="185" />
+      <skill id="Mariner" value="177" />
+      <skill id="Boatswain" value="88" />
+      <skill id="Shipmaster" value="170" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="0" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_heavy" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_etrosq" name="埃特罗斯克" age="29" is_female="false" voice="curt" default_group="Infantry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="29.13" weight="0.1819" build="0.1292" key="00103C0C401430CFA7D5AB8B93B79B7172A82B9538BA7727742B4736C98A188700B236030B3BA5C200000000000000000000000000000000000000003F744146" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="236" />
+      <skill id="TwoHanded" value="144" />
+      <skill id="Polearm" value="195" />
+      <skill id="Crossbow" value="194" />
+      <skill id="Throwing" value="57" />
+      <skill id="Riding" value="37" />
+      <skill id="Athletics" value="265" />
+      <skill id="Crafting" value="65" />
+      <skill id="Scouting" value="77" />
+      <skill id="Tactics" value="122" />
+      <skill id="Roguery" value="73" />
+      <skill id="Charm" value="84" />
+      <skill id="Trade" value="97" />
+      <skill id="Steward" value="251" />
+      <skill id="Medicine" value="177" />
+      <skill id="Engineering" value="75" />
+      <skill id="Leadership" value="167" />
+      <skill id="Mariner" value="118" />
+      <skill id="Boatswain" value="103" />
+      <skill id="Shipmaster" value="132" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_heavy" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_kurnias" name="库尼亚斯" age="54" is_female="false" voice="ironic" default_group="Infantry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="54.13" weight="0.5046" build="0.2582" key="0010400AD70038004DDA9EA69481A8B55A4A589A7BC4884B6AC3BBB97B299B4900348603039976770000000000000000000000000000000000000000065C4086" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="243" />
+      <skill id="TwoHanded" value="166" />
+      <skill id="Polearm" value="183" />
+      <skill id="Crossbow" value="240" />
+      <skill id="Throwing" value="128" />
+      <skill id="Riding" value="33" />
+      <skill id="Athletics" value="277" />
+      <skill id="Crafting" value="189" />
+      <skill id="Scouting" value="86" />
+      <skill id="Tactics" value="172" />
+      <skill id="Roguery" value="81" />
+      <skill id="Charm" value="62" />
+      <skill id="Trade" value="91" />
+      <skill id="Steward" value="215" />
+      <skill id="Medicine" value="87" />
+      <skill id="Engineering" value="140" />
+      <skill id="Leadership" value="197" />
+      <skill id="Mariner" value="197" />
+      <skill id="Boatswain" value="78" />
+      <skill id="Shipmaster" value="116" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="2" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="-1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_medium" />
+      <EquipmentSet id="rhodok_civ_template_heavy" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_garmall" name="加马尔" age="41" is_female="false" voice="ironic" default_group="Infantry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="41.13" weight="0.4901" build="0.3962" key="0013AC08C0703792CA427747814898B515C4B86CA366AAA3654543B6B978888900667603069B7666000000000000000000000000000000000000000060BC30C6" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="212" />
+      <skill id="TwoHanded" value="182" />
+      <skill id="Polearm" value="211" />
+      <skill id="Crossbow" value="199" />
+      <skill id="Throwing" value="85" />
+      <skill id="Riding" value="24" />
+      <skill id="Athletics" value="220" />
+      <skill id="Crafting" value="95" />
+      <skill id="Scouting" value="172" />
+      <skill id="Tactics" value="186" />
+      <skill id="Roguery" value="71" />
+      <skill id="Charm" value="65" />
+      <skill id="Trade" value="73" />
+      <skill id="Steward" value="207" />
+      <skill id="Medicine" value="89" />
+      <skill id="Engineering" value="116" />
+      <skill id="Leadership" value="181" />
+      <skill id="Mariner" value="120" />
+      <skill id="Boatswain" value="98" />
+      <skill id="Shipmaster" value="130" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="0" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_medium" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_ysueth" name="尤斯厄斯" age="38" is_female="true" voice="softspoken" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="38.13" weight="0.1448" build="0.5961" key="0005A0034C4400021747A9977479C8A787B8A1A569B769A9CAB3A91649E2149600992603094C2B750000000000000000000000000000000000000000251C3104" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="199" />
+      <skill id="TwoHanded" value="171" />
+      <skill id="Polearm" value="185" />
+      <skill id="Crossbow" value="230" />
+      <skill id="Throwing" value="57" />
+      <skill id="Riding" value="37" />
+      <skill id="Athletics" value="250" />
+      <skill id="Crafting" value="131" />
+      <skill id="Scouting" value="58" />
+      <skill id="Tactics" value="136" />
+      <skill id="Roguery" value="76" />
+      <skill id="Charm" value="144" />
+      <skill id="Trade" value="61" />
+      <skill id="Steward" value="156" />
+      <skill id="Medicine" value="210" />
+      <skill id="Engineering" value="179" />
+      <skill id="Leadership" value="130" />
+      <skill id="Mariner" value="193" />
+      <skill id="Boatswain" value="136" />
+      <skill id="Shipmaster" value="191" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_woodsman" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_calatin" name="卡拉丁" age="19" is_female="true" voice="earnest" default_group="Cavalry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="19.13" weight="0.1448" build="0.5961" key="00057806004400031747A9977479C8A787B8A1A569B769A9CAB3A91649E2149600992603094C2B750000000000000000000000000000000000000000251C3104" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="180" />
+      <skill id="TwoHanded" value="94" />
+      <skill id="Polearm" value="172" />
+      <skill id="Crossbow" value="220" />
+      <skill id="Throwing" value="110" />
+      <skill id="Riding" value="27" />
+      <skill id="Athletics" value="251" />
+      <skill id="Crafting" value="96" />
+      <skill id="Scouting" value="120" />
+      <skill id="Tactics" value="130" />
+      <skill id="Roguery" value="97" />
+      <skill id="Charm" value="95" />
+      <skill id="Trade" value="149" />
+      <skill id="Steward" value="155" />
+      <skill id="Medicine" value="171" />
+      <skill id="Engineering" value="76" />
+      <skill id="Leadership" value="196" />
+      <skill id="Mariner" value="174" />
+      <skill id="Boatswain" value="133" />
+      <skill id="Shipmaster" value="99" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="2" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_lady" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="lord_rhodok_gerluch" name="格尔卢赫" age="18" is_female="false" voice="earnest" default_group="Infantry" is_hero="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="22.13" weight="0.1448" build="0.5961" key="0005780C404432CC1747A9977479C8A787B8A1A569B769A9CAB3A91649E2149600992603094C2B750000000000000000000000000000000000000000251C30C6" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="201" />
+      <skill id="TwoHanded" value="183" />
+      <skill id="Polearm" value="155" />
+      <skill id="Crossbow" value="202" />
+      <skill id="Throwing" value="134" />
+      <skill id="Riding" value="29" />
+      <skill id="Athletics" value="227" />
+      <skill id="Crafting" value="151" />
+      <skill id="Scouting" value="166" />
+      <skill id="Tactics" value="159" />
+      <skill id="Roguery" value="72" />
+      <skill id="Charm" value="95" />
+      <skill id="Trade" value="121" />
+      <skill id="Steward" value="218" />
+      <skill id="Medicine" value="121" />
+      <skill id="Engineering" value="191" />
+      <skill id="Leadership" value="132" />
+      <skill id="Mariner" value="149" />
+      <skill id="Boatswain" value="91" />
+      <skill id="Shipmaster" value="147" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="0" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="-1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_woodsman" />
+      <EquipmentSet id="rhodok_civ_template_heavy" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="rho_lord_ellian" name="{=lord.rho_lord_ellian}埃利安" age="21" voice="softspoken" default_group="Cavalry" is_hero="true" is_female="true" culture="Culture.vlandia" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" age="21" weight="0.0532" build="0.1273" key="0010340FD2FC0015A886046FB8308BC5DCA9A9996A585718CF1E9C4573F4831300821603084175322134331333FF06770000000000000018000000001D101003" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="204" />
+      <skill id="TwoHanded" value="127" />
+      <skill id="Polearm" value="218" />
+      <skill id="Crossbow" value="209" />
+      <skill id="Throwing" value="124" />
+      <skill id="Riding" value="45" />
+      <skill id="Athletics" value="215" />
+      <skill id="Crafting" value="146" />
+      <skill id="Scouting" value="141" />
+      <skill id="Tactics" value="195" />
+      <skill id="Roguery" value="83" />
+      <skill id="Charm" value="114" />
+      <skill id="Trade" value="77" />
+      <skill id="Steward" value="211" />
+      <skill id="Medicine" value="163" />
+      <skill id="Engineering" value="150" />
+      <skill id="Leadership" value="214" />
+      <skill id="Mariner" value="152" />
+      <skill id="Boatswain" value="86" />
+      <skill id="Shipmaster" value="88" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Honor" value="0" />
+      <Trait id="Calculating" value="2" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="rhodok_bat_template_medium" />
+      <EquipmentSet id="rhodok_civ_template_lady_normal" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- ==================== SONS OF BEINLAND (minor faction leaders) ==================== -->
+  <!-- Reworked from the old "Rhodok Separatists" minor faction (Faction.bein_sons in spclans.xml).
+       These four replace the borrowed native spc_brotherhood_of_woods_leader_0..3 templates. -->
+  <NPCCharacter id="bein_sons_leader" name="{=wgvdKZu7}贝里克" age="46" is_female="false" voice="curt" default_group="Infantry" is_template="true" is_hero="false" culture="Culture.nord" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <face_key_template value="BodyProperty.fighter_nord_veteran" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="210" />
+      <skill id="TwoHanded" value="130" />
+      <skill id="Polearm" value="225" />
+      <skill id="Crossbow" value="200" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="35" />
+      <skill id="Athletics" value="235" />
+      <skill id="Crafting" value="60" />
+      <skill id="Scouting" value="120" />
+      <skill id="Tactics" value="230" />
+      <skill id="Roguery" value="150" />
+      <skill id="Charm" value="60" />
+      <skill id="Trade" value="80" />
+      <skill id="Steward" value="190" />
+      <skill id="Medicine" value="90" />
+      <skill id="Engineering" value="120" />
+      <skill id="Leadership" value="200" />
+      <skill id="Mariner" value="180" />
+      <skill id="Boatswain" value="150" />
+      <skill id="Shipmaster" value="160" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="2" />
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Calculating" value="2" />
+      <Trait id="Honor" value="-2" />
+      <Trait id="Generosity" value="-1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="bein_sons_leader_bat" />
+      <EquipmentSet id="bein_sons_civ" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="bein_sons_hero1" name="{=Ulem7pYu}哈康" age="31" is_female="false" voice="ironic" default_group="Infantry" is_template="true" is_hero="false" culture="Culture.nord" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <face_key_template value="BodyProperty.fighter_nord_veteran" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="188" />
+      <skill id="TwoHanded" value="178" />
+      <skill id="Polearm" value="180" />
+      <skill id="Crossbow" value="193" />
+      <skill id="Throwing" value="86" />
+      <skill id="Riding" value="47" />
+      <skill id="Athletics" value="213" />
+      <skill id="Crafting" value="90" />
+      <skill id="Scouting" value="77" />
+      <skill id="Tactics" value="150" />
+      <skill id="Roguery" value="120" />
+      <skill id="Charm" value="86" />
+      <skill id="Trade" value="60" />
+      <skill id="Steward" value="150" />
+      <skill id="Medicine" value="120" />
+      <skill id="Engineering" value="79" />
+      <skill id="Leadership" value="110" />
+      <skill id="Mariner" value="190" />
+      <skill id="Boatswain" value="127" />
+      <skill id="Shipmaster" value="129" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="2" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="bein_sons_hero_bat" />
+      <EquipmentSet id="bein_sons_civ" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="bein_sons_hero2" name="{=flFgmhjf}塞尔里克" age="35" is_female="false" voice="curt" default_group="Infantry" is_template="true" is_hero="false" culture="Culture.nord" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <face_key_template value="BodyProperty.fighter_nord_veteran" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="167" />
+      <skill id="TwoHanded" value="94" />
+      <skill id="Polearm" value="192" />
+      <skill id="Crossbow" value="235" />
+      <skill id="Throwing" value="67" />
+      <skill id="Riding" value="49" />
+      <skill id="Athletics" value="279" />
+      <skill id="Crafting" value="154" />
+      <skill id="Scouting" value="197" />
+      <skill id="Tactics" value="184" />
+      <skill id="Roguery" value="130" />
+      <skill id="Charm" value="64" />
+      <skill id="Trade" value="124" />
+      <skill id="Steward" value="170" />
+      <skill id="Medicine" value="75" />
+      <skill id="Engineering" value="110" />
+      <skill id="Leadership" value="160" />
+      <skill id="Mariner" value="151" />
+      <skill id="Boatswain" value="122" />
+      <skill id="Shipmaster" value="118" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="bein_sons_hero_bat" />
+      <EquipmentSet id="bein_sons_civ" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="bein_sons_hero3" name="{=xfsye8CK}加蒙德" age="24" is_female="false" voice="ironic" default_group="Infantry" is_template="true" is_hero="false" culture="Culture.nord" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <face_key_template value="BodyProperty.fighter_nord_veteran" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="165" />
+      <skill id="TwoHanded" value="135" />
+      <skill id="Polearm" value="255" />
+      <skill id="Crossbow" value="190" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="9" />
+      <skill id="Athletics" value="236" />
+      <skill id="Crafting" value="98" />
+      <skill id="Scouting" value="106" />
+      <skill id="Tactics" value="160" />
+      <skill id="Roguery" value="130" />
+      <skill id="Charm" value="100" />
+      <skill id="Trade" value="52" />
+      <skill id="Steward" value="150" />
+      <skill id="Medicine" value="120" />
+      <skill id="Engineering" value="120" />
+      <skill id="Leadership" value="150" />
+      <skill id="Mariner" value="104" />
+      <skill id="Boatswain" value="90" />
+      <skill id="Shipmaster" value="86" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="2" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="bein_sons_hero_bat" />
+      <EquipmentSet id="bein_sons_civ" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- ==================== COMPANY OF THE IRON THISTLE (mercenary clan leaders) ==================== -->
+  <!-- Rhodok freebooter company (Faction.company_iron_thistle in spclans.xml), homed at Istianarr
+       (village_V3_4). Crossbow + pike; leaders use EquipmentSet iron_thistle_leader_bat / iron_thistle_hero_bat.
+       Canonical template form (is_template/is_hero=false) like the native minor-faction leaders. -->
+  <NPCCharacter id="iron_thistle_leader" name="{=aRseGia0}布罗根" age="45" is_female="false" voice="curt" default_group="Infantry" is_template="true" is_hero="false" culture="Culture.rhodok" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="230" />
+      <skill id="TwoHanded" value="120" />
+      <skill id="Polearm" value="240" />
+      <skill id="Crossbow" value="70" />
+      <skill id="Throwing" value="80" />
+      <skill id="Riding" value="40" />
+      <skill id="Athletics" value="240" />
+      <skill id="Crafting" value="60" />
+      <skill id="Scouting" value="110" />
+      <skill id="Tactics" value="220" />
+      <skill id="Roguery" value="140" />
+      <skill id="Charm" value="70" />
+      <skill id="Trade" value="90" />
+      <skill id="Steward" value="180" />
+      <skill id="Medicine" value="90" />
+      <skill id="Engineering" value="130" />
+      <skill id="Leadership" value="210" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="2" />
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Calculating" value="2" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="iron_thistle_leader_bat" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="iron_thistle_hero1" name="{=2wpdwng2}邓马尔" age="33" is_female="false" voice="ironic" default_group="Infantry" is_template="true" is_hero="false" culture="Culture.rhodok" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="200" />
+      <skill id="TwoHanded" value="120" />
+      <skill id="Polearm" value="210" />
+      <skill id="Crossbow" value="60" />
+      <skill id="Throwing" value="80" />
+      <skill id="Riding" value="35" />
+      <skill id="Athletics" value="220" />
+      <skill id="Crafting" value="70" />
+      <skill id="Scouting" value="100" />
+      <skill id="Tactics" value="170" />
+      <skill id="Roguery" value="130" />
+      <skill id="Charm" value="70" />
+      <skill id="Trade" value="70" />
+      <skill id="Steward" value="150" />
+      <skill id="Medicine" value="90" />
+      <skill id="Engineering" value="90" />
+      <skill id="Leadership" value="150" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="2" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="iron_thistle_hero_bat" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="iron_thistle_hero2" name="{=JUvmZOL2}奥尔里克" age="38" is_female="false" voice="curt" default_group="Infantry" is_template="true" is_hero="false" culture="Culture.rhodok" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="215" />
+      <skill id="TwoHanded" value="110" />
+      <skill id="Polearm" value="225" />
+      <skill id="Crossbow" value="65" />
+      <skill id="Throwing" value="75" />
+      <skill id="Riding" value="30" />
+      <skill id="Athletics" value="230" />
+      <skill id="Crafting" value="120" />
+      <skill id="Scouting" value="130" />
+      <skill id="Tactics" value="190" />
+      <skill id="Roguery" value="120" />
+      <skill id="Charm" value="60" />
+      <skill id="Trade" value="80" />
+      <skill id="Steward" value="160" />
+      <skill id="Medicine" value="80" />
+      <skill id="Engineering" value="110" />
+      <skill id="Leadership" value="170" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="iron_thistle_hero_bat" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="iron_thistle_hero3" name="{=OMUrlwUI}韦德" age="26" is_female="false" voice="earnest" default_group="Infantry" is_template="true" is_hero="false" culture="Culture.rhodok" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="195" />
+      <skill id="TwoHanded" value="130" />
+      <skill id="Polearm" value="235" />
+      <skill id="Crossbow" value="60" />
+      <skill id="Throwing" value="90" />
+      <skill id="Riding" value="25" />
+      <skill id="Athletics" value="235" />
+      <skill id="Crafting" value="80" />
+      <skill id="Scouting" value="110" />
+      <skill id="Tactics" value="160" />
+      <skill id="Roguery" value="130" />
+      <skill id="Charm" value="80" />
+      <skill id="Trade" value="60" />
+      <skill id="Steward" value="140" />
+      <skill id="Medicine" value="100" />
+      <skill id="Engineering" value="90" />
+      <skill id="Leadership" value="150" />
+    </skills>
+    <Traits>
+      <Trait id="Valor" value="2" />
+      <Trait id="Mercy" value="0" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Honor" value="0" />
+      <Trait id="Generosity" value="0" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="iron_thistle_hero_bat" />
+      <EquipmentSet id="rhodok_civ_template_default" civilian="true" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- ==================== CUSTOM BATTLE: RHODOK COMMANDER (Grunwalder) ==================== -->
+  <!-- Makes the Rhodoks selectable in Custom Battle (play as Grunwalder). Mirrors how Nightmare
+       Sails added Grykka (commander_5, Nord) — a commander_N NPCCharacter with culture set. The
+       custom-battle faction/character list is built dynamically from these commander entries, and
+       this loads into the same NPCCharacters pool (mod loads after NS). Rhodok culture is already
+       is_main_culture="true". Naval custom battle: the Rhodya hull (rhodok_heavy_ship) is registered
+       and appears in the (faction-agnostic) ship list. -->
+  <NPCCharacter id="commander_25" name="{=L72EBw0u}格伦瓦尔德" age="47" voice="ironic" default_group="infantry" culture="Culture.rhodok" occupation="Lord" level="47" is_hero="true">
+    <!-- Skills INLINED (campaign Grunwalder's real numbers): skill_template refs don't
+         resolve in custom battle -> skills read 0 -> StanceBreak pool fell back to
+         Level x 5 (~100 stance) and the 150-cost 2H bash was unaffordable. -->
+    <skills>
+      <skill id="OneHanded" value="237" />
+      <skill id="TwoHanded" value="121" />
+      <skill id="Polearm" value="192" />
+      <skill id="Crossbow" value="186" />
+      <skill id="Throwing" value="130" />
+      <skill id="Riding" value="39" />
+      <skill id="Athletics" value="231" />
+      <skill id="Tactics" value="275" />
+    </skills>
+    <face>
+      <BodyProperties version="4" age="47" weight="0.4954" build="0.3843" key="00154C0795581105235998DD8B46D5B83745C7BADE65F6B3857B9687B4BA657503B676350B8E4B930000000000000000000000000000000000000000336C1042" />
+      <hair_tags>
+        <hair_tag name="vlandia" />
+      </hair_tags>
+      <beard_tags>
+        <beard_tag name="vlandia" />
+      </beard_tags>
+      <tattoo_tags>
+        <tattoo_tag name="Cleanface" />
+      </tattoo_tags>
+    </face>
+    <Traits>
+      <Trait id="BalancedFightingSkills" value="5" />
+      <Trait id="Commander" value="7" />
+      <Trait id="Politician" value="4" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Honor" value="-2" />
+      <Trait id="Calculating" value="2" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_sword_1_t6" />
+        <equipment slot="Item1" id="Item.rho_bearshield" />
+        <equipment slot="Item2" id="Item.rho_pike_1_t4" />
+        <equipment slot="Item3" id="Item.rho_longbill" />
+        <equipment slot="Item4" id="Item.rho_ranger_banner_t1" />
+        <equipment slot="Head" id="Item.rho_lords_helm" />
+        <equipment slot="Body" id="Item.rho_darkscale_armor" />
+        <equipment slot="Cape" id="Item.rho_boarskin_cape" />
+        <equipment slot="Gloves" id="Item.rho_plated_gauntlets" />
+        <equipment slot="Leg" id="Item.rho_plated_boots" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+</NPCCharacters>

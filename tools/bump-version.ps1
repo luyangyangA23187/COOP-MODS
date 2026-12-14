@@ -54,5 +54,5 @@ if ($changed.Count -eq 0) {
     Write-Host "nothing changed (already $Version?)" -ForegroundColor DarkYellow
 } else {
     Write-Host "$Mod -> $Version  ($($changed -join ', '))" -ForegroundColor Green
-    Write-Host "next: update CHANGELOG.md, then: git tag $Mod-v$Version" -ForegroundColor DarkGray
+    Write-Host "next: git tag $Mod-v$Version" -ForegroundColor DarkGray
 }

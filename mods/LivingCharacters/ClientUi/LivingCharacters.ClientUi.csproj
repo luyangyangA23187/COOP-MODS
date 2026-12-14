@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 客户端 UI 卫星：只装进 bin\Win64_Shipping_Client，SubModule 标 DedicatedServerType=none，
+       专用服务器永远看不到它。这样主 DLL 保持双端同文件，而 UI 代码可以安心依赖
+       Bannerlord.UIExtenderEx / Bannerlord.Harmony（它们本身也只有 Client 版）。
+
+       构建：tools\build-all.ps1 会调用本目录的 build.ps1，产物落
+       mods\LivingCharacters\stage\LivingCharacters\bin\Win64_Shipping_Client\LivingCharacters.ClientUi.dll。 -->
+  <PropertyGroup>
+    <AssemblyName>LivingCharacters.ClientUi</AssemblyName>
+    <Version>0.1.2</Version>
+    <AssemblyVersion>0.1.2.0</AssemblyVersion>
+    <FileVersion>0.1.2.0</FileVersion>
+    <RootNamespace>LivingCharacters.ClientUi</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Bannerlord.UIExtenderEx">
+      <HintPath>$(BannerlordRoot)\Modules\Bannerlord.UIExtenderEx\bin\Win64_Shipping_Client\Bannerlord.UIExtenderEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

@@ -32,7 +32,7 @@ namespace CoopFamily
             c.RelationGateConfigured = false;
             c.ApplyRelationGateToNpc = false;
             c.EnableDirectProposal = true;
-            c.InstantMarriageFree = true;
+            c.InstantMarriageFree = false;
             c.SpouseAlwaysJoinPlayerClan = true;
             c.AllowMultipleSpouses = true;
             c.OnlyPlayerPolygamy = true;
@@ -45,6 +45,7 @@ namespace CoopFamily
             c.EnableFastGrowth = false;
             c.PlayerMaxChildren = 30;
             c.LordMaxChildren = 30;
+            c.PerHeroChildLimit = 3;
             c.ChildJoinsMotherClan = true;
             return c;
         }
@@ -55,7 +56,7 @@ namespace CoopFamily
         public bool EnableDirectProposal = true;
 
         /// <summary>快捷求婚时把聘礼价格归零（否则 AI 会因为 -renown 直接拒绝）。</summary>
-        public bool InstantMarriageFree = true;
+        public bool InstantMarriageFree = false;
 
         public bool SpouseAlwaysJoinPlayerClan = true;
 
@@ -85,6 +86,10 @@ namespace CoopFamily
 
         public int PlayerMaxChildren = 30;
         public int LordMaxChildren = 30;
+
+        /// <summary>单人子女上限：父母任一方已有这么多孩子就不再怀；0 = 关闭，只按家族上限算。</summary>
+        public int PerHeroChildLimit = 3;
+
         public bool ChildJoinsMotherClan = true;
 
         public bool EnableFastGrowth = false;
@@ -143,6 +148,7 @@ namespace CoopFamily
             c.Twins = section.GetFloat("twins", c.Twins, 0f, 100f);
             c.PlayerMaxChildren = section.GetInt("playerMaxChildren", c.PlayerMaxChildren, 0, 300);
             c.LordMaxChildren = section.GetInt("lordMaxChildren", c.LordMaxChildren, 0, 300);
+            c.PerHeroChildLimit = section.GetInt("perHeroChildLimit", c.PerHeroChildLimit, 0, 300);
             c.ChildJoinsMotherClan = section.GetBool("childJoinsMotherClan", c.ChildJoinsMotherClan);
 
             c.EnableFastGrowth = section.GetBool("enableFastGrowth", c.EnableFastGrowth);
@@ -181,6 +187,7 @@ namespace CoopFamily
 
             PlayerMaxChildren = ClampInt(PlayerMaxChildren, 0, 300);
             LordMaxChildren = ClampInt(LordMaxChildren, 0, 300);
+            PerHeroChildLimit = ClampInt(PerHeroChildLimit, 0, 300);
 
             ExHusbandRelationPenalty = ClampInt(ExHusbandRelationPenalty, -100, 0);
 
@@ -203,6 +210,7 @@ namespace CoopFamily
                 + " pregAge=" + MinPregnancyAge + "-" + MaxPregnancyAge
                 + " pregDays=" + PregnancyDays
                 + " children=" + PlayerMaxChildren + "/" + LordMaxChildren
+                + " perHeroChildren=" + PerHeroChildLimit
                 + " motherClan=" + ChildJoinsMotherClan
                 + " fastGrowth=" + EnableFastGrowth;
         }

@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<NPCCharacters>
+  <NPCCharacter id="amazonian_noble_1_1" name="{=amazon_name_female_c3d4e5f6}Taarna" age="40" is_female="true" voice="softspoken" default_group="Cavalry" is_hero="true" culture="Culture.amazonian" skill_template="SkillSet.amazonian_kingdom_leader_template_skills" occupation="Lord" face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" key="0005880080FC300AC4630C051101E743F11374347C84EB4CBC77EE7B84578522028776240801123A00000000000000000000000000000000000000006D1C10C3" />
+    </face>
+    <Traits>
+      <Trait id="BalancedFightingSkills" value="0" />
+      <Trait id="Commander" value="10" />
+      <Trait id="Politician" value="20" />
+      <Trait id="Manager" value="14" />
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Oligarchic" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="ama_king_template_bat_f" />
+      <EquipmentSet id="ama_king_template_civ_f" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+</NPCCharacters>

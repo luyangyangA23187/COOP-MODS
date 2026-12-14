@@ -71,7 +71,7 @@ namespace LivingCharacters
                 return;
             }
             // ai_war_exhaustion=false 必须同时停事件、累积和 Export；否则重开开关会让旧值复活，违反配置契约。
-            if (!Config.Current.AiWarExhaustion)
+            if (!Config.Current.Enable || !Config.Current.AiEnable || !Config.Current.AiWarExhaustion)
             {
                 return;
             }
@@ -517,6 +517,10 @@ namespace LivingCharacters
         /// 优先保留高厌战桶，裁剪落 WARN；上限见 Config.MaxWarExhaustionBuckets / MaxWarExhaustionBytes。</summary>
         public static string Export()
         {
+            if (!Config.Current.AiWarExhaustion)
+            {
+                return string.Empty;
+            }
             int maxBuckets = Config.MaxWarExhaustionBuckets;
             int maxBytes = Config.MaxWarExhaustionBytes;
             if (maxBuckets < 1) maxBuckets = 1;

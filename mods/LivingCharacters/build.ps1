@@ -1,4 +1,4 @@
-﻿# LivingCharacters build (ASCII only, PS 5.1 safe)
+# LivingCharacters build (ASCII only, PS 5.1 safe)
 #   powershell -NoProfile -ExecutionPolicy Bypass -File mods\LivingCharacters\build.ps1
 # Output: stage\LivingCharacters\
 #
@@ -30,6 +30,17 @@ New-Item -ItemType Directory -Force -Path $serverBin | Out-Null
 Copy-Item (Join-Path $src 'ModuleTemplate\SubModule.xml') (Join-Path $stage 'SubModule.xml')
 Copy-Item $dllMain (Join-Path $clientBin 'LivingCharacters.dll')
 Copy-Item $dllMain (Join-Path $serverBin 'LivingCharacters.dll')
+
+# Client-only UI satellite: it references UIExtenderEx/Harmony, so it must live in the
+# client bin only. SubModule.xml marks the entry DedicatedServerType=none; the server
+# has no such file and skips it.
+Write-Host '== client-ui ==' -ForegroundColor Cyan
+$uiProj = Join-Path $src 'ClientUi\LivingCharacters.ClientUi.csproj'
+& $dotnet build $uiProj -c Release --nologo -v quiet | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "client-ui build failed ($LASTEXITCODE)" }
+$uiDll = Join-Path $src 'ClientUi\bin\Release\LivingCharacters.ClientUi.dll'
+if (-not (Test-Path $uiDll)) { throw "client-ui output missing: $uiDll" }
+Copy-Item $uiDll (Join-Path $clientBin 'LivingCharacters.ClientUi.dll') -Force
 
 # 同步信封：全仓共用的自定义消息类型（libs\CoopSync）。运行时 SyncKernel 反射加载它，
 # 缺这份 DLL 时同步会静默停用（日志里只有 "消息通道还没就绪"），所以这里必须一起拷，且两端同文件。

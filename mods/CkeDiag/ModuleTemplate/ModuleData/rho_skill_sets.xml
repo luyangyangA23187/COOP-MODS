@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SkillSets>
+	<!-- Rhodok huntress companions. Both crossbow + hunter focused. -->
+	<!-- Huntress A: ship-hand huntress (Boatswain + Shipmaster + Crossbow). -->
+	<SkillSet
+		id="rho_wanderer_huntress_ship_skills">
+		<skill id="Crossbow" value="120" />
+		<skill id="Boatswain" value="50" />
+		<skill id="Shipmaster" value="10" />
+		<skill id="Mariner" value="30" />
+		<skill id="Scouting" value="10" />
+		<skill id="Athletics" value="100" />
+		<skill id="Riding" value="0" />
+		<skill id="Roguery" value="30" />
+	</SkillSet>
+	<!-- Huntress B: pure scout-huntress (Scouting + Crossbow + Athletics). -->
+	<SkillSet
+		id="rho_wanderer_huntress_scout_skills">
+		<skill id="Scouting" value="60" />
+		<skill id="Crossbow" value="120" />
+		<skill id="Athletics" value="50" />
+		<skill id="Riding" value="0" />
+		<skill id="Crafting" value="20" />
+		<skill id="OneHanded" value="50" />
+		<skill id="Tactics" value="10" />
+		<skill id="Medicine" value="40" />
+	</SkillSet>
+	<!-- River Raider: riverman/sailor with a mean melee. Lowered to ~350 cap; no riding. -->
+	<SkillSet
+		id="rho_wanderer_river_raider_skills">
+		<skill id="OneHanded" value="90" />
+		<skill id="Athletics" value="70" />
+		<skill id="Roguery" value="50" />
+		<skill id="Mariner" value="40" />
+		<skill id="Crossbow" value="40" />
+		<skill id="Boatswain" value="30" />
+		<skill id="Throwing" value="30" />
+		<skill id="Riding" value="0" />
+	</SkillSet>
+	<!-- Sawbones: Rhodok field medic (from Vlandian apothecary; Riding -> OneHanded). -->
+	<SkillSet
+		id="rho_wanderer_sawbones_skills">
+		<skill id="OneHanded" value="85" />
+		<skill id="TwoHanded" value="5" />
+		<skill id="Polearm" value="10" />
+		<skill id="Bow" value="1" />
+		<skill id="Crossbow" value="45" />
+		<skill id="Throwing" value="0" />
+		<skill id="Riding" value="0" />
+		<skill id="Athletics" value="55" />
+		<skill id="Crafting" value="22" />
+		<skill id="Scouting" value="0" />
+		<skill id="Tactics" value="0" />
+		<skill id="Roguery" value="1" />
+		<skill id="Charm" value="5" />
+		<skill id="Leadership" value="10" />
+		<skill id="Trade" value="15" />
+		<skill id="Steward" value="25" />
+		<skill id="Medicine" value="60" />
+		<skill id="Engineering" value="10" />
+	</SkillSet>
+	<!-- Billman: Rhodok polearm soldier. Lowered to ~350 cap; no riding (was 1260 w/ Riding 110). -->
+	<SkillSet
+		id="rho_wanderer_billman_skills">
+		<skill id="Polearm" value="100" />
+		<skill id="OneHanded" value="55" />
+		<skill id="Athletics" value="55" />
+		<skill id="Crossbow" value="40" />
+		<skill id="TwoHanded" value="35" />
+		<skill id="Tactics" value="35" />
+		<skill id="Leadership" value="30" />
+		<skill id="Riding" value="0" />
+	</SkillSet>
+	<SkillSet
+		id="rho_wanderer_warden_skills">
+		<skill id="Polearm" value="150" />
+		<skill id="OneHanded" value="55" />
+		<skill id="Athletics" value="95" />
+		<skill id="Crossbow" value="40" />
+		<skill id="TwoHanded" value="75" />
+		<skill id="Tactics" value="15" />
+		<skill id="Leadership" value="30" />
+		<skill id="Riding" value="0" />
+	</SkillSet>
+	<!-- Boarbane: Rhodok crossbow huntsman. Lowered to ~350 cap; crossbow-primary; no riding (was 1275). -->
+	<SkillSet
+		id="rho_wanderer_boarbane_skills">
+		<skill id="Crossbow" value="110" />
+		<skill id="Athletics" value="85" />
+		<skill id="TwoHanded" value="50" />
+		<skill id="OneHanded" value="45" />
+		<skill id="Scouting" value="30" />
+		<skill id="Tactics" value="30" />
+		<skill id="Riding" value="0" />
+	</SkillSet>
+	<SkillSet
+		id="rho_wanderer_quarrel_smith_skills">
+		<skill id="Scouting" value="0" />
+		<skill id="Crossbow" value="90" />
+		<skill id="Athletics" value="100" />
+		<skill id="Riding" value="0" />
+		<skill id="Crafting" value="120" />
+		<skill id="OneHanded" value="50" />
+		<skill id="Tactics" value="10" />
+		<skill id="Medicine" value="0" />
+	</SkillSet>
+</SkillSets>

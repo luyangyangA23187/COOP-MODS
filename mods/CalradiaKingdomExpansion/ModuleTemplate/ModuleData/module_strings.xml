@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strings>
+	<string id="str_culture_rich_name.rhodok" text="{=str_culture_rich_name.rhodok}罗多克" />
+	<string id="str_culture_description.rhodok" text="{=str_culture_description.rhodok}罗多克人是卡拉迪亚定居者与瓦兰迪亚本土部落居民的后裔，他们在瓦兰迪亚以西的河谷与高地山口开辟了家园。他们以长枪方阵、纪律严明的弩兵以及对防御工事的顽强坚守而闻名，长期以来一直抵制被吞并入更大的帝国。他们的社会建立在由誓言与血缘维系的群山社区之上，自由民会选举自己的议会首领。在格伦瓦尔德的领导下，这些分裂的氏族在熊旗之下团结起来，铸就了一个独立的王国。" />
+	<string id="str_neutral_term_for_culture.rhodok" text="{=str_neutral_term_for_culture.rhodok}罗多克" />
+	<string id="str_adjective_for_faction.rhodok" text="{=str_adjective_for_faction.rhodok}罗多克" />
+	<string id="str_adjective_for_culture.rhodok" text="{=str_adjective_for_culture.rhodok}分离主义者" />
+	<string id="str_short_term_for_faction.rhodok" text="{=str_short_term_for_faction.rhodok}罗多克" />
+	<string id="str_faction_formal_name_for_culture.rhodok" text="{=str_faction_formal_name_for_culture.rhodok}罗多克" />
+	<string id="str_faction_informal_name_for_culture.rhodok" text="{=str_faction_informal_name_for_culture.rhodok}罗多克分离主义分子" />
+	<string id="str_faction_official.rhodok" text="{=str_faction_official.rhodok}一个酋长" />
+	<string id="str_faction_official.rhodok_f" text="{=str_faction_official.rhodok_f}一个酋长" />
+	<string id="str_faction_ruler.rhodok" text="{=str_faction_ruler.rhodok}高级酋长" />
+	<string id="str_faction_ruler.rhodok_f" text="{=str_faction_ruler.rhodok_f}高级酋长" />
+	<string id="str_faction_ruler_name_with_title.rhodok" text="{=str_faction_ruler_name_with_title.rhodok}{RULER.NAME} 最高酋长" />
+	<string id="str_faction_noble_name_with_title.rhodok" text="{=str_faction_noble_name_with_title.rhodok}主管 {RULER.NAME}" />
+	<string id="str_faction_ruler_term_in_speech.rhodok" text="{=str_faction_ruler_term_in_speech.rhodok}{RULER.NAME} 最高酋长" />
+	<!-- Story-mode / family name variations for a Rhodok-culture player. Without these the campaign
+	     intro throws "Text with id str_player_*_name doesn't exist! Variation: rhodok". Mirrors the
+	     per-culture sets in StoryMode + Native module_strings (brothers "N", the women "A"). -->
+	<string id="str_player_father_name.rhodok" text="{=str_player_father_name.rhodok}贝伦加尔" />
+	<string id="str_player_mother_name.rhodok" text="{=str_player_mother_name.rhodok}阿德利斯" />
+	<string id="str_player_brother_name.rhodok" text="{=str_player_brother_name.rhodok}纳德里克" />
+	<string id="str_player_little_brother_name.rhodok" text="{=str_player_little_brother_name.rhodok}温德里克" />
+	<string id="str_player_little_sister_name.rhodok" text="{=str_player_little_sister_name.rhodok}阿尔维娜" />
+	<!-- Advanced Starting Options (v1.5.0). SandBox.AdvancedStartOptions resolves each list
+	     item through GlobalTextManager.FindText("str_campaign_starting_options_item_name",
+	     identifier), i.e. "<id>.<identifier>"; without these the Rhodok entry renders as
+	     "ERROR: Text with id str_campaign_starting_options_item_name doesn't exist!".
+	     Same pattern NavalDLC uses for its "nord" entry. -->
+	<string id="str_advanced_start_value_name.rhodok" text="{=rotr_aso_value_rhodok}罗多克" />
+	<string id="str_campaign_starting_options_item_name.rhodok" text="{=rotr_aso_name_rhodok}罗多克" />
+	<string id="str_campaign_starting_options_item_description.rhodok" text="{=rotr_aso_desc_rhodok}罗多克王国，在熊旗之下，从西方的河谷中崛起。" />
+
+	<!-- ===================================================================
+	     Custom-culture GameText variations. The engine looks these up as
+	     "<id>.<cultureId>" (GameTexts.FindText(id, culture.StringId)); with no
+	     .rhodok entry the game renders a missing-string error. Same pattern
+	     NavalDLC uses for its "nord" culture.
+	     str_liege_title* is used by BecomeKingSceneNotificationItem for the
+	     coronation popup: "…{KING_NAME} was crowned as {TITLE_NAME}." — so it
+	     reads as lowercase mid-sentence, matching NavalDLC's "king of the Nordvyg".
+	     ================================================================= -->
+	<string id="str_liege_title.rhodok" text="{=rotr_liege_title_m}罗多克人的高级酋长" />
+	<string id="str_liege_title_female.rhodok" text="{=rotr_liege_title_f}罗多克人的高级女酋长" />
+	<string id="str_comment_noble_introduces_self.rhodok" text="{=rotr_noble_self}我是 {CONVERSATION_CHARACTER.LINK} 的 {CLAN_NAME}." />
+	<string id="str_comment_noble_introduces_self_and_clan.rhodok" text="{=rotr_noble_self_clan}我是 {CONVERSATION_CHARACTER.LINK}, 的 {CLAN_NAME}, 罗多克人的古老高地家族之一" />
+</strings>

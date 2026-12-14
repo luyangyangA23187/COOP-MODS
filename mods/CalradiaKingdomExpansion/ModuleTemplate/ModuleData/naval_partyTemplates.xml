@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<partyTemplates>
+
+	<!-- Rhodok naval caravans (convoys). Mirror the Vlandian naval caravans with Rhodok convoy troops. -->
+	<MBPartyTemplate id="naval_caravan_template_rhodok">
+		<stacks>
+			<PartyTemplateStack min_value="22" max_value="23" troop="NPCCharacter.rhodok_naval_armed_trader" />
+			<PartyTemplateStack min_value="16" max_value="17" troop="NPCCharacter.rhodok_naval_caravan_guard" />
+			<PartyTemplateStack min_value="11" max_value="12" troop="NPCCharacter.rhodok_naval_veteran_caravan_guard" />
+		</stacks>
+		<ship_hulls>
+			<ShipTemplateStack min_value="2" max_value="2" id="ShipHull.western_trade_ship" />
+			<ShipTemplateStack min_value="1" max_value="1" id="ShipHull.western_light_ship" />
+		</ship_hulls>
+	</MBPartyTemplate>
+
+	<MBPartyTemplate id="elite_naval_caravan_template_rhodok">
+		<stacks>
+			<PartyTemplateStack min_value="27" max_value="29" troop="NPCCharacter.rhodok_naval_armed_trader" />
+			<PartyTemplateStack min_value="19" max_value="21" troop="NPCCharacter.rhodok_naval_caravan_guard" />
+			<PartyTemplateStack min_value="14" max_value="15" troop="NPCCharacter.rhodok_naval_veteran_caravan_guard" />
+		</stacks>
+		<ship_hulls>
+			<ShipTemplateStack min_value="2" max_value="2" id="ShipHull.western_trade_ship" />
+			<ShipTemplateStack min_value="1" max_value="1" id="ShipHull.western_medium_ship" />
+		</ship_hulls>
+	</MBPartyTemplate>
+
+</partyTemplates>

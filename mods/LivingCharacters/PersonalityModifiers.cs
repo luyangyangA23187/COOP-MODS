@@ -81,8 +81,9 @@ namespace LivingCharacters
                     max = OffenseMax;
                     break;
                 case Army.ArmyTypes.Raider:
-                    // PM GetRaidingModifier：ToModifier(Raid - Mercy*0.3, 0.7) clamp [0.2, 3.0]，没有组合加成
-                    raw = ToModifier(v.Raiding - v.Mercy * 0.3f, 0.7f);
+                    // PM 1.0.4 GetRaidingModifier：ToModifier(Raid + Agg*0.2 + Risk*0.15 + Eco*0.1 - Mercy*0.85 - Dip*0.15 - Loyal*0.1, 0.9) clamp [0.2, 3.0]，没有组合加成
+                    raw = ToModifier(v.Raiding + v.Aggression * 0.2f + v.RiskTaking * 0.15f
+                        + v.Economy * 0.1f - v.Mercy * 0.85f - v.Diplomacy * 0.15f - v.Loyalty * 0.1f, 0.9f);
                     min = RaidingMin;
                     max = RaidingMax;
                     break;
@@ -121,6 +122,24 @@ namespace LivingCharacters
                 raw *= 1f + Similarity(a, b.Value) * 0.3f;
             }
             return raw;
+        }
+
+        /// <summary>玩家送礼的好感：本地设计（PM 没有这条渠道）。基础分乘魅力、领主经济与慷慨/仁慈/荣誉修正，
+        /// 关系超过 40 后递减，结果限 1..20。魅力取玩家 Charm 技能（0..300 线性）。</summary>
+        public static int GiftRelation(PersonalityVector lord, int charm, int basePoints,
+            int generosity, int mercy, int honor, int currentRelation)
+        {
+            float factor = 1f + ClampRange(charm, 0f, 300f) / 600f;
+            factor *= 1f + lord.Economy * 0.12f;
+            if (generosity >= 1) { factor *= 1.2f; }
+            if (mercy >= 1) { factor *= 1.1f; }
+            if (honor <= -1) { factor *= 1.25f; }
+            if (honor >= 2) { factor *= 0.8f; }
+            if (currentRelation > 40)
+            {
+                factor *= 1f - ClampRange((currentRelation - 40) / 120f, 0f, 0.5f);
+            }
+            return (int)(ClampRange(basePoints * factor, 1f, 20f) + 0.5f);
         }
 
         /// <summary>PM `GetVanillaRelationModifier`（`RelationIncreasePatch.cs:68-103`）：Mercy≥1 → ×1.2；Generosity≥1 → ×1.15；Honor≤-1 → ×0.8；Generosity≤-1 → ×0.85。

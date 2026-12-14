@@ -19,6 +19,7 @@ namespace LivingCharacters
             {
                 // 会话重置会退订同步层，但 Harmony 补丁和 Installed 仍在；每轮先确认订阅已恢复。
                 bool syncOk = LcSync.TryInstallServer();
+                GiftService.Install();
                 if (Installed)
                 {
                     if (!syncOk)
@@ -29,6 +30,13 @@ namespace LivingCharacters
                 }
 
 
+                // 存档里没有世界状态、或载入后被会话重置清掉就绪位时，服务端先生成种子，
+                // 放在 AiEnable 判据之前，避免关 AI 时客户端一直卡在 pending。
+                if (!PersonalityState.Ready && TaleWorlds.CampaignSystem.Campaign.Current != null)
+                {
+                    PersonalityState.EnsureServerState();
+                }
+
                 if (!Config.Current.AiEnable)
                 {
                     // 不能无条件 `Installed = true`：`ai_enable=false` 时那一次同步层安装失败就再也不会重试，事件通道整局不通；等同步层真的就绪才收口。
@@ -38,13 +46,6 @@ namespace LivingCharacters
                         Log.Info("[bootstrap] ai disabled, no patch（同步层就绪）");
                     }
                     return;
-                }
-
-                // 1.5.7 只开新档：存档里没有世界状态、或载入后被会话重置清掉就绪位时，服务端自己生成种子，
-                // 否则整局卡在 pending、所有 AI 补丁永不安装。
-                if (!PersonalityState.Ready && TaleWorlds.CampaignSystem.Campaign.Current != null)
-                {
-                    PersonalityState.EnsureServerState();
                 }
 
                 if (!PersonalityState.Ready)

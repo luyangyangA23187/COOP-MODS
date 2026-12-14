@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    合并模组的主 DLL：只作为 SubModule 挂载点（空实现）。
+    真正的逻辑在 RhodokDLC.dll 与 AmazonKingdom.dll 里，它们各自有自己的 SubModule 条目。
+    存在的意义：包/管理器按「模块 Id = bin 下主 DLL 名」校验，缺主 DLL 会被判为不完整包。
+  -->
+  <PropertyGroup>
+    <AssemblyName>CalradiaKingdomExpansion</AssemblyName>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <RootNamespace>CalradiaKingdomExpansion</RootNamespace>
+  </PropertyGroup>
+
+</Project>

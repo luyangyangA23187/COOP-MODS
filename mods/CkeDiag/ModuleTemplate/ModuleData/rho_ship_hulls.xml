@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rhodok producible ships. NS resolves a town's shipyard output by the
+     {culture}_{light/medium/heavy}_ship hull-id convention, so these three
+     rhodok_*_ship hulls make Rhodok towns build Birlinn / Barlinnger / Lodya.
+     They alias the existing Battanian/Sturgian mission ships and slots. -->
+<ShipHulls>
+	<ShipHull
+		id="rhodok_light_ship"
+		name="{=orLydrtn}比林"
+		description="{=4n5AVfU8}一种低矮、平底的河船，虽然短粗，却是水面上最灵活的船体。"
+		mission_ship="ship_catship"
+		skeletal_crew_capacity="10"
+		main_deck_crew_capacity="36"
+		total_crew_capacity="36"
+		max_hitpoints="11200"
+		max_fire_hitpoints="11200"
+		max_sail_hitpoints="9200"
+		ship_type="light"
+		has_hold="false"
+		base_speed="3.3"
+		default_group="Infantry"
+		can_navigate_shallow_water="true"
+		can_equip_figurehead="false"
+		production_build_weight="2.0"
+		value="16000"
+		sea_worthiness="20"
+		inventory_capacity="2200"
+		map_visual_scale="0.06">
+		<AvailableSlots>
+			<ShipSlot id="deck" tag_id="deck" />
+			<ShipSlot id="oars" tag_id="oars" />
+			<ShipSlot id="sail" tag_id="sail" />
+		</AvailableSlots>
+	</ShipHull>
+	<ShipHull
+		id="rhodok_medium_ship"
+		name="{=NwBkcJAh}巴林格"
+		description="{=Ddms2MNU}一艘拥有宽阔甲板和加高中段城堡的河流战舰，在远程交战中对弩手和散兵极具杀伤力。"
+		mission_ship="ship_catship_medium"
+		skeletal_crew_capacity="20"
+		main_deck_crew_capacity="50"
+		total_crew_capacity="50"
+		max_hitpoints="17200"
+		max_fire_hitpoints="11200"
+		max_sail_hitpoints="9200"
+		ship_type="medium"
+		has_hold="false"
+		base_speed="3.0"
+		default_group="Infantry"
+		can_navigate_shallow_water="true"
+		can_equip_figurehead="true"
+		production_build_weight="2.0"
+		value="28000"
+		sea_worthiness="22"
+		inventory_capacity="2800"
+		map_visual_scale="0.06">
+		<AvailableSlots>
+			<ShipSlot id="deck" tag_id="deck" />
+			<ShipSlot id="oars" tag_id="oars" />
+			<ShipSlot id="sail" tag_id="sail" />
+			<ShipSlot id="side" tag_id="side" />
+			<ShipSlot id="medium_fore" tag_id="fore" />
+		</AvailableSlots>
+	</ShipHull>
+	<ShipHull
+		id="rhodok_heavy_ship"
+		name="{=eXEuP1rF}罗迪亚"
+		description="{=vWMVYVsp}乌尔尼克的特制战船，左舷配备了弩炮槽位，旨在敌方船帆被摧毁后进行机动与摧毁。"
+		mission_ship="ship_rhodok_heavy_longship"
+		skeletal_crew_capacity="36"
+		main_deck_crew_capacity="70"
+		total_crew_capacity="96"
+		max_hitpoints="30000"
+		max_fire_hitpoints="30000"
+		max_sail_hitpoints="15000"
+		ship_type="heavy"
+		has_hold="false"
+		base_speed="3.0"
+		default_group="Infantry"
+		can_navigate_shallow_water="true"
+		can_equip_figurehead="true"
+		production_build_weight="3.0"
+		value="70000"
+		sea_worthiness="46"
+		inventory_capacity="3000"
+		map_visual_scale="0.05">
+		<AvailableSlots>
+			<ShipSlot id="side" tag_id="side" />
+			<ShipSlot id="deck" tag_id="deck" />
+			<ShipSlot id="oars" tag_id="oars" />
+			<ShipSlot id="sail" tag_id="sail" />
+			<ShipSlot id="fore" tag_id="fore" />
+			<ShipSlot id="bow" tag_id="bow" />
+		</AvailableSlots>
+	</ShipHull>
+	<ShipHull
+		id="rhodok_trade_ship"
+		name="{=Rf03qDnA}罗克纳尔"
+		description="{=Sz8j1ed8}一种宽阔、低矮、配有方帆的货船。虽然战斗时速度缓慢，但拥有深大的货舱，诺尔船沿着河流沿岸运送罗多克贸易货物与补给。"
+		mission_ship="ship_knarr"
+		skeletal_crew_capacity="6"
+		main_deck_crew_capacity="18"
+		total_crew_capacity="18"
+		is_trade_ship="true"
+		max_hitpoints="9000"
+		max_fire_hitpoints="9000"
+		max_sail_hitpoints="4500"
+		ship_type="light"
+		has_hold="false"
+		base_speed="2.8"
+		default_group="Infantry"
+		can_navigate_shallow_water="true"
+		can_equip_figurehead="false"
+		production_build_weight="2.0"
+		value="6000"
+		sea_worthiness="25"
+		inventory_capacity="8000"
+		map_visual_scale="0.072">
+		<AvailableSlots>
+			<ShipSlot id="side" tag_id="side" />
+			<ShipSlot id="deck" tag_id="deck" />
+			<ShipSlot id="oars" tag_id="oars" />
+			<ShipSlot id="sail" tag_id="sail" />
+		</AvailableSlots>
+	</ShipHull>
+</ShipHulls>

@@ -1,0 +1,205 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="Italiano" />
+  </tags>
+  <strings>
+    <string id="0dj20Nox" text="Lanciere addestrato rhodok" />
+    <string id="1vUIhkC7" text="Lungo bastone di frassino rhodok" />
+    <string id="3Dx5MOKn" text="Lama di falcione stellato smussata" />
+    <string id="3swwRJxl" text="Cacciatore fluviale rhodok" />
+    <string id="4n5AVfU8" text="Un'imbarcazione fluviale bassa e a fondo piatto, tozza, ma lo scafo più manovrabile che ci sia sull'acqua." />
+    <string id="5ADretA1" text="Fionda da schifo" />
+    <string id="6B744rGW" text="Anziano del villaggio rhodok" />
+    <string id="6KGblfU4" text="Drengr beinlandese" />
+    <string id="75JMQE4P" text="Balestriere veterano rhodok" />
+    <string id="8CmxJVBy" text="Tabarro di stoffa su maglia" />
+    <string id="8OkrrMHr" text="Testa di roncola di ferro smussata" />
+    <string id="8bXsIwwr" text="Guerriero beinlandese" />
+    <string id="AkYckUV0" text="Gran Capo" />
+    <string id="BbHUFRQ2" text="Spada incisa rhodok" />
+    <string id="BvigUPFj" text="{FIRSTNAME} il Barcaiolo" />
+    <string id="DASj81ok" text="Tiratore ammiraglio rhodok" />
+    <string id="DHwJGEVQ" text="Balestriere addestrato rhodok" />
+    <string id="DSXfrmhZ" text="Figlio del fiume rhodok" />
+    <string id="DUiNrlwn" text="Anziano rhodok" />
+    <string id="Ddms2MNU" text="Una nave da guerra fluviale dal ponte largo con castello centrale rialzato, letale per balestrieri e schermagliatori negli scontri a distanza." />
+    <string id="E0l0xTrk" text="Guerriero veterano beinlandese" />
+    <string id="E1eTEHAK" text="{FIRSTNAME} Quadrello Rapido" />
+    <string id="ERLtabTT" text="Bruto rhodok" />
+    <string id="ElQm5sdX" text="Lunga asta di legno duro rivestita rhodok" />
+    <string id="GFWKiA51" text="Guerriero fluviale rhodok" />
+    <string id="GKhz15CX" text="Testa di atgeir smussata" />
+    <string id="HmlipyMB" text="Tabarro di cuoio bollito su maglia" />
+    <string id="JEqowns2" text="Stendardo del muro di spine" />
+    <string id="KI489tEn" text="Lunga asta di frassino rhodok" />
+    <string id="Kb0FacoP" text="Giavarina rhodok" />
+    <string id="Le5Cmm8j" text="Bastone di frassino temprato rhodok" />
+    <string id="MWn5CY3G" text="Mannaia da guerra da torneo" />
+    <string id="MhdMIzXs" text="Capovillaggio rhodok" />
+    <string id="N063xan8" text="Asta di pino rinforzata rhodok" />
+    <string id="N94U3vDZ" text="Roncola lunga rhodok" />
+    <string id="NPCWnCXa" text="{FIRSTNAME} Forgiaquadrelli" />
+    <string id="Ndtx8PxJ" text="Guardia del fiume rhodok" />
+    <string id="QYz3EGy0" text="Grande ascia da bandito da torneo" />
+    <string id="R95UDVkS" text="Tiratore scelto rhodok" />
+    <string id="RJnUkzYx" text="Testa d'ascia a due mani con roncola corta" />
+    <string id="RjuXPuBw" text="Schifo fluviale rhodok" />
+    <string id="RslPcyjx" text="Sergente rhodok" />
+    <string id="SCZlVrYh" text="Cittadina rhodok" />
+    <string id="Sz8j1ed8" text="Un cargo largo e basso a vela quadra. Lento in combattimento, ma con una stiva profonda il knarr trasporta merci e provviste rhodok lungo le rive." />
+    <string id="TQcUn609" text="Calzari di maglia a scaglie" />
+    <string id="U5w3CliC" text="Lunga asta di lancia in mogano rhodok" />
+    <string id="WFLJoDgl" text="Elmo da comandante rhodok" />
+    <string id="WcJNUhZv" text="Mercante rhodok" />
+    <string id="XaUXhfTN" text="Cappello di ferro rinforzato con camaglio" />
+    <string id="YPKKoGq5" text="Asta di picca in quercia stagionata rhodok" />
+    <string id="YR82DKcS" text="Artigiano rhodok" />
+    <string id="YRa2njpq" text="Stendardo del quadrello" />
+    <string id="Z0kpkOoT" text="Scaglie rinforzate su maglia" />
+    <string id="Z2kX7Vie" text="{FIRSTNAME} Segaossa" />
+    <string id="Z84yAcxt" text="Cappello di ferro con cuffia d'arme di maglia" />
+    <string id="Z9vS7OQt" text="Miliziano veterano rhodok" />
+    <string id="ZT2jJ4So" text="{FIRSTNAME} Guardapicche" />
+    <string id="a9RSQzhq" text="Picca da guerra rhodok" />
+    <string id="bJYaTFFj" text="Custode del fiume rhodok" />
+    <string id="bYVKeJmx" text="Stendardo del ranger" />
+    <string id="bqFI6Wb0" text="Roncola corta da torneo" />
+    <string id="cJhsprIT" text="Stendardo del muro di picche" />
+    <string id="cMjxtDqf" text="Stendardo del tiratore scelto" />
+    <string id="d51sBtFB" text="Corazza a scaglie rhodok" />
+    <string id="dIhT6QJv" text="Lanciere rhodok" />
+    <string id="dJwvH6YJ" text="Contadino rhodok" />
+    <string id="e5TncQNZ" text="Lanciere veterano rhodok" />
+    <string id="eZWUdanO" text="Lunga asta di quercia rivestita rhodok" />
+    <string id="f8QOC9Tu" text="Balestriere rhodok" />
+    <string id="fATD4y2H" text="Lancia da guerra rhodok" />
+    <string id="gc8RRmpS" text="Lunga asta di pino decorata rhodok" />
+    <string id="hNmEYEJp" text="Donna del villaggio rhodok" />
+    <string id="hStKlacE" text="Guanti a scaglie rinforzati" />
+    <string id="hcYo09jT" text="Balestriere miliziano veterano rhodok" />
+    <string id="hvg5jsg1" text="La ribellione rhodok fu accesa da Grunwalder, con le tribù montane e la gente dei fiumi intorno al Rhin. Grunwalder insegnò loro a difendersi dagli oppressori vlandiani." />
+    <string id="kFmZ1j6C" text="Lungo bastone di lancia in quercia rhodok" />
+    <string id="kfpnPcwI" text="Lunga asta di pino rinforzata rhodok" />
+    <string id="lJNlMFN7" text="{FIRSTNAME} Quadrello di Ferro" />
+    <string id="mfnFTaun" text="{FIRSTNAME} Flagello dei Cinghiali" />
+    <string id="oWMWoiZR" text="Asta di mogano extra lunga rhodok" />
+    <string id="od77XIEY" text="Picchiere rhodok" />
+    <string id="pJNK4Lxk" text="Giavarina da torneo" />
+    <string id="pmaoovp6" text="Spada di montagna rhodok" />
+    <string id="q6gtgDrV" text="Cittadino rhodok" />
+    <string id="r4FYIK9H" text="{FIRSTNAME} la Roncola" />
+    <string id="r9wjwMpR" text="Stendardo della tempesta di quadrelli" />
+    <string id="rXWngScD" text="Pavese rhodok" />
+    <string id="rhoD5" text="Commerciante rhodok" />
+    <string id="rho_blackfish_armor01" text="Armatura a scaglie fluviali" />
+    <string id="rho_boarskin_cape01" text="Mantello in pelle di cinghiale rhodok" />
+    <string id="rho_boarskin_mantle01" text="Cappuccio in pelle di cinghiale" />
+    <string id="rho_bronze_scale_shoulders01" text="Spallacci a scaglie di bronzo" />
+    <string id="rho_darkscale_armor01" text="Armatura a scaglie scure" />
+    <string id="rho_elite_helm01" text="Elmo d'élite rhodok" />
+    <string id="rho_hunters_shawl01" text="Sciarpa dei fiumaroli" />
+    <string id="rho_mail_gorget01" text="Goletta di maglia" />
+    <string id="rho_pavise_l1" text="Pavesi di tavole rhodok" />
+    <string id="rho_pavise_l1d" text="Una fila di solidi pavesi di tavole legati alla battagliola, che danno all'equipaggio riparo e una certa protezione dai proiettili." />
+    <string id="rho_pavise_l2" text="Pavesi di tavole rinforzati rhodok" />
+    <string id="rho_pavise_l2d" text="Pavesi di tavole rinforzati lungo le fiancate, che danno all'equipaggio riparo e moderata protezione dai proiettili." />
+    <string id="rho_pavise_l3" text="Pavesi rhodok" />
+    <string id="rho_pavise_l3d" text="Un muro compatto di alti pavesi rhodok, che dà all'equipaggio riparo ed eccellente protezione dai proiettili." />
+    <string id="rho_plankshield01" text="Pavese di tavole rhodok" />
+    <string id="rho_rough_mail_cape01" text="Mantello silvestre rinforzato" />
+    <string id="rho_sarge2_armor01" text="Armatura a scaglie di cuoio" />
+    <string id="rho_sarge_armor01" text="Brigantina con cuoio bollito" />
+    <string id="rho_sarge_greathelm01" text="Grand'elmo da sergente rhodok" />
+    <string id="rho_sloven_c01" text="Tunica imbottita su maglia" />
+    <string id="rho_svh" text="Testa di roncone da sergente rhodok" />
+    <string id="rho_warlord_armor01" text="Armatura da signore della guerra a scaglie di cuoio" />
+    <string id="rho_warlord_boots01" text="Stivali da signore della guerra a scaglie di cuoio" />
+    <string id="rho_warlord_bracers01" text="Manopole da signore della guerra a scaglie di cuoio" />
+    <string id="rho_warlord_shoulders01" text="Spallacci da signore della guerra a scaglie di ferro" />
+    <string id="rho_warlord_shoulders_b01" text="Spallacci da signore della guerra a scaglie di bronzo" />
+    <string id="rhodok_scale_hood01" text="Cappuccio a scaglie rhodok" />
+    <string id="rhw0_a" text="Ho imparato a rimettere le ossa nei paesi collinari rhodok. Lassù non ci sono monete per i medici di corte, così ci arrangiamo: rimetti l'osso, estrai la freccia, cuci quel che resta. Ho imparato la balestra insieme all'ago. Un cerusico che non sa proteggere i propri feriti campa poco." />
+    <string id="rhw0_b" text="Ho seguito la milizia cittadina di assedio in assedio. Ho visto cosa fa una lancia swadiana a un uomo, e cosa fa un quadrello rhodok allo sciocco a cavallo. Ho tenuto in vita più balestrieri delle preghiere di qualsiasi prete." />
+    <string id="rhw0_c" text="Ma curare i poveri non frutta argento, e i signori pagano solo per rattoppare i loro. Così ho preso aghi e balestra e mi sono messo in strada." />
+    <string id="rhw0_d" text="Posso tenere in piedi i tuoi feriti e piantare un quadrello in chi li ha atterrati. Sono due mestieri onesti per una bocca sola da sfamare." />
+    <string id="rhw0_g" text="Sono un segaossa delle colline rhodok: rammendo gli uomini e sparo a chi li spezza." />
+    <string id="rhw0_pre" text="Sì, la racconto. Ma c'è più sangue che gloria." />
+    <string id="rhw0_r1" text="Un guaritore che sa combattere. Saresti il benvenuto." />
+    <string id="rhw0_r2" text="Aghi insanguinati e una balestra. Non so cosa mi preoccupi di più." />
+    <string id="rhw1_a" text="La mia famiglia ha tenuto una picca sulle mura per tre generazioni. Quando gli swadiani salirono per i passi non avevamo né cavalli né cavalieri, solo un muro di punte e il fegato di restarci dietro. È il modo rhodok di fare la guerra." />
+    <string id="rhw1_b" text="Ho preso la picca di mio nonno a quindici anni. Ho tenuto la prima fila ai passi alti quando venne la cavalleria pesante, e si spezzarono su di noi come acqua sulla roccia. Non sono scappato. È tutta qui l'arte del picchiere: pianti i piedi e non scappi." />
+    <string id="rhw1_c" text="Poi i combattimenti finirono, le mura non ebbero più bisogno di me, e un giovane con un bastone lungo e senza terra deve pur trovare dove metterlo." />
+    <string id="rhw1_d" text="Dammi un posto nella tua linea e una carica da spezzare, e terrò il punto da cui uomini più coraggiosi si voltano e fuggono." />
+    <string id="rhw1_g" text="Sono un picchiere rhodok. Tengo la linea e spezzo la cavalleria, semplice così." />
+    <string id="rhw1_pre" text="Volentieri. Non è lunga, ma ogni parola è vera." />
+    <string id="rhw1_r1" text="Piedi saldi in prima fila. Mi serve." />
+    <string id="rhw1_r2" text="Un ragazzo e una picca. Torna quando avrai il grigio nella barba." />
+    <string id="rhw2_a" text="Mio padre forgiava quadrelli per la milizia, e suo padre prima di lui. Una balestra rhodok vale quanto il quadrello che sputa, e i nostri non si piegavano, non si spaccavano, non scivolavano sulla piastra." />
+    <string id="rhw2_b" text="Valuto a occhio il carico d'arco di un uomo e forgio la punta adatta. Ho fatto quadrelli che passavano netti l'armatura swadiana, e i capitani conoscevano il mio marchio e lo pagavano il doppio." />
+    <string id="rhw2_c" text="Ma una fucina ti incatena a un solo paese, e io volevo vedere quali corazze bucava il mio lavoro. Così ho preso gli attrezzi, mi sono messo in spalla una balestra e sono partito." />
+    <string id="rhw2_d" text="Terrò le tue balestre fornite di quadrelli che mordono, e ne scoccherò parecchi io stesso. Non manca mai armatura che chieda buchi." />
+    <string id="rhw2_g" text="Sono un forgiaquadrelli: forgio quadrelli che passano tutto, e per giunta tiro dritto." />
+    <string id="rhw2_pre" text="Con piacere. Morivo dalla voglia di parlare con qualcuno che non fosse un'incudine." />
+    <string id="rhw2_r1" text="Fabbro e tiratore insieme. È raro." />
+    <string id="rhw2_r2" text="Diciotto anni e già stufo di un mestiere onesto. Passo." />
+    <string id="rhw3_a" text="Sono cresciuto dove le valli rhodok scendono verso la pianura e i fiumi corrono veloci. Andavamo in barca: commercio quando c'era, razzia quando no. I signori ci chiamavano banditi. Noi lo chiamavamo mangiare." />
+    <string id="rhw3_b" text="Conosco ogni secca e ogni corrente dalle sorgenti in giù. Ho preso pedaggio da chiatte swadiane convinte che il fiume fosse dei loro padroni. È di chi è più svelto con il rampino." />
+    <string id="rhw3_c" text="Mi sono fatto troppo conoscere. Un uomo con una taglia impara a non fermarsi, o smette presto di imparare qualsiasi cosa." />
+    <string id="rhw3_d" text="So condurre una barca, leggere un fiume e prendere un ponte con la forza. Indicami qualsiasi cosa galleggi e te la porto." />
+    <string id="rhw3_g" text="Sono un razziatore fluviale rhodok: barche, arrembaggi e pedaggi. Soprattutto l'ultimo." />
+    <string id="rhw3_pre" text="La versione corta, allora. Non ho pazienza per i discorsi lunghi." />
+    <string id="rhw3_r1" text="Un uomo di fiume che sa combattere. Utile sull'acqua." />
+    <string id="rhw3_r2" text="Un bandito, per tua stessa ammissione. Perché dovrei fidarmi?" />
+    <string id="rhw4_a" text="Portavo una roncola nella leva cittadina: l'arma inastata del povero, un uncino da un lato per tirare giù il cavaliere e una lama per tutto il resto. Non ogni rhodok può permettersi una picca vera, così le file dietro si arrangiano con la roncola." />
+    <string id="rhw4_b" text="A dirla tutta, sono sempre stato più bravo a sollevare borse che cavalieri. La leva e io ci siamo separati per una cassa della paga sparita. Nella loro versione, almeno." />
+    <string id="rhw4_c" text="Così adesso è: ingaggiarsi, farsi pagare e andarsene prima che comincino le domande. Una roncola è una roncola, che il lavoro sia una battaglia o un vicolo." />
+    <string id="rhw4_d" text="Ti sgancio un cavaliere dalla sella o sorveglio la cassa del campo, ma meglio non chiedermi entrambe insieme. Scegli tu cosa affidarmi." />
+    <string id="rhw4_g" text="Sono una roncola di Rhodok: bravo con l'uncino, e più bravo con i soldi altrui." />
+    <string id="rhw4_pre" text="Ah. Sicuro? Non è una bella storia." />
+    <string id="rhw4_r1" text="Almeno è onesto sull'essere una canaglia. Sali." />
+    <string id="rhw4_r2" text="Un ladro con un'arma inastata. Mi tengo la borsa, e le distanze." />
+    <string id="rhw5_a" text="Vengo dalle foreste alte, dove i cinghiali crescono più grossi di un uomo e il doppio più rabbiosi. La mia famiglia li cacciava: spiedo puntato, piedi piantati, e lasci che la bestia si infili da sola sulla punta. Così i rhodok hanno sempre accolto una carica, su quattro zampe o su quattro zoccoli." />
+    <string id="rhw5_b" text="Un cinghiale che carica insegna a un lanciere più di qualsiasi sergente. Non sussulti. Pianti i piedi, ti fidi dell'asta, e lasci che peso e paura facciano il morire al posto tuo." />
+    <string id="rhw5_c" text="Ma le foreste si sono diradate e i signori hanno rivendicato i diritti di caccia, come fanno i signori. Un cacciatore senza bosco è solo un uomo con uno spiedo in cerca di qualcosa che valga l'uccisione." />
+    <string id="rhw5_d" text="Mettimi in linea con uno spiedo e lascia venire i cavalli. Ho retto di peggio di un cavaliere, e il cinghiale non pagava nemmeno la metà." />
+    <string id="rhw5_g" text="Mi chiamano Flagello dei Cinghiali. Ho cacciato i grandi cinghiali delle alture rhodok, e un cavallo arriva più o meno uguale." />
+    <string id="rhw5_pre" text="Se hai pazienza. Parlo lento." />
+    <string id="rhw5_r1" text="Un uomo che ha affrontato un cinghiale in carica non sussulta davanti alla cavalleria." />
+    <string id="rhw5_r2" text="Infilzare maiali non è guerra, ragazzo." />
+    <string id="rhw6_a" text="Sono una cacciatrice delle colline costiere. La carne la mettiamo in tavola con la balestra, non con le preghiere. Hanno preso a chiamarmi Quadrello di Ferro perché non sbaglio, e quelli che colpisco non si rialzano." />
+    <string id="rhw6_b" text="Quando i razziatori cominciarono ad arrivare dall'acqua, gli uomini erano ai passi, così le donne tennero le scogliere. Ho imparato ad anticipare una barca in movimento e piantare un quadrello nel timoniere. Una nave senza mano al timone va dove vogliono gli scogli." />
+    <string id="rhw6_c" text="Dopo di che, un tranquillo paese di collina mi è sembrato molto piccolo. Il lavoro ora è sull'acqua, e io vado dov'è il lavoro." />
+    <string id="rhw6_d" text="Dammi una battagliola su cui appoggiarmi e diraderò un ponte nemico prima ancora che si accostino. La balestra è uguale con ogni tempo: è la mira che scarseggia." />
+    <string id="rhw6_g" text="Sono Quadrello di Ferro, cacciatrice rhodok. Non sbaglio, né a terra né sull'acqua." />
+    <string id="rhw6_pre" text="In breve. Preferisco sparare che parlare." />
+    <string id="rhw6_r1" text="Una tiratrice che sa battersi per mare. A bordo, allora." />
+    <string id="rhw6_r2" text="Parole grosse. La cima di una collina non è il ponte di una nave che rolla." />
+    <string id="rhw7_a" text="La ricarica più veloce di tutta la mia valle, e ho vinto le scommesse per provarlo. Quadrello Rapido mi chiamano: ho un secondo quadrello in aria prima che il tuo tocchi terra." />
+    <string id="rhw7_b" text="Ho fatto la battistrada per la milizia, avanti per i passi, contando lance swadiane e tornando viva a dire quante. La velocità è tutto il mestiere: occhio rapido, piede rapido, e rapida a scoccare." />
+    <string id="rhw7_c" text="Esplorare non rende senza guerra, e stare ferma mi annoia fino alle lacrime. Così sono andata a cercare una vita più veloce." />
+    <string id="rhw7_d" text="Mandami avanti e ti dirò cosa c'è oltre il prossimo crinale prima che sappiano che ho guardato, e gliene lascio due se mi beccano." />
+    <string id="rhw7_g" text="Sono Quadrello Rapido: la balestra più veloce e i piedi più veloci delle colline rhodok, e scommetto su entrambi." />
+    <string id="rhw7_pre" text="Oh, ti pentirai di aver chiesto, ma eccola." />
+    <string id="rhw7_r1" text="Occhio rapido e balestra rapida: proprio ciò che mi serve in avanscoperta." />
+    <string id="rhw7_r2" text="Tutta velocità e spacconate. Ci crederò quando lo vedrò." />
+    <string id="ru8PhMHf" text="Elmo da capo rhodok" />
+    <string id="sCyzhtcX" text="Lungo manico nodoso rivestito in cuoio" />
+    <string id="sarcf7LK" text="Testa d'ascia da bandito smussata" />
+    <string id="tS6J4ps8" text="Testa di giavarina da guerra delle alture" />
+    <string id="trxOem9Z" text="Predicatore rhodok" />
+    <string id="uKT7EYbB" text="Lunga asta di mogano rhodok" />
+    <string id="ubVJNMam" text="Manopole di maglia d'acciaio" />
+    <string id="vGIuAGeq" text="Bastone di frassino rinforzato rhodok" />
+    <string id="vNk7Dmwa" text="Tribale rhodok" />
+    <string id="vhClekkJ" text="Guardapicche rhodok" />
+    <string id="x5wrWZMg" text="Mannaia da guerra rhodok" />
+    <string id="x6CbYpyo" text="Stendardo delle picche salde" />
+    <string id="xSi9s8i9" text="Tabarro rinforzato su maglia" />
+    <string id="yLnC04f9" text="Quadrelli impacchettati" />
+    <string id="z4TJef4r" text="Stendardo della balestra" />
+    <string id="z5iKy4Rf" text="Barcaiolo rhodok" />
+    <string id="zNnm9IYa" text="Asta di pilum rhodok" />
+    <string id="zibHkaLZ" text="Stendardo del tiratore" />
+  </strings>
+</base>

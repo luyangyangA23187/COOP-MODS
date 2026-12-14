@@ -44,6 +44,55 @@
 - 色板和颜色持久化始终启用，不受 `enabled` 战场氛围总开关影响。
 - host 判定：用 `CoopBridge.CoopReflect` 解析 Coop 的 `Missions.Battles.CoopBattleController`，再读它的 `Session.IsLocalHost`（属性走 `get_` 方法）。注意 host 是**服务器挑的一个玩家客户端**，不是专用服务器。任何一步失败（单机 / Coop 没挂这个行为 / 程序集或成员改名 / getter 抛异常）都会写一条 `[host-probe] host 判定不可用（原因），按非 host 处理：敌方号角 / 自动卸马等 host-only 功能静音`，然后按非 host 处理，不报错。「判定可用、但本机不是 host」是另一条带 `instanceId` 的日志，两者要分开看。测试时可用 `force_host = true` 强制按 host 跑（**只给测试用**，正式联机请改回 false）。
 
+## 战斗规则（震荡硬直 / 骑枪破盾击倒 / 长杆刺击破防 / 冲撞伤害倍率）
+
+四条规则从 Realistic Combat Mod v1.10.2 与 Realistic Combat Adjustments v1.2.5 里取出，重写在 `Combat\` 下；只搬这四条，**不引入这两个 mod 的其它功能**（材料护甲、穿甲、血效、物品数值重写、GUI 显示都不在本模块，要那些得另装 RCM / RCA）。
+
+| 规则 | 入口 | 做什么 | 默认 |
+|---|---|---|---|
+| 震荡硬直 | `Agent.HandleBlow` prefix + postfix | 本地主英雄**步行**、被打的是**头/颈**、这一击伤害已被护甲完全吃掉（`InflictedDamage = 0`）、力度 ≥ `stagger_shock_threshold` 时，临时把伤害写成 1 让原版播受击硬直，postfix 立刻把生命还原——**不掉血，只晃一下** | 开 |
+| 骑枪破盾击倒 | `Agent.OnShieldDamaged` postfix（只排队）→ 下一帧 `OnMissionTick` 应用 | 本地主英雄的盾单次被打掉 ≥ `couch_break_min_shield_damage`（或该槽盾已空），且 `couch_break_radius` 米内有**敌方骑手**时，用一记带 `KnockDown` 的 `Blow` 把本人撞倒 | 开 |
+| 长杆刺击破防 | `MissionCombatMechanicsHelper.GetDefendCollisionResults` postfix | 长杆类（单/双手长杆、低握把长杆、标枪）的**刺击**被格挡时按概率把引擎的 `crushedThrough` 置真；盾格挡按 `spear_crush_shield_chance` / `spear_crush_large_shield_chance`，兵器格挡走 `spear_crush_vs_weapon_block` | 关 |
+| 冲撞伤害倍率 | `MissionCombatMechanicsHelper.ComputeBlowDamage` postfix | 骑马冲撞（`AttackCollisionData.IsHorseCharge()`）的最终伤害乘 `charge_damage_multiplier`；**不区分战役**（不乘 RCM 的 2.5），马铠也不额外乘，默认 1 等于原版 | 关 |
+
+### 与 Coop 同步的关系
+
+- **震荡硬直**只改本机这一击的伤害值再还原，不产生任何网络流量；别的端本来就看不到“这一下被护甲吃光”的细节，所以没有同步问题。
+- **骑枪破盾击倒**的倒地动作走 Coop 已有的动作通道：`Missions.Agents.Handlers.AgentActionHandler` 每帧把本机 Agent 的动作通道广播给其他玩家（`Poller` 侧 `RemoteAgentActionProcessor` 调 `Agent.SetActionChannel`）。击倒真的进了 `Fall` / `StrikeKnockBack` 通道后，其他端会跟着播同一段倒地动画，不需要新增消息；日志里 `[couch] 击倒已进入 … 动作通道` 就是这条链路的自检点。
+- 击倒那一下的 1 点伤害在 `RegisterBlow` 之后立刻还原（`victim.Health = healthBefore`），**不会真的多掉血**，所以也不需要走 Coop 的伤害路由。
+- **长杆刺击破防**的掷点是确定性哈希（攻击方/受害方算出同一结论），但“盾有没有被破”这个状态本身没有网络消息承载：伤害会同步，盾牌格挡/被破的动作不保证每端一致，所以默认关闭。
+- **冲撞伤害倍率**改的是攻击方算出来的那一下伤害，和没装模组的 Coop 走同一条路：伤害由攻击方客户端算、随 `Blow` 转发，受害方只应用结果，所以不需要新消息，也不存在两端各乘一次的问题。
+- 四条补丁都只装在客户端；服务端加载本模块只读战斗配置、不装补丁也不跑战场。
+
+配置段是 `battleImmersionCombat`（`CoopData\mod-config.json`，优先），否则读 `Modules\CoopBattleImmersion\ModuleData\combat_config.txt`（首次运行自动生成，注释全中文）。
+
+```ini
+# 四段共用
+enabled = true                  # 总开关
+debug_log = false               # 写 battle_immersion.log 的详细行
+
+# 震荡硬直
+stagger_enabled = true
+stagger_shock_threshold = 5     # 最小打击力度（Blow.BaseMagnitude）
+stagger_cooldown = 1.5          # 同一具身体的硬直间隔（秒）
+
+# 骑枪破盾击倒
+couch_break_enabled = true
+couch_break_min_shield_damage = 100   # 单次打掉这么多盾耐算「撞碎」
+couch_break_radius = 8                # 找敌方骑手的半径（米）
+couch_break_require_mounted_enemy = true  # false 时任何来源的破盾都算
+couch_break_cooldown = 2              # 两次击倒的最小间隔（秒）
+
+# 长杆刺击破防
+spear_crush_enabled = false
+spear_crush_vs_weapon_block = true    # 兵器格挡是否也破
+spear_crush_shield_chance = 100       # 小盾格挡破防概率（%）
+spear_crush_large_shield_chance = 50  # 大盾格挡破防概率（%）
+
+# 冲撞伤害倍率
+charge_damage_enabled = false         # 默认关；开之前确认想要“冲阵很致命”的手感
+charge_damage_multiplier = 1.0        # 最终伤害的倍数；1 = 原版
+```
 ## 安装
 
 1. 把 `CoopBattleImmersion` 整个目录拷到客户端 `Modules\` 和专用服务器 `Modules\`（**两边 id + 版本必须一致**）。

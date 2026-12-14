@@ -8,10 +8,14 @@ namespace CoopDialogue
     public static class Dialogue
     {
         private static readonly List<DialogueDefinition> DefinitionsList = new List<DialogueDefinition>();
+        private static readonly List<DialogueMenu> MenusList = new List<DialogueMenu>();
+        private static readonly HashSet<string> TextVariables = new HashSet<string>(StringComparer.Ordinal);
+        private static int _textVariableSeed;
         private static string _prefix = "dlg";
         private static Func<Hero> _meProvider;
         private static bool _warnedNoProvider;
         private static CampaignGameStarter _installedFor;
+        private static CampaignGameStarter _launchedStarter;
 
         /// <summary>hero_main_options 无法区分自定义台词；U+25C6 位于 GB2312 符号区，中文字体可显示。</summary>
         public static string Marker = "◆ ";
@@ -30,6 +34,131 @@ namespace CoopDialogue
         public static IReadOnlyList<DialogueDefinition> Definitions
         {
             get { return DefinitionsList; }
+        }
+
+        public static IReadOnlyList<DialogueMenu> Menus
+        {
+            get { return MenusList; }
+        }
+
+        /// <summary>创建一张多级菜单（未注册）；配好节点后调 <see cref="Register(DialogueMenu)"/>。</summary>
+        public static DialogueMenu Menu(string id)
+        {
+            return new DialogueMenu(NormalizeId(id));
+        }
+
+        public static DialogueMenu Register(DialogueMenu menu)
+        {
+            if (menu == null)
+            {
+                throw new ArgumentNullException("menu");
+            }
+            if (string.IsNullOrEmpty(menu.EntryText))
+            {
+                throw new InvalidOperationException("menu '" + menu.Id + "' has no entry text");
+            }
+            if (menu.Anchors.Count == 0)
+            {
+                throw new InvalidOperationException("menu '" + menu.Id + "' has no anchor");
+            }
+            ValidateMenu(menu);
+
+            for (int i = 0; i < MenusList.Count; i++)
+            {
+                if (string.Equals(MenusList[i].Id, menu.Id, StringComparison.OrdinalIgnoreCase))
+                {
+                    Warn("[dialog] duplicate menu replaced: " + FullMenuId(menu));
+                    MenusList[i] = menu;
+                    if (_launchedStarter != null)
+                    {
+                        DialogueBehavior.RegisterMenu(_launchedStarter, menu);
+                    }
+                    return menu;
+                }
+            }
+
+            MenusList.Add(menu);
+            Info("[dialog] menu registered " + FullMenuId(menu) + " nodes=" + menu.Nodes.Count);
+            if (_launchedStarter != null)
+            {
+                DialogueBehavior.RegisterMenu(_launchedStarter, menu);
+            }
+            return menu;
+        }
+
+        public static string FullMenuId(DialogueMenu menu)
+        {
+            if (menu == null)
+            {
+                return "<null>";
+            }
+            return _prefix + "." + menu.Id;
+        }
+
+        internal static string NormalizeId(string value)
+        {
+            return Normalize(value);
+        }
+
+        /// <summary>动态文案的变量名必须全局唯一：多行求值会互相覆盖。</summary>
+        internal static string CreateTextVariableName(string lineId)
+        {
+            string name = Normalize(lineId);
+            if (TextVariables.Add(name))
+            {
+                return name;
+            }
+            _textVariableSeed++;
+            string unique = name + "_" + _textVariableSeed;
+            TextVariables.Add(unique);
+            return unique;
+        }
+
+        private static void ValidateMenu(DialogueMenu menu)
+        {
+            if (menu.Nodes.Count == 0)
+            {
+                throw new InvalidOperationException("menu '" + menu.Id + "' has no node");
+            }
+            DialogueNode entry = menu.FindNode(menu.EntryNode);
+            if (entry == null)
+            {
+                throw new InvalidOperationException("menu '" + menu.Id + "' entry node '" + menu.EntryNode + "' not found");
+            }
+            if (menu.CloseText != null && entry.BackTo == null)
+            {
+                entry.BackTo = string.Empty;
+                entry.BackText = menu.CloseText;
+            }
+            for (int i = 0; i < menu.Nodes.Count; i++)
+            {
+                DialogueNode node = menu.Nodes[i];
+                bool hasNpcLine = node.NpcTextProvider != null || node.NpcText != null;
+                if (hasNpcLine && node.Options.Count > 0)
+                {
+                    throw new InvalidOperationException("menu '" + menu.Id + "' node '" + node.Id + "' has both npc line and options");
+                }
+                if (!hasNpcLine && node.Options.Count == 0 && string.IsNullOrEmpty(node.BackTo))
+                {
+                    throw new InvalidOperationException("menu '" + menu.Id + "' node '" + node.Id + "' is a dead end");
+                }
+                for (int j = 0; j < node.Options.Count; j++)
+                {
+                    DialogueOption option = node.Options[j];
+                    if (string.IsNullOrEmpty(option.GoTo))
+                    {
+                        continue;
+                    }
+                    if (menu.FindNode(option.GoTo) == null)
+                    {
+                        throw new InvalidOperationException("menu '" + menu.Id + "' node '" + node.Id + "' option " + j + " targets missing node '" + option.GoTo + "'");
+                    }
+                }
+                if (!string.IsNullOrEmpty(node.BackTo) && menu.FindNode(node.BackTo) == null)
+                {
+                    throw new InvalidOperationException("menu '" + menu.Id + "' node '" + node.Id + "' back target '" + node.BackTo + "' not found");
+                }
+            }
         }
 
         /// <summary>必须在 Define 之前调用。</summary>
@@ -96,12 +225,20 @@ namespace CoopDialogue
                 {
                     Warn("[dialog] duplicate id replaced: " + FullId(definition));
                     DefinitionsList[i] = definition;
+                    if (_launchedStarter != null)
+                    {
+                        DialogueBehavior.RegisterDefinition(_launchedStarter, definition);
+                    }
                     return definition;
                 }
             }
 
             DefinitionsList.Add(definition);
             Info("[dialog] registered " + FullId(definition));
+            if (_launchedStarter != null)
+            {
+                DialogueBehavior.RegisterDefinition(_launchedStarter, definition);
+            }
             return definition;
         }
 
@@ -126,8 +263,9 @@ namespace CoopDialogue
                 return;
             }
             _installedFor = starter;
+            _launchedStarter = null;
             starter.AddBehavior(new DialogueBehavior());
-            Info("[dialog] installed: " + DefinitionsList.Count + " definition(s), prefix=" + _prefix);
+            Info("[dialog] installed: " + DefinitionsList.Count + " definition(s), " + MenusList.Count + " menu(s), prefix=" + _prefix);
             Info(Describe());
         }
 
@@ -156,6 +294,30 @@ namespace CoopDialogue
                     DialogueOutcome outcome = definition.Outcomes[j];
                     builder.AppendLine();
                     builder.Append("    out[").Append(outcome.Priority).Append("]: ").Append(outcome.Text);
+                }
+            }
+
+            for (int i = 0; i < MenusList.Count; i++)
+            {
+                DialogueMenu menu = MenusList[i];
+                builder.AppendLine();
+                builder.Append("  menu ").Append(FullMenuId(menu))
+                    .Append(" anchors=").Append(string.Join(",", menu.Anchors.ToArray()))
+                    .Append(" entry=").Append(menu.EntryNode)
+                    .Append(" priority=").Append(menu.Priority);
+                builder.AppendLine();
+                builder.Append("    entry: ").Append(menu.EntryText);
+                for (int n = 0; n < menu.Nodes.Count; n++)
+                {
+                    DialogueNode node = menu.Nodes[n];
+                    builder.AppendLine();
+                    builder.Append("    node ").Append(node.Id)
+                        .Append(" back=").Append(node.BackTo == null ? "-" : (node.BackTo.Length == 0 ? "close" : node.BackTo))
+                        .Append(" options=").Append(node.Options.Count);
+                    if (node.NpcTextProvider != null || node.NpcText != null)
+                    {
+                        builder.Append(" npc=").Append(node.NpcTextProvider != null ? "<dynamic>" : node.NpcText);
+                    }
                 }
             }
             return builder.ToString();
@@ -221,6 +383,55 @@ namespace CoopDialogue
             };
         }
 
+        /// <summary>菜单行的上下文：没有 Definition，只带 Menu，条件/效果按行取。</summary>
+        internal static DialogueContext CreateMenuContext(DialogueMenu menu)
+        {
+            Hero me = ResolveMe();
+            Hero npc = null;
+            try
+            {
+                npc = Hero.OneToOneConversationHero;
+            }
+            catch
+            {
+                npc = null;
+            }
+
+            if (me == null || npc == null)
+            {
+                return null;
+            }
+
+            return new DialogueContext
+            {
+                Me = me,
+                Npc = npc,
+                Menu = menu
+            };
+        }
+
+        internal static void InvokeMenuEffect(DialogueMenu menu, DialogueOption option, DialogueNode node)
+        {
+            if (option == null || option.Effect == null)
+            {
+                return;
+            }
+            try
+            {
+                DialogueContext context = CreateMenuContext(menu);
+                if (context == null)
+                {
+                    Warn("[dialog] menu effect skipped (no conversation context): " + FullMenuId(menu) + "/" + (node == null ? "-" : node.Id));
+                    return;
+                }
+                option.Effect(context);
+            }
+            catch (Exception exception)
+            {
+                Error("[dialog] menu effect failed: " + FullMenuId(menu) + "/" + (node == null ? "-" : node.Id), exception);
+            }
+        }
+
         internal static void InvokeReply(DialogueDefinition definition)
         {
             try
@@ -241,6 +452,11 @@ namespace CoopDialogue
             {
                 Error("[dialog] effect failed: " + FullId(definition), exception);
             }
+        }
+
+        internal static void MarkSessionLaunched(CampaignGameStarter starter)
+        {
+            _launchedStarter = starter;
         }
 
         private static string Normalize(string value)

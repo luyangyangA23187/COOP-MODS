@@ -1,0 +1,549 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Heroes>
+    <!-- nor Taarnis -->
+
+    <Hero
+        id="amazonian_noble_1_0"
+        faction="Faction.clan_amazonian_1"
+        alive="false"
+        text="{=amazon_noble_1_0_text}Vika's tragic fate is a clear example that war is cruel to everyone, especially to women. She dreamed of seeing her daughters on the throne, but died tragically in a battle with the imperials who attacked an amazonian village. A crossbow bolt pierced her neck, and a cataphract's mace crushed her face. Although she died before Taarna's ascension, her eldest daughter fulfilled her mother's dream."
+    />
+
+    <Hero
+        id="amazonian_noble_1_1"
+        faction="Faction.clan_amazonian_1"
+        mother="Hero.amazonian_noble_1_0"
+        text="{=amazon_noble_1_1_text}Taarna, the Daughter of Mother, Great Guardian of the Amazons, took leadership of the kingdom following the amazonian veche of 1074. She persuaded the steppe clans to support her claim to the throne, securing a majority of votes. Now she hopes to pass power to her daughters, but there is a catch. The next ruler is chosen by the amazonian veche, and the ruling dynasty has no guarantee of retaining power. Therefore, Taarna does everything possible to appease the opposition, reward allies, and protect the kingdom from invasions. In her logic, successfully governing the state on behalf of the ruling clan means keeping the crown for that clan for generations to come. Fortunately, Taarna is a brave warrior and experienced commander whose valor is beyond doubt. She is truly loved in the country – among both the nobility and the common people."
+    />
+
+    <Hero
+        id="amazonian_noble_1_2"
+        faction="Faction.clan_amazonian_1"
+        mother="Hero.amazonian_noble_1_0"
+        text="{=amazon_noble_1_2_text}Maarna is Taarna's younger sister, who has fought alongside her in dozens of battles. They say she feeds on the blood of her slain enemies, but these are just rumors. Wild, cunning, willful and bloodthirsty, Maarna also lays claim to the throne after Taarna. Though she has not yet declared her ambitions. At the very least, if the current ruler falls in battle or dies of natural causes, Maarna is guaranteed the support of Taarna's personal guard at the amazonian veche."
+    />
+
+    <Hero
+        id="amazonian_noble_1_3"
+        faction="Faction.clan_amazonian_1"
+        mother="Hero.amazonian_noble_1_0"
+        text="{=amazon_noble_1_3_text}Tigra is the youngest daughter of Vika, and not as ambitious as her older sisters Taarna and Maarna. Moreover, she is much kinder and more merciful than many amazons. Above all, she dreams of seeing the world and starting a family. Taarna, knowing and understanding this, is looking for a noble husband for her, preferably from distant kingdoms. If Amazonia falls, Tigra will preserve the bloodline of Taarna's family through her children."
+    />
+
+    <Hero
+        id="amazonian_noble_1_4"
+        faction="Faction.clan_amazonian_1"
+        mother="Hero.amazonian_noble_1_1"
+        spouse="Hero.amazonian_noble_1_5"
+        text="{=amazon_noble_1_4_text}Hanna is Taarna's eldest daughter. She inherited her mother's political acumen and leadership skills. Taarna sent her daughter to study mathematics, literature and other sciences in the aserai lands, from where Hanna returned as a well-read young woman. Hanna has already undergone her baptism of fire, earning the respect of the amazonian nobility. It is Hanna whom Taarna sees as her heir."
+    />
+
+    <Hero
+        id="amazonian_noble_1_5"
+        faction="Faction.clan_amazonian_1"
+        text="{=amazon_noble_1_5_text}Roland is the living embodiment of what a male Servant can achieve if he joins the amazons and serves them faithfully. Born into a poor vlandian peasant family, this warrior made his way to the amazonian lands, joined Taarna's guard, and rose to the rank of commander. Roland genuinely fell in love with her daughter, and as often happens with male Servants and amazons, Taarna blessed their marriage. After all, in Amazonia, the importance of lineage is much lower compared to other kingdoms. Here, a man's achievements and deeds are valued more, and even a commoner from distant lands can find wealth and glory. If you serve the amazons, you will surely receive a reward – this principle has been in effect for hundreds of years. Perhaps Roland will even become the first male ruler in the history of Amazonia, but the fight for the crown will still be a difficult one. Roland believes that he will become part of the prophecy of the Great Child of the Mother, which the amazonian priestesses tell of."
+    />
+
+    <Hero
+        id="amazonian_noble_1_6"
+        faction="Faction.clan_amazonian_1"
+        mother="Hero.amazonian_noble_1_1"
+        text="{=amazon_noble_1_6_text}Alina is an incredibly kind, generous and talented girl. The tradition of passing power by right of primogeniture never took root in Amazonia, which leaves Alina, Taarna's youngest child, with a chance to wear the crown. Taarna understands that her daughter's candidacy will surely unite those who are not opposed to keeping the Taarna clan as the ruling dynasty, but are against Hanna and her aunt Maarna. Maarna is too cruel. Hanna is the same as Taarna, and many are dismayed by the thought of a 'second Taarna' on the throne. In other words, Alina is a reasonable compromise between the mountain and steppe clans. But for now, Alina is not thinking about politics. Right now, she loves playing the flute, sewing tapestries, and going for walks with her friends."
+    />
+
+    <Hero
+        id="amazonian_noble_1_7"
+        faction="Faction.clan_amazonian_1"
+        mother="Hero.amazonian_noble_1_1"
+        text="{=amazon_noble_1_7_text}Dermot is Taarna's son, born after a military campaign through the lands of Sturgia. Some believe his true father is Ulf, Taarna's personal physician, while others gossip that it is some noble sturgian lord who was captured by Taarna. Taarna keeps the names of her children's fathers a secret. In Amazonia, attitudes toward marriage and the legitimacy of children are different: one could say they are overly frivolous, outrageous, and tolerant. Several children born out of wedlock, and by different fathers, is a common story among the amazons."
+    />
+
+    <Hero
+        id="amazonian_noble_1_8"
+        faction="Faction.clan_amazonian_1"
+        text="{=amazon_noble_1_8_text}Ulf is a cunning and cheerful court Servant, originally from Sturgia. Taarna, seeing his talent as a healer, picked up this beggarly, stinking and dirty herbalist from the street, washed him, sent him to study in the aserai lands, and upon his return made him her personal physician. They say that Ulf serves Taarna as a concubine for special kinds of pleasures. He delivered her babies. He anoints her wounds with healing ointments and sometimes shares her campaign tent – such a level of intimacy raises suspicious thoughts."
+    />
+
+    <!-- <Hero
+        id="amazonian_noble_1_9"
+        faction="Faction.clan_amazonian_1"
+        text="Test"
+    /> -->
+    <!-- nor Taarnis -->
+
+    <!-- nor Laartis -->
+    <Hero
+        id="amazonian_noble_2_0"
+        alive="false"
+        faction="Faction.clan_amazonian_2"
+        text="{=amazon_noble_2_0_text}Zarra suffered an unenviable fate. Her warband was surrounded by superior khuzait forces, resulting in a crushing defeat. Zarra was captured by her long-time enemies, and they executed her in the most brutal manner. Her head sent to Laarta. Upon learning of this, her children tracked down the executioners and treated them in the same way."
+    />
+
+    <Hero
+        id="amazonian_noble_2_1"
+        mother="Hero.amazonian_noble_2_0"
+        faction="Faction.clan_amazonian_2"
+        text="{=amazon_noble_2_1_text}Since childhood, Laarta has had sadistic tendencies. A skilled manipulator, but a glorious warrior; a cruel executioner, but a loyal vassal – for now, her positive qualities outweigh her bad temper, but a conspiracy is already brewing within her clan. People are tired of her. Laarta's relatives wish to see someone else as the clan's leader, for example, Lina. Only they are afraid to strike, because Laarta is needed by Taarna. But even the patience of the Daughter of Mother, Great Guardian of the Amazons is not unlimited."
+    />
+
+    <Hero
+        id="amazonian_noble_2_2"
+        mother="Hero.amazonian_noble_2_0"
+        faction="Faction.clan_amazonian_2"
+        text="{=amazon_noble_2_2_text}Kir is Laarta's brother. It seems he loves her, but in reality, Kir is preparing a secret conspiracy against his sister. One thing is to devise a conspiracy, another is to carry it out. He still does not dare to throw Laarta into a snake pit, as he had imagined. Or arrange everything so that Laarta dies the same way as her mother Zarra. Kir has long dreamed of seeing Laarta's head on a pike. What a cheerful family they are..."
+    />
+
+    <Hero
+        id="amazonian_noble_2_3"
+        mother="Hero.amazonian_noble_2_0"
+        faction="Faction.clan_amazonian_2"
+        text="{=amazon_noble_2_3_text}Lina is Laarta's younger sister. She is loved more than Laarta. If her older sister tortures her prisoners, Lina will demand a ransom for them. Even if they refuse to pay, Lina will throw the prisoners in a dungeon, but spare their lives. And then, perhaps, she will release them. Undoubtedly, among all of Zarra's children, she is considered the most sane and merciful, and there is some truth to this."
+    />
+
+    <Hero
+        id="amazonian_noble_2_4"
+        faction="Faction.clan_amazonian_2"
+        text="{=amazon_noble_2_4_text}Aigerim is Laarta's long-time friend, whom she trusts more than anyone in the world. She is a skilled huntress and loyal companion. Laarta is even seriously considering bequeathing her power over the clan to her, bypassing her own relatives."
+    />
+
+    <Hero
+        id="amazonian_noble_2_5"
+        spouse="Hero.amazonian_noble_2_4"
+        faction="Faction.clan_amazonian_2"
+        text="{=amazon_noble_2_5_text}Timur is Aigerim's husband, whom Laarta chose most carefully from among the Servants. In the end, everyone was pleased: Aigerim got a worthy husband, Timur got a beautiful wife, and Laarta got a new ally, which she so lacks in her own clan."
+    />
+
+    <Hero
+        id="amazonian_noble_2_6"
+        faction="Faction.clan_amazonian_2"
+        text="{=amazon_noble_2_6_text}Karina is Kir's lover. She is not yet aware of his conspiracy, but it is hard to say whom she will ultimately support. Laarta elevated Karina to the status of Junior Amazon Princess for her military merits."
+    />
+
+    <Hero
+        id="amazonian_noble_2_7"
+        faction="Faction.clan_amazonian_2"
+        text="{=amazon_noble_2_7_text}Gulmira comes from a noble khuzait clan. She joined the amazons after escaping from captivity. She was offended that her relatives refused to pay her ransom to the imperials. Gulmira hopes that here, in Amazonia, she is truly needed. Laarta granted her the title of Junior Amazon Princess after Gulmira saved her life in a battle with the khuzait."
+    />
+    <!-- nor Laartis -->
+
+    <!-- nor Hasavis -->
+    <Hero
+        id="amazonian_noble_3_1"
+        father="Hero.amazonian_noble_3_2"
+        mother="Hero.amazonian_noble_3_3"
+        faction="Faction.clan_amazonian_3"
+        text="{=amazon_noble_3_1_text}The charming Hasava is called the 'pearl' of Amazonia. Smart, generous, loyal – she is an ideal vassal for Taarna. Every second Servant dreams of marrying this maiden. Hasava's ancestors – who were rebellious slave women – came to Amazonia from the southern aserai lands in search of a better life. Since time immemorial, aserai women have defended the southern borders from the imperials."
+    />
+
+    <Hero
+        id="amazonian_noble_3_2"
+        faction="Faction.clan_amazonian_3"
+        text="{=amazon_noble_3_2_text}Adam is not just a Servant from the commoners, but a noble aserai lord who fell in love with the amazon Lily. He joined the amazons for the sake of his wife. Adam embodies aserai valor and generosity."
+    />
+
+    <Hero
+        id="amazonian_noble_3_3"
+        spouse="Hero.amazonian_noble_3_2"
+        faction="Faction.clan_amazonian_3"
+        text="{=amazon_noble_3_3_text}Lily is Hasava's mother. An honest and decent woman who is involved in the upbringing and education of aserai amazons. She is called the 'grandmother' of the amazons."
+    />
+
+    <Hero
+        id="amazonian_noble_3_4"
+        faction="Faction.clan_amazonian_3"
+        text="{=amazon_noble_3_4_text}Arianna joined the amazons relatively recently. Aserai women, according to long-standing tradition, are assigned to the clan of aserai amazons. The imperials plundered Arianna's village, and she swore allegiance to Hasava. She is driven by a desire for revenge, and Arianna is ready to fight the imperials."
+    />
+
+    <Hero
+        id="amazonian_noble_3_5"
+        faction="Faction.clan_amazonian_3"
+        text="{=amazon_noble_3_5_text}Sara is an amazon-aserai of the fifth generation, meaning her ancestors lived in these lands long before her birth. She loves her homeland and wants to sincerely serve it. She spends much of her time composing poems in which she praises her country."
+    />
+
+    <Hero
+        id="amazonian_noble_3_6"
+        faction="Faction.clan_amazonian_3"
+        text="{=amazon_noble_3_6_text}Amira is a girl whose lineage includes ancestors who founded the clan of aserai amazons. From the perspective of the amazonian feudal hierarchy, Amira is an aristocrat of incredibly noble blood. Because of her origin and high status, some aserai lords are seeking to marry her."
+    />
+
+    <Hero
+        id="amazonian_noble_3_7"
+        faction="Faction.clan_amazonian_3"
+        text="{=amazon_noble_3_7_text}Elmira fled from her tyrant husband to Amazonia, where she finally found her true love. She is immensely grateful to Hasava for taking her in."
+    />
+
+    <Hero
+        id="amazonian_noble_3_8"
+        spouse="Hero.amazonian_noble_3_7"
+        faction="Faction.clan_amazonian_3"
+        text="{=amazon_noble_3_8_text}Selim is a male Servant from the aserai. Hasava made him her commander, seeing in him the talent of a military leader."
+    />
+    <!-- nor Hasavis -->
+
+    <!-- nor Rozis -->
+    <Hero
+        id="amazonian_noble_4_1"
+        faction="Faction.clan_amazonian_4"
+        text="{=amazon_noble_4_1_text}The pious Roza is called the 'queen of human hearts'. Soldiers are ready to die for her, and peasants pray to the Mother every day for her well-being. If there is a bad harvest in a village, she reduces tax rates several times. If one of her soldiers falls seriously ill, she will find the best healer for him – fortunately, there are many such in Amazonia. Roza adopted three orphans – she truly has a kind heart."
+    />
+
+    <Hero
+        id="amazonian_noble_4_2"
+        mother="Hero.amazonian_noble_4_1"
+        faction="Faction.clan_amazonian_4"
+        text="{=amazon_noble_4_2_text}Roza adopted Gregor when she visited Amprela. His parents died of fever, and she felt sorry to leave the orphan alone. If not for Roza, he would surely have ended his days in poverty."
+    />
+
+    <Hero
+        id="amazonian_noble_4_3"
+        mother="Hero.amazonian_noble_4_1"
+        faction="Faction.clan_amazonian_4"
+        text="{=amazon_noble_4_3_text}Maron is the son of an amazonian priestess and a battanian lord, whose name remains a mystery. Unfortunately, his mother disappeared, leaving her son in the temple of the Mother. Roza took Maron under her care, continuing his mother's work. Speak with the amazonian priestess to learn the details of the prophecy of the Great Child of the Mother. These wanderers are known by the nickname 'Red Heart'."
+    />
+
+    <!-- <Hero
+        id="amazonian_noble_4_4"
+        mother="Hero.amazonian_noble_4_1"
+        faction="Faction.clan_amazonian_4"
+        text="{=amazon_noble_4_4_text}Nicholas is a clever young man who was sold into slavery. Roza bought
+    him at a slave market, where she also freed other slaves. Some of them returned to their
+    families, while others settled on Roza's lands as free people."
+    /> -->
+
+    <Hero
+        id="amazonian_noble_4_5"
+        mother="Hero.amazonian_noble_4_1"
+        faction="Faction.clan_amazonian_4"
+        text="{=amazon_noble_4_5_text}Roza adopted Amelia, taking her from a house of pleasure. Thanks to her, Amelia was able to start a new life and find true friends. She spends much of her time reading prayers and holy books. Amelia dreams of becoming as strong and graceful as her adoptive mother."
+    />
+
+    <Hero
+        id="amazonian_noble_4_6"
+        faction="Faction.clan_amazonian_4"
+        text="{=amazon_noble_4_6_text}Marta is Roza's friend. If Roza is responsible for good deeds, then Marta is responsible for military matters. In her opinion, Roza is too engrossed in charity and forgets about pressing problems. 'Serving the Mother is right, but serving the kingdom is more important,' she said to Roza. In response, Roza appointed Marta as marshal of all troops in the clan, although this position is traditionally held by the clan leader."
+    />
+
+    <Hero
+        id="amazonian_noble_4_7"
+        faction="Faction.clan_amazonian_4"
+        text="{=amazon_noble_4_7_text}Timata was formerly an amazonian priestess at Roza's court. For her merits and good deeds, Roza granted Timata the title of Junior Amazon Princess. The next step is Great Amazon Princess (the clan leader), and from there it is not far to the main title 'Daughter of Mother, Great Guardian of the Amazons'. Despite her feudal duties, Timata finds time for church services, sermons and prayers. She is a brilliant orator and a brave warrior."
+    />
+    <!-- nor Rozis -->
+
+    <!-- nor Liris -->
+    <Hero
+        id="amazonian_noble_5_1"
+        faction="Faction.clan_amazonian_5"
+        text="{=amazon_noble_5_1_text}Until recently, Lyra was the best commander in Taarna's guard. After Taarna came to power, Lyra received from her the title of Great Amazon Princess and a castle as a bonus. Now Lyra leads a clan that is considered a 'great house' by amazonian standards. Many noble amazons were outraged by such a rapid elevation, and her courage is mistakenly taken for insolence, and her honesty for cunning. Lyra still has to prove that she is worthy to lead the armies of the amazons."
+    />
+
+    <Hero
+        id="amazonian_noble_5_2"
+        faction="Faction.clan_amazonian_5"
+        text="{=amazon_noble_5_2_text}Narra is Lyra's assistant. Lyra constantly consults with her on all important matters. The burden of power is too heavy, and Narra helps her share this burden, collecting taxes and recruits for local garrisons. Narra is strong in mathematics and politics, and her abilities have been very useful to Lyra in managing the clan."
+    />
+
+    <Hero
+        id="amazonian_noble_5_3"
+        faction="Faction.clan_amazonian_5"
+        spouse="Hero.amazonian_noble_5_2"
+        text="{=amazon_noble_5_3_text}Lastramir also served in Taarna's guard. Lyra asked Taarna to transfer this brave and skilled Servant-commander to her clan, and Taarna could not refuse this request. A new clan, infinitely loyal to Taarna, changes the balance of power in the amazonian feudal system, and an ally must be supported by every possible means."
+    />
+
+    <Hero
+        id="amazonian_noble_5_4"
+        faction="Faction.clan_amazonian_5"
+        text="{=amazon_noble_5_4_text}According to tradition, someone from the guard of the amazonian clan leader must receive the title of Junior Amazon Princess. Lyra chose Nastya – and this turned out to be the right decision. Nastya is a noble and native amazon, whose ancestors lived on this land for hundreds of years. The clan leaders saw in this choice a respect for amazonian traditions. Nastya, in turn, proved that she is worthy of this title. She defeated a band of khuzait raiders, and this victory protected the reputation of the new clan. In short, Lyra is so far successfully coping with the role of Great Amazon Princess."
+    />
+    <!-- nor Liris -->
+
+    <!-- nor Dianis -->
+    <Hero
+        id="amazonian_noble_6_1"
+        faction="Faction.clan_amazonian_6"
+        text="{=amazon_noble_6_1_text}Diana is a cunning, treacherous and calculating amazon who dreams of becoming the ruler of Amazonia. It must be admitted, Diana has political acumen. She has made a number of successful dynastic marriages, enriched the clan treasury, achieved a series of twelve victories in battles with the sturgians, and renovated her castle, which had long needed rebuilding. Now her clan is one of the most influential in the kingdom. Now she needs allies who will vote for her at the next amazonian veche."
+    />
+
+    <Hero
+        id="amazonian_noble_6_2"
+        faction="Faction.clan_amazonian_6"
+        spouse="Hero.amazonian_noble_6_1"
+        text="{=amazon_noble_6_2_text}Volgemir is Diana's husband. He wants to see his wife on the amazonian throne, and therefore helps her in every way: with the sword, with advice, and of course with heirs."
+    />
+
+    <Hero
+        id="amazonian_noble_6_3"
+        faction="Faction.clan_amazonian_6"
+        father="Hero.amazonian_noble_6_2"
+        mother="Hero.amazonian_noble_6_1"
+        text="{=amazon_noble_6_3_text}Kate is Diana's eldest daughter. A quiet and shy girl, far from politics. She is much more interested in painting frescoes than memorizing the names of noble amazons and famous Servants. An unusual situation: usually a parent wants to see their child on the throne, but here it is the exact opposite. Kate is waiting for her mother to finally put on the crown and stop distracting her from painting."
+    />
+
+    <Hero
+        id="amazonian_noble_6_4"
+        faction="Faction.clan_amazonian_6"
+        spouse="Hero.amazonian_noble_6_3"
+        text="{=amazon_noble_6_4_text}Ron is a relative of Astra, one of the contenders for the throne after Taarna. Diana married him to her daughter, and this marriage, despite its political background, turned out to be happy. Kate and Ron love each other. The sincerity of this love convinced the two most influential clans after the ruling one – nor Dianis and nor Astris – to truly grow closer to each other. As a result, Taarna faces a powerful opposition coalition and has to take their opinion into account."
+    />
+
+    <Hero
+        id="amazonian_noble_6_5"
+        faction="Faction.clan_amazonian_6"
+        father="Hero.amazonian_noble_6_2"
+        mother="Hero.amazonian_noble_6_1"
+        text="{=amazon_noble_6_5_text}Jienna takes after her mother. She studies history, languages and military affairs. Just as Taarna wants to pass power to Hanna, Diana is also thinking of keeping the amazonian throne for her after herself. True, Diana has not yet decided which of her daughters will continue her work. But it is obvious that Zienna is more ambitious than her older sister."
+    />
+
+    <Hero
+        id="amazonian_noble_6_6"
+        faction="Faction.clan_amazonian_6"
+        text="{=amazon_noble_6_6_text}Cruella is a 'sworn amazon': this is what girls who have no ancestors from these lands in their lineage are called. In other words, women who come here to serve from foreign lands are considered sworn amazons. Cruella was born in a distant battanian village, rode to Amazonia and joined Diana's guard. Yes, she is deceitful and cruel, but very effective. Diana trusts her to patrol villages with her own warband to protect them from bandits."
+    />
+
+    <Hero
+        id="amazonian_noble_6_7"
+        faction="Faction.clan_amazonian_6"
+        text="{=amazon_noble_6_7_text}Rapira is also a sworn amazon, originally from the imperial lands. She joined the amazons in search of freedom, glory and wealth. Rapira carries out special delicate assignments for Diana that require resourcefulness, fortitude and a little cunning."
+    />
+
+    <Hero
+        id="amazonian_noble_6_8"
+        faction="Faction.clan_amazonian_6"
+        text="{=amazon_noble_6_8_text}Kira travels through amazonian and foreign cities, gathering gossip, rumors and news from all over Calradia. She is served by a whole army of spies, including in the amazonian clans. Diana believes that true power lies not only in the sword, but also in knowledge. She wants to be aware of all the news and future events – this will help her come to power. Moreover, Kira is extremely dissatisfied with Taarna's policies, and therefore she willingly whispers the latest rumors to Diana."
+    />
+
+    <!-- <Hero
+        id="amazonian_noble_6_9"
+        faction="Faction.clan_amazonian_6"
+        text="Test"
+    /> -->
+    <!-- nor Dianis -->
+
+    <!-- nor Astris -->
+    <Hero
+        id="amazonian_noble_7_0"
+        alive="false"
+        faction="Faction.clan_amazonian_7"
+        text="{=amazon_noble_7_0_text}Lahta was the previous ruler of Amazonia. She died in battle with the sturgians: a spear strike knocked her out of the saddle, and the rider fell right into the hands of the sturgian warriors. Lahta ruled wisely. Thanks to her, the amazons gained a powerful cavalry. Imitating the khuzait, Lahta issued a decree obligating every great house to breed horses. This military reform gave the kingdom a balanced army capable of resisting its formidable neighbors."
+    />
+
+    <Hero
+        id="amazonian_noble_7_1"
+        mother="Hero.amazonian_noble_7_0"
+        faction="Faction.clan_amazonian_7"
+        text="{=amazon_noble_7_1_text}Astra is the daughter of Lahta, the previous ruler of Amazonia. Many still believe that the amazonian veche should have chosen Astra as the next ruler, but Taarna turned out to be more cunning and quicker in gathering votes. Taarna regards Astra with suspicion. Astra controls the sacred city of the amazons, and she is supported by the mountain clans – both minor and great. She is rich, brave, young, and as popular among the people as Taarna. In short, Astra is an obvious favorite for the throne after Taarna."
+    />
+
+    <Hero
+        id="amazonian_noble_7_2"
+        mother="Hero.amazonian_noble_7_0"
+        faction="Faction.clan_amazonian_7"
+        text="{=amazon_noble_7_2_text}Maria constantly criticizes Taarna's policies. 'She scoffs at our traditions,' says Maria, 'she wants to permanently secure power for her clan, and this will destroy our country.' These words find support among noble amazons. Astra would never say such a thing, but it seems Maria says what her sister actually thinks."
+    />
+
+    <Hero
+        id="amazonian_noble_7_3"
+        spouse="Hero.amazonian_noble_7_2"
+        faction="Faction.clan_amazonian_7"
+        text="{=amazon_noble_7_3_text}Mark is a Servant hard to find elsewhere. While most Servants are commoners by background, Mark is the youngest son of an imperial archon. He received an excellent education and even participated in imperial military campaigns. Such warriors are greatly needed by the amazonian kingdom. He swore allegiance to the amazons in the hope of leaving a mark on history: in the imperial lands, Mark would at most become a castle castellan due to the unwritten rules of primogeniture, but here his opportunities are limitless."
+    />
+
+    <Hero
+        id="amazonian_noble_7_4"
+        mother="Hero.amazonian_noble_7_0"
+        faction="Faction.clan_amazonian_7"
+        text="{=amazon_noble_7_4_text}Aleff cannot be called a Servant in the classical sense of the word, since he is Astra's own brother. Men whose mother was an amazon are called Amazon Sons. His lineage, title and status make Aleff the most desirable groom in the kingdom. He is so charismatic and attractive that ladies from neighboring kingdoms set their sights on him."
+    />
+
+    <Hero
+        id="amazonian_noble_7_5"
+        faction="Faction.clan_amazonian_7"
+        text="{=amazon_noble_7_5_text}Zeina is a distant relative of Astra. She, like Maria, mercilessly criticizes Taarna. Zeina loves tournaments: not only as a fighter, but also as an organizer. A seasonal tournament is held in Amazonia under her generous patronage. Prize-winners of this tournament are offered to enter the service of Astra's clan."
+    />
+
+    <Hero
+        id="amazonian_noble_7_6"
+        faction="Faction.clan_amazonian_7"
+        text="{=amazon_noble_7_6_text}Lyubka is Astra's cousin. She can hardly be called a warrior. But she sews costumes of exquisite beauty. She runs a sewing workshop whose clothes have become beloved by priestesses and many noble amazons. Lyubka believes that amazons should dress beautifully. Amazons look like savages in fur jackets, hides, pants and sleeveless vests."
+    />
+
+    <Hero
+        id="amazonian_noble_7_7"
+        faction="Faction.clan_amazonian_7"
+        text="{=amazon_noble_7_7_text}If Lyubka sews costumes from silk, then Semetra sews clothing from chainmail. Semetra is the head of the amazonian blacksmiths' guild. She spends her days in the forge, where she forges armor for noble amazons. Semetra is Astra's cousin."
+    />
+
+    <Hero
+        id="amazonian_noble_7_8"
+        spouse="Hero.amazonian_noble_7_7"
+        faction="Faction.clan_amazonian_7"
+        text="{=amazon_noble_7_8_text}Marzian is an imperial Servant who serves in Astra's guard. Although he is married to Semetra, he periodically shares a bed with Astra. Yes, this may sound outrageous, but local traditions welcome this. Amazons need to continue their bloodline, and it is not uncommon for Servants to become their concubines. Amazonian marriage often involves more than two people. If Astra and Martian have children, their property and other rights will be as legitimate as those of children born in wedlock. The very concept of illegitimacy is absent here."
+    />
+
+    <Hero
+        id="amazonian_noble_7_9"
+        faction="Faction.clan_amazonian_7"
+        text="{=amazon_noble_7_9_text}Varya regularly organizes fairs and carnivals. She is rightly called the patroness of amazonian craftswomen and traders. Tall, strong, one might say steel-like, Varya always joins Astra on military campaigns. Astra has a large and noble family, and Varya is one of its adornments."
+    />
+
+    <Hero
+        id="amazonian_noble_7_10"
+        faction="Faction.clan_amazonian_7"
+        text="{=amazon_noble_7_10_text}No one understands horses better than Mira. Her task is to travel through amazonian villages and check the conditions in which horses are raised and fed. Taarna would like a representative of her ruling clan to do this work, but replacing the person in this position would cause a storm of indignation among the amazonian nobility. However, the girl has recently been craving adventure."
+    />
+    <!-- nor Astris -->
+
+    <!-- nor Arinis -->
+    <Hero
+        id="amazonian_noble_8_1"
+        faction="Faction.clan_amazonian_8"
+        text="{=amazon_noble_8_1_text}Arina leads an unusual amazonian clan. Those who enter her service are primarily Servants. They are trained not only in military affairs, but also in grammar, mathematics and other sciences. These Servants become commanders, scouts, quartermasters and castellans – in short, they form the male elite of the amazonian kingdom. After training, they are distributed among the amazonian clans, taking into account their preferences. It is not uncommon for leaders of amazonian clans to take elite Servants as husbands or concubines for a generous donation to the clan."
+    />
+
+    <Hero
+        id="amazonian_noble_8_2"
+        faction="Faction.clan_amazonian_8"
+        text="{=amazon_noble_8_2_text}Nika is perhaps the most educated amazon. Thanks to her efforts, the first library appeared in the sacred city of the kingdom, where records, scrolls and books from ancient times are stored. Nika has written numerous works on the history, culture and daily life of the amazons. If there is a most respected woman in the history of the kingdom, it is undoubtedly Nika."
+    />
+
+    <Hero
+        id="amazonian_noble_8_3"
+        faction="Faction.clan_amazonian_8"
+        text="{=amazon_noble_8_3_text}Sonya came to Amazonia from vlandian lands. She finds learning languages easy. In the past, Sonya was a trader who traveled the world with a caravan. She is often called upon to negotiate with foreign lords to translate one dialect or another."
+    />
+
+    <Hero
+        id="amazonian_noble_8_4"
+        faction="Faction.clan_amazonian_8"
+        text="{=amazon_noble_8_4_text}Veliant is Arina's concubine. He is brave, intelligent and educated. This Servant from the sturgian lands is the first candidate for husband for all leaders of amazonian clans. However, he is thinking about staying in Arina's clan and taking an amazon wife for himself."
+    />
+
+    <Hero
+        id="amazonian_noble_8_5"
+        faction="Faction.clan_amazonian_8"
+        text="{=amazon_noble_8_5_text}Andrey is a Servant from the khuzait lands. He arrived in Arina's clan from the nor Laartis clan, but it seems that Laarta has forgotten about him. Despite this, Andrey has a wonderful future ahead of him. He is more educated than many Calradian lords."
+    />
+
+    <Hero
+        id="amazonian_noble_8_6"
+        faction="Faction.clan_amazonian_8"
+        text="{=amazon_noble_8_6_text}Maksimir is a charming young man, a composer of verses and poems. Many amazons are attracted by his rebellious battanian past, mixed with charisma, erudition and, shall we say, amorous accomplishments. Rumors say that he is the lover of both Taarna and Astra simultaneously. Maksimir knows exactly what a woman needs."
+    />
+
+    <!-- <Hero
+        id="amazonian_noble_8_7"
+        faction="Faction.clan_amazonian_8"
+        text="{=amazon_noble_8_7_text}Demetry is a Servant from the aserai lands. He is naturally being
+    matched with Hasava, but neither is in a hurry to conclude this marriage, although he does visit
+    her at her castle for dates. Demetry is a modest but valiant young man who has already proven
+    his military talents. He has defended amazonian villages from raids more than once."
+    /> -->
+
+    <!-- <Hero
+        id="amazonian_noble_8_8"
+        faction="Faction.clan_amazonian_8"
+        text="Test"
+    /> -->
+    <!-- nor Arinis -->
+
+    <!-- nor Zenis -->
+    <Hero
+        id="amazonian_noble_9_0"
+        alive="false"
+        faction="Faction.clan_amazonian_9"
+        spouse="Hero.amazonian_noble_9_1"
+        text="{=amazon_noble_9_0_text}Zama lived a long and happy life. She was remembered as a kind and wise woman who loved to walk through the forests, shoot a bow, give alms and play the flute."
+    />
+
+    <Hero
+        id="amazonian_noble_9_1"
+        faction="Faction.clan_amazonian_9"
+        text="{=amazon_noble_9_1_text}Marmamir is the spouse of the now-deceased Zama. He misses his wife and waits for the Mother to take his soul and reunite him with Zama. In the meantime, he helps Zena manage the clan and raise his granddaughters."
+    />
+
+    <Hero
+        id="amazonian_noble_9_2"
+        faction="Faction.clan_amazonian_9"
+        father="Hero.amazonian_noble_9_1"
+        mother="Hero.amazonian_noble_9_0"
+        text="{=amazon_noble_9_2_text}Zena is the leader of the oldest amazonian clan, whose history spans thousands of years. She belongs to the forest amazons. These black-haired and tall women live in the northern forests of Amazonia. They cannot be caught – they find you if you are needed by them. Even if the kingdom falls – which has happened three times in the history of the amazons – the forest amazons will preserve their culture by hiding in the impenetrable forests. Even if it seems they are no longer there, it is not true. They have simply hidden from the outside world. Zena tries to stay away from politics. The fate of her small homeland is more important than palace intrigues and questions of succession." />
+
+    <Hero
+        id="amazonian_noble_9_3"
+        faction="Faction.clan_amazonian_9"
+        mother="Hero.amazonian_noble_9_2"
+        text="{=amazon_noble_9_3_text}Zelda is the future of Zena's clan. Like many forest amazons, Zelda sings beautifully and plays musical instruments. She is called the 'forest singer' because she possesses a voice capable of softening even the hardest heart."
+    />
+
+    <Hero
+        id="amazonian_noble_9_4"
+        faction="Faction.clan_amazonian_9"
+        spouse="Hero.amazonian_noble_9_3"
+        text="{=amazon_noble_9_4_text}Garli is a hereditary Amazon Son and Zelda's husband. Unlike other clans, the forest amazons are extremely scrupulous and conservative in matters of marriage. The husband of the future heiress of the clan can only be a man whose lineage includes forest amazons. 'Their own marry their own' – this is the principle adhered to by the women here."
+    />
+
+    <Hero
+        id="amazonian_noble_9_5"
+        faction="Faction.clan_amazonian_9"
+        mother="Hero.amazonian_noble_9_2"
+        text="{=amazon_noble_9_5_text}Lara is Zena's second daughter. Although her kin are considered recluses, she is open to the world. The curious girl wants to study other cultures and visit the most remote corners of Calradia. She is interested in what is happening beyond her forest. She is a magnificent huntress and tracker."
+    />
+
+    <Hero
+        id="amazonian_noble_9_6"
+        faction="Faction.clan_amazonian_9"
+        text="{=amazon_noble_9_6_text}Leila is a hereditary forest amazon of the twentieth generation. Only local girls are accepted into Zena's clan. Sworn amazon-foreigners – women born outside Amazonia – cannot stand on equal footing with Zena. Leila is a maiden with a kind heart. She travels through villages and helps everyone she can."
+    />
+
+    <Hero
+        id="amazonian_noble_9_7"
+        faction="Faction.clan_amazonian_9"
+        text="{=amazon_noble_9_7_text}Kristina is called the best Sagittarius in all of Amazonia. She is a living legend, and every second archer dreams of becoming as accurate, graceful, brave and famous as her. Kristina is also a known heartbreaker. Zena has heard about her romances and advises her to finally get married."
+    />
+    <!-- nor Zenis -->
+
+    <!-- nor Auroris -->
+    <Hero
+        id="amazonian_noble_10_0"
+        faction="Faction.clan_amazonian_10"
+        text="{=amazon_noble_10_0_text}Aurora spent a long time growing up as an orphan and a beggar on the streets of Dangmar-Tol, until she was pressed into service in the city garrison by force. At first she cursed life in the barracks, but then, day by day, drill by drill, Aurora came to appreciate the prospects and advantages of a military career. An Amazon's term of service is two years, but the clever girl served five years beyond the norm. Over those years she acquired useful connections and found future comrades-in-arms. She gathered her friends into a company of mercenaries that escorts trade caravans. Her successes in guarding caravans earned her a meteoric rise in the kingdom. The Amazon merchant guilds see her not merely as a mercenary through whom every caravan reaches its destination, but as a politician capable of protecting and advancing the interests of the merchants."
+    />
+
+    <Hero
+        id="amazonian_noble_10_1"
+        faction="Faction.clan_amazonian_10"
+        text="{=amazon_noble_10_1_text}Rita is ironically called «Aurora's conscience.» Unlike her friend, whom she met while serving in the Dangmar-Tol garrison, Rita is devoid of cunning and ruthless business acumen. Their union is harmonious: if Aurora flogs a guilty subordinate with the birch, Rita will talk to him and wipe away his tears. Her kindness and mercy are renowned beyond the borders of the kingdom. There have been occasions when surrounded lords and warriors ran to surrender specifically to Rita, knowing that in her cage it is safer than in their own freedom."
+    />
+
+    <Hero
+        id="amazonian_noble_10_2"
+        faction="Faction.clan_amazonian_10"
+        text="{=amazon_noble_10_2_text}Umbra hails from southern lands so distant that they cannot be found on any map. First she made her way upriver and came to the Aserai lands, where she fished and grew dates. Then she plundered sea convoys alongside corsairs under the scorching sun. After that Umbra signed on as a mercenary with the Imperials. She was taken captive by the Khuzait and escaped from captivity already on the border with the Amazons. Thus Umbra made her way to K'Zarr-Tol, where she met Aurora in a tavern. «Take me into your company, and legends will be sung of us,» Umbra demanded upon hearing of her successes and future plans. And Aurora, of course, could not refuse so persistent a girl with so remarkable a fate."
+    />
+
+    <Hero
+        id="amazonian_noble_10_3"
+        faction="Faction.clan_amazonian_10"
+        text="{=amazon_noble_10_3_text}Hedvig, too, served her military term side by side with Aurora, earning the highly honored title of Sagittarius in these lands. That title is a fine foundation for a future clan, yet Hedvig chose the role of Aurora's aide, and this decision appears to have been the right one. Strict and kind in equal measure, level-headed, just, and valiant, Hedvig is rightly considered an excellent commander for Amazon warrior-women. She is far removed from politics. Asked who now rules the kingdom, Hedvig will answer you «Isn't it Aurora?» and send you on extra duty."
+    />
+
+    <Hero
+        id="amazonian_noble_10_4"
+        faction="Faction.clan_amazonian_10"
+        text="{=amazon_noble_10_4_text}What manner of girls one meets in Aurora's clan! The diminutive Mia hails from distant eastern lands. Once, Aurora's fighting escort, accompanying a caravan of olives, lost its way in the steppe, straying far beyond the Khuzait borders. The travelers faced death from lack of water and food, but fortunately a girl named Mia found them. She led them to the nearest Khuzait fortress, granting them salvation. Mia, eager to see the world, persuaded Aurora to enlist her as a mercenary. Aurora, without a second thought, sent Mia to march on foot with sweaty and filthy recruits, stripping her of any illusions about a special status in the clan. Nevertheless, Hedvig turned her into a skilled rider and a superb scout. Mia did, after all, become the darling of the whole clan."
+    />
+
+    <Hero
+        id="amazonian_noble_10_5"
+        faction="Faction.clan_amazonian_10"
+        text="{=amazon_noble_10_5_text}Only Aurora and the Mother know by what fates Markula came to this clan. Silent, wild, aggressive, and dangerous, Markula whispers again and again: «Find! Find! Find and...» — she does not say what she would like to do next. Markula is called the «Dancing Demon» for the grace and fury with which she fights her enemies. Aurora says of her: «Markula — now that is a true Amazon.»"
+    />
+
+    <Hero
+        id="amazonian_noble_10_6"
+        faction="Faction.clan_amazonian_10"
+        text="{=amazon_noble_10_6_text}Dragan is ready to argue till he foams at the mouth that he is the secret son of Lahta, the former ruler of the kingdom. Truth be told, few believe him. Dragan has a reputation as a rogue and a teller of tall tales. Small wonder — Dragan made his fortune at games of chance. «The Gambler Prince,» as they call him. By his own account, he would have beaten the Mother herself. «But I would gladly lose every dinar to Taarna,» Dragan has declared more than once, pounding his fist on the table. «Lose to me,» Aurora replied to that, which became the beginning of a friendship that grew into a years-long romance. But both understand: they cannot marry. For the clan to grow and prosper, both need marriages — and not to each other."
+    />
+    <!-- nor Auroris -->
+
+</Heroes>

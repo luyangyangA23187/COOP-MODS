@@ -332,6 +332,39 @@ namespace CoopFamily
             return IsPlayerClan(clan) ? cfg.PlayerMaxChildren : cfg.LordMaxChildren;
         }
 
+        /// <summary>单人子女上限；0 = 关闭，只按家族上限算。</summary>
+        public static int GetPerHeroChildLimit()
+        {
+            Config cfg = Config.Current;
+            return cfg == null ? 0 : cfg.PerHeroChildLimit;
+        }
+
+        /// <summary>这个英雄自己的孩子数（活着的）；父母各自持有全部子女，一夫多妻下也准确。</summary>
+        public static int GetLivingChildCountOfHero(Hero hero)
+        {
+            if (hero == null || hero.Children == null)
+            {
+                return 0;
+            }
+
+            int count = 0;
+            try
+            {
+                foreach (Hero child in hero.Children)
+                {
+                    if (child != null && child.IsAlive)
+                    {
+                        count++;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("GetLivingChildCountOfHero failed", e);
+            }
+            return count;
+        }
+
         /// <summary>容量扫描全部英雄；必须按游戏日缓存，避免日切集中遍历。</summary>
         public static int GetLivingChildCountCached(Clan clan)
         {
@@ -370,6 +403,12 @@ namespace CoopFamily
 
         public static bool HasCapacityForPregnancy(Hero mother, Hero father)
         {
+            int perHeroLimit = GetPerHeroChildLimit();
+            if (CheckPerHeroChildLimit(GetLivingChildCountOfHero(mother), GetLivingChildCountOfHero(father), perHeroLimit) != null)
+            {
+                return false;
+            }
+
             Clan clan = GetChildClan(mother, father);
             if (clan == null)
             {
@@ -425,6 +464,24 @@ namespace CoopFamily
                 return null;
             }
             return "子女已达上限（" + livingChildren + "/" + limit + "），不能再添人口。";
+        }
+
+        /// <summary>单人上限：一夫多妻时父母各自的孩子数分开算，任一方到量就不再怀。</summary>
+        public static string CheckPerHeroChildLimit(int motherChildren, int fatherChildren, int limit)
+        {
+            if (limit <= 0)
+            {
+                return null;
+            }
+            if (motherChildren >= limit)
+            {
+                return "这位母亲自己已有 " + motherChildren + " 个孩子（单人上限 " + limit + "），不再生育。";
+            }
+            if (fatherChildren >= limit)
+            {
+                return "这位父亲自己已有 " + fatherChildren + " 个孩子（单人上限 " + limit + "），不再生育。";
+            }
+            return null;
         }
 
         public static string CheckTargetSpouse(

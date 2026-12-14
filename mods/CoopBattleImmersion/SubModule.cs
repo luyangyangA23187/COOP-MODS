@@ -13,6 +13,7 @@ namespace CoopBattleImmersion
         internal static Config Cfg = new Config();
 
         private static bool _sessionHooked;
+        private static bool _combatInstalled;
 
         protected override void OnSubModuleLoad()
         {
@@ -47,6 +48,10 @@ namespace CoopBattleImmersion
                     + " | side=" + Env.Side
                     + " | config: " + Cfg.Describe()
                     + (created ? " (created default config)" : string.Empty));
+
+                // 战斗规则补丁要碰 Agent，不能在这里装：此刻动作表（action_sets.xml）还没读，
+                // ActionIndexCache 的静态句柄会被固化成 -1，创角/装备界面的人偶会折着躺下。
+                // 等 OnApplicationTick 看到动作表就绪再装（见 TickCombatInstall）。
             }
             catch (Exception e)
             {
@@ -66,7 +71,27 @@ namespace CoopBattleImmersion
             {
                 BattleHostProbe.Reset();
                 PlayerProbe.Invalidate();
+                Combat.CombatSetup.OnSessionReset();
             });
+        }
+
+        /// <summary>动作表读完（MBAnimation 里有动作码）且 Harmony 就绪后再装战斗规则补丁；返回 false 表示还没就绪。</summary>
+        private static bool TickCombatInstall()
+        {
+            if (MBAnimation.GetNumActionCodes() <= 0)
+            {
+                return false;
+            }
+
+            if (!Env.IsServer && !HarmonyHost.Available)
+            {
+                return false;
+            }
+
+            _combatInstalled = true;
+            Log.Info("[combat] 动作表已就绪（" + MBAnimation.GetNumActionCodes() + " 个动作），安装战斗规则补丁");
+            Combat.CombatSetup.Install();
+            return true;
         }
 
         protected override void OnGameStart(Game game, IGameStarter gameStarterObject)
@@ -130,6 +155,18 @@ namespace CoopBattleImmersion
             base.OnApplicationTick(dt);
             try
             {
+                if (!_combatInstalled)
+                {
+                    TickCombatInstall();
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[combat] 延后安装战斗规则失败", e);
+            }
+
+            try
+            {
                 SyncKernel.Tick();
             }
             catch (Exception e)
@@ -175,6 +212,7 @@ namespace CoopBattleImmersion
         public override void OnMissionBehaviorInitialize(Mission mission)
         {
             base.OnMissionBehaviorInitialize(mission);
+            Combat.CombatSetup.OnMissionBehaviorInitialize(mission);
 
             try
             {

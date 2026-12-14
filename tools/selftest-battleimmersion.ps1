@@ -760,6 +760,74 @@ Check "本地文件仅客户端读写，服务端只恢复当前存档" ([regex]
 Check "有王国时底色沿用王国色，只恢复徽记色" ($source.Contains('kingdom == null ? entry.Background : clan.Color') -and $source.Contains('if (kingdom == null)'))
 Check "记录日志不受 debug_log 开关影响" ($source.Contains('Log.Info("[banner-color] 记录 "'))
 
+Write-Host "`n[战斗规则] Combat\ 四条规则" -ForegroundColor Cyan
+$combatConfigType = Get-Type 'CoopBattleImmersion.CombatConfig'
+$parseCombat = $combatConfigType.GetMethod('ParseText', $flags)
+$combatText = "enabled = true`nstagger_shock_threshold = 7`ncouch_break_min_shield_damage = 150`ncouch_break_radius = 6.5`nspear_crush_shield_chance = 80`nspear_crush_large_shield_chance = 25`ncharge_damage_enabled = true`ncharge_damage_multiplier = 2.5`nbogus_combat_key = 1"
+$combatArgs = [object[]]::new(2)
+$combatArgs[0] = $combatText
+$combatCfg = $parseCombat.Invoke($null, $combatArgs)
+Check "CombatConfig 解析（力度阈值 / 盾伤阈值 / 半径 / 破防概率 / 冲撞倍率）" `
+    ($null -ne $combatCfg -and [math]::Abs($combatCfg.StaggerShockThreshold - 7) -lt 0.001 -and $combatCfg.CouchMinShieldDamage -eq 150 -and [math]::Abs($combatCfg.CouchRadius - 6.5) -lt 0.001 -and $combatCfg.SpearCrushShieldChance -eq 80 -and $combatCfg.SpearCrushLargeShieldChance -eq 25 -and $combatCfg.ChargeDamageEnabled -and [math]::Abs($combatCfg.ChargeDamageMultiplier - 2.5) -lt 0.001)
+Check "CombatConfig 报出未知键" ($null -ne $combatArgs[1] -and @($combatArgs[1]).Count -eq 1)
+
+$agentType = [TaleWorlds.MountAndBlade.Agent]
+$blowType = [TaleWorlds.MountAndBlade.Blow]
+$acdType = [TaleWorlds.MountAndBlade.AttackCollisionData]
+$handleBlow = $agentType.GetMethod('HandleBlow', $flags, $null, [Type[]]@($blowType.MakeByRefType(), $acdType.MakeByRefType()), $null)
+Check "Harmony 目标存在: Agent.HandleBlow(ref Blow, in AttackCollisionData)" ($null -ne $handleBlow)
+$shieldDamaged = $agentType.GetMethod('OnShieldDamaged', $flags, $null, [Type[]]@([TaleWorlds.Core.EquipmentIndex], [int]), $null)
+Check "Harmony 目标存在: Agent.OnShieldDamaged(EquipmentIndex,int)" ($null -ne $shieldDamaged)
+
+$mcmh = [TaleWorlds.MountAndBlade.MissionCombatMechanicsHelper]
+$crushSig = [Type[]]@(
+    $agentType, $agentType, [TaleWorlds.MountAndBlade.CombatCollisionResult], [int], [bool],
+    [TaleWorlds.Core.StrikeType], [TaleWorlds.MountAndBlade.Agent+UsageDirection], [single], [single],
+    [bool], [bool], [bool],
+    [single].MakeByRefType(), [single].MakeByRefType(), [bool].MakeByRefType(), [bool].MakeByRefType()
+)
+$defendTarget = $mcmh.GetMethod('GetDefendCollisionResults', $flags, $null, $crushSig, $null)
+Check "Harmony 目标存在: GetDefendCollisionResults(16 参，含 ref crushedThrough)" ($null -ne $defendTarget)
+
+$blowDamageSig = [Type[]]@(
+    [TaleWorlds.MountAndBlade.AttackInformation].MakeByRefType(), $acdType.MakeByRefType(),
+    [TaleWorlds.Core.WeaponComponentData], [TaleWorlds.Core.DamageTypes], [single], [int], [bool],
+    [int].MakeByRefType(), [int].MakeByRefType(), [bool].MakeByRefType()
+)
+$blowDamage = $mcmh.GetMethod('ComputeBlowDamage', $flags, $null, $blowDamageSig, $null)
+Check "Harmony 目标存在: ComputeBlowDamage(10 参，含 out inflictedDamage)" ($null -ne $blowDamage)
+
+Check "补丁类齐备（Stagger / ShieldDamage / Crush / Charge）" `
+    ($null -ne (Get-Type 'CoopBattleImmersion.Combat.StaggerFeature+StaggerPatch') -and
+     $null -ne (Get-Type 'CoopBattleImmersion.Combat.CouchBreakFeature+ShieldDamagePatch') -and
+     $null -ne (Get-Type 'CoopBattleImmersion.Combat.SpearCrushFeature+CrushPatch') -and
+     $null -ne (Get-Type 'CoopBattleImmersion.Combat.ChargeDamageFeature+ChargePatch'))
+
+$subSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $modDir 'SubModule.cs')
+Check "SubModule 安装战斗规则并加 MissionBehavior" `
+    ($subSource.Contains('Combat.CombatSetup.Install();') -and $subSource.Contains('Combat.CombatSetup.OnMissionBehaviorInitialize(mission);') -and $subSource.Contains('Combat.CombatSetup.OnSessionReset();'))
+$setupSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $modDir 'Combat\CombatSetup.cs')
+Check "服务端只读配置、补丁只在客户端装" `
+    ($setupSource.Contains('if (Env.IsServer)') -and $setupSource.Contains('StaggerFeature.Install(_rules)') -and $setupSource.Contains('CouchBreakFeature.Install(_rules)') -and $setupSource.Contains('SpearCrushFeature.Install(_rules)') -and $setupSource.Contains('ChargeDamageFeature.Install(_rules)'))
+$combatCfgSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $modDir 'Combat\CombatConfig.cs')
+Check "配置段 battleImmersionCombat、模板 combat_config.txt" `
+    ($combatCfgSource.Contains('Cfg.Load("battleImmersionCombat"') -and $combatCfgSource.Contains('"combat_config.txt"'))
+$couchSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $modDir 'Combat\CouchBreakFeature.cs')
+Check "击倒动作通道自检（Fall / StrikeKnockBack）" `
+    ($couchSource.Contains('Agent.ActionCodeType.Fall') -and $couchSource.Contains('Agent.ActionCodeType.StrikeKnockBack') -and $couchSource.Contains('GetCurrentActionType(0)'))
+Check "击倒那 1 点伤害立刻还原" ($couchSource.Contains('victim.Health = healthBefore'))
+$staggerSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $modDir 'Combat\StaggerFeature.cs')
+Check "硬直那 1 点伤害立刻还原（用 __state 传参防重入）" ($staggerSource.Contains('__instance.Health = __state'))
+$chargeSource = Get-Content -Raw -Encoding UTF8 -Path (Join-Path $modDir 'Combat\ChargeDamageFeature.cs')
+Check "冲撞倍率默认关、默认 1.0、不带战役 2.5 系数" `
+    ($combatCfgSource.Contains('ChargeDamageEnabled = false') -and $combatCfgSource.Contains('ChargeDamageMultiplier = 1f') -and
+     -not $chargeSource.Contains('Campaign') -and $chargeSource.Contains('IsHorseCharge'))
+Check "Charge 与 Couch 补丁正确挂在 Postfix（prefixName 传 null）" `
+    ($chargeSource.Contains('typeof(ChargePatch), null, "Postfix"') -and $couchSource.Contains('typeof(ShieldDamagePatch), null, "Postfix"'))
+Check "破盾找骑手只认敌对队伍（IsEnemyOf）" ($couchSource.Contains('IsEnemyOf(victim.Team)'))
+Check "跨场战斗复位硬直与破盾冷却" `
+    ($couchSource.Contains('_lastKnockTime = -1000f') -and $staggerSource.Contains('Cooldowns.Clear()') -and $setupSource.Contains('StaggerFeature.Clear()'))
+
 Write-Host ""
 if ($script:failures -eq 0) {
     Write-Host ("全部通过：" + $script:checks + " 项检查") -ForegroundColor Green

@@ -227,6 +227,8 @@ Write-Host ("Clamp: 150->$clampLow / 9000->$clampHigh / 1500->$clampMid")
 
 # COOPDATA_DIR 必须指到临时目录，绝不触碰真实 CoopData。
 $env:COOPDATA_DIR = $logDir
+# 自检断言在日志里找补丁/同步行，显式把等级开到 debug（分发包默认 Error）。
+$env:COOP_MOD_LOG = 'debug'
 $tmpModConfig = Join-Path $logDir 'mod-config.json'
 $tmpModJson = '{"multipleFix":{"smithing_part_learning_speed":7.5,"clan_party_initial_troops":false,"clan_party_elite_troops":33,"battle_size_override":true,"battle_size":5000,"battle_performance":false,"battle_animation_interval_ms":5000,"battle_managed_query_cache":true,"battle_formation_casualty_cache":true,"battle_horse_cleanup":false,"battle_horse_cleanup_delay_seconds":1000,"minimum_learning_rate":0.75,"mastery_enable":false,"mastery_companions":false,"mastery_ai_lords":false,"mastery_auto_companions":false,"mastery_auto_player":false,"mastery_start_offset":120,"mastery_level_step":0,"mastery_disable_safeguards":true,"skill_limit_display":false,"hero_list_markers":false}}'
 [System.IO.File]::WriteAllText($tmpModConfig, $tmpModJson, (New-Object System.Text.UTF8Encoding($false)))
@@ -320,19 +322,29 @@ $smithRegOk = (Get-Content -LiteralPath (Join-Path $repo 'mods\MultipleFix\SubMo
 $smithOk = $smithDefaultOk -and $smithOn -and $smithOffAtOne -and $smithOnHalf -and $smithMathOk -and $smithCfgFileOk -and $smithSchemaOk -and $smithSrcOk -and $smithRegOk
 Write-Host ("锻造零件: 默认3.0/JSON 7.5=" + $smithDefaultOk + " / 启用=" + $smithOn + " / 1 时禁用=" + $smithOffAtOne + " / 0.5 时启用=" + $smithOnHalf + " / 4*3->" + $smithG3 + ", 4*1->" + $smithG1 + ", 3*0.5->" + $smithHalf + ", 1*0.1->" + $smithFloor + " / 配置模板=" + $smithCfgFileOk + " / schema=" + $smithSchemaOk + " / 源码目标=" + $smithSrcOk + " / 已注册=" + $smithRegOk)
 
-# 女性头部美化资源（原 xxFemaleHead）：纯资源，靠 ModuleTemplate\AssetPackages + skins.xslt 发布。
+# 外观资源（原 xxFemaleHead）：纯资源，靠 ModuleTemplate\AssetPackages + ModuleData\skins.xslt + project.mbproj 发布。
+# 引擎对本模块的 skins.xml 走原生合并链：先套 skins.xslt（只替换女性皮肤的脸部字段，其余节点恒等复制），再合并
+# skins.xml；后者必须是空壳，否则条目会按 XSD 并集再追加一遍。替换不依赖 _replaceWhileMerging。
 $assetTpac = Join-Path $repo 'mods\MultipleFix\ModuleTemplate\AssetPackages\pack0.tpac'
 $skinXml   = Join-Path $repo 'mods\MultipleFix\ModuleTemplate\ModuleData\skins.xml'
 $skinXslt  = Join-Path $repo 'mods\MultipleFix\ModuleTemplate\ModuleData\skins.xslt'
-$assetFilesOk = (Test-Path $assetTpac) -and ((Get-Item $assetTpac).Length -gt 1MB) -and (Test-Path $skinXml) -and (Test-Path $skinXslt)
+$skinProj  = Join-Path $repo 'mods\MultipleFix\ModuleTemplate\ModuleData\project.mbproj'
+$assetFilesOk = (Test-Path $assetTpac) -and ((Get-Item $assetTpac).Length -gt 1MB) -and (Test-Path $skinXml) -and (Test-Path $skinXslt) -and (Test-Path $skinProj)
+$skinXmlOk = $false
+if (Test-Path $skinXml) {
+    $skinDoc = New-Object System.Xml.XmlDocument
+    $skinDoc.Load($skinXml)
+    $skinXmlOk = (@($skinDoc.SelectNodes('/skins/race')).Count -eq 0) -and (@($skinDoc.SelectNodes('//*[@_replaceWhileMerging]')).Count -eq 0)
+}
 $skinXsltOk = $false
 if (Test-Path $skinXslt) {
-    $xsltSrc = Get-Content -LiteralPath $skinXslt -Raw -Encoding UTF8
-    $skinXsltOk = $xsltSrc.Contains('head_xxfemale_a') -and $xsltSrc.Contains("skin[@name='woman'")
+    $xslText = Get-Content -LiteralPath $skinXslt -Raw -Encoding UTF8
+    $skinXsltOk = ($xslText.Length -gt 50000) -and $xslText.Contains('head_xxfemale_a') -and $xslText.Contains('female_xxeyebrow_2') -and $xslText.Contains('match="@*|node()"')
 }
+$skinProjOk = (Test-Path $skinProj) -and (Get-Content -LiteralPath $skinProj -Raw -Encoding UTF8).Contains('id="soln_skins"')
 $buildSrc = Get-Content -LiteralPath (Join-Path $repo 'mods\MultipleFix\build.ps1') -Raw -Encoding UTF8
-$assetPackOk = $buildSrc.Contains('ModuleTemplate\AssetPackages') -and $buildSrc.Contains('skins.xslt')
-Write-Host ("外观资源: tpac=" + (Test-Path $assetTpac) + " / skins.xml=" + (Test-Path $skinXml) + " / xslt 内容=" + $skinXsltOk + " / build 打包=" + $assetPackOk)
+$assetPackOk = $buildSrc.Contains('AssetPackages') -and $buildSrc.Contains('project.mbproj') -and ($buildSrc -match 'Copy-Item[^\r\n]*skins\.xslt') -and ($buildSrc -match 'Copy-Item[^\r\n]*skins\.xml')
+Write-Host ("外观资源: tpac=" + (Test-Path $assetTpac) + " / skins.xml 空壳=" + $skinXmlOk + " / skins.xslt 覆盖=" + $skinXsltOk + " / mbproj=" + $skinProjOk + " / build 打包=" + $assetPackOk)
 
 $slotType = $asm.GetType('MultipleFix.BattleSlotBudget', $true)
 $costsMethod = $slotType.GetMethod('CompositionCosts', $flags)
@@ -1390,7 +1402,9 @@ if (-not $equipOk) { exit 1 }
 if (-not $growthOk) { exit 1 }
 if (-not $smithOk) { exit 1 }
 if (-not $assetFilesOk) { exit 1 }
+if (-not $skinXmlOk) { exit 1 }
 if (-not $skinXsltOk) { exit 1 }
+if (-not $skinProjOk) { exit 1 }
 if (-not $assetPackOk) { exit 1 }
 if ($null -ne $vmAssembly) {
     if (-not $siegeOk) { exit 1 }

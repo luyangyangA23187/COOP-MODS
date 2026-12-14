@@ -1,0 +1,11 @@
+# 发行包里的资产目录（相对 coop-assets\<set 名>\，默认 set 名等于模块 Id）。
+# 这些文件不打进 stage：开发时反复重装只覆盖逻辑；打发行包时由 tools\package.ps1 直接打进首装包。
+# 只有美术/音乐/语音变了才需要重发资产；纯逻辑更新用 *-update.zip。
+set=CalradiaKingdomExpansion
+AssetPackages
+!AssetSources
+Assets
+GUI
+Music
+SceneObj
+Videos

@@ -72,6 +72,12 @@ namespace CoopFamily
                 name = colon0 >= 0 ? name.Substring(colon0 + 1).Trim() : "";
             }
 
+            if (name.StartsWith("restore:", StringComparison.OrdinalIgnoreCase))
+            {
+                RestoreSpouses(name.Substring(8));
+                return;
+            }
+
             if (name.StartsWith("marry:", StringComparison.OrdinalIgnoreCase))
             {
                 string[] parts = name.Substring(6).Split(
@@ -348,6 +354,211 @@ namespace CoopFamily
                 {
                     return h;
                 }
+            }
+            return null;
+        }
+
+        private static void RestoreSpouses(string listSpec)
+        {
+            if (!Env.IsServer)
+            {
+                Log.Info("[selftest] restore 仅在服务端执行");
+                return;
+            }
+
+            if (string.IsNullOrEmpty(listSpec))
+            {
+                Log.Warn("[selftest] restore 参数为空");
+                return;
+            }
+
+            Log.Info("[selftest] ===== restore spouses begin =====");
+            string[] lines = listSpec.Split(new char[] { ';', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            int restored = 0;
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string raw = lines[i].Trim();
+                if (string.IsNullOrEmpty(raw) || raw.StartsWith("#", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                int arrow = raw.IndexOf("->", StringComparison.Ordinal);
+                if (arrow <= 0)
+                {
+                    Log.Warn("[selftest] restore 忽略格式无效条目: " + raw);
+                    continue;
+                }
+
+                string wifeKey = raw.Substring(0, arrow).Trim();
+                string origHusbandKey = raw.Substring(arrow + 2).Trim();
+
+                Hero wife = FindHeroByKey(wifeKey);
+                if (wife == null)
+                {
+                    Log.Warn("[selftest] restore 跳过，找不到妻子: " + wifeKey);
+                    continue;
+                }
+
+                Hero origHusband = null;
+                if (!string.IsNullOrEmpty(origHusbandKey))
+                {
+                    origHusband = FindHeroByKey(origHusbandKey);
+                    if (origHusband == null)
+                    {
+                        Log.Warn("[selftest] restore 跳过，找不到原配: " + origHusbandKey);
+                        continue;
+                    }
+                    if (ReferenceEquals(origHusband, wife))
+                    {
+                        Log.Warn("[selftest] restore 跳过，原配不能是本人: " + wifeKey);
+                        continue;
+                    }
+                }
+
+                Hero curHusband = Polygamy.GetSpouseRaw(wife);
+                Polygamy.SetSpouseRaw(wife, null);
+
+                if (curHusband != null)
+                {
+                    if (ReferenceEquals(Polygamy.GetSpouseRaw(curHusband), wife))
+                    {
+                        Polygamy.SetSpouseRaw(curHusband, null);
+                    }
+                    Polygamy.RemoveExSpouse(curHusband, wife);
+                    Polygamy.RemoveExSpouse(wife, curHusband);
+                    Polygamy.Repair(curHusband, "restore");
+                }
+
+                if (origHusband != null)
+                {
+                    Polygamy.SetSpouseRaw(wife, origHusband);
+                    if (Polygamy.GetSpouseRaw(origHusband) == null)
+                    {
+                        Polygamy.SetSpouseRaw(origHusband, wife);
+                    }
+                    Polygamy.RemoveExSpouse(origHusband, wife);
+                    Polygamy.RemoveExSpouse(wife, origHusband);
+
+                    if (origHusband.Clan != null && wife.Clan != origHusband.Clan
+                        && (wife.Clan == null || wife.Clan.Leader != wife))
+                    {
+                        wife.Clan = origHusband.Clan;
+                        wife.UpdateHomeSettlement();
+                    }
+
+                    Log.Info("[selftest] restore: " + Polygamy.NameOf(wife)
+                        + " (from " + Polygamy.NameOf(curHusband) + ")"
+                        + " -> " + Polygamy.NameOf(origHusband)
+                        + " clan=" + (wife.Clan == null ? "<none>" : wife.Clan.Name.ToString()));
+                }
+                else
+                {
+                    Clan birthClan = ResolveBirthClan(wife);
+                    if (birthClan != null && wife.Clan != birthClan
+                        && (wife.Clan == null || wife.Clan.Leader != wife))
+                    {
+                        wife.Clan = birthClan;
+                        wife.UpdateHomeSettlement();
+                    }
+
+                    Log.Info("[selftest] restore: " + Polygamy.NameOf(wife)
+                        + " (from " + Polygamy.NameOf(curHusband) + ")"
+                        + " -> unmarried clan=" + (wife.Clan == null ? "<none>" : wife.Clan.Name.ToString()));
+                }
+
+                restored++;
+            }
+
+            if (restored > 0)
+            {
+                SpouseSync.PublishAll("restore");
+                Log.Info("[selftest] restore 完成：共恢复 " + restored + " 条并已广播配偶图");
+            }
+            else
+            {
+                Log.Info("[selftest] restore 完成：未修改任何条目");
+            }
+        }
+
+        private static Hero FindHeroByKey(string key)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                return null;
+            }
+
+            Hero byId = FindHeroById(key);
+            if (byId != null)
+            {
+                return byId;
+            }
+
+            MBReadOnlyList<Hero> all = Hero.AllAliveHeroes;
+            List<Hero> exact = new List<Hero>();
+            List<Hero> exactLords = new List<Hero>();
+            for (int i = 0; i < all.Count; i++)
+            {
+                Hero h = all[i];
+                if (h == null || !h.IsAlive)
+                {
+                    continue;
+                }
+                string n;
+                try
+                {
+                    n = h.Name == null ? null : h.Name.ToString();
+                }
+                catch
+                {
+                    continue;
+                }
+                if (!string.Equals(n, key, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                exact.Add(h);
+                if (h.IsLord)
+                {
+                    exactLords.Add(h);
+                }
+            }
+
+            if (exactLords.Count == 1)
+            {
+                return exactLords[0];
+            }
+            if (exactLords.Count > 1)
+            {
+                Log.Warn("[selftest] restore 名称有歧义（多个领主同名）: " + key);
+                return null;
+            }
+            if (exact.Count == 1)
+            {
+                return exact[0];
+            }
+            if (exact.Count > 1)
+            {
+                Log.Warn("[selftest] restore 名称有歧义（多个角色同名）: " + key);
+                return null;
+            }
+            return null;
+        }
+
+        private static Clan ResolveBirthClan(Hero hero)
+        {
+            if (hero == null)
+            {
+                return null;
+            }
+            if (hero.Father != null && hero.Father.Clan != null && !hero.Father.Clan.IsEliminated)
+            {
+                return hero.Father.Clan;
+            }
+            if (hero.Mother != null && hero.Mother.Clan != null && !hero.Mother.Clan.IsEliminated)
+            {
+                return hero.Mother.Clan;
             }
             return null;
         }

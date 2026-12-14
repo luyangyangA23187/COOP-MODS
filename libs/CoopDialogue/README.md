@@ -65,13 +65,57 @@ Dialogue.Define("propose")
 
 `AddPlayerLine` 必须传可点条件：本库对所有对话行都传 `MakeClickable(definition)`，而且它永不返回 null —— 没写 `Block` 时返回一个恒 `true` 的委托（传 null 等于没传条件，「每行都有可点条件」这条约定就落空了；`out explanation` 里必须清空，否则上一行的悬停文案会串过来）。
 
+## 多级菜单（`Dialogue.Menu`）
+
+`Dialogue.Define` 只做一跳（点了就出结果）。要「选国家 → 选兵种 → 选数量 → 回来」这种多步流程用菜单：一个菜单 = 若干节点，每个节点注册成独立对话状态，选项用 `GoTo` 指向下一个节点。
+
+```csharp
+DialogueMenu menu = Dialogue.Menu("companion_recruit");
+menu.Anchors.Add("hero_main_options");
+menu.EntryText = "我有件事跟你谈谈。";        // 入口台词（自动加 ◆ ）
+menu.Priority = 210;
+menu.Target = ctx => IsFamilyInParty(ctx);    // 谁能看到入口
+menu.BackText = "← 返回";                      // 各节点默认返回文案
+menu.CloseText = "算了，没别的事。";            // 入口节点返回 = 结束对话
+
+DialogueNode start = menu.AddNode("start");    // EntryNode 默认就是 "start"
+DialogueOption go = start.AddOption("我要你代我征兵。", "nation");
+go.Block = ctx => BusyReason(ctx);             // 返回非空 = 置灰 + 悬停理由
+go.Effect = ctx => ResetWizard();
+
+DialogueNode nation = menu.AddNode("nation");
+nation.BackTo = "start";                       // BackTo == "" = 返回时直接结束对话
+nation.AddOption("罗多克", "troop").Effect = ctx => Pick("rhodok");
+
+DialogueNode done = menu.AddNode("done");
+done.NpcText = "我这就去办。";                  // 有 NPC 台词的节点说完就结束
+
+Dialogue.Register(menu);
+```
+
+| 成员 | 含义 |
+|---|---|
+| `menu.Target` / `menu.Visible` | 入口行显示条件；`menu.Block` 让入口置灰（都返回非空文案 = 不可点） |
+| `menu.BackText` / `menu.CloseText` | 节点默认返回文案 / 入口节点返回时的结束文案 |
+| `node.BackTo` | 返回目标节点；`null` = 不生成返回行，`""` = 返回即 `close_window` |
+| `node.NpcText` / `NpcTextProvider` | 节点先由 NPC 说一句，说完直接结束（不再列选项） |
+| `option.When` | 不满足 → 选项不出现 |
+| `option.Block` | 返回一句话 → 置灰 + 悬停提示 |
+| `option.Effect` | 点击时本地执行；下一次渲染时所有行的条件会重算 |
+| `option.Priority` | 同节点排序（选项默认 200，返回行 100） |
+| `option.GoTo` | 下一节点标识；空 = 结束对话 |
+
+静态文案和 `TextProvider` 动态文案都会自动加 `◆ `（动态走 `MBTextManager.SetTextVariable`，每行一个独立变量名，多个动态行不会互相覆盖）。
+
+返回行是普通玩家选项，所以「退回上一步」只是跳回上一个状态，**撤销不了已经执行的 `Effect`**。要让玩家改选，把选择存在 `Effect` 之外的静态字段里，构建文案/条件时按当前状态重算。
+
 ## 限制
 
 - 效果只在本地执行。改世界状态（关系、物品、金钱……）要等服务端权威通道；目前能安全做的是：弹提示、开 barter、改本地 UI 状态，以及「服务端本来就会自己跑」的逻辑。
 - 只支持 NPC 对话：玩家对玩家的交互走 Coop 自己的 `PlayerPartyInteraction`，不是 `ConversationManager`。
 - 有 `Outcome` 时，至少要有一个条件恒真（通常是成功/失败互补），否则对话会停在空状态。
 - 对话行 id / token 都带 `Configure` 的前缀+id，新 mod 用不同前缀即可共存。
-- 一个模组只能有一个对话宿主；宿主负责统一标记与 `MeProvider`（当前是 `LivingCharacters` 的 `Dialogue\DialogueEntry.cs`，`Configure("lc")` + `◆ `）。
+- 一个模组只能有一个对话宿主（负责 `Configure` 前缀与 `MeProvider`）；不同模组各用自己的前缀即可共存（当前 `lc` = LivingCharacters、`mf` = MultipleFix）。
 
 ## 排查
 

@@ -1,0 +1,1346 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<EquipmentRosters>
+	<EquipmentRoster id="rhodok_king_template_civ_f" culture="Culture.rhodok">
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.nord_sword_1_t5" />
+			<Equipment slot="Head" id="Item.padded_cap" />
+			<Equipment slot="Body" id="Item.vlandian_noble_woman_dress" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+		<Flags IsFemaleTemplate="true" IsKingdomRulerTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="rhodok_king_template_civ_m" culture="Culture.rhodok">
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Head" id="Item.arming_coif" />
+			<Equipment slot="Cape" id="Item.wolf_shoulder_ulfhedinn" />
+			<Equipment slot="Body" id="Item.woven_leather_coat" />
+			<Equipment slot="Gloves" id="Item.battania_noble_bracers" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+		<Flags IsKingdomRulerTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="rhodok_king_template_bat_m" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Item1" id="Item.rho_bearshield" />
+			<Equipment slot="Item2" id="Item.crossbow_rho" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_lords_helm" />
+			<Equipment slot="Cape" id="Item.rho_boarskin_cape" />
+			<Equipment slot="Body" id="Item.rho_darkscale_armor" />
+			<Equipment slot="Gloves" id="Item.rho_plated_gauntlets" />
+			<Equipment slot="Leg" id="Item.rho_plated_boots" />
+		</EquipmentSet>
+		<Flags IsKingdomRulerTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="rhodok_king_template_bat_f" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Item1" id="Item.rho_bearshield" />
+			<Equipment slot="Item2" id="Item.crossbow_rho" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_lords_helm" />
+			<Equipment slot="Cape" id="Item.rho_boarskin_cape" />
+			<Equipment slot="Body" id="Item.rho_darkscale_armor" />
+			<Equipment slot="Gloves" id="Item.rho_plated_gauntlets" />
+			<Equipment slot="Leg" id="Item.rho_plated_boots" />
+		</EquipmentSet>
+		<Flags IsFemaleTemplate="true" IsKingdomRulerTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="rhodok_bat_template_medium" culture="Culture.rhodok">
+		<!-- Base (set 1): Commander Helmet / Long Woolen Cloak / Riverscale / Boarskin Gloves / Fine Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.Rho2_Glaive_polearm_noble" />
+			<Equipment slot="Item1" id="Item.crossbow_rho" />
+			<Equipment slot="Item2" id="Item.rhobolt_a" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_kings_helm" />
+			<Equipment slot="Cape" id="Item.nord_casual_cloak" />
+			<Equipment slot="Body" id="Item.rho_blackfish_armor" />
+			<Equipment slot="Gloves" id="Item.rho_leather_gloves" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<!-- var1: Cloth Tabbard over Mail + Mail Mittens w/ Leather Reinforcement -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.Rho2_Glaive_polearm_noble" />
+			<Equipment slot="Item1" id="Item.crossbow_rho" />
+			<Equipment slot="Item2" id="Item.rhobolt_a" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_kings_helm" />
+			<Equipment slot="Cape" id="Item.nord_casual_cloak" />
+			<Equipment slot="Body" id="Item.rho_tunic_over_mail" />
+			<Equipment slot="Gloves" id="Item.rho_mail_mitten" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<!-- var2: Padded Tunic over Mail + Rhodok Boarskin Cape -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.Rho2_Glaive_polearm_noble" />
+			<Equipment slot="Item1" id="Item.crossbow_rho" />
+			<Equipment slot="Item2" id="Item.rhobolt_a" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_kings_helm" />
+			<Equipment slot="Cape" id="Item.rho_boarskin_cape" />
+			<Equipment slot="Body" id="Item.rho_sloven_c" />
+			<Equipment slot="Gloves" id="Item.rho_leather_gloves" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<!-- var3: Reinforced Kettle / Bronze Scale Shoulders / Padded Tunic / Bronze Mittens / Scaled Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.Rho2_Glaive_polearm_noble" />
+			<Equipment slot="Item1" id="Item.crossbow_rho" />
+			<Equipment slot="Item2" id="Item.rhobolt_a" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_kettle_helmet_reinforced" />
+			<Equipment slot="Cape" id="Item.rho_bronze_scale_shoulders" />
+			<Equipment slot="Body" id="Item.rho_sloven_c" />
+			<Equipment slot="Gloves" id="Item.rho_mail_mitten" />
+			<Equipment slot="Leg" id="Item.rho_plated_boots" />
+		</EquipmentSet>
+		<!-- var4: Kettle w/ Mail Coif / Northmen Raider Heavy Fur Cape / Riverscale / Wrapped Mittens / Scaled Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.Rho2_Glaive_polearm_noble" />
+			<Equipment slot="Item1" id="Item.crossbow_rho" />
+			<Equipment slot="Item2" id="Item.rhobolt_a" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.guards_kettle_over_mail_coif" />
+			<Equipment slot="Cape" id="Item.northman_raider_cape" />
+			<Equipment slot="Body" id="Item.rho_blackfish_armor" />
+			<Equipment slot="Gloves" id="Item.rho_mail_mitten" />
+			<Equipment slot="Leg" id="Item.rho_plated_boots" />
+		</EquipmentSet>
+		<Flags IsLordTemplate="true" IsFemaleTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="rhodok_bat_template_heavy" culture="Culture.rhodok">
+		<!-- Base (set 1): Chieftain Helmet / Bronze Scale Shoulders / Brigandine o/Boiled Leather / Bronze Mittens / Warlord Boots -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Item1" id="Item.rho_bearshield" />
+			<Equipment slot="Item2" id="Item.crossbow_rho" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_lords_helm" />
+			<Equipment slot="Cape" id="Item.rho_bronze_scale_shoulders" />
+			<Equipment slot="Body" id="Item.rho_sarge_armor" />
+			<Equipment slot="Gloves" id="Item.mail_mitten_f" />
+			<Equipment slot="Leg" id="Item.rho_warlord_boots" />
+		</EquipmentSet>
+		<!-- var2: Reinforced Kettle / Long Linen Fur Cape / Brigandine o/Boiled Leather / Leather-Reinf. Mittens / Fine Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Item1" id="Item.rho_plankshield" />
+			<Equipment slot="Item2" id="Item.crossbow_rho" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_kettle_helmet_reinforced" />
+			<Equipment slot="Cape" id="Item.nord_fur_shoulder" />
+			<Equipment slot="Body" id="Item.rho_reinforced_tabbard_mail" />
+			<Equipment slot="Gloves" id="Item.mail_mitten_g" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<!-- var3: Reinforced Kettle / Long Linen Fur Cape / Reinforced Scale o/Mail / Wrapped Mittens / Fine Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Item1" id="Item.rho_bearshield" />
+			<Equipment slot="Item2" id="Item.crossbow_rho" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_kettle_helmet_reinforced" />
+			<Equipment slot="Cape" id="Item.nord_fur_shoulder" />
+			<Equipment slot="Body" id="Item.rho_reinforced_leather_over_mail" />
+			<Equipment slot="Gloves" id="Item.rho_mail_mitten" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<!-- var4: Kettle w/ Mail Coif / Long Woolen Cloak / Reinforced Scale o/Mail / Wrapped Mittens / Fine Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Item1" id="Item.rho_plankshield" />
+			<Equipment slot="Item2" id="Item.crossbow_rho" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.guards_kettle_over_mail_coif" />
+			<Equipment slot="Cape" id="Item.nord_casual_cloak" />
+			<Equipment slot="Body" id="Item.rho_darkscale_armor" />
+			<Equipment slot="Gloves" id="Item.rho_mail_mitten" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<Flags IsLordTemplate="true" IsFemaleTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="rhodok_bat_template_flamboyant" culture="Culture.rhodok">
+		<!-- Base (set 1): Reinforced Kettle / Long Woolen Cloak / Leatherscale Warlord Armor / Wrapped Mittens / Fine Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Item1" id="Item.rho_bearshield" />
+			<Equipment slot="Item2" id="Item.crossbow_rho" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_kettle_helmet_reinforced" />
+			<Equipment slot="Cape" id="Item.nord_casual_cloak" />
+			<Equipment slot="Body" id="Item.rho_sarge2_armor" />
+			<Equipment slot="Gloves" id="Item.rho_mail_mitten" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<!-- var1: Kettle w/ Mail Coif / Heavy Cloak / Leatherscale Warlord Armor / Leather-Reinf. Mittens / Fine Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Item1" id="Item.rho_plankshield" />
+			<Equipment slot="Item2" id="Item.crossbow_rho" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.guards_kettle_over_mail_coif" />
+			<Equipment slot="Cape" id="Item.empire_cape_a" />
+			<Equipment slot="Body" id="Item.rho_darkscale_armor" />
+			<Equipment slot="Gloves" id="Item.mail_mitten_g" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<!-- var2: Kettle Helmet over Mail / Rhodok Boarskin Cape / Boiled Leather Tabard / Boarskin Gloves / Fine Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Item1" id="Item.rho_bearshield" />
+			<Equipment slot="Item2" id="Item.crossbow_rho" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.kettle_helmet_over_mail" />
+			<Equipment slot="Cape" id="Item.rho_boarskin_cape" />
+			<Equipment slot="Body" id="Item.rho_boiled_leather_tabard" />
+			<Equipment slot="Gloves" id="Item.rho_leather_gloves" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<Flags IsLordTemplate="true" IsFemaleTemplate="true" />
+	</EquipmentRoster>
+	<!-- Sons of Beinland civilian dress (Nord woolen tunic / raider clothes) -->
+	<EquipmentRoster id="bein_sons_civ" culture="Culture.nord">
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.nord_sword_1_t3" />
+			<Equipment slot="Head" id="Item.nordic_fur_cap" />
+			<Equipment slot="Cape" id="Item.nord_casual_cloak" />
+			<Equipment slot="Body" id="Item.nord_casual_tunic" />
+			<Equipment slot="Leg" id="Item.sturgia_boots_b" />
+		</EquipmentSet>
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.nord_sword_2_t3" />
+			<Equipment slot="Cape" id="Item.nord_casual_cloak" />
+			<Equipment slot="Body" id="Item.bandit_hybrid_armor_c" />
+			<Equipment slot="Leg" id="Item.sturgia_boots_b" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<!-- Sons of Beinland leader (Brass Vendel + raider fur cape + reinforced mail mittens) -->
+	<EquipmentRoster id="bein_sons_leader_bat" culture="Culture.nord">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.nord_twohanded_axe_3_t5" />
+			<Equipment slot="Item1" id="Item.nord_spear_javelin_1_t3" />
+			<Equipment slot="Item2" id="Item.nord_shield_tier_6_b" />
+			<Equipment slot="Head" id="Item.nord_helmet_c" />
+			<Equipment slot="Cape" id="Item.northman_raider_cape" />
+			<Equipment slot="Body" id="Item.nordic_chainmail_a" />
+			<Equipment slot="Gloves" id="Item.mail_mitten_g" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<Flags IsLordTemplate="true" />
+	</EquipmentRoster>
+	<!-- Sons of Beinland underling heroes (Noble Hearthguard + woolen cloak + wrapped mail mittens) -->
+	<EquipmentRoster id="bein_sons_hero_bat" culture="Culture.nord">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.nord_twohanded_axe_3_t5" />
+			<Equipment slot="Item1" id="Item.nord_spear_javelin_1_t3" />
+			<Equipment slot="Item2" id="Item.nord_shield_tier_6_b" />
+			<Equipment slot="Head" id="Item.nord_helmet_b" />
+			<Equipment slot="Cape" id="Item.nord_casual_cloak" />
+			<Equipment slot="Body" id="Item.nordic_chainmail_a" />
+			<Equipment slot="Gloves" id="Item.mail_mitten_e" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<Flags IsLordTemplate="true" />
+	</EquipmentRoster>
+	<!-- Company of the Iron Thistle leader (kettle helm w/ mail + warrior pelt + brigandine over hauberk) -->
+	<EquipmentRoster id="iron_thistle_leader_bat" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.crossbow_rho" />
+			<Equipment slot="Item1" id="Item.rhobolt_a" />
+			<Equipment slot="Item2" id="Item.rho_bearshield" />
+			<Equipment slot="Item3" id="Item.rho_sword_1_t5" />
+			<Equipment slot="Head" id="Item.kettle_helmet_with_mail" />
+			<Equipment slot="Cape" id="Item.wolf_shoulder_ulfhedinn" />
+			<Equipment slot="Body" id="Item.sturgian_fortified_armor" />
+			<Equipment slot="Gloves" id="Item.mail_mitten_g" />
+			<Equipment slot="Leg" id="Item.woven_leather_boots" />
+		</EquipmentSet>
+		<Flags IsLordTemplate="true" />
+	</EquipmentRoster>
+	<!-- Company of the Iron Thistle underling heroes (wrapped mittens + nordic heavy mail) -->
+	<EquipmentRoster id="iron_thistle_hero_bat" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.crossbow_rho" />
+			<Equipment slot="Item1" id="Item.rhobolt_a" />
+			<Equipment slot="Item2" id="Item.rho_bearshield" />
+			<Equipment slot="Item3" id="Item.rho_sword_1_t5" />
+			<Equipment slot="Head" id="Item.kettle_helmet_with_mail" />
+			<Equipment slot="Cape" id="Item.wolf_shoulder_ulfhedinn" />
+			<Equipment slot="Body" id="Item.rho_reinforced_tabbard_mail" />
+			<Equipment slot="Gloves" id="Item.mail_mitten_e" />
+			<Equipment slot="Leg" id="Item.woven_leather_boots" />
+		</EquipmentSet>
+		<Flags IsLordTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="rhodok_bat_template_woodsman" culture="Culture.rhodok">
+		<!-- Base (set 1): Mailed Arming Cap Kettle / Rhodok Boarskin Cape / Luxury Brigandine / Boarskin Gloves / Fine Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.Rho_cleaver_2hsword_t3" />
+			<Equipment slot="Item1" id="Item.crossbow_rho" />
+			<Equipment slot="Item2" id="Item.rhobolt_a" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_kettle_helmet_with_leather" />
+			<Equipment slot="Cape" id="Item.rho_boarskin_cape" />
+			<Equipment slot="Body" id="Item.rho_sarge2_armor" />
+			<Equipment slot="Gloves" id="Item.rho_leather_gloves" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<!-- var1: Mailed Arming Cap Kettle / Rhodok Boarskin Cape / Brigandine with Boiled Leather / Boarskin Gloves / Warlord Boots -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.Rho_cleaver_2hsword_t3" />
+			<Equipment slot="Item1" id="Item.crossbow_rho" />
+			<Equipment slot="Item2" id="Item.rhobolt_a" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_kettle_helmet_with_leather" />
+			<Equipment slot="Cape" id="Item.rho_boarskin_cape" />
+			<Equipment slot="Body" id="Item.rho_sarge_armor" />
+			<Equipment slot="Gloves" id="Item.rho_leather_gloves" />
+			<Equipment slot="Leg" id="Item.rho_warlord_boots" />
+		</EquipmentSet>
+		<!-- var2: Commander Helmet / Rhodok Boarskin Cape / Cloth Tabbard over Mail / Boarskin Gloves / Warlord Boots -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.Rho_cleaver_2hsword_t3" />
+			<Equipment slot="Item1" id="Item.crossbow_rho" />
+			<Equipment slot="Item2" id="Item.rhobolt_a" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_kings_helm" />
+			<Equipment slot="Cape" id="Item.rho_boarskin_cape" />
+			<Equipment slot="Body" id="Item.rho_tunic_over_mail" />
+			<Equipment slot="Gloves" id="Item.rho_leather_gloves" />
+			<Equipment slot="Leg" id="Item.rho_warlord_boots" />
+		</EquipmentSet>
+		<!-- var3: Mailed Arming Cap Kettle / Reinforced Woodland Cape / Brigandine with Boiled Leather / Leather-Reinf. Mittens / Warlord Boots -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.Rho_cleaver_2hsword_t3" />
+			<Equipment slot="Item1" id="Item.crossbow_rho" />
+			<Equipment slot="Item2" id="Item.rhobolt_a" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.rho_kettle_helmet_with_leather" />
+			<Equipment slot="Cape" id="Item.rho_rough_mail_cape" />
+			<Equipment slot="Body" id="Item.rho_darkscale_armor" />
+			<Equipment slot="Gloves" id="Item.mail_mitten_g" />
+			<Equipment slot="Leg" id="Item.rho_warlord_boots" />
+		</EquipmentSet>
+		<Flags IsLordTemplate="true" IsFemaleTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="rhodok_bat_template_lady" culture="Culture.rhodok">
+		<!-- Base (set 1): Old Guard Helmet / Rhodok Boarskin Cape / Riverscale / Splint Vambraces / Fine Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Item1" id="Item.rho_plankshield" />
+			<Equipment slot="Item2" id="Item.crossbow_rho" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.celtic_helmet" />
+			<Equipment slot="Cape" id="Item.rho_boarskin_cape" />
+			<Equipment slot="Body" id="Item.rho_blackfish_armor" />
+			<Equipment slot="Gloves" id="Item.reinforced_leather_vambraces" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<!-- var1: Old Guard Helmet / Rhodok Boarskin Cape / Brigandine over Hauberk / Leather-Reinf. Mittens / Fine Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Item1" id="Item.rho_bearshield" />
+			<Equipment slot="Item2" id="Item.crossbow_rho" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.celtic_helmet" />
+			<Equipment slot="Cape" id="Item.rho_boarskin_cape" />
+			<Equipment slot="Body" id="Item.rho_darkscale_armor" />
+			<Equipment slot="Gloves" id="Item.mail_mitten_g" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<!-- var2: Kettle Helmet over Padded Cap / Long Woolen Cloak / Padded Tunic over Mail / Splint Vambraces / Fine Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Item1" id="Item.rho_plankshield" />
+			<Equipment slot="Item2" id="Item.crossbow_rho" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.kettle_helmet_over_padded_cap" />
+			<Equipment slot="Cape" id="Item.nord_casual_cloak" />
+			<Equipment slot="Body" id="Item.rho_sloven_c" />
+			<Equipment slot="Gloves" id="Item.reinforced_leather_vambraces" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<!-- var3: Kettle Helmet over Padded Cap / Rhodok Boarskin Cape / Cloth Tabbard over Mail / Wrapped Mittens / Fine Mail Chausses -->
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Item1" id="Item.rho_bearshield" />
+			<Equipment slot="Item2" id="Item.crossbow_rho" />
+			<Equipment slot="Item3" id="Item.rhobolt_a" />
+			<Equipment slot="Head" id="Item.kettle_helmet_over_padded_cap" />
+			<Equipment slot="Cape" id="Item.rho_boarskin_cape" />
+			<Equipment slot="Body" id="Item.rho_tunic_over_mail" />
+			<Equipment slot="Gloves" id="Item.mail_mitten_e" />
+			<Equipment slot="Leg" id="Item.rho_mail_chausses" />
+		</EquipmentSet>
+		<Flags IsLordTemplate="true" IsFemaleTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="rhodok_civ_template_default" culture="Culture.rhodok">
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Cape" id="Item.battania_scarf_a" />
+			<Equipment slot="Body" id="Item.heavy_gambeson_armor_plain" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Head" id="Item.open_padded_coif" />
+			<Equipment slot="Cape" id="Item.battania_cloak_b" />
+			<Equipment slot="Body" id="Item.empire_warrior_padded_armor_e" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Cape" id="Item.battania_cloak_b" />
+			<Equipment slot="Body" id="Item.heavy_gambeson_armor_plain" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Cape" id="Item.nord_casual_cloak" />
+			<Equipment slot="Body" id="Item.battania_civil_a" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<Flags IsLordTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="rhodok_civ_template_lady_normal" culture="Culture.rhodok">
+		<EquipmentSet civilian="true">
+			<Equipment slot="Cape" id="Item.wolf_shoulder_ulfhedinn" />
+			<Equipment slot="Body" id="Item.empire_warrior_padded_armor_e" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Cape" id="Item.nord_casual_cloak" />
+			<Equipment slot="Body" id="Item.heavy_gambeson_armor_plain" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Head" id="Item.open_padded_coif" />
+			<Equipment slot="Body" id="Item.battania_civil_a" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<Flags IsLordTemplate="true" IsFemaleTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="rhodok_civ_template_heavy" culture="Culture.rhodok">
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Head" id="Item.open_padded_coif" />
+			<Equipment slot="Body" id="Item.merchants_fur_coat" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Cape" id="Item.nord_casual_cloak" />
+			<Equipment slot="Body" id="Item.empire_warrior_padded_armor_e" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Body" id="Item.merchants_fur_coat" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<Flags IsLordTemplate="true" />
+	</EquipmentRoster>
+
+	<!-- ============================================================ -->
+	<!-- Non-lord civilian gear pools for Rhodok townsfolk + notables. -->
+	<!-- No IsLordTemplate flag, so generated notables/civilians draw  -->
+	<!-- from these (men + women) instead of the Vlandian default.     -->
+	<!-- ============================================================ -->
+	<EquipmentRoster id="rho_civ_commoner_m" culture="Culture.rhodok">
+		<!-- Sackcloth tunic — humble base look (replaces the old roughcloth shortcoat). -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Body" id="Item.sackcloth_tunic" />
+			<Equipment slot="Head" id="Item.leather_cap" />
+			<Equipment slot="Gloves" id="Item.rho_leather_gloves" />
+			<Equipment slot="Leg" id="Item.ragged_boots" />
+		</EquipmentSet>
+		<!-- Sloven Leather -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Body" id="Item.nordic_sloven_leather" />
+			<Equipment slot="Cape" id="Item.rho_hunters_shawl" />
+			<Equipment slot="Leg" id="Item.nord_casual_boots" />
+		</EquipmentSet>
+		<EquipmentSet civilian="true">
+			<Equipment slot="Body" id="Item.burlap_waistcoat" />
+			<Equipment slot="Head" id="Item.nordic_civilian_hat" />
+			<Equipment slot="Leg" id="Item.ragged_boots" />
+		</EquipmentSet>
+		<EquipmentSet civilian="true">
+			<Equipment slot="Body" id="Item.battania_civil_a" />
+			<Equipment slot="Cape" id="Item.nord_casual_cloak" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<!-- Stitched Leather Vest -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Body" id="Item.stitched_leather_vest" />
+			<Equipment slot="Head" id="Item.rho_boarskin_mantle" />
+			<Equipment slot="Cape" id="Item.rho_hunters_shawl" />
+			<Equipment slot="Gloves" id="Item.rho_leather_gloves" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<!-- Leather Coat over Cloth -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Body" id="Item.leather_coat_over_cloth" />
+			<Equipment slot="Leg" id="Item.nord_casual_boots" />
+		</EquipmentSet>
+		<!-- Townsman Luxury Coat — non-shoulder variant only (no cape; the coat has its own collar). -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Body" id="Item.battania_civil_c" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+		<!-- Highland Tartan -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Body" id="Item.battania_light_armor_b" />
+			<Equipment slot="Head" id="Item.nordic_civilian_hat" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<Flags />
+	</EquipmentRoster>
+	<EquipmentRoster id="rho_civ_commoner_f" culture="Culture.rhodok">
+		<EquipmentSet civilian="true">
+			<Equipment slot="Body" id="Item.battania_female_civil_a" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+		<EquipmentSet civilian="true">
+			<Equipment slot="Body" id="Item.battania_dress_a" />
+			<Equipment slot="Gloves" id="Item.rho_leather_gloves" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+		<EquipmentSet civilian="true">
+			<Equipment slot="Body" id="Item.leather_coat_over_cloth" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+		<EquipmentSet civilian="true">
+			<Equipment slot="Body" id="Item.battania_female_civil_a" />
+			<Equipment slot="Head" id="Item.rho_boarskin_mantle" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+		<Flags IsFemaleTemplate="true" />
+	</EquipmentRoster>
+	<!-- Rhodok thug / gang-leader bandit civilian set (no merchant fur).
+	     Every set carries a cleaver so gang leaders are always armed. -->
+	<EquipmentRoster id="rho_civ_thug" culture="Culture.rhodok">
+		<!-- Studded Fur Armor -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+			<Equipment slot="Body" id="Item.studded_fur_armor" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<!-- Sleeveless Studded Fur Armor -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+			<Equipment slot="Body" id="Item.sleeveless_studded_fur_armor" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+		<!-- Cheap Paddings -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+			<Equipment slot="Body" id="Item.vlandia_bandit_a" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<!-- Sloven Leather -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+			<Equipment slot="Body" id="Item.nordic_sloven_leather" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<!-- Stitched Leather Vest -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+			<Equipment slot="Body" id="Item.stitched_leather_vest" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+		<!-- Leather Coat over Cloth -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+			<Equipment slot="Body" id="Item.leather_coat_over_cloth" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<!-- Sackcloth tunic -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+			<Equipment slot="Body" id="Item.sackcloth_tunic" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+		<!-- Townsman Luxury Coat — non-shoulder variant only (no cape). -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+			<Equipment slot="Body" id="Item.battania_civil_c" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+		<!-- Highland Tartan -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+			<Equipment slot="Body" id="Item.battania_light_armor_b" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<!-- kept: battanian savage thug look -->
+		<EquipmentSet civilian="true">
+			<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+			<Equipment slot="Body" id="Item.battanian_savage_armor" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<Flags />
+	</EquipmentRoster>
+
+	<!-- ============================================================ -->
+	<!-- Rhodok wanderer / notable equipment templates. The engine looks  -->
+	<!-- up npc_wanderer_equipment_template_<culture>[_civilian] BY CULTURE -->
+	<!-- ID; with no Rhodok one, notables + wanderers fell back to Vlandia. -->
+	<!-- ============================================================ -->
+	<EquipmentRoster id="npc_wanderer_equipment_template_rhodok_civilian" culture="Culture.rhodok">
+		<EquipmentSet equipmentType="Civilian">
+			<Equipment slot="Body" id="Item.merchants_fur_coat" />
+			<Equipment slot="Head" id="Item.leather_cap" />
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<EquipmentSet equipmentType="Civilian">
+			<Equipment slot="Body" id="Item.battania_civil_a" />
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<EquipmentSet equipmentType="Civilian">
+			<Equipment slot="Body" id="Item.roughcloth_shortcoat" />
+			<Equipment slot="Cape" id="Item.rho_hunters_shawl" />
+			<Equipment slot="Leg" id="Item.ragged_boots" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<EquipmentRoster id="npc_wanderer_equipment_template_rhodok" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Body" id="Item.empire_warrior_padded_armor_e" />
+			<Equipment slot="Head" id="Item.open_padded_coif" />
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Leg" id="Item.northman_raider_boot" />
+		</EquipmentSet>
+		<EquipmentSet>
+			<Equipment slot="Body" id="Item.heavy_gambeson_armor_plain" />
+			<Equipment slot="Item0" id="Item.rho_sword_1_t6" />
+			<Equipment slot="Leg" id="Item.strapped_jackboots" />
+		</EquipmentSet>
+	</EquipmentRoster>
+
+	<!-- ============================================================ -->
+	<!-- CHARACTER CREATION EQUIPMENT SETS                            -->
+	<!-- IDs follow the pattern the engine builds:                    -->
+	<!--   mother_char_creation_{occupation}_{culture}                -->
+	<!--   father_char_creation_{occupation}_{culture}                -->
+	<!--   player_char_creation_{age_prefix}_{culture}_{occ}_{m|f}   -->
+	<!--   player_char_creation_{culture}_{occ}_{m|f}   (youth)      -->
+	<!-- Our four parent occupations: guard, hunter, herder, merchant -->
+	<!-- ============================================================ -->
+
+	<!-- ===== PARENT STAGE — MOTHER / FATHER NPCs ===== -->
+
+	<!-- ===== FACEGEN SHOW PREVIEW ===== -->
+	<EquipmentRoster id="player_char_creation_show_rhodok" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Body" id="Item.long_woolen_tunic" />
+			<Equipment slot="Leg" id="Item.strapped_shoes" />
+		</EquipmentSet>
+	</EquipmentRoster>
+
+	<!-- 1. Guard (Pike Clan Retainer) -->
+	<EquipmentRoster id="mother_char_creation_guard_rhodok" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Head" id="Item.head_wrapped" />
+				<Equipment slot="Body" id="Item.laced_dress" />
+				<Equipment slot="Leg" id="Item.ladys_shoe" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+	<EquipmentRoster id="father_char_creation_guard_rhodok" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Body" id="Item.padded_short_coat" />
+				<Equipment slot="Leg" id="Item.strapped_shoes" />
+			</EquipmentSet>
+		</EquipmentRoster>
+
+	<!-- 2. Hunter (Crossbow Guildsman) -->
+	<EquipmentRoster id="mother_char_creation_hunter_rhodok" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Body" id="Item.battania_female_civil_a" />
+				<Equipment slot="Cape" id="Item.green_hood" />
+				<Equipment slot="Leg" id="Item.ragged_boots" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+	<EquipmentRoster id="father_char_creation_hunter_rhodok" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Body" id="Item.layered_leather_tunic" />
+				<Equipment slot="Leg" id="Item.battania_woodland_boots" />
+				<Equipment slot="Gloves" id="Item.leather_gloves" />
+				<Equipment slot="Cape" id="Item.battania_woodland_cloak" />
+			</EquipmentSet>
+		</EquipmentRoster>
+
+	<!-- 3. Herder (Highland Shepherd) -->
+	<EquipmentRoster id="mother_char_creation_herder_rhodok" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Body" id="Item.northern_dress" />
+				<Equipment slot="Leg" id="Item.southern_moccasins" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+	<EquipmentRoster id="father_char_creation_herder_rhodok" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Body" id="Item.nord_casual_tunic" />
+			</EquipmentSet>
+		</EquipmentRoster>
+
+	<!-- 4. Merchant (Town Merchant) -->
+	<EquipmentRoster id="mother_char_creation_merchant_rhodok" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Body" id="Item.northern_dress" />
+				<Equipment slot="Leg" id="Item.southern_moccasins" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+	<EquipmentRoster id="father_char_creation_merchant_rhodok" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Body" id="Item.merchants_fur_coat" />
+				<Equipment slot="Leg" id="Item.northman_raider_boot" />
+			</EquipmentSet>
+		</EquipmentRoster>
+
+	<!-- Bladesmith (smith): parent kit joinked from Sturgia Shipbuilder; child/education previews -->
+		<EquipmentRoster id="mother_char_creation_smith_rhodok" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Body" id="Item.nordic_civilian_dress" />
+				<Equipment slot="Leg" id="Item.southern_moccasins" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+		<EquipmentRoster id="father_char_creation_smith_rhodok" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Body" id="Item.heavy_gambeson_armor" />
+				<Equipment slot="Leg" id="Item.northman_raider_boot" />
+			</EquipmentSet>
+		</EquipmentRoster>
+		<EquipmentRoster id="player_char_creation_childhood_age_rhodok_smith_m" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Body" id="Item.long_woolen_tunic" />
+				<Equipment slot="Leg" id="Item.strapped_shoes" />
+			</EquipmentSet>
+		</EquipmentRoster>
+		<EquipmentRoster id="player_char_creation_childhood_age_rhodok_smith_f" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Body" id="Item.plain_dress" />
+				<Equipment slot="Leg" id="Item.ladys_shoe" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+		<EquipmentRoster id="player_char_creation_education_age_rhodok_smith_m" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Body" id="Item.leather_apron" />
+				<Equipment slot="Leg" id="Item.strapped_shoes" />
+			</EquipmentSet>
+		</EquipmentRoster>
+		<EquipmentRoster id="player_char_creation_education_age_rhodok_smith_f" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Body" id="Item.leather_apron" />
+				<Equipment slot="Leg" id="Item.strapped_shoes" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+		<!-- ===== CHILDHOOD / EDUCATION STAGE — PLAYER CHILD PREVIEW ===== -->
+	<!-- Childhood = plain peasant kid (gender-correct).                  -->
+	<!-- Education = apprentice; first tools/weapons of the chosen trade  -->
+	<!-- so the look progresses childhood -> education -> youth.          -->
+
+	<!-- ===== GUARD parent — pike / spear line ===== -->
+	<!-- childhood: soldier's kid in a sturdy tunic -->
+	<EquipmentRoster id="player_char_creation_childhood_age_rhodok_guard_m" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Body" id="Item.tunic_with_rolled_cloth" />
+			<Equipment slot="Leg" id="Item.strapped_shoes" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<EquipmentRoster id="player_char_creation_childhood_age_rhodok_guard_f" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Body" id="Item.plain_dress" />
+			<Equipment slot="Leg" id="Item.ladys_shoe" />
+		</EquipmentSet>
+		<Flags IsFemaleTemplate="true" />
+	</EquipmentRoster>
+	<!-- education: drilling with the pikes — gambeson, cap, training spear -->
+	<EquipmentRoster id="player_char_creation_education_age_rhodok_guard_m" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.rho_pike_1_t2" />
+				<Equipment slot="Body" id="Item.layered_leather_tunic" />
+				<Equipment slot="Head" id="Item.leather_cap" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+			</EquipmentSet>
+		</EquipmentRoster>
+	<EquipmentRoster id="player_char_creation_education_age_rhodok_guard_f" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.rho_pike_1_t2" />
+				<Equipment slot="Body" id="Item.layered_leather_tunic" />
+				<Equipment slot="Head" id="Item.leather_cap" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+
+	<!-- ===== HUNTER parent — crossbow line ===== -->
+	<!-- childhood: woodland kid -->
+	<EquipmentRoster id="player_char_creation_childhood_age_rhodok_hunter_m" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Body" id="Item.nord_casual_tunic" />
+			<Equipment slot="Leg" id="Item.nord_casual_boots" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<EquipmentRoster id="player_char_creation_childhood_age_rhodok_hunter_f" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Body" id="Item.battania_female_civil_a" />
+			<Equipment slot="Leg" id="Item.ladys_shoe" />
+		</EquipmentSet>
+		<Flags IsFemaleTemplate="true" />
+	</EquipmentRoster>
+	<!-- education: learning the crossbow — leather, hood, light crossbow -->
+	<EquipmentRoster id="player_char_creation_education_age_rhodok_hunter_m" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.crossbow_h" />
+				<Equipment slot="Item1" id="Item.bolt_a" />
+				<Equipment slot="Head" id="Item.segmented_cervelliere_over_padded_cloth" />
+				<Equipment slot="Body" id="Item.woven_leather_coat" />
+				<Equipment slot="Cape" id="Item.green_hood" />
+				<Equipment slot="Leg" id="Item.woven_leather_boots" />
+			</EquipmentSet>
+		</EquipmentRoster>
+	<EquipmentRoster id="player_char_creation_education_age_rhodok_hunter_f" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.crossbow_h" />
+				<Equipment slot="Item1" id="Item.bolt_a" />
+				<Equipment slot="Head" id="Item.segmented_cervelliere_over_padded_cloth" />
+				<Equipment slot="Body" id="Item.woven_leather_coat" />
+				<Equipment slot="Cape" id="Item.green_hood" />
+				<Equipment slot="Leg" id="Item.woven_leather_boots" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+
+	<!-- ===== HERDER parent — highland sling militia ===== -->
+	<!-- childhood: shepherd's kid in rough cloth -->
+	<EquipmentRoster id="player_char_creation_childhood_age_rhodok_herder_m" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Body" id="Item.roughcloth_shortcoat" />
+			<Equipment slot="Leg" id="Item.rough_tied_boots" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<EquipmentRoster id="player_char_creation_childhood_age_rhodok_herder_f" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Body" id="Item.plain_dress" />
+			<Equipment slot="Leg" id="Item.ladys_shoe" />
+		</EquipmentSet>
+		<Flags IsFemaleTemplate="true" />
+	</EquipmentRoster>
+	<!-- education: herding staff and sling, hooded against the highland wind -->
+	<EquipmentRoster id="player_char_creation_education_age_rhodok_herder_m" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.rho_pike_1_t2" />
+				<Equipment slot="Item1" id="Item.sling_wool" />
+				<Equipment slot="Item2" id="Item.sling_stoneammo" />
+				<Equipment slot="Body" id="Item.roughcloth_shortcoat" />
+				<Equipment slot="Head" id="Item.leather_cap" />
+				<Equipment slot="Cape" id="Item.hood" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+			</EquipmentSet>
+		</EquipmentRoster>
+	<EquipmentRoster id="player_char_creation_education_age_rhodok_herder_f" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.rho_pike_1_t2" />
+				<Equipment slot="Item1" id="Item.sling_wool" />
+				<Equipment slot="Item2" id="Item.sling_stoneammo" />
+				<Equipment slot="Body" id="Item.roughcloth_shortcoat" />
+				<Equipment slot="Head" id="Item.leather_cap" />
+				<Equipment slot="Cape" id="Item.hood" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+
+	<!-- ===== MERCHANT parent — trader / caravan ===== -->
+	<!-- childhood: well-dressed town kid -->
+	<EquipmentRoster id="player_char_creation_childhood_age_rhodok_merchant_m" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Body" id="Item.long_woolen_tunic" />
+			<Equipment slot="Leg" id="Item.strapped_shoes" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<EquipmentRoster id="player_char_creation_childhood_age_rhodok_merchant_f" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Body" id="Item.cut_dress_with_pouch" />
+			<Equipment slot="Leg" id="Item.ladys_shoe" />
+		</EquipmentSet>
+		<Flags IsFemaleTemplate="true" />
+	</EquipmentRoster>
+	<!-- education: apprentice merchant in a fur-trimmed coat and good boots -->
+	<EquipmentRoster id="player_char_creation_education_age_rhodok_merchant_m" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.rho_mace_1_t2" />
+				<Equipment slot="Head" id="Item.nordic_civilian_hat" />
+				<Equipment slot="Body" id="Item.merchants_fur_coat" />
+				<Equipment slot="Leg" id="Item.leather_cavalier_boots" />
+			</EquipmentSet>
+		</EquipmentRoster>
+	<EquipmentRoster id="player_char_creation_education_age_rhodok_merchant_f" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.rho_mace_1_t2" />
+				<Equipment slot="Body" id="Item.cut_dress_with_pouch" />
+				<Equipment slot="Leg" id="Item.leather_cavalier_boots" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+
+	<!-- ===== YOUTH STAGE — PLAYER FULL GEAR PREVIEW ===== -->
+	<!-- Youth options don't override the occupation so the lookup key is -->
+	<!-- still the parent occupation (guard/hunter/herder/merchant).       -->
+	<!-- Format: player_char_creation_{culture}_{occupation}_{m|f}        -->
+
+	<!-- Guard parent — Rhodok Spearman kit (tribal pike + heater shield, -->
+	<!-- nordic sloven leather + cervelliere, like the spear-line troop) -->
+	<EquipmentRoster id="player_char_creation_rhodok_guard_m" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.rho_pike_1_t2" />
+				<Equipment slot="Item1" id="Item.worn_kite_shield" />
+				<Equipment slot="Item2" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Head" id="Item.cervelliere_over_padded_cap" />
+				<Equipment slot="Body" id="Item.nordic_sloven_leather" />
+				<Equipment slot="Gloves" id="Item.guarded_padded_vambrace" />
+				<Equipment slot="Cape" id="Item.battania_scarf_a" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+				<Equipment slot="Horse" id="Item.vlandia_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Body" id="Item.nordic_sloven_leather" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+			</EquipmentSet>
+		</EquipmentRoster>
+	<EquipmentRoster id="player_char_creation_rhodok_guard_f" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.rho_pike_1_t2" />
+				<Equipment slot="Item1" id="Item.worn_kite_shield" />
+				<Equipment slot="Item2" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Head" id="Item.cervelliere_over_padded_cap" />
+				<Equipment slot="Body" id="Item.nordic_sloven_leather" />
+				<Equipment slot="Gloves" id="Item.guarded_padded_vambrace" />
+				<Equipment slot="Cape" id="Item.battania_scarf_a" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+				<Equipment slot="Horse" id="Item.vlandia_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Body" id="Item.nordic_sloven_leather" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+
+	<!-- Hunter parent — Rhodok Crossbowman kit (crossbow + bolts, -->
+	<!-- nasal helm and green hood like the woodland ranged troops)      -->
+	<EquipmentRoster id="player_char_creation_rhodok_hunter_m" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.crossbow_b" />
+				<Equipment slot="Item1" id="Item.bolt_a" />
+				<Equipment slot="Item2" id="Item.short_sword_t3" />
+				<Equipment slot="Item3" id="Item.worn_kite_shield" />
+				<Equipment slot="Head" id="Item.cervelliere_over_arming_coif" />
+				<Equipment slot="Body" id="Item.empire_warrior_padded_armor_e" />
+				<Equipment slot="Gloves" id="Item.woven_leather_bracers" />
+				<Equipment slot="Cape" id="Item.battania_woodland_cloak" />
+				<Equipment slot="Leg" id="Item.northman_raider_boot" />
+				<Equipment slot="Horse" id="Item.sumpter_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.short_sword_t3" />
+				<Equipment slot="Body" id="Item.woven_leather_coat" />
+				<Equipment slot="Cape" id="Item.green_hood" />
+				<Equipment slot="Leg" id="Item.woven_leather_boots" />
+			</EquipmentSet>
+		</EquipmentRoster>
+	<EquipmentRoster id="player_char_creation_rhodok_hunter_f" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.crossbow_b" />
+				<Equipment slot="Item1" id="Item.bolt_a" />
+				<Equipment slot="Item2" id="Item.short_sword_t3" />
+				<Equipment slot="Item3" id="Item.worn_kite_shield" />
+				<Equipment slot="Head" id="Item.cervelliere_over_arming_coif" />
+				<Equipment slot="Body" id="Item.empire_warrior_padded_armor_e" />
+				<Equipment slot="Gloves" id="Item.woven_leather_bracers" />
+				<Equipment slot="Cape" id="Item.battania_woodland_cloak" />
+				<Equipment slot="Leg" id="Item.northman_raider_boot" />
+				<Equipment slot="Horse" id="Item.sumpter_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.short_sword_t3" />
+				<Equipment slot="Body" id="Item.woven_leather_coat" />
+				<Equipment slot="Cape" id="Item.green_hood" />
+				<Equipment slot="Leg" id="Item.woven_leather_boots" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+
+	<!-- Herder parent — Rhodok Hillman kit (tribal pike + sling, -->
+	<!-- studded fur and kettle helm, the hardened highland levy look)            -->
+	<EquipmentRoster id="player_char_creation_rhodok_herder_m" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.rho_pike_1_t2" />
+				<Equipment slot="Item1" id="Item.rho_sling_braided" />
+				<Equipment slot="Item2" id="Item.sling_chiseledammo" />
+				<Equipment slot="Item3" id="Item.rho_mace_1_t2" />
+				<Equipment slot="Head" id="Item.cervelliere_over_padded_cap" />
+				<Equipment slot="Body" id="Item.studded_fur_armor" />
+				<Equipment slot="Gloves" id="Item.leather_gloves" />
+				<Equipment slot="Cape" id="Item.hood" />
+				<Equipment slot="Leg" id="Item.northman_raider_boot" />
+				<Equipment slot="Horse" id="Item.vlandia_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.rho_mace_1_t2" />
+				<Equipment slot="Body" id="Item.roughcloth_shortcoat" />
+				<Equipment slot="Cape" id="Item.hood" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+			</EquipmentSet>
+		</EquipmentRoster>
+	<EquipmentRoster id="player_char_creation_rhodok_herder_f" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.rho_pike_1_t2" />
+				<Equipment slot="Item1" id="Item.rho_sling_braided" />
+				<Equipment slot="Item2" id="Item.sling_chiseledammo" />
+				<Equipment slot="Item3" id="Item.rho_mace_1_t2" />
+				<Equipment slot="Head" id="Item.cervelliere_over_padded_cap" />
+				<Equipment slot="Body" id="Item.studded_fur_armor" />
+				<Equipment slot="Gloves" id="Item.leather_gloves" />
+				<Equipment slot="Cape" id="Item.hood" />
+				<Equipment slot="Leg" id="Item.northman_raider_boot" />
+				<Equipment slot="Horse" id="Item.vlandia_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.rho_mace_1_t2" />
+				<Equipment slot="Body" id="Item.roughcloth_shortcoat" />
+				<Equipment slot="Cape" id="Item.hood" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+
+	<!-- Merchant parent — caravan guard / trader (sword + shield over -->
+	<!-- the fur coat, ready to defend the goods on the road)            -->
+	<EquipmentRoster id="player_char_creation_rhodok_merchant_m" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.pirate_sword_3" />
+				<Equipment slot="Item1" id="Item.old_kite_shield" />
+				<Equipment slot="Item2" id="Item.crossbow_e" />
+				<Equipment slot="Item3" id="Item.bolt_a" />
+				<Equipment slot="Head" id="Item.battania_civil_hood" />
+				<Equipment slot="Body" id="Item.heavy_gambeson_armor_plain" />
+				<Equipment slot="Gloves" id="Item.buttoned_leather_bracers" />
+				<Equipment slot="Cape" id="Item.battania_cloak_b" />
+				<Equipment slot="Leg" id="Item.northman_raider_boot" />
+				<Equipment slot="Horse" id="Item.sumpter_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.pirate_sword_3" />
+				<Equipment slot="Body" id="Item.merchants_fur_coat" />
+				<Equipment slot="Leg" id="Item.leather_cavalier_boots" />
+			</EquipmentSet>
+		</EquipmentRoster>
+	<EquipmentRoster id="player_char_creation_rhodok_merchant_f" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.pirate_sword_3" />
+				<Equipment slot="Item1" id="Item.old_kite_shield" />
+				<Equipment slot="Item2" id="Item.crossbow_e" />
+				<Equipment slot="Item3" id="Item.bolt_a" />
+				<Equipment slot="Head" id="Item.battania_civil_hood" />
+				<Equipment slot="Body" id="Item.heavy_gambeson_armor_plain" />
+				<Equipment slot="Gloves" id="Item.buttoned_leather_bracers" />
+				<Equipment slot="Cape" id="Item.battania_cloak_b" />
+				<Equipment slot="Leg" id="Item.northman_raider_boot" />
+				<Equipment slot="Horse" id="Item.sumpter_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.pirate_sword_3" />
+				<Equipment slot="Body" id="Item.merchants_fur_coat" />
+				<Equipment slot="Leg" id="Item.leather_cavalier_boots" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+	<!-- ===== EXTRA YOUTH KITS - distinct per youth-menu option (no chainmail; cervelliere max) ===== -->
+	<!-- Town Guard Swordsman: sword and shield town watch -->
+		<EquipmentRoster id="player_char_creation_rhodok_swordsman_m" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Item1" id="Item.small_flat_heater_shield" />
+				<Equipment slot="Item2" id="Item.rho_mace_1_t2" />
+				<Equipment slot="Head" id="Item.cervelliere_over_arming_coif" />
+				<Equipment slot="Body" id="Item.long_fur_coat" />
+				<Equipment slot="Gloves" id="Item.guarded_padded_vambrace" />
+				<Equipment slot="Cape" id="Item.battanian_leather_shoulder_a" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+				<Equipment slot="Horse" id="Item.vlandia_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Body" id="Item.long_fur_coat" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+			</EquipmentSet>
+		</EquipmentRoster>
+		<EquipmentRoster id="player_char_creation_rhodok_smith_m" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Item1" id="Item.small_flat_heater_shield" />
+				<Equipment slot="Item2" id="Item.rho_mace_1_t2" />
+				<Equipment slot="Head" id="Item.cervelliere_over_arming_coif" />
+				<Equipment slot="Body" id="Item.long_fur_coat" />
+				<Equipment slot="Gloves" id="Item.guarded_padded_vambrace" />
+				<Equipment slot="Cape" id="Item.battanian_leather_shoulder_a" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+				<Equipment slot="Horse" id="Item.vlandia_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Body" id="Item.long_fur_coat" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+			</EquipmentSet>
+		</EquipmentRoster>
+		<EquipmentRoster id="player_char_creation_rhodok_swordsman_f" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Item1" id="Item.small_flat_heater_shield" />
+				<Equipment slot="Item2" id="Item.rho_mace_1_t2" />
+				<Equipment slot="Head" id="Item.cervelliere_over_arming_coif" />
+				<Equipment slot="Body" id="Item.long_fur_coat" />
+				<Equipment slot="Gloves" id="Item.guarded_padded_vambrace" />
+				<Equipment slot="Cape" id="Item.battanian_leather_shoulder_a" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+				<Equipment slot="Horse" id="Item.vlandia_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Body" id="Item.long_fur_coat" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+		<EquipmentRoster id="player_char_creation_rhodok_smith_f" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Item1" id="Item.small_flat_heater_shield" />
+				<Equipment slot="Item2" id="Item.rho_mace_1_t2" />
+				<Equipment slot="Head" id="Item.cervelliere_over_arming_coif" />
+				<Equipment slot="Body" id="Item.long_fur_coat" />
+				<Equipment slot="Gloves" id="Item.guarded_padded_vambrace" />
+				<Equipment slot="Cape" id="Item.battanian_leather_shoulder_a" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+				<Equipment slot="Horse" id="Item.vlandia_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.cleaver_sword_t3" />
+				<Equipment slot="Body" id="Item.long_fur_coat" />
+				<Equipment slot="Leg" id="Item.rough_tied_boots" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+	<!-- Way of the Rhodoks: river naval crossbow, bolt and boat -->
+		<EquipmentRoster id="player_char_creation_rhodok_riverman_m" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.crossbow_e" />
+				<Equipment slot="Item1" id="Item.bolt_a" />
+				<Equipment slot="Item2" id="Item.short_sword_t3" />
+				<Equipment slot="Item3" id="Item.battered_kite_shield" />
+				<Equipment slot="Head" id="Item.cervelliere_over_padded_cap" />
+				<Equipment slot="Body" id="Item.heavy_gambeson_armor" />
+				<Equipment slot="Gloves" id="Item.buttoned_leather_bracers" />
+				<Equipment slot="Cape" id="Item.battania_cloak_b" />
+				<Equipment slot="Leg" id="Item.northman_raider_boot" />
+				<Equipment slot="Horse" id="Item.sumpter_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.short_sword_t3" />
+				<Equipment slot="Body" id="Item.woven_leather_coat" />
+				<Equipment slot="Cape" id="Item.green_hood" />
+				<Equipment slot="Leg" id="Item.woven_leather_boots" />
+			</EquipmentSet>
+		</EquipmentRoster>
+		<EquipmentRoster id="player_char_creation_rhodok_riverman_f" culture="Culture.rhodok">
+			<EquipmentSet>
+				<Equipment slot="Item0" id="Item.crossbow_e" />
+				<Equipment slot="Item1" id="Item.bolt_a" />
+				<Equipment slot="Item2" id="Item.short_sword_t3" />
+				<Equipment slot="Item3" id="Item.battered_kite_shield" />
+				<Equipment slot="Head" id="Item.cervelliere_over_padded_cap" />
+				<Equipment slot="Body" id="Item.heavy_gambeson_armor" />
+				<Equipment slot="Gloves" id="Item.buttoned_leather_bracers" />
+				<Equipment slot="Cape" id="Item.battania_cloak_b" />
+				<Equipment slot="Leg" id="Item.northman_raider_boot" />
+				<Equipment slot="Horse" id="Item.sumpter_horse" />
+				<Equipment slot="HorseHarness" id="Item.light_harness" />
+			</EquipmentSet>
+			<EquipmentSet equipmentType="Civilian">
+				<Equipment slot="Item0" id="Item.short_sword_t3" />
+				<Equipment slot="Body" id="Item.woven_leather_coat" />
+				<Equipment slot="Cape" id="Item.green_hood" />
+				<Equipment slot="Leg" id="Item.woven_leather_boots" />
+			</EquipmentSet>
+			<Flags IsFemaleTemplate="true" />
+		</EquipmentRoster>
+	<!-- Rhodok wanderer kits: heavy peasant crossbow + light bolts + one melee, lightly armoured. -->
+	<EquipmentRoster id="rho_wanderer_civ" culture="Culture.rhodok">
+		<EquipmentSet civilian="true">
+			<Equipment slot="Body" id="Item.sackcloth_tunic" />
+			<Equipment slot="Leg" id="Item.ragged_boots" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<EquipmentRoster id="rho_wanderer_0" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.crossbow_b" />
+			<Equipment slot="Item1" id="Item.bolt_c" />
+			<Equipment slot="Item2" id="Item.falchion_sword_t2" />
+			<Equipment slot="Body" id="Item.nordic_sloven_leather" />
+			<Equipment slot="Head" id="Item.leather_cap" />
+			<Equipment slot="Leg" id="Item.wrapped_leather_boots" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<EquipmentRoster id="rho_wanderer_1" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.crossbow_b" />
+			<Equipment slot="Item1" id="Item.bolt_c" />
+			<Equipment slot="Item2" id="Item.short_sword_t3" />
+			<Equipment slot="Body" id="Item.sackcloth_tunic" />
+			<Equipment slot="Leg" id="Item.ragged_boots" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<EquipmentRoster id="rho_wanderer_2" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.crossbow_b" />
+			<Equipment slot="Item1" id="Item.bolt_c" />
+			<Equipment slot="Item2" id="Item.cleaver_sword_t3" />
+			<Equipment slot="Body" id="Item.nordic_sloven_leather" />
+			<Equipment slot="Leg" id="Item.nord_casual_boots" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<EquipmentRoster id="rho_wanderer_3" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.crossbow_b" />
+			<Equipment slot="Item1" id="Item.bolt_c" />
+			<Equipment slot="Item2" id="Item.rho_cleaver_sword_6_t5" />
+			<Equipment slot="Body" id="Item.sackcloth_tunic" />
+			<Equipment slot="Head" id="Item.leather_cap" />
+			<Equipment slot="Leg" id="Item.wrapped_leather_boots" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<EquipmentRoster id="rho_wanderer_4" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.crossbow_b" />
+			<Equipment slot="Item1" id="Item.bolt_c" />
+			<Equipment slot="Item2" id="Item.Rho_mace_4_t5" />
+			<Equipment slot="Body" id="Item.nordic_sloven_leather" />
+			<Equipment slot="Leg" id="Item.ragged_boots" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<EquipmentRoster id="rho_wanderer_5" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.crossbow_b" />
+			<Equipment slot="Item1" id="Item.bolt_c" />
+			<Equipment slot="Item2" id="Item.rho_sword_1_t5" />
+			<Equipment slot="Body" id="Item.sackcloth_tunic" />
+			<Equipment slot="Leg" id="Item.nord_casual_boots" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<EquipmentRoster id="rho_wanderer_6" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.crossbow_b" />
+			<Equipment slot="Item1" id="Item.bolt_c" />
+			<Equipment slot="Item2" id="Item.falchion_sword_t2" />
+			<Equipment slot="Body" id="Item.sackcloth_tunic" />
+			<Equipment slot="Leg" id="Item.wrapped_leather_boots" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<EquipmentRoster id="rho_wanderer_7" culture="Culture.rhodok">
+		<EquipmentSet>
+			<Equipment slot="Item0" id="Item.crossbow_b" />
+			<Equipment slot="Item1" id="Item.bolt_c" />
+			<Equipment slot="Item2" id="Item.short_sword_t3" />
+			<Equipment slot="Body" id="Item.nordic_sloven_leather" />
+			<Equipment slot="Leg" id="Item.wrapped_leather_boots" />
+		</EquipmentSet>
+	</EquipmentRoster>
+	<!-- Child equipment templates for Rhodok newborns. REQUIRED: when a Rhodok hero
+	     delivers offspring, DefaultEquipmentSelectionModel.GetEquipmentForDeliveredOffspring
+	     looks for a roster whose culture == rhodok and whose flags EXACTLY equal
+	     IsLordTemplate|IsChildEquipmentTemplate (+IsFemaleTemplate for a girl). With none,
+	     GetSuitableEquipmentSet returns null and HeroCreator.DeliverOffSpring NREs -> childbirth crash.
+	     Flags must match exactly (== comparison), so do NOT add other flags here. -->
+	<!-- Teenager equipment templates for Rhodok. Same trap as child templates above:
+	     GetEquipmentForHeroReachesTeenAge wants flags == IsLordTemplate|IsTeenagerEquipmentTemplate
+	     (+IsFemaleTemplate for a girl). Without these, a Rhodok child reaching teen age NREs.
+	     (Come-of-age (IsLordTemplate only / +IsFemaleTemplate) is already covered by the king/civ templates.) -->
+
+
+	<EquipmentRoster id="child_template_rhodok_noble_male" culture="Culture.rhodok">
+		<EquipmentSet equipmentType="Civilian">
+			<Equipment slot="Body" id="Item.tunic_with_rolled_cloth" />
+			<Equipment slot="Leg" id="Item.ladys_shoe" />
+		</EquipmentSet>
+		<EquipmentSet equipmentType="Civilian">
+			<Equipment slot="Body" id="Item.fine_town_tunic" />
+			<Equipment slot="Leg" id="Item.ladys_shoe" />
+		</EquipmentSet>
+		<Flags IsChildEquipmentTemplate="true" IsFemaleTemplate="false" IsLordTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="child_template_rhodok_noble_female" culture="Culture.rhodok">
+		<EquipmentSet equipmentType="Civilian">
+			<Equipment slot="Body" id="Item.tunic_with_rolled_cloth" />
+			<Equipment slot="Leg" id="Item.ladys_shoe" />
+		</EquipmentSet>
+		<EquipmentSet equipmentType="Civilian">
+			<Equipment slot="Body" id="Item.fine_town_tunic" />
+			<Equipment slot="Leg" id="Item.ladys_shoe" />
+		</EquipmentSet>
+		<Flags IsChildEquipmentTemplate="true" IsFemaleTemplate="true" IsLordTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="teenager_template_rhodok_noble_male" culture="Culture.rhodok">
+		<EquipmentSet equipmentType="Civilian">
+			<Equipment slot="Body" id="Item.tunic_with_rolled_cloth" />
+			<Equipment slot="Leg" id="Item.ladys_shoe" />
+		</EquipmentSet>
+		<EquipmentSet equipmentType="Civilian">
+			<Equipment slot="Body" id="Item.fine_town_tunic" />
+			<Equipment slot="Leg" id="Item.ladys_shoe" />
+		</EquipmentSet>
+		<Flags IsTeenagerEquipmentTemplate="true" IsFemaleTemplate="false" IsLordTemplate="true" />
+	</EquipmentRoster>
+	<EquipmentRoster id="teenager_template_rhodok_noble_female" culture="Culture.rhodok">
+		<EquipmentSet equipmentType="Civilian">
+			<Equipment slot="Body" id="Item.tunic_with_rolled_cloth" />
+			<Equipment slot="Leg" id="Item.ladys_shoe" />
+		</EquipmentSet>
+		<EquipmentSet equipmentType="Civilian">
+			<Equipment slot="Body" id="Item.fine_town_tunic" />
+			<Equipment slot="Leg" id="Item.ladys_shoe" />
+		</EquipmentSet>
+		<Flags IsTeenagerEquipmentTemplate="true" IsFemaleTemplate="true" IsLordTemplate="true" />
+	</EquipmentRoster>
+</EquipmentRosters>

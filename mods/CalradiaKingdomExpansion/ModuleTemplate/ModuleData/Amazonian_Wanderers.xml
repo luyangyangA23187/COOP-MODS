@@ -1,0 +1,143 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Notes
+    This adds the Amazonian "Wanderers" to the game, currently only generic templates to be generated
+randomly
+    Strings are loaded via the AmazonianCode.dll and xml data
+-->
+<NPCCharacters>
+  <!-- Wanderer Templates here, strings located in Strings file -->
+  <NPCCharacter id="spc_amazonian_wanderer_braverider" name="{=nickname_braverider}{FIRSTNAME} the Brave Rider" voice="earnest" occupation="Wanderer" is_template="true" is_female="true" is_hero="false" culture="Culture.amazonian" age="24" default_group="Infantry" skill_template="SkillSet.amazonian_wanderer_braverider_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <Traits>
+      <Trait id="Generosity" value="1" />
+      <Trait id="Valor" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Wanderer_Brave_Rider_Equipment" />
+      <EquipmentSet id="Amazonian_Wanderer_Brave_Rider_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_amazonian_wanderer_ranger" name="{=nickname_ranger}{FIRSTNAME} the Ranger" voice="softspoken" occupation="Wanderer" is_template="true" is_female="true" is_hero="false" culture="Culture.amazonian" age="21" default_group="Infantry" skill_template="SkillSet.amazonian_wanderer_ranger_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <Traits>
+      <Trait id="Calculating" value="1" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Wanderer_Ranger_Equipment" />
+      <EquipmentSet id="Amazonian_Wanderer_Ranger_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_amazonian_wanderer_merchant" name="{=nickname_merchant}{FIRSTNAME} the Gold" voice="softspoken" occupation="Wanderer" is_template="true" is_female="true" is_hero="false" culture="Culture.amazonian" age="26" default_group="Infantry" skill_template="SkillSet.amazonian_wanderer_merchant_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <Traits>
+      <Trait id="Calculating" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Valor" value="-1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Wanderer_Merchant_Equipment" />
+      <EquipmentSet id="Amazonian_Wanderer_Merchant_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_amazonian_wanderer_servant" name="{=nickname_servant}{FIRSTNAME} the Servant" voice="curt" occupation="Wanderer" is_template="true" is_hero="false" culture="Culture.amazonian" age="21" default_group="Infantry" skill_template="SkillSet.amazonian_wanderer_servant_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_sturgia" />
+    </face>
+    <Traits>
+      <Trait id="Honor" value="1" />
+      <Trait id="Valor" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Wanderer_Servant_Equipment" />
+      <EquipmentSet id="Amazonian_Wanderer_Servant_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_amazonian_wanderer_healer" name="{=nickname_healer}{FIRSTNAME} the Red Heart" voice="softspoken" occupation="Wanderer" is_template="true" is_female="true" is_hero="false" culture="Culture.amazonian" age="27" default_group="Infantry" skill_template="SkillSet.amazonian_wanderer_healer_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_healer" />
+    </face>
+    <Traits>
+      <Trait id="Calculating" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Honor" value="-1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Wanderer_Healer_Equipment" />
+      <EquipmentSet id="Amazonian_Wanderer_Healer_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_amazonian_wanderer_mother_soldiers" name="{=nickname_mother_soldiers}{FIRSTNAME} the Mother of Soldiers" voice="curt" occupation="Wanderer" is_template="true" is_female="true" is_hero="false" culture="Culture.amazonian" age="25" default_group="Infantry" skill_template="SkillSet.amazonian_wanderer_mother_soldiers_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <Traits>
+      <Trait id="Generosity" value="1" />
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Wanderer_Mother_Soldiers_Equipment" />
+      <EquipmentSet id="Amazonian_Wanderer_Mother_Soldiers_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_amazonian_wanderer_rogue" name="{=nickname_rogue}{FIRSTNAME} the Wolf" voice="curt" occupation="Wanderer" is_template="true" is_female="true" is_hero="false" culture="Culture.amazonian" age="21" default_group="Infantry" skill_template="SkillSet.amazonian_wanderer_rogue_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <Traits>
+      <Trait id="Calculating" value="-1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Mercy" value="-1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Wanderer_Rogue_Equipment" />
+      <EquipmentSet id="Amazonian_Wanderer_Rogue_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_amazonian_wanderer_avenger" name="{=nickname_avenger}{FIRSTNAME} the Avenger" voice="curt" occupation="Wanderer" is_template="true" is_female="true" is_hero="false" culture="Culture.amazonian" age="22" default_group="Infantry" skill_template="SkillSet.amazonian_wanderer_avenger_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_avenger" />
+    </face>
+    <Traits>
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Wanderer_Avenger_Equipment" />
+      <EquipmentSet id="Amazonian_Wanderer_Avenger_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_amazonian_wanderer_smith" name="{=nickname_smith}{FIRSTNAME} the Hot Hummer" voice="ironic" occupation="Wanderer" is_template="true" is_female="true" is_hero="false" culture="Culture.amazonian" age="24" default_group="Infantry" skill_template="SkillSet.amazonian_wanderer_smith_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <Traits>
+      <Trait id="Calculating" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Wanderer_Smith_Equipment" />
+      <EquipmentSet id="Amazonian_Wanderer_Smith_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="spc_amazonian_wanderer_refugee" name="{=nickname_refugee}{FIRSTNAME} the Homeless" voice="softspoken" occupation="Wanderer" is_template="true" is_female="true" is_hero="false" culture="Culture.amazonian" age="21" default_group="Infantry" skill_template="SkillSet.amazonian_wanderer_refugee_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <Traits>
+      <Trait id="Honor" value="1" />
+      <Trait id="Valor" value="-1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Wanderer_Refugee_Equipment" />
+      <EquipmentSet id="Amazonian_Wanderer_Refugee_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+</NPCCharacters>

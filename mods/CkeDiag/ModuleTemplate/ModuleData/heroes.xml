@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Heroes>
+
+	<!-- ==================== DEL GRUNWALD (rho_clan_grunwald) ==================== -->
+	<Hero id="rho_lord_grunwalder" faction="Faction.rho_clan_grunwald" culture="Culture.rhodok" is_noble="true" spouse="Hero.rho_lord_yvinka" text ="格伦瓦尔德是罗德克叛军的创始人，一位铁腕军阀，他团结了莱茵河沿岸的山民与河民，共同反抗他们的瓦兰迪亚人压迫者。他钢铁般的意志与战术天赋，将一支四分五裂的队伍锻造成了一支战斗力量。" />
+	<Hero id="rho_lord_raich" faction="Faction.rho_clan_grunwald" culture="Culture.rhodok" is_noble="true" father="Hero.rho_lord_grunwalder" mother="Hero.rho_lord_yvinka" text ="雷希，格伦瓦尔德与伊文卡的嫡长子，在莱茵河沿岸山地营地的叛军中长大。他继承了父亲钢铁般的意志与母亲的斯特吉亚之火，在战斗中已能被父亲信任并随其左右。" />
+	<Hero id="rho_lord_yvinka" faction="Faction.rho_clan_grunwald" culture="Culture.rhodok" is_noble="true" spouse="Hero.rho_lord_grunwalder" father="Hero.lord_rhodok_ulnrik" text ="一位曾经著名的斯特吉亚盾女，她被格伦瓦尔德叛逆的性格所吸引，她在一次战斗中遇到了格伦瓦尔德，尽管为此他失去了一只眼睛，但他救了她的命。" />
+	<Hero id="rho_lord_falsevor" faction="Faction.rho_clan_grunwald" culture="Culture.rhodok" is_noble="true" father="Hero.rho_lord_grunwalder" mother="Hero.rho_lord_yvinka" text ="法尔斯沃，格伦瓦尔德与伊文卡的次子，比他的哥哥雷奇更肆无忌惮。因在瓦兰迪亚边境沿线进行冲动突袭而闻名，他的名字已让边境驻军在恐惧中窃窃私语。" />
+
+	<Hero id="lord_rhodok_grunhild" faction="Faction.rho_clan_grunwald" culture="Culture.rhodok" is_noble="true" father="Hero.rho_lord_grunwalder" mother="Hero.rho_lord_yvinka" text ="格伦希尔德，格伦瓦尔德与伊文卡的嫡长女，在反叛军中长大。她继承了母亲的斯特吉亚脾气和父亲的骄傲。" />
+	<Hero id="lord_rhodok_mythilda" faction="Faction.rho_clan_grunwald" culture="Culture.rhodok" is_noble="true" father="Hero.rho_lord_grunwalder" mother="Hero.rho_lord_yvinka" text ="米希尔达，格伦瓦尔德与伊文卡的幼女，灵魂比她的姐姐格伦希尔德更为温柔，但对自己的罗多克血统同样引以为傲。" />
+	<Hero id="lord_rhodok_ulnrik" faction="Faction.rho_clan_grunwald" culture="Culture.rhodok" is_noble="true" text ="乌尔尼克，曾是一名斯特吉亚的造船匠、技艺精湛的工匠，也是伊文卡的父亲。他对女儿无尽的爱使他追随她的命运一路向南，并教会了罗多克人建造他们自己的战船。" />
+	<Hero id="lord_rhodok_reland" faction="Faction.rho_clan_grunwald" culture="Culture.rhodok" is_noble="true" spouse="Hero.lord_rhodok_brina" text ="关于雷兰德的故事在坊间流传各异——有人说他曾是一名瓦兰迪亚军士，在围攻阿布科梅尔时逃兵；也有人说他是那些城墙上最后屹立不倒的人。有一点是肯定的：在那场围攻之后，他不再喜欢瓦兰迪亚人了。" />
+	<Hero id="lord_rhodok_brina" faction="Faction.rho_clan_grunwald" culture="Culture.rhodok" is_noble="true" spouse="Hero.lord_rhodok_reland" text ="布里娜，雷兰的配偶，一位坚定的女性，她追随他经历了罗多克叛乱的每一场战役。" />
+
+
+	<!-- ==================== DEL CULMARR (rho_clan_culmarr) ==================== -->
+	<Hero id="rho_lord_talbar" faction="Faction.rho_clan_culmarr" culture="Culture.rhodok" is_noble="true" spouse="Hero.rho_lord_neala" father="Hero.rho_lord_oryn" text ="德尔库马尔的塔尔巴酋长——一位年轻的神射手，在库尔玛城堡战役中击杀了五十多名瓦兰迪亚人，为罗多克人夺取了曾经被称为乌桑克的城堡。他的名字刻在了那些城墙之上。" />
+	<Hero id="rho_lord_urien" faction="Faction.rho_clan_culmarr" culture="Culture.rhodok" is_noble="true" text ="尤里恩，首领塔尔巴的儿时好友，曾在库尔玛城堡之战中与他并肩作战。受誓言与在那城墙上共同洒下的鲜血所束缚，他对塔尔巴的忠诚是绝对的。" />
+	<Hero id="rho_lord_neala" faction="Faction.rho_clan_culmarr" culture="Culture.rhodok" is_noble="true" spouse="Hero.rho_lord_talbar" text ="尼拉，塔尔巴酋长的配偶，一位罗多克山民的女儿，在他夺取库尔玛城堡后始终陪伴在他身边。她以沉静的优雅守护着德尔库尔马尔的炉火。" />
+	<Hero id="rho_lord_oryn" faction="Faction.rho_clan_culmarr" culture="Culture.rhodok" is_noble="true" text ="奥林，塔尔巴和弗雷奇之父，一位老罗多克长老，他教会了儿子们使用弩的技巧。多年前丧偶的他，如今看着自己的血脉带领着一个氏族。" />
+	<Hero id="rho_lord_fraich" faction="Faction.rho_clan_culmarr" culture="Culture.rhodok" is_noble="true" father="Hero.rho_lord_oryn" text ="弗赖奇，塔尔巴酋长的弟弟和奥林之子，也是德尔库马尔的射手。他虽然言辞犀利，但他用弩的准头比他的机智更有说服力。" />
+
+	<Hero id="lord_rhodok_elae" faction="Faction.rho_clan_culmarr" culture="Culture.rhodok" is_noble="true" father="Hero.rho_lord_oryn" text ="埃莱，阿埃拉的双胞胎姐姐，塔巴尔酋长的妹妹。德尔库马尔的一名目光敏锐的猎人，在父亲奥林身边学会了使用弩。" />
+	<Hero id="lord_rhodok_aela" faction="Faction.rho_clan_culmarr" culture="Culture.rhodok" is_noble="true" father="Hero.rho_lord_oryn" text ="艾拉，埃莱的双胞胎姐姐，也是首领塔尔巴的妹妹。她比她的双胞胎姐姐更安静，但手持弩箭时同样致命。" />
+
+
+	<!-- ==================== DEL VELUCALD (rho_clan_velucald) ==================== -->
+	<Hero id="rho_lord_verluc" spouse="Hero.lord_rhodok_reada" faction="Faction.rho_clan_velucald" culture="Culture.rhodok" is_noble="true" text ="德尔维卢卡尔德的酋长维尔卢克，在为黄金猪佣兵团效力时，于一次年轻时的狩猎中被野猪伤及留下了疤痕。他的家乡杜莫尔遭到了瓦兰迪亚人的袭击，后者杀害了他的父亲——这一创伤使他变成了一名严酷的酋长，并点燃了他对罗多克叛乱的怒火。" />
+
+	<Hero id="lord_rhodok_reada" faction="Faction.rho_clan_velucald" culture="Culture.rhodok" is_noble="true" spouse="Hero.rho_lord_verluc" text ="雷达，维尔卢克酋长的配偶与德尔·维卢卡尔德的族母，在她的丈夫奔赴战场时，掌管着氏族的炉火与牲畜。" />
+	<Hero id="lord_rhodok_rimusk" faction="Faction.rho_clan_velucald" culture="Culture.rhodok" is_noble="true" father="Hero.rho_lord_verluc" mother="Hero.lord_rhodok_reada" text ="里穆斯克，维尔卢克与雷达之子，德尔·维卢卡尔德的继承人。一位年轻的战士，已在莱茵河畔的河民中证明了自己。" />
+	<Hero id="lord_rhodok_laruchen" faction="Faction.rho_clan_velucald" culture="Culture.rhodok" is_noble="true" text ="拉鲁琴，首领维尔鲁克的弟弟。一位高大且有耐心的战士，在每一场战斗中都伫立在首领身旁。" />
+	<Hero id="lord_rhodok_gutlans" faction="Faction.rho_clan_velucald" culture="Culture.rhodok" is_noble="true" spouse="Hero.lord_rhodok_aneth" text ="古特兰斯，首领维尔鲁克的兄弟，一名身材魁梧的战士，他的笑声和他发出的战吼一样响亮。" />
+	<Hero id="lord_rhodok_aneth" faction="Faction.rho_clan_velucald" culture="Culture.rhodok" is_noble="true" spouse="Hero.lord_rhodok_gutlans" text ="阿内斯，古特兰斯的配偶，一位安静却机敏的女性，她能约束住那个喧闹的战士。" />
+
+
+	<!-- ==================== DEL JALENALD (rho_clan_jalenald) ==================== -->
+	<Hero id="rho_lord_dumont" spouse="Hero.lord_rhodok_claudora" culture="Culture.rhodok" is_noble="true" faction="Faction.rho_clan_jalenald" text ="杜蒙特，一位来自亚伦街头的流氓英雄——前走私犯，也是一个你永远可以指望他能办成事的人。作为德尔杰伦阿尔德的领袖，他将自己的关系网和肮脏交易转化成了罗多克反抗军的生命线。" />
+
+	<Hero id="lord_rhodok_claudora" faction="Faction.rho_clan_jalenald" culture="Culture.rhodok" is_noble="true" spouse="Hero.rho_lord_dumont" text ="克劳多拉，杜蒙特首领的配偶。曾是亚伦的贵妇，因迷恋流氓的魅力而倒戈，如今作为德杰伦纳尔德的女性首领站在他身边。" />
+	<Hero id="lord_rhodok_etrosq" faction="Faction.rho_clan_jalenald" culture="Culture.rhodok" is_noble="true" father="Hero.lord_rhodok_kurnias" text ="埃特罗斯克，杜蒙的弟弟，一名侦察兵和散兵，与他哥哥一样热爱阴暗的小巷和肮脏的勾当。" />
+	<Hero id="lord_rhodok_kurnias" faction="Faction.rho_clan_jalenald" culture="Culture.rhodok" is_noble="true" text ="库尔尼亚斯，杜蒙特和埃特罗斯克的父亲。一位从老走私犯转型的长老，他脸上的每一道皱纹都刻画着多年来躲避瓦兰迪亚人巡逻队的岁月。" />
+	<Hero id="lord_rhodok_garmall" faction="Faction.rho_clan_jalenald" culture="Culture.rhodok" is_noble="true" spouse="Hero.lord_rhodok_ysueth" text ="加马尔，杜蒙特首领的老友——一位来自亚伦街头的坚定伙伴，在拔刀相向之时，你永远可以信赖的人。" />
+	<Hero id="lord_rhodok_ysueth" faction="Faction.rho_clan_jalenald" culture="Culture.rhodok" is_noble="true" spouse="Hero.lord_rhodok_garmall" text ="伊苏斯，加马尔的配偶，一位善良的女性，在漫长的叛乱岁月里，始终陪伴在他身边，共同分担着每一份苦难。" />
+	<Hero id="lord_rhodok_calatin" faction="Faction.rho_clan_jalenald" culture="Culture.rhodok" is_noble="true" father="Hero.lord_rhodok_garmall" mother="Hero.lord_rhodok_ysueth" text ="卡拉廷，加马尔与伊苏埃斯的女儿，在德尔·雅伦纳尔德氏族中长大，并受到杜蒙特首领本人的如家人般的对待。" />
+	<Hero id="lord_rhodok_gerluch" faction="Faction.rho_clan_jalenald" culture="Culture.rhodok" is_noble="true" father="Hero.rho_lord_dumont" text ="格尔鲁赫，杜蒙特首领与一位无名母亲所生的私生子。一个在亚伦的法律边缘游荡长大的狂野青年。" />
+
+
+	<!-- ==================== DEL JELCHARA (rho_clan_jelchara) ==================== -->
+	<Hero id="rho_lord_graverth" faction="Faction.rho_clan_jelchara" culture="Culture.rhodok" is_noble="true" spouse="Hero.rho_lord_adalinth" text="德尔杰尔查拉的领主、查拉斯的商贾之王，如今已沦为叛军首领。当男爵们将海岸线留给海盗时，他武装了自己账本价值的白银，集结了高地村民，并带着他的家族加入了罗多克叛乱。他意图将科尔泰恩大公赶下台，并夺回查拉斯的家族大厅。" />
+	<Hero id="rho_lord_etroqen" faction="Faction.rho_clan_jelchara" culture="Culture.rhodok" is_noble="true" text="埃特罗根，格拉弗斯的兄长，很久以前就用商人的账本换取了长矛。他是一名耐心且手掌粗茧的枪兵，在兄弟指挥时，他始终坚守着德尔杰尔查拉每一道盾墙的前线。" />
+	<Hero id="rho_lord_tellrogen" faction="Faction.rho_clan_jelchara" culture="Culture.rhodok" is_noble="true" text="泰尔罗根，德尔·杰尔查拉兄弟中最年幼的一个，脚程敏捷，脾气更急。他在查拉斯码头躲避海盗袭击中长大，如今则奋战以让他们付出代价。" />
+	<Hero id="rho_lord_adalinth" faction="Faction.rho_clan_jelchara" culture="Culture.rhodok" is_noble="true" spouse="Hero.rho_lord_graverth" text="阿达琳斯，格拉弗斯的妻子，在富有的查拉西亚捕鲸者家中长大——这是两个伟大商人家族之间缔结的良缘。她为德尔杰尔查拉带来了优雅、财富和强大的亲族。" />
+	<Hero id="rho_lord_ellian" faction="Faction.rho_clan_jelchara" culture="Culture.rhodok" is_noble="true" text="埃利安，德尔·杰尔查拉家族最小的女儿，她在年轻时成为了查拉斯最显赫的店主之一。她对战争知之甚少，却能将兄弟们的账簿整理得井井有条，并让家族的库房始终充盈。" />
+
+</Heroes>

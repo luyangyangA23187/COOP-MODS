@@ -1,0 +1,916 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+	<!-- ============================================================ -->
+	<!-- Rhodok private armor copies. Vanilla pieces copied from      -->
+	<!-- SandBoxCore, Nord pieces from NavalDLC, each given a rho_     -->
+	<!-- prefix so our troops render from a single fixed definition   -->
+	<!-- and are immune to the cross-mod item-ID override war.        -->
+	<!-- ============================================================ -->
+	<!-- AI-retextured Rhodok tunic over mail. Custom rhodok_tabard_a mesh    -->
+	<!-- (TpacTool->Blender round-trip of nordic_sloven_a) so it needs no     -->
+	<!-- swadian/sturgia mesh. Team-colours to the wearer's banner via the    -->
+	<!-- rhodok_tabard_a material's colormap mask.                            -->
+	<Item
+		id="rho_tunic_over_mail"
+		name="{=8CmxJVBy}Cloth Tabbard over Mail"
+		mesh="rhodok_tabard_a"
+		culture="Culture.rhodok"
+		value="9000"
+		is_merchandise="true"
+		weight="10"
+		difficulty="0"
+		appearance="1.6"
+		Type="BodyArmor">
+		<ItemComponent>
+			<Armor
+				body_armor="35"
+				leg_armor="10"
+				arm_armor="10"
+				covers_body="true"
+				modifier_group="chain"
+				material_type="Chainmail" />
+		</ItemComponent>
+		<Flags
+			UseTeamColor="true" />
+	</Item>
+	<Item
+		id="rho_reinforced_tabbard_mail"
+		name="{=xSi9s8i9}Reinforced Tabbard over Mail"
+		mesh="rhodok_surcoat_mail"
+		culture="Culture.rhodok"
+		value="85000"
+		is_merchandise="true"
+		weight="14"
+		difficulty="0"
+		appearance="1.7"
+		Type="BodyArmor">
+		<ItemComponent>
+			<Armor
+				body_armor="52"
+				leg_armor="19"
+				arm_armor="17"
+				covers_body="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags
+			UseTeamColor="true" />
+	</Item>
+	<Item
+		id="rho_leather_gloves"
+		name="{=lIJ1EVBh}Boarskin Gloves"
+		mesh="rho_crossbow_gloves"
+		culture="Culture.rhodok"
+		weight="0.4"
+		appearance="1"
+		Type="HandArmor">
+		<ItemComponent>
+			<Armor
+				arm_armor="9"
+				stealth_factor="5"
+				covers_hands="true"
+				modifier_group="leather"
+				material_type="Leather" />
+		</ItemComponent>
+		<Flags
+			Stealth="true"
+			Civilian="true" />
+	</Item>
+	<!-- Rhodok plated gauntlets. Custom rho_plate_gauntlet mesh        -->
+	<!-- (Sturgia plate_armor base): articulated plate over mail.       -->
+	<Item
+		id="rho_plated_gauntlets"
+		name="{=hStKlacE}Reinforced Scale Gloves"
+		mesh="rho_plate_gauntlet"
+		culture="Culture.rhodok"
+		weight="1.2"
+		difficulty="0"
+		appearance="1.4"
+		Type="HandArmor">
+		<ItemComponent>
+			<Armor
+				arm_armor="23"
+				covers_hands="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<Item
+		id="rho_sloven_c"
+		name="{=rho_sloven_c01}Padded Tunic over Mail"
+		mesh="rhodok_sloven_c"
+		culture="Culture.rhodok"
+		weight="11"
+		appearance="1"
+		Type="BodyArmor">
+		<ItemComponent>
+			<Armor
+				body_armor="40"
+				leg_armor="12"
+				arm_armor="14"
+				stealth_factor="12"
+				has_gender_variations="false"
+				covers_body="true"
+				modifier_group="chain"
+				material_type="Chainmail" />
+		</ItemComponent>
+		<Flags
+			UseTeamColor="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Rhodok sergeant brigandine. Custom rho_sarge_armor mesh        -->
+	<!-- (NavalDLC nord_king_armor base, full Rhodok retexture):        -->
+	<!-- leather brigandine vest + splinted-leather skirt (PRIMARY team -->
+	<!-- colour), mail sleeves, steel pauldrons + studs, linen trousers -->
+	<!-- (SECONDARY team colour). Maps: _d/_n/_s + _c colormask.        -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_sarge_armor"
+		name="{=rho_sarge_armor01}Brigandine with Boiled Leather"
+		mesh="rho_sarge_armor"
+		culture="Culture.rhodok"
+		weight="13"
+		appearance="1"
+		Type="BodyArmor">
+		<ItemComponent>
+			<Armor
+				body_armor="49"
+				leg_armor="14"
+				arm_armor="16"
+				stealth_factor="14"
+				has_gender_variations="false"
+				covers_body="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags
+			UseTeamColor="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Scaled Vest over Mail. New rho_sarge2 mesh (riverland brown-   -->
+	<!-- scale variant of rho_sarge_armor: front drapes removed, one    -->
+	<!-- belt, fuller shoulder pads). Stats copied from Riverscale      -->
+	<!-- Armor (rho_blackfish_armor).                                   -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_sarge2_armor"
+		name="{=rho_sarge2_armor01}Leatherscale Armor"
+		mesh="rho_sarge2"
+		subtype="body_armor"
+		culture="Culture.rhodok"
+		weight="9"
+		difficulty="0"
+		appearance="3"
+		Type="BodyArmor">
+		<ItemComponent>
+			<Armor
+				body_armor="50"
+				leg_armor="9"
+				arm_armor="12"
+				covers_body="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags
+			UseTeamColor="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Darkscale Vest over Mail. rho_darkscale mesh (dark-scale        -->
+	<!-- retexture of the rho_sarge2 / Scaled Vest mesh; same geometry   -->
+	<!-- + variants). Stats copied from Scaled Vest / Riverscale Armor.  -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_darkscale_armor"
+		name="{=rho_darkscale_armor01}Darkscale Armor"
+		mesh="rho_darkscale"
+		subtype="body_armor"
+		culture="Culture.rhodok"
+		weight="9.9"
+		difficulty="0"
+		appearance="3"
+		Type="BodyArmor">
+		<ItemComponent>
+			<Armor
+				body_armor="52"
+				leg_armor="9"
+				arm_armor="12"
+				covers_body="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags
+			UseTeamColor="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Rhodok scale cuirass. Custom rho_plate_armor mesh (Sturgia     -->
+	<!-- plate_armor base, Rhodok retexture): rusted iron scales over   -->
+	<!-- mail + linen (crispscale _d/_n/_s). _slim/_converted variants  -->
+	<!-- auto-resolve by name suffix.                                   -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_scale_cuirass"
+		name="{=d51sBtFB}Rhodok Scale Cuirass"
+		mesh="rho_plate_armor"
+		culture="Culture.rhodok"
+		weight="16"
+		appearance="1"
+		Type="BodyArmor">
+		<ItemComponent>
+			<Armor
+				body_armor="46"
+				leg_armor="16"
+				arm_armor="20"
+				stealth_factor="9"
+				has_gender_variations="false"
+				covers_body="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags
+			UseTeamColor="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Boiled-leather tabard over mail. Custom rho_templar_a_red mesh  -->
+	<!-- (native templar_a_red base, Rhodok-owned copy). _slim/          -->
+	<!-- _converted variants auto-resolve by name suffix.               -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_boiled_leather_tabard"
+		name="{=HmlipyMB}Boiled Leather Tabard over Mail"
+		mesh="rho_templar_a_red"
+		culture="Culture.rhodok"
+		weight="12"
+		appearance="1"
+		Type="BodyArmor">
+		<ItemComponent>
+			<Armor
+				body_armor="44"
+				leg_armor="13"
+				arm_armor="9"
+				stealth_factor="11"
+				has_gender_variations="false"
+				covers_body="true"
+				modifier_group="chain"
+				material_type="Chainmail" />
+		</ItemComponent>
+		<Flags
+			UseTeamColor="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Reinforced leather over mail. Custom rho_tunic_ironplate_armor  -->
+	<!-- mesh (native tunic_ironplate_armor base). _c colormask = team   -->
+	<!-- colour. _slim/_converted variants auto-resolve by suffix.       -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_reinforced_leather_over_mail"
+		name="{=Z0kpkOoT}Reinforced Scale over Mail"
+		mesh="rho_tunic_ironplate_armor"
+		culture="Culture.rhodok"
+		weight="18"
+		appearance="1"
+		Type="BodyArmor">
+		<ItemComponent>
+			<Armor
+				body_armor="53"
+				leg_armor="14"
+				arm_armor="16"
+				stealth_factor="9"
+				has_gender_variations="false"
+				covers_body="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags
+			UseTeamColor="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Rhodok boarskin mantle. Custom rho_shoulder_cape_a mesh        -->
+	<!-- (native shoulder_cape_a re-rigged, armature human_skeleton_-   -->
+	<!-- notused): weathered boarskin leather + leather-lined collar.   -->
+	<!-- Cape slot; FIXED natural hide (no team colour / no colormask). -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_boarskin_mantle"
+		name="{=rho_boarskin_mantle01}Boarskin Hood"
+		mesh="rho_shoulder_cape_a"
+		culture="Culture.rhodok"
+		subtype="body_armor"
+		weight="1.4"
+		difficulty="0"
+		appearance="4"
+		Type="Cape">
+		<ItemComponent>
+			<Armor
+				body_armor="10"
+				arm_armor="5"
+				stealth_factor="4"
+				modifier_group="leather"
+				material_type="Leather" />
+		</ItemComponent>
+		<Flags
+			Civilian="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Rhodok scale hood. Custom rho_shoulder_cape_b mesh (shoulder   -->
+	<!-- cape _b variant): scale-armour retexture. Cape slot, metal.    -->
+	<!-- ============================================================ -->
+	<Item
+		id="rhodok_scale_hood"
+		name="{=rhodok_scale_hood01}Rhodok Scale Hood"
+		mesh="rho_shoulder_cape_b"
+		culture="Culture.rhodok"
+		subtype="body_armor"
+		weight="2.5"
+		difficulty="0"
+		appearance="4"
+		Type="Cape">
+		<ItemComponent>
+			<Armor
+				body_armor="14"
+				arm_armor="6"
+				stealth_factor="6"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags
+			Civilian="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- ============================================================ -->
+	<!-- Rhodok boarskin cape. Custom rho_boarskin_cape mesh (native     -->
+	<!-- wolf_shoulder retextured wolf-fur -> boar pelt). Cape slot,     -->
+	<!-- fixed natural hide (no team colour).                            -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_boarskin_cape"
+		name="{=rho_boarskin_cape01}Rhodok Boarskin Cape"
+		mesh="rho_boarskin_cape"
+		culture="Culture.rhodok"
+		subtype="body_armor"
+		weight="2.8"
+		difficulty="0"
+		appearance="4"
+		Type="Cape">
+		<ItemComponent>
+			<Armor
+				body_armor="15"
+				arm_armor="9"
+				stealth_factor="4"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags
+			Civilian="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Rhodok rough mail cape. Custom rho_rough_mail_cape mesh (native  -->
+	<!-- woodland cloak retextured to rough riveted chainmail; lacing    -->
+	<!-- cords kept leather). Cape slot, metal.                          -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_rough_mail_cape"
+		name="{=rho_rough_mail_cape01}Reinforced Woodland Cape"
+		mesh="rho_rough_mail_cape"
+		culture="Culture.rhodok"
+		subtype="body_armor"
+		weight="3.5"
+		difficulty="0"
+		appearance="4"
+		Type="Cape">
+		<ItemComponent>
+			<Armor
+				body_armor="12"
+				arm_armor="3"
+				stealth_factor="2"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Rhodok hunter's shawl. Custom rho_hunters_shawl mesh (native     -->
+	<!-- shawl retexture). Cape slot, light leather/cloth.               -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_hunters_shawl"
+		name="{=rho_hunters_shawl01}Rivermen Scarf"
+		mesh="rho_hunters_shawl"
+		culture="Culture.rhodok"
+		subtype="body_armor"
+		weight="1.0"
+		difficulty="0"
+		appearance="4"
+		Type="Cape">
+		<ItemComponent>
+			<Armor
+				body_armor="6"
+				arm_armor="3"
+				stealth_factor="5"
+				modifier_group="leather"
+				material_type="Leather" />
+		</ItemComponent>
+		<Flags
+			Civilian="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Rhodok mail gorget / shoulderpiece. Custom rho_mail_gorget      -->
+	<!-- mesh (mail aventail over neck+shoulders+upper chest, derived    -->
+	<!-- from the surcoat). Cape slot; plate-grade protection per spec.  -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_mail_gorget"
+		name="{=rho_mail_gorget01}Mail Gorget"
+		mesh="rho_mail_gorget"
+		culture="Culture.rhodok"
+		subtype="body_armor"
+		weight="2.5"
+		difficulty="0"
+		appearance="4"
+		Type="Cape">
+		<ItemComponent>
+			<Armor
+				body_armor="14"
+				arm_armor="4"
+				stealth_factor="3"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Rhodok warlord bronze set: body/boots/bracers share the          -->
+	<!-- rho_warlord_armor atlas (bronze fish-scale Gemini repaint of     -->
+	<!-- battania_warlord_armor); fixed bronze, no team colour. Body has  -->
+	<!-- _slim/_converted/_converted_slim variants + .1 alpha fur fringe. -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_warlord_armor"
+		name="{=rho_warlord_armor01}Leatherscale Warlord Armor"
+		subtype="body_armor"
+		mesh="rho_warlord_armor"
+		culture="Culture.rhodok"
+		weight="19"
+		difficulty="0"
+		appearance="3"
+		Type="BodyArmor">
+		<ItemComponent>
+			<Armor
+				body_armor="47"
+				leg_armor="18"
+				arm_armor="16"
+				covers_body="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<Item
+		id="rho_warlord_boots"
+		name="{=rho_warlord_boots01}Leatherscale Warlord Boots"
+		mesh="rho_warlord_boots"
+		culture="Culture.rhodok"
+		weight="2.6"
+		difficulty="0"
+		appearance="3"
+		Type="LegArmor">
+		<ItemComponent>
+			<Armor
+				leg_armor="26"
+				covers_legs="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<Item
+		id="rho_warlord_bracers"
+		name="{=rho_warlord_bracers01}Leatherscale Warlord Mittens"
+		mesh="rho_warlord_bracers"
+		culture="Culture.rhodok"
+		weight="1.5"
+		difficulty="0"
+		appearance="3"
+		Type="HandArmor">
+		<ItemComponent>
+			<Armor
+				arm_armor="25"
+				covers_hands="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Rhodok warlord shoulder pieces (Cape slot): rho_warlord_shoulders -->
+	<!-- = battania_warlord_pauldrons retexture; _b = bronze scale variant -->
+	<!-- (own atlas). rho_bronze_scale_shoulders = vlandia                 -->
+	<!-- scale_shoulder_armor retextured bronze (vlandia_shoulder_set).    -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_warlord_shoulders"
+		name="{=rho_warlord_shoulders01}Ironscale Warlord Shoulders"
+		mesh="rho_warlord_shoulders"
+		culture="Culture.rhodok"
+		subtype="body_armor"
+		weight="8.0"
+		difficulty="0"
+		appearance="6"
+		Type="Cape">
+		<ItemComponent>
+			<Armor
+				body_armor="10"
+				arm_armor="14"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<Item
+		id="rho_warlord_shoulders_b"
+		name="{=rho_warlord_shoulders_b01}Bronzescale Warlord Shoulders"
+		mesh="rho_warlord_shoulders_b"
+		culture="Culture.rhodok"
+		subtype="body_armor"
+		weight="8.0"
+		difficulty="0"
+		appearance="6"
+		Type="Cape">
+		<ItemComponent>
+			<Armor
+				body_armor="10"
+				arm_armor="14"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<Item
+		id="rho_bronze_scale_shoulders"
+		name="{=rho_bronze_scale_shoulders01}Bronze Scale Shoulders"
+		mesh="rho_bronze_scale_shoulders"
+		culture="Culture.rhodok"
+		subtype="body_armor"
+		weight="1.7"
+		difficulty="0"
+		appearance="1"
+		Type="Cape">
+		<ItemComponent>
+			<Armor
+				body_armor="12"
+				arm_armor="8"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Rhodok blackfish scale armor: native bandit_2 (Buckled Mail Armor) -->
+	<!-- repainted to dark riverlands fish-scales over mail                -->
+	<!-- (blackfish_rhodok_d/n/s). Fixed dark iron, no team colour. Has .1  -->
+	<!-- alpha hem-card submesh (blackfish_rhodok_alpha material).          -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_blackfish_armor"
+		name="{=rho_blackfish_armor01}Riverscale Armor"
+		mesh="rho_boarskin_over_mail"
+		subtype="body_armor"
+		culture="Culture.rhodok"
+		weight="9"
+		difficulty="0"
+		appearance="3"
+		Type="BodyArmor">
+		<ItemComponent>
+			<Armor
+				body_armor="47"
+				leg_armor="5"
+				arm_armor="12"
+				covers_body="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags
+			UseTeamColor="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Rhodok Sergeant great helm + bear shield (Dauntless1942 art        -->
+	<!-- recreation): rho_sarge_greathelm = vlandia_helmet_s_d whitened     -->
+	<!-- steel; rho_sarge_shield = battania_large_shield_a green field +    -->
+	<!-- black bear sigil (fixed paint -> using_tableau false). Shield      -->
+	<!-- reuses native battania collision bodies.                           -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_sarge_greathelm"
+		name="{=rho_sarge_greathelm01}Rhodok Sergeant's Great Helm"
+		mesh="rho_sargeh"
+		culture="Culture.rhodok"
+		weight="3.2"
+		difficulty="0"
+		appearance="2"
+		Type="HeadArmor">
+		<ItemComponent>
+			<Armor
+				head_armor="53"
+				has_gender_variations="false"
+				hair_cover_type="all"
+				beard_cover_type="all"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags
+			UseTeamColor="true" />
+	</Item>
+	<!-- Second great-helm variant (Chris 2026-08-03), mesh rho_sargeh2.       -->
+	<Item
+		id="rho_sarge_greathelm2"
+		name="{=rho_elite_helm01}Rhodok Elite Helmet"
+		mesh="rho_sargeh2"
+		culture="Culture.rhodok"
+		weight="3.2"
+		difficulty="0"
+		appearance="2"
+		Type="HeadArmor">
+		<ItemComponent>
+			<Armor
+				head_armor="54"
+				has_gender_variations="false"
+				hair_cover_type="all"
+				beard_cover_type="all"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags
+			UseTeamColor="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- Rhodok plank shield. Custom rho_plankshield mesh (kite_shield_e -->
+	<!-- stripped to bare planks + battle bites + leather grip). Pure   -->
+	<!-- wood/leather textures; reuses native kite_shield_e collision.  -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_plankshield"
+		name="{=rho_plankshield01}Rhodok Board Shield"
+		body_name="bo_cap_kite_shield_e"
+		shield_body_name="bo_kite_shield_e"
+		recalculate_body="false"
+		mesh="rho_plankshield"
+		culture="Culture.rhodok"
+		using_tableau="true"
+		weight="4.4"
+		appearance="1"
+		Type="Shield"
+		item_holsters="shield:shield_2:shield_3:shield_4"
+		has_lower_holster_priority="true"
+		holster_position_shift="-0.1,-0.0,-0.025">
+		<ItemComponent>
+			<Weapon weapon_class="LargeShield" body_armor="1" thrust_speed="82"
+				thrust_damage_type="Blunt" speed_rating="82" item_usage="shield"
+				position="0.0, 0.00, 0.00" rotation="0.0,10.0,40.00"
+				physics_material="wood_shield" weapon_length="118"
+				center_of_mass="0.0,0.1,0.1" hit_points="400" modifier_group="shield">
+				<WeaponFlags CanBlockRanged="true" HasHitPoints="true" />
+			</Weapon>
+		</ItemComponent>
+		<Flags WoodenParry="true" HeldInOffHand="true" ForceAttachOffHandSecondaryItemBone="true" />
+	</Item>
+	<!-- ============================================================ -->
+	<!-- rho_bearshield (id kept so it drops into existing loadouts)    -->
+	<!-- now uses the rho_pavise mesh: a free CC-BY pavise (skald98)    -->
+	<!-- aligned to the plank-shield frame, so it takes kite_shield_e   -->
+	<!-- collision + plank offsets. using_tableau MUST stay true        -->
+	<!-- (shield shader needs it or the mesh goes invisible).           -->
+	<!-- rho_mail_mitten = fingerless mail mittens, native textures.    -->
+	<!-- ============================================================ -->
+	<Item
+		id="rho_bearshield"
+		name="{=rXWngScD}Rhodok Pavise"
+		body_name="bo_cap_kite_shield_e"
+		shield_body_name="bo_kite_shield_e"
+		recalculate_body="false"
+		mesh="rho_pavise"
+		culture="Culture.rhodok"
+		using_tableau="true"
+		weight="4.5"
+		appearance="1"
+		value="14490"
+		Type="Shield"
+		item_holsters="shield:shield_2:shield_3:shield_4"
+		has_lower_holster_priority="true"
+		holster_position_shift="-0.0,-0.05,0.04">
+		<ItemComponent>
+			<Weapon
+				weapon_class="LargeShield"
+				body_armor="1"
+				thrust_speed="92"
+				thrust_damage_type="Blunt"
+				speed_rating="92"
+				item_usage="shield"
+				position="0.21, -0.08, 0.07"
+				rotation="0.0,10.0,40.00"
+				physics_material="wood_shield"
+				weapon_length="118"
+				center_of_mass="0.0,0.1,0.1"
+				hit_points="580"
+				modifier_group="shield">
+				<WeaponFlags CanBlockRanged="true" HasHitPoints="true" />
+			</Weapon>
+		</ItemComponent>
+		<Flags WoodenParry="true" HeldInOffHand="true" ForceAttachOffHandSecondaryItemBone="true" />
+	</Item>
+	<Item
+		id="rho_mail_mitten"
+		name="{=ubVJNMam}Steel Mail Mittens"
+		mesh="rho_mail_mitten"
+		culture="Culture.rhodok"
+		weight="1.5"
+		appearance="3"
+		Type="HandArmor">
+		<ItemComponent>
+			<Armor
+				arm_armor="24"
+				covers_hands="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags
+			UseTeamColor="true" />
+	</Item>
+	<Item
+		id="rho_kettle_helmet_with_leather"
+		name="{=Z84yAcxt}Kettle Helmet with Mailed Arming Cap"
+		subtype="head_armor"
+		mesh="rho_kettle_leather"
+		culture="Culture.rhodok"
+		weight="2.4"
+		difficulty="0"
+		appearance="1.6"
+		Type="HeadArmor">
+		<ItemComponent>
+			<Armor
+				head_armor="44"
+				has_gender_variations="false"
+				hair_cover_type="all"
+				beard_cover_type="type2"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<Item
+		id="rho_kettle_helmet_reinforced"
+		name="{=XaUXhfTN}Reinforced Kettle with Mail Coif"
+		subtype="head_armor"
+		mesh="rho_kettle_reinforced"
+		culture="Culture.rhodok"
+		weight="2.8"
+		difficulty="0"
+		appearance="1.6"
+		Type="HeadArmor">
+		<ItemComponent>
+			<Armor
+				head_armor="46"
+				has_gender_variations="false"
+				hair_cover_type="all"
+				beard_cover_type="type3"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<Item
+		id="rho_kings_helm"
+		name="{=WFLJoDgl}Rhodok Commander Helmet"
+		subtype="head_armor"
+		mesh="rhodok_king"
+		culture="Culture.rhodok"
+		weight="3"
+		difficulty="0"
+		appearance="2"
+		Type="HeadArmor">
+		<ItemComponent>
+			<Armor
+				head_armor="44"
+				has_gender_variations="false"
+				hair_cover_type="all"
+				beard_cover_type="all"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<Item
+		id="rho_lords_helm"
+		name="{=ru8PhMHf}Rhodok Chieftain Helmet"
+		subtype="head_armor"
+		mesh="rho_lord_helmet_c"
+		culture="Culture.rhodok"
+		weight="2.8"
+		difficulty="0"
+		appearance="1.8"
+		Type="HeadArmor">
+		<ItemComponent>
+			<Armor
+				head_armor="53"
+				has_gender_variations="false"
+				hair_cover_type="all"
+				beard_cover_type="type2"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<Item
+		id="rho_mail_chausses"
+		name="{=DoiwC1Qa}Steel Mail Chausses"
+		mesh="rho_mail_chausses"
+		culture="Culture.rhodok"
+		weight="2.9"
+		appearance="1.6"
+		Type="LegArmor">
+		<ItemComponent>
+			<Armor
+				leg_armor="26"
+				covers_legs="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<!-- Rhodok plated boots. Custom rho_plate_boot mesh (Sturgia       -->
+	<!-- plate_armor base): plated shin over leather. crispscale maps.  -->
+	<Item
+		id="rho_plated_boots"
+		name="{=TQcUn609}Scaled Mail Chausses"
+		mesh="rho_plate_boot"
+		culture="Culture.rhodok"
+		weight="1.6"
+		difficulty="0"
+		appearance="1.4"
+		Type="LegArmor">
+		<ItemComponent>
+			<Armor
+				leg_armor="27"
+				covers_legs="true"
+				modifier_group="plate"
+				material_type="Plate" />
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<Item id="rho_pikewall_banner_t1" name="{=x6CbYpyo}Bracing Pikes Banner" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="vlandia_tier_1_banner" prefab="vlandia_tier_1_banner" culture="Culture.rhodok" weight="0.2" Type="Banner" using_tableau="true" item_holsters="abdomen_left">
+		<ItemComponent>
+			<Banner banner_level="1" weapon_class="Banner" effect="IncreasedMeleeDamageAgainstMountedTroops" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.8"></Banner>
+		</ItemComponent>
+		<Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+	</Item>
+	<Item id="rho_pikewall_banner_t2" name="{=cJhsprIT}Pike Wall Banner" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="vlandia_tier_2_banner" prefab="vlandia_tier_2_banner" culture="Culture.rhodok" weight="0.2" Type="Banner" using_tableau="true" item_holsters="abdomen_left">
+		<ItemComponent>
+			<Banner banner_level="2" weapon_class="Banner" effect="IncreasedMeleeDamageAgainstMountedTroops" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.8"></Banner>
+		</ItemComponent>
+		<Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+	</Item>
+	<Item id="rho_pikewall_banner_t3" name="{=JEqowns2}Thornwall Banner" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="vlandia_tier_3_banner" prefab="vlandia_tier_3_banner" culture="Culture.rhodok" weight="0.2" Type="Banner" using_tableau="true" item_holsters="abdomen_left">
+		<ItemComponent>
+			<Banner banner_level="3" weapon_class="Banner" effect="IncreasedMeleeDamageAgainstMountedTroops" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.8"></Banner>
+		</ItemComponent>
+		<Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+	</Item>
+
+	<!-- CROSSBOW: IncreasedRangedDamage -->
+	<Item id="rho_crossbow_banner_t1" name="{=YRa2njpq}Quarrel Banner" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="vlandia_tier_1_banner" prefab="vlandia_tier_1_banner" culture="Culture.rhodok" weight="0.2" Type="Banner" using_tableau="true" item_holsters="abdomen_left">
+		<ItemComponent>
+			<Banner banner_level="1" weapon_class="Banner" effect="IncreasedRangedDamage" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.8"></Banner>
+		</ItemComponent>
+		<Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+	</Item>
+	<Item id="rho_crossbow_banner_t2" name="{=r9wjwMpR}Bolt Storm Banner" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="vlandia_tier_2_banner" prefab="vlandia_tier_2_banner" culture="Culture.rhodok" weight="0.2" Type="Banner" using_tableau="true" item_holsters="abdomen_left">
+		<ItemComponent>
+			<Banner banner_level="2" weapon_class="Banner" effect="IncreasedRangedDamage" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.8"></Banner>
+		</ItemComponent>
+		<Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+	</Item>
+	<Item id="rho_crossbow_banner_t3" name="{=z4TJef4r}Arbalest Banner" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="vlandia_tier_3_banner" prefab="vlandia_tier_3_banner" culture="Culture.rhodok" weight="0.2" Type="Banner" using_tableau="true" item_holsters="abdomen_left">
+		<ItemComponent>
+			<Banner banner_level="3" weapon_class="Banner" effect="IncreasedRangedDamage" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.8"></Banner>
+		</ItemComponent>
+		<Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+	</Item>
+
+	<!-- RANGERS: DecreasedRangedAccuracyPenalty (steadier aim) -->
+	<Item id="rho_ranger_banner_t1" name="{=bYVKeJmx}Ranger's Banner" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="vlandia_tier_1_banner" prefab="vlandia_tier_1_banner" culture="Culture.rhodok" weight="0.2" Type="Banner" using_tableau="true" item_holsters="abdomen_left">
+		<ItemComponent>
+			<Banner banner_level="1" weapon_class="Banner" effect="DecreasedRangedAccuracyPenalty" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.8"></Banner>
+		</ItemComponent>
+		<Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+	</Item>
+	<Item id="rho_ranger_banner_t2" name="{=zibHkaLZ}Marksman's Banner" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="vlandia_tier_2_banner" prefab="vlandia_tier_2_banner" culture="Culture.rhodok" weight="0.2" Type="Banner" using_tableau="true" item_holsters="abdomen_left">
+		<ItemComponent>
+			<Banner banner_level="2" weapon_class="Banner" effect="DecreasedRangedAccuracyPenalty" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.8"></Banner>
+		</ItemComponent>
+		<Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+	</Item>
+	<Item id="rho_ranger_banner_t3" name="{=cMjxtDqf}Sharpshooter's Banner" is_merchandise="false" body_name="bo_mace_a" recalculate_body="true" mesh="vlandia_tier_3_banner" prefab="vlandia_tier_3_banner" culture="Culture.rhodok" weight="0.2" Type="Banner" using_tableau="true" item_holsters="abdomen_left">
+		<ItemComponent>
+			<Banner banner_level="3" weapon_class="Banner" effect="DecreasedRangedAccuracyPenalty" weapon_balance="100" thrust_speed="78" speed_rating="97" missile_speed="0" weapon_length="150" swing_damage="6" swing_damage_type="Blunt" item_usage="banner" physics_material="metal_weapon" position="0.0, 0.0, -0.8"></Banner>
+		</ItemComponent>
+		<Flags DropOnWeaponChange="true" ForceAttachOffHandPrimaryItemBone="true" HeldInOffHand="true" HasToBeHeldUp="true" CanBePickedUpFromCorpse="false" />
+	</Item>
+</Items>

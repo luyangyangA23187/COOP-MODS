@@ -256,6 +256,12 @@ namespace LivingCharacters
             // PM 的 28 个 pm_* 自定义特质；一人确定性抽 2~4 个。
             PersonalityTraits.AddTo(ref v, id);
 
+            // PM 1.0.4 的联动特质（InternalLinkedTraitCatalog）：非儿童英雄 65% 再多一条。
+            if (!hero.IsChild)
+            {
+                LinkedTraits.AddTo(ref v, id);
+            }
+
             float j = Jitter(PersonalityState.Material(id));
             v.Aggression += j * 0.08f;
             v.Defensiveness -= j * 0.05f;

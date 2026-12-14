@@ -1,0 +1,205 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="한국어" />
+  </tags>
+  <strings>
+    <string id="0dj20Nox" text="로독 훈련 창병" />
+    <string id="1vUIhkC7" text="로독 긴 물푸레 지팡이" />
+    <string id="3Dx5MOKn" text="무딘 별모양 팔치온 날" />
+    <string id="3swwRJxl" text="로독 강의 사냥꾼" />
+    <string id="4n5AVfU8" text="낮고 평평한 바닥의 강배로, 뭉툭하지만 물 위에서 가장 기동성 좋은 선체다." />
+    <string id="5ADretA1" text="소형선 투석구" />
+    <string id="6B744rGW" text="로독 마을 원로" />
+    <string id="6KGblfU4" text="베인란드 드렝르" />
+    <string id="75JMQE4P" text="로독 정예 석궁병" />
+    <string id="8CmxJVBy" text="사슬갑옷 위 천 겉옷" />
+    <string id="8OkrrMHr" text="무딘 무쇠 빌 날" />
+    <string id="8bXsIwwr" text="베인란드 전사" />
+    <string id="AkYckUV0" text="대족장" />
+    <string id="BbHUFRQ2" text="로독 각인 검" />
+    <string id="BvigUPFj" text="{FIRSTNAME} 거룻배꾼" />
+    <string id="DASj81ok" text="로독 제독 명사수" />
+    <string id="DHwJGEVQ" text="로독 훈련 석궁병" />
+    <string id="DSXfrmhZ" text="로독 강의 아들" />
+    <string id="DUiNrlwn" text="로독 원로" />
+    <string id="Ddms2MNU" text="넓은 갑판과 높은 중앙 누각을 갖춘 강 전투선으로, 원거리 교전에서 석궁병과 척후병에게 치명적이다." />
+    <string id="E0l0xTrk" text="베인란드 정예 전사" />
+    <string id="E1eTEHAK" text="{FIRSTNAME} 쾌속화살" />
+    <string id="ERLtabTT" text="로독 불한당" />
+    <string id="ElQm5sdX" text="로독 감은 경목 긴 자루" />
+    <string id="GFWKiA51" text="로독 강의 전사" />
+    <string id="GKhz15CX" text="무딘 아트게이르 날" />
+    <string id="HmlipyMB" text="사슬갑옷 위 삶은가죽 겉옷" />
+    <string id="JEqowns2" text="가시벽 군기" />
+    <string id="KI489tEn" text="로독 긴 물푸레 자루" />
+    <string id="Kb0FacoP" text="로독 글레이브" />
+    <string id="Le5Cmm8j" text="로독 경화 물푸레 지팡이" />
+    <string id="MWn5CY3G" text="토너먼트 전투 식칼" />
+    <string id="MhdMIzXs" text="로독 촌장" />
+    <string id="N063xan8" text="로독 강화 소나무 자루" />
+    <string id="N94U3vDZ" text="로독 장병 빌" />
+    <string id="NPCWnCXa" text="{FIRSTNAME} 화살대장장이" />
+    <string id="Ndtx8PxJ" text="로독 강 경비병" />
+    <string id="QYz3EGy0" text="토너먼트 산적 대도끼" />
+    <string id="R95UDVkS" text="로독 명사수" />
+    <string id="RJnUkzYx" text="짧은 빌 양손 도끼날" />
+    <string id="RjuXPuBw" text="로독 강배 병사" />
+    <string id="RslPcyjx" text="로독 상사" />
+    <string id="SCZlVrYh" text="로독 도시 여인" />
+    <string id="Sz8j1ed8" text="넓고 낮은 사각돛 화물선. 전투에서는 느리지만 선창이 깊어, 크나르는 로독의 교역품과 보급품을 강기슭을 따라 실어 나른다." />
+    <string id="TQcUn609" text="비늘 사슬 다리보호구" />
+    <string id="U5w3CliC" text="로독 마호가니 장창 자루" />
+    <string id="WFLJoDgl" text="로독 지휘관 투구" />
+    <string id="WcJNUhZv" text="로독 상인" />
+    <string id="XaUXhfTN" text="사슬 코이프 달린 강화 케틀" />
+    <string id="YPKKoGq5" text="로독 건조 참나무 파이크 자루" />
+    <string id="YR82DKcS" text="로독 장인" />
+    <string id="YRa2njpq" text="쿼럴 군기" />
+    <string id="Z0kpkOoT" text="사슬갑옷 위 강화 비늘" />
+    <string id="Z2kX7Vie" text="{FIRSTNAME} 뼈톱" />
+    <string id="Z84yAcxt" text="사슬 속모자 달린 케틀 투구" />
+    <string id="Z9vS7OQt" text="로독 정예 민병" />
+    <string id="ZT2jJ4So" text="{FIRSTNAME} 파이크 파수꾼" />
+    <string id="a9RSQzhq" text="로독 전투 파이크" />
+    <string id="bJYaTFFj" text="로독 강의 파수꾼" />
+    <string id="bYVKeJmx" text="순찰자 군기" />
+    <string id="bqFI6Wb0" text="토너먼트 짧은 빌" />
+    <string id="cJhsprIT" text="파이크 벽 군기" />
+    <string id="cMjxtDqf" text="명사수 군기" />
+    <string id="d51sBtFB" text="로독 비늘 흉갑" />
+    <string id="dIhT6QJv" text="로독 창병" />
+    <string id="dJwvH6YJ" text="로독 농민" />
+    <string id="e5TncQNZ" text="로독 정예 창병" />
+    <string id="eZWUdanO" text="로독 긴 감은 참나무 자루" />
+    <string id="f8QOC9Tu" text="로독 석궁병" />
+    <string id="fATD4y2H" text="로독 전투 창" />
+    <string id="gc8RRmpS" text="로독 장식 긴 소나무 자루" />
+    <string id="hNmEYEJp" text="로독 마을 여인" />
+    <string id="hStKlacE" text="강화 비늘 장갑" />
+    <string id="hcYo09jT" text="로독 정예 민병 석궁병" />
+    <string id="hvg5jsg1" text="로독 반란은 그룬발데르가 불을 붙였다. 린 강 일대의 산악 부족과 강사람들과 함께였다. 그룬발데르는 그들에게 블란디아 압제자로부터 스스로를 지키는 법을 가르쳤다." />
+    <string id="kFmZ1j6C" text="로독 참나무 장창 지팡이" />
+    <string id="kfpnPcwI" text="로독 강화 긴 소나무 자루" />
+    <string id="lJNlMFN7" text="{FIRSTNAME} 무쇠화살" />
+    <string id="mfnFTaun" text="{FIRSTNAME} 멧돼지 사냥꾼" />
+    <string id="oWMWoiZR" text="로독 초장 마호가니 자루" />
+    <string id="od77XIEY" text="로독 파이크병" />
+    <string id="pJNK4Lxk" text="토너먼트 글레이브" />
+    <string id="pmaoovp6" text="로독 산악 검" />
+    <string id="q6gtgDrV" text="로독 도시민" />
+    <string id="r4FYIK9H" text="{FIRSTNAME} 빌잡이" />
+    <string id="r9wjwMpR" text="화살 폭풍 군기" />
+    <string id="rXWngScD" text="로독 파비스" />
+    <string id="rhoD5" text="로독 교역상" />
+    <string id="rho_blackfish_armor01" text="강비늘 갑옷" />
+    <string id="rho_boarskin_cape01" text="로독 멧돼지가죽 망토" />
+    <string id="rho_boarskin_mantle01" text="멧돼지가죽 후드" />
+    <string id="rho_bronze_scale_shoulders01" text="청동비늘 어깨보호구" />
+    <string id="rho_darkscale_armor01" text="암흑비늘 갑옷" />
+    <string id="rho_elite_helm01" text="로독 정예 투구" />
+    <string id="rho_hunters_shawl01" text="강사람 목도리" />
+    <string id="rho_mail_gorget01" text="사슬 목가리개" />
+    <string id="rho_pavise_l1" text="로독 판자 방패들" />
+    <string id="rho_pavise_l1d" text="뱃전에 묶은 튼튼한 판자 방패들의 열로, 선원에게 엄폐와 어느 정도의 발사체 방어를 제공한다." />
+    <string id="rho_pavise_l2" text="로독 강화 판자 방패들" />
+    <string id="rho_pavise_l2d" text="측면을 따라 배치한 강화 판자 방패로, 선원에게 엄폐와 중간 수준의 발사체 방어를 제공한다." />
+    <string id="rho_pavise_l3" text="로독 파비스" />
+    <string id="rho_pavise_l3d" text="높은 로독 파비스로 이루어진 견고한 방패벽으로, 선원에게 엄폐와 탁월한 발사체 방어를 제공한다." />
+    <string id="rho_plankshield01" text="로독 판자 방패" />
+    <string id="rho_rough_mail_cape01" text="강화 삼림 망토" />
+    <string id="rho_sarge2_armor01" text="가죽비늘 갑옷" />
+    <string id="rho_sarge_armor01" text="삶은가죽 브리간딘" />
+    <string id="rho_sarge_greathelm01" text="로독 상사의 대형 투구" />
+    <string id="rho_sloven_c01" text="사슬갑옷 위 누비 튜닉" />
+    <string id="rho_svh" text="로독 상사 불주 날" />
+    <string id="rho_warlord_armor01" text="가죽비늘 군벌 갑옷" />
+    <string id="rho_warlord_boots01" text="가죽비늘 군벌 장화" />
+    <string id="rho_warlord_bracers01" text="가죽비늘 군벌 손모아장갑" />
+    <string id="rho_warlord_shoulders01" text="무쇠비늘 군벌 어깨보호구" />
+    <string id="rho_warlord_shoulders_b01" text="청동비늘 군벌 어깨보호구" />
+    <string id="rhodok_scale_hood01" text="로독 비늘 후드" />
+    <string id="rhw0_a" text="나는 로독 산간 마을에서 접골을 배웠다. 그 위에는 궁정 의사를 부를 돈이 없으니 알아서 해결한다 — 뼈를 맞추고, 화살을 뽑고, 남은 것을 꿰맨다. 바늘과 함께 석궁도 배웠다. 제 부상병을 지키지 못하는 외과의는 오래 살지 못한다." />
+    <string id="rhw0_b" text="나는 마을 민병대를 따라 공성전에서 공성전으로 다녔다. 스와디아 창이 사람에게 무엇을 하는지, 로독 화살이 말 위의 멍청이에게 무엇을 하는지 보았다. 어떤 사제의 기도보다도 많은 석궁병을 숨쉬게 했다." />
+    <string id="rhw0_c" text="하지만 가난한 이를 고쳐서는 은이 나오지 않고, 영주들은 제 사람 꿰매는 값만 낸다. 그래서 바늘과 석궁을 챙겨 길을 나섰다." />
+    <string id="rhw0_d" text="당신의 부상병을 일으켜 세우고, 그들을 쓰러뜨린 자에게 화살을 박아 넣을 수 있다. 한 입 먹이는 데 정직한 밥벌이가 둘이다." />
+    <string id="rhw0_g" text="나는 로독 산자락의 뼈톱이다 — 사람을 고치고, 사람을 부수는 자를 쏜다." />
+    <string id="rhw0_pre" text="그래, 이야기하지. 다만 영광보다 피가 많은 이야기다." />
+    <string id="rhw0_r1" text="싸울 줄 아는 치유자라. 환영이다." />
+    <string id="rhw0_r2" text="피 묻은 바늘과 석궁. 어느 쪽이 더 걱정스러운지 모르겠군." />
+    <string id="rhw1_a" text="우리 집안은 삼대에 걸쳐 마을 성벽에서 파이크를 잡았다. 스와디아인이 고개를 넘어왔을 때 우리에겐 말도 기사도 없었다 — 오직 창끝의 벽과 그 뒤에 설 배짱뿐이었다. 그것이 로독의 전쟁 방식이다." />
+    <string id="rhw1_b" text="열다섯에 할아버지의 파이크를 잡았다. 중기병이 밀려올 때 높은 고개의 첫 열에 섰고, 그들은 바위에 부딪히는 물처럼 우리 위에서 부서졌다. 나는 달아나지 않았다. 파이크병의 기술은 그게 전부다 — 발을 박고, 달아나지 않는다." />
+    <string id="rhw1_c" text="이윽고 싸움이 끝나고 성벽은 더 이상 나를 필요로 하지 않았다. 긴 막대만 있고 땅은 없는 젊은이는 그것을 둘 곳을 찾아야 한다." />
+    <string id="rhw1_d" text="전열에 자리 하나와 막아야 할 돌격을 다오. 더 용감한 자들이 등을 돌리는 자리를 내가 지키겠다." />
+    <string id="rhw1_g" text="나는 로독 파이크병이다. 전열을 지키고 기병을 부순다 — 그뿐이다." />
+    <string id="rhw1_pre" text="기꺼이. 길지는 않지만 한 마디도 거짓이 없다." />
+    <string id="rhw1_r1" text="첫 열에서 발이 굳건하군. 쓸 만하다." />
+    <string id="rhw1_r2" text="애송이와 파이크라. 수염이 세거든 다시 오게." />
+    <string id="rhw2_a" text="아버지는 민병대를 위해 화살을 벼렸고, 그 아버지도 그랬다. 로독 석궁은 뱉어내는 화살만큼만 좋다. 우리 것은 휘지도, 쪼개지지도, 판금에서 미끄러지지도 않았다." />
+    <string id="rhw2_b" text="사람의 장력을 눈으로 가늠해 거기 맞는 촉을 벼린다. 스와디아 갑주를 깨끗이 관통하는 화살을 만들었고, 대장들은 내 각인을 알아보고 두 배를 냈다." />
+    <string id="rhw2_c" text="하지만 대장간은 사람을 한 마을에 묶는다. 내 작품이 누구의 갑옷을 뚫는지 보고 싶었다. 연장을 챙기고 내 석궁을 메고 떠났다." />
+    <string id="rhw2_d" text="당신의 석궁에 무는 화살을 끊기지 않게 대주고, 나도 꽤 쏜다. 구멍을 원하는 갑옷은 결코 모자라지 않는다." />
+    <string id="rhw2_g" text="나는 화살대장장이다 — 무엇이든 뚫는 석궁 화살을 벼리고, 덤으로 곧게 쏜다." />
+    <string id="rhw2_pre" text="기꺼이. 모루가 아닌 상대와 이야기하고 싶어 죽을 지경이었다." />
+    <string id="rhw2_r1" text="대장장이이자 사수라니. 드문 일이다." />
+    <string id="rhw2_r2" text="열여덟에 벌써 정직한 일에 싫증이 났군. 사양하겠다." />
+    <string id="rhw3_a" text="나는 로독 계곡이 저지대로 쏟아지고 강이 빠르게 흐르는 곳에서 자랐다. 우리는 배를 몰았다 — 장사가 있으면 장사, 없으면 약탈. 영주들은 우리를 도적이라 불렀다. 우리는 그것을 먹고사는 일이라 불렀다." />
+    <string id="rhw3_b" text="상류에서 아래까지 모든 여울과 물살을 안다. 강이 제 주인 것인 줄 알던 스와디아 거룻배에서 통행세를 받았다. 강은 갈고리를 먼저 던지는 자의 것이다." />
+    <string id="rhw3_c" text="그 일로 너무 이름이 났다. 목에 현상금이 걸린 자는 멈추지 않는 법을 배운다 — 아니면 더는 오래 배울 것이 없다." />
+    <string id="rhw3_d" text="배를 몰고, 강을 읽고, 갑판을 힘으로 빼앗을 수 있다. 물에 뜨는 것이면 무엇이든 가리켜라, 가져다주겠다." />
+    <string id="rhw3_g" text="나는 로독 강의 약탈자다 — 배, 승선, 통행세. 대개는 마지막 것이다." />
+    <string id="rhw3_pre" text="그럼 짧게. 긴 말에는 인내심이 없다." />
+    <string id="rhw3_r1" text="싸울 줄 아는 강사람이라. 물 위에서 쓸모 있겠군." />
+    <string id="rhw3_r2" text="네 입으로 도적이라 했다. 어찌 믿겠나?" />
+    <string id="rhw4_a" text="마을 징집대에서 빌을 들었다 — 가난한 자의 장병기로, 한쪽 끝의 갈고리로 기병을 끌어내리고 나머지는 날로 처리한다. 로독인 모두가 제대로 된 파이크를 살 수 있는 건 아니니 뒷열은 빌로 때운다." />
+    <string id="rhw4_b" text="솔직히 말하면 기병을 들어내는 것보다 지갑을 들어내는 데 늘 더 소질이 있었다. 징집대와는 사라진 급료 궤짝 문제로 갈라섰다. 적어도 그쪽 얘기로는 그렇다." />
+    <string id="rhw4_c" text="그래서 지금은 이렇다 — 고용되고, 받고, 질문이 시작되기 전에 뜬다. 일이 전장이든 뒷골목이든 빌은 빌이다." />
+    <string id="rhw4_d" text="기사를 안장에서 걸어 내리거나 진영의 금고를 지켜주겠다 — 다만 둘을 동시에 시키지는 마라. 무엇을 맡길지는 당신이 정해라." />
+    <string id="rhw4_g" text="나는 로독 출신 빌잡이다 — 갈고리에 능하고, 남의 돈에는 더 능하다." />
+    <string id="rhw4_pre" text="하. 정말인가? 예쁜 이야기가 아니다." />
+    <string id="rhw4_r1" text="적어도 제가 악당임은 솔직하군. 타라." />
+    <string id="rhw4_r2" text="장병기를 든 도둑이라. 지갑도 거리도 지키겠다." />
+    <string id="rhw5_a" text="나는 높은 숲에서 왔다. 그곳 멧돼지는 사람보다 크고 두 배는 사납다. 우리 집안은 그것을 사냥했다 — 창을 괴고, 발을 박고, 짐승이 스스로 창끝에 달려들게 둔다. 네 발이든 네 굽이든, 로독인은 늘 그렇게 돌격을 맞았다." />
+    <string id="rhw5_b" text="돌진하는 멧돼지는 어떤 상사보다도 창수에게 많은 것을 가르친다. 움찔하지 않는다. 발을 박고, 자루를 믿고, 무게와 두려움이 대신 죽이게 둔다." />
+    <string id="rhw5_c" text="하지만 숲은 성겨졌고 영주들은 사냥권을 가져갔다 — 영주들이 늘 그러듯이. 숲을 잃은 사냥꾼은 죽일 만한 것을 찾아 창을 쥔 사내일 뿐이다." />
+    <string id="rhw5_d" text="창을 들려 전열에 세우고 말들을 오게 하라. 기사보다 험한 것도 받아냈다 — 게다가 멧돼지는 절반도 값을 쳐주지 않았다." />
+    <string id="rhw5_g" text="사람들은 나를 멧돼지 사냥꾼이라 부른다. 로독 고지대의 큰 멧돼지를 사냥했고, 말도 오는 품이 대체로 비슷하다." />
+    <string id="rhw5_pre" text="인내심이 있다면. 나는 말이 느리다." />
+    <string id="rhw5_r1" text="돌진하는 멧돼지를 마주한 자는 기병 앞에서도 움찔하지 않는다." />
+    <string id="rhw5_r2" text="돼지 찌르기는 전쟁이 아니다, 젊은이." />
+    <string id="rhw6_a" text="나는 해안 구릉의 여자 사냥꾼이다. 우리는 기도가 아니라 석궁으로 고기를 상에 올린다. 빗나가지 않는다 해서 무쇠화살이라 부르기 시작했다 — 내가 맞힌 자는 다시 일어나지 못한다." />
+    <string id="rhw6_b" text="약탈자들이 물에서 오기 시작했을 때 남자들은 고개에 있었고, 절벽은 여자들이 지켰다. 움직이는 배를 앞질러 겨냥해 키잡이에게 화살을 박는 법을 배웠다. 키에 손이 없는 배는 바위가 원하는 곳으로 간다." />
+    <string id="rhw6_c" text="그 뒤로 조용한 산마을은 너무 좁게 느껴졌다. 일은 이제 물 위에 있고, 나는 일이 있는 곳으로 간다." />
+    <string id="rhw6_d" text="기댈 뱃전 하나만 주면, 그들이 붙기도 전에 적 갑판을 성기게 만들겠다. 석궁은 어떤 날씨에도 같다 — 어려운 건 조준이다." />
+    <string id="rhw6_g" text="나는 무쇠화살, 로독의 여자 사냥꾼이다. 나는 빗나가지 않는다 — 뭍에서도 물에서도." />
+    <string id="rhw6_pre" text="짧게. 말하느니 쏘겠다." />
+    <string id="rhw6_r1" text="바다에서도 싸울 수 있는 사수라. 그럼 승선하라." />
+    <string id="rhw6_r2" text="당찬 말이군. 언덕 꼭대기는 흔들리는 배의 갑판이 아니다." />
+    <string id="rhw7_a" text="우리 골짜기 전체에서 가장 빠른 장전이고, 내기에서 이겨 증명했다. 사람들이 쾌속화살이라 부르기 시작했다 — 당신의 첫 발이 땅에 닿기 전에 내 두 번째 화살이 이미 공중에 있다." />
+    <string id="rhw7_b" text="민병대의 척후로 뛰었다. 고개를 앞서 지나며 스와디아 창을 세고, 몇인지 말하러 살아 돌아왔다. 이 일은 전부 속도다 — 빠른 눈, 빠른 발, 빠른 발사." />
+    <string id="rhw7_c" text="전쟁이 없으면 척후는 벌이가 없고, 가만히 서 있는 건 눈물 나게 지루하다. 그래서 더 빠른 삶을 찾아 나섰다." />
+    <string id="rhw7_d" text="나를 앞세워라. 그들이 내가 보았다는 것을 알기도 전에 다음 능선 너머에 무엇이 있는지 알려주겠다 — 들키면 화살 두 대를 남겨주지." />
+    <string id="rhw7_g" text="나는 쾌속화살 — 로독 구릉에서 가장 빠른 석궁과 가장 빠른 발이다. 둘 다에 걸겠다." />
+    <string id="rhw7_pre" text="아, 물어본 걸 후회하게 될 거다 — 그래도 들어라." />
+    <string id="rhw7_r1" text="빠른 눈과 빠른 석궁 — 앞세우기에 딱 맞다." />
+    <string id="rhw7_r2" text="속도와 허세뿐이군. 보고 나서 믿겠다." />
+    <string id="ru8PhMHf" text="로독 족장 투구" />
+    <string id="sCyzhtcX" text="옹이진 가죽 감은 긴 자루" />
+    <string id="sarcf7LK" text="무딘 산적 도끼날" />
+    <string id="tS6J4ps8" text="고지대 전투 글레이브 날" />
+    <string id="trxOem9Z" text="로독 설교자" />
+    <string id="uKT7EYbB" text="로독 긴 마호가니 자루" />
+    <string id="ubVJNMam" text="강철 사슬 손모아장갑" />
+    <string id="vGIuAGeq" text="로독 강화 물푸레 지팡이" />
+    <string id="vNk7Dmwa" text="로독 부족민" />
+    <string id="vhClekkJ" text="로독 파이크 호위병" />
+    <string id="x5wrWZMg" text="로독 전투 식칼" />
+    <string id="x6CbYpyo" text="버틴 파이크 군기" />
+    <string id="xSi9s8i9" text="사슬갑옷 위 강화 겉옷" />
+    <string id="yLnC04f9" text="묶음 화살" />
+    <string id="z4TJef4r" text="아발레스트 군기" />
+    <string id="z5iKy4Rf" text="로독 거룻배꾼" />
+    <string id="zNnm9IYa" text="로독 필룸 자루" />
+    <string id="zibHkaLZ" text="사수 군기" />
+  </strings>
+</base>

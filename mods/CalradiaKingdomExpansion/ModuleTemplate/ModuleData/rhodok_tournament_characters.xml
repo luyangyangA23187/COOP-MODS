@@ -1,0 +1,268 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Rhodok tournament participant templates.
+
+	Each battle <EquipmentRoster> = one fighter's loadout; the Civilian
+	<EquipmentSet> (rhodok_civ_template_default) supplies the arena clothing.
+	One-/two-/four-participant templates carry 1 / 2 / 4 rosters.
+
+	IMPORTANT: tournament participants effectively get only 3 weapon slots, so a
+	loadout must use at most 3 Item slots or the engine drops one (this is why
+	the old 4-item crossbow loadouts silently lost the crossbow). Keep <= 3.
+
+	No mounted fighters; no slings (the AI handled them poorly in the arena).
+	Five loadouts:
+	  A  2H War Cleaver                    -> rho_cleaver_2h_blunt
+	  B  2H Bandit Greataxe + throwing axe -> rho_bandit_axe_2h_blunt / northern_throwing_axe_1_t1_blunt
+	  C  Glaive                            -> rho_glaive_blunt
+	  D  Crossbow + Shortbill (no shield)  -> crossbow_rho / tournament_bolts / rho_shortbill_blunt
+	     (crossbow_rho = Rhodok Arbalest: the blunt crossbow_a_blunt would not equip
+	      in this load order — likely a ranged-mod conflict — but a real crossbow
+	      does; blunt tournament_bolts keep the hit non-lethal since the bolt
+	      carries the damage type.)
+	  E  War Mace + makeshift kite shield  -> rho_mace_2_t4 / worn_kite_shield
+
+	The blunt throwing axe (vanilla "Sparring Throwing Axe") is ONLY on the bandit
+	greataxe set. Blunt weapon items live in rho_weapons.xml (pieces in
+	rho_crafting_pieces.xml, wired via rho_crafting_templates.xslt and
+	rho_weapon_descriptions.xslt). Registered AFTER rhodok_equipment_sets so the
+	civilian roster reference resolves.
+-->
+<NPCCharacters>
+  <!-- ==================== ONE PARTICIPANT (one per loadout) ==================== -->
+  <!-- v1 = A: 2H war cleaver -->
+  <NPCCharacter id="tournament_template_rhodok_one_participant_set_v1" default_group="Infantry" level="6" name="{=!}tournament_template_rhodok_one_participant_set_v1" culture="Culture.rhodok" skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_cleaver_2h_blunt" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_default" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- v2 = B: 2H bandit greataxe + blunt throwing axe -->
+  <NPCCharacter id="tournament_template_rhodok_one_participant_set_v2" default_group="Infantry" level="6" name="{=!}tournament_template_rhodok_one_participant_set_v2" culture="Culture.rhodok" skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_bandit_axe_2h_blunt" />
+        <equipment slot="Item1" id="Item.northern_throwing_axe_1_t1_blunt" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_default" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- v3 = C: glaive -->
+  <NPCCharacter id="tournament_template_rhodok_one_participant_set_v3" default_group="Infantry" level="6" name="{=!}tournament_template_rhodok_one_participant_set_v3" culture="Culture.rhodok" skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_glaive_blunt" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_default" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- v4 = D: crossbow + shortbill (no shield, 3 items) -->
+  <NPCCharacter id="tournament_template_rhodok_one_participant_set_v4" default_group="Infantry" level="6" name="{=!}tournament_template_rhodok_one_participant_set_v4" culture="Culture.rhodok" skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow_rho" />
+        <equipment slot="Item1" id="Item.tournament_bolts" />
+        <equipment slot="Item2" id="Item.rho_shortbill_blunt" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_default" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- v5 = E: war mace + makeshift kite shield -->
+  <NPCCharacter id="tournament_template_rhodok_one_participant_set_v5" default_group="Infantry" level="6" name="{=!}tournament_template_rhodok_one_participant_set_v5" culture="Culture.rhodok" skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_mace_2_t4" />
+        <equipment slot="Item1" id="Item.worn_kite_shield" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_default" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- ==================== TWO PARTICIPANT ==================== -->
+  <!-- v1: crossbow/shortbill + war mace/shield -->
+  <NPCCharacter id="tournament_template_rhodok_two_participant_set_v1" default_group="Infantry" level="6" name="{=!}tournament_template_rhodok_two_participant_set_v1" culture="Culture.rhodok" skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow_rho" />
+        <equipment slot="Item1" id="Item.tournament_bolts" />
+        <equipment slot="Item2" id="Item.rho_shortbill_blunt" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_mace_2_t4" />
+        <equipment slot="Item1" id="Item.worn_kite_shield" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_default" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- v2: cleaver + bandit greataxe (throwing axe) -->
+  <NPCCharacter id="tournament_template_rhodok_two_participant_set_v2" default_group="Infantry" level="6" name="{=!}tournament_template_rhodok_two_participant_set_v2" culture="Culture.rhodok" skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_cleaver_2h_blunt" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_bandit_axe_2h_blunt" />
+        <equipment slot="Item1" id="Item.northern_throwing_axe_1_t1_blunt" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_default" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- v3: glaive + crossbow/shortbill -->
+  <NPCCharacter id="tournament_template_rhodok_two_participant_set_v3" default_group="Infantry" level="6" name="{=!}tournament_template_rhodok_two_participant_set_v3" culture="Culture.rhodok" skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_glaive_blunt" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow_rho" />
+        <equipment slot="Item1" id="Item.tournament_bolts" />
+        <equipment slot="Item2" id="Item.rho_shortbill_blunt" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_default" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- ==================== FOUR PARTICIPANT ==================== -->
+  <!-- v1: cleaver / bandit greataxe (throwing) / glaive / crossbow-shortbill -->
+  <NPCCharacter id="tournament_template_rhodok_four_participant_set_v1" default_group="Infantry" level="6" name="{=!}tournament_template_rhodok_four_participant_set_v1" culture="Culture.rhodok" skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_cleaver_2h_blunt" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_bandit_axe_2h_blunt" />
+        <equipment slot="Item1" id="Item.northern_throwing_axe_1_t1_blunt" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_glaive_blunt" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow_rho" />
+        <equipment slot="Item1" id="Item.tournament_bolts" />
+        <equipment slot="Item2" id="Item.rho_shortbill_blunt" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_default" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- v2: bandit greataxe (throwing) / glaive / crossbow-shortbill / war mace+shield -->
+  <NPCCharacter id="tournament_template_rhodok_four_participant_set_v2" default_group="Infantry" level="6" name="{=!}tournament_template_rhodok_four_participant_set_v2" culture="Culture.rhodok" skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_bandit_axe_2h_blunt" />
+        <equipment slot="Item1" id="Item.northern_throwing_axe_1_t1_blunt" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_glaive_blunt" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow_rho" />
+        <equipment slot="Item1" id="Item.tournament_bolts" />
+        <equipment slot="Item2" id="Item.rho_shortbill_blunt" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_mace_2_t4" />
+        <equipment slot="Item1" id="Item.worn_kite_shield" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_default" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- v3: cleaver / crossbow-shortbill / war mace+shield / bandit greataxe (throwing) -->
+  <NPCCharacter id="tournament_template_rhodok_four_participant_set_v3" default_group="Infantry" level="6" name="{=!}tournament_template_rhodok_four_participant_set_v3" culture="Culture.rhodok" skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.fighter_rhodok" />
+    </face>
+    <skills>
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_cleaver_2h_blunt" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow_rho" />
+        <equipment slot="Item1" id="Item.tournament_bolts" />
+        <equipment slot="Item2" id="Item.rho_shortbill_blunt" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_mace_2_t4" />
+        <equipment slot="Item1" id="Item.worn_kite_shield" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.rho_bandit_axe_2h_blunt" />
+        <equipment slot="Item1" id="Item.northern_throwing_axe_1_t1_blunt" />
+      </EquipmentRoster>
+      <EquipmentSet id="rhodok_civ_template_default" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+</NPCCharacters>

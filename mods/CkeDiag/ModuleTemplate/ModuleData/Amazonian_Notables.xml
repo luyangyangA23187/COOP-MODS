@@ -1,0 +1,1688 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Notables -->
+<!-- Notes
+  Basically all the other "notable" troops in the game, pretty similar to troops/lords, just for
+different characters
+-->
+
+<NPCCharacters>
+  <!-- Notables for culture found in spnpccharacters.xml; some need their counterpart from
+  spspecialcharacters.xml or the town wont load them and crash! -->
+  <!-- !!! DUEL PRESET and STEWARD might have an issue with their default culture, not sure !!! -->
+  <!-- TOURNAMENT MASTER
+  ############################################################################################ -->
+  <NPCCharacter id="tournament_master_amazonian" default_group="Infantry" is_female="true"
+    is_hero="false" occupation="ArenaMaster" culture="Culture.amazonian"
+    name="{=IHKXNP9H}Tournament Master"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Sagittarius_Equipment" />
+      <EquipmentSet id="Amazonian_Sagittarius_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter
+    id="villager_amazonian"
+    default_group="Infantry"
+    is_female="true"
+    level="1"
+    name="{=ViLl7Gq}Amazonian Villager"
+    occupation="Villager"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level11_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets>
+      <upgrade_target id="NPCCharacter.amazonian_recruit" />
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Villager_Equipment" />
+      <EquipmentSet id="Amazonian_Villager_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- PRISON GUARD
+  ############################################################################################ -->
+  <NPCCharacter id="prison_guard_amazonian" default_group="Infantry" level="4"
+    culture="Culture.amazonian" occupation="PrisonGuard" is_female="true"
+    name="{=XgjXfmM1}Prison Guard"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="50" />
+      <skill id="TwoHanded" value="50" />
+      <skill id="Polearm" value="50" />
+      <skill id="Crossbow" value="50" />
+      <skill id="Bow" value="50" />
+      <skill id="Throwing" value="50" />
+    </skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Veteran_Infantry_Equipment" />
+      <EquipmentSet id="Amazonian_Veteran_Infantry_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="guard_amazonian" default_group="Infantry" level="21" occupation="Soldier"
+    culture="Culture.amazonian" name="{=guardnoun}Guard" is_female="true"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills"
+    is_hidden_encyclopedia="true">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="50" />
+      <skill id="TwoHanded" value="50" />
+      <skill id="Polearm" value="50" />
+      <skill id="Crossbow" value="50" />
+      <skill id="Bow" value="50" />
+      <skill id="Throwing" value="50" />
+    </skills>
+    <Traits />
+    <upgrade_targets />
+    <Equipments>
+      <EquipmentSet id="Amazonian_Trained_Infantry_Equipment" />
+      <EquipmentSet id="Amazonian_Trained_Infantry_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- BLACKSMITH
+  ############################################################################################ -->
+  <NPCCharacter id="blacksmith_amazonian" default_group="Infantry" is_female="true" is_hero="false"
+    occupation="Blacksmith" culture="Culture.amazonian" name="{=bNnQt4jN}Blacksmith"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Wanderer_Smith_Equipment" />
+      <EquipmentSet id="Amazonian_Wanderer_Smith_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- WEAPONSMITH
+  ############################################################################################ -->
+  <NPCCharacter id="weaponsmith_amazonian" default_group="Infantry" is_female="true" is_hero="false"
+    occupation="Weaponsmith" culture="Culture.amazonian" name="{=UaN2lfwi}Weaponsmith"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Wanderer_Smith_Equipment" />
+      <EquipmentSet id="Amazonian_Wanderer_Smith_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- TOWNSWOMAN
+  ############################################################################################ -->
+  <NPCCharacter id="townswoman_amazonian" default_group="Infantry" is_female="true" level="1"
+    name="{=Pq8Kl2Mw}Amazonian Townswoman"
+    occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- TW INFANT
+  ############################################################################################ -->
+  <NPCCharacter id="townswoman_infant_amazonian" name="{=amazon_notable_infant}Infant" age="6" is_female="true"
+    default_group="Infantry" is_hero="false" occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <BodyProperties version="4" age="6" weight="0.0108" build="0.0355"
+        key="000000020088000620714041420042255176122732224112816540976407085700E106030E7815251054034632C20004000000000000150E0000000045CC0003" />
+      <BodyPropertiesMax version="4" age="7" weight="0.4707" build="0.8009"
+        key="0022B40E408830109B8146699673AF9BEACCFBFB76569AB9A589CFAAC78B387B02FC76240F8936362654034632C200040000000000001577000000007DFC30C4" />
+    </face>
+    <Equipments>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentSet id="vla_bat_template_medium" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- TW CHILD
+  ############################################################################################ -->
+  <NPCCharacter id="townswoman_child_amazonian" name="{=amazon_notable_child}Child" age="6" is_female="true"
+    default_group="Infantry" is_hero="false" occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <BodyProperties version="4" age="6" weight="0.0108" build="0.0355"
+        key="000000020088000620714041420042255176122732224112816540976407085700E106030E7815251054034632C20004000000000000150E0000000045CC0003" />
+      <BodyPropertiesMax version="4" age="7" weight="0.4707" build="0.8009"
+        key="0022B40E408830109B8146699673AF9BEACCFBFB76569AB9A589CFAAC78B387B02FC76240F8936362654034632C200040000000000001577000000007DFC30C4" />
+    </face>
+    <Equipments>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.cloth_tunic" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.empire_dress" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.empire_dress" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentSet id="vla_bat_template_medium" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- TW TEENAGER
+  ############################################################################################ -->
+  <NPCCharacter id="townswoman_teenager_amazonian" name="{=Xz3Bv9Hj}Amazonian Teenager" age="14"
+    is_female="true"
+    default_group="Infantry" is_hero="false" occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <BodyProperties version="4" age="14" weight="0.0108" build="0.0355"
+        key="000000020088000620714041420042255176122732224112816540976407085700E106030E7815251054034632C20004000000000000150E0000000045CC0003" />
+      <BodyPropertiesMax version="4" age="15" weight="0.4707" build="0.8009"
+        key="0022B40E408830109B8146699673AF9BEACCFBFB76569AB9A589CFAAC78B387B02FC76240F8936362654034632C200040000000000001577000000007DFC30C4" />
+    </face>
+    <Equipments>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Head" id="Item.head_piece" />
+        <equipment slot="Body" id="Item.vlandian_woman_dress" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Head" id="Item.headscarf" />
+        <equipment slot="Body" id="Item.empire_dress" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Head" id="Item.head_scarf" />
+        <equipment slot="Body" id="Item.vlandian_corset_dress" />
+      </EquipmentRoster>
+      <EquipmentSet id="vla_bat_template_medium" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- TOWNSMAN
+  ############################################################################################ -->
+  <NPCCharacter id="townsman_amazonian" default_group="Infantry" is_female="true"
+    name="{=Lk7Qw4Rt}Amazonian Townswoman" occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <BodyProperties version="4" age="22.1" weight="0.0108" build="0.0355"
+        key="000000020088000620714041420042255176122732224112816540976407085700E106030E7815251054034632C20004000000000000150E0000000045CC0003" />
+      <BodyPropertiesMax version="4" age="25" weight="0.4707" build="0.8009"
+        key="0022B40E408830109B8146699673AF9BEACCFBFB76569AB9A589CFAAC78B387B02FC76240F8936362654034632C200040000000000001577000000007DFC30C4" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- TM INFANT
+  ############################################################################################ -->
+  <NPCCharacter id="townsman_infant_amazonian" name="{=amazon_notable_infant}Infant" age="3" is_female="false"
+    default_group="Infantry" is_hero="false" occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <BodyProperties version="4" age="3" weight="0.0108" build="0.0355"
+        key="000000020088000620714041420042255176122732224112816540976407085700E106030E7815251054034632C20004000000000000150E0000000045CC0003" />
+      <BodyPropertiesMax version="4" age="4" weight="0.4707" build="0.8009"
+        key="0022B40E408830109B8146699673AF9BEACCFBFB76569AB9A589CFAAC78B387B02FC76240F8936362654034632C200040000000000001577000000007DFC30C4" />
+    </face>
+    <Equipments>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.cloth_tunic" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentSet id="vla_bat_template_medium" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- TM CHILD
+  ############################################################################################ -->
+  <NPCCharacter id="townsman_child_amazonian" name="{=amazon_notable_child}Child" age="6" is_female="false"
+    default_group="Infantry" is_hero="false" occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <BodyProperties version="4" age="6" weight="0.0108" build="0.0355"
+        key="000000020088000620714041420042255176122732224112816540976407085700E106030E7815251054034632C20004000000000000150E0000000045CC0003" />
+      <BodyPropertiesMax version="4" age="7" weight="0.4707" build="0.8009"
+        key="0022B40E408830109B8146699673AF9BEACCFBFB76569AB9A589CFAAC78B387B02FC76240F8936362654034632C200040000000000001577000000007DFC30C4" />
+    </face>
+    <Equipments>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.cloth_tunic" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.long_hemp_tunic" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.long_woolen_tunic" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentSet id="vla_bat_template_medium" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- TM TEENAGER
+  ############################################################################################ -->
+  <NPCCharacter id="townsman_teenager_amazonian" name="{=amazon_notable_teenager}Teenager" age="14"
+    is_female="false" default_group="Infantry" is_hero="false" occupation="Townsfolk"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <BodyProperties version="4" age="14" weight="0.0108" build="0.0355"
+        key="000000020088000620714041420042255176122732224112816540976407085700E106030E7815251054034632C20004000000000000150E0000000045CC0003" />
+      <BodyPropertiesMax version="4" age="15" weight="0.4707" build="0.8009"
+        key="0022B40E408830109B8146699673AF9BEACCFBFB76569AB9A589CFAAC78B387B02FC76240F8936362654034632C200040000000000001577000000007DFC30C4" />
+    </face>
+    <Equipments>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.long_woolen_tunic" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.cloth_apron" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.monk_robe" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentSet id="vla_bat_template_medium" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- VILLAGE WOMAN
+  ############################################################################################ -->
+  <NPCCharacter id="village_woman_amazonian" default_group="Infantry" is_female="true" level="1"
+    name="{=Yn6Fc2Pg}Amazonian Villager" occupation="Villager" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Poor_1" />
+      <EquipmentSet id="Amazonian_Common_Poor_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- VILLAGER CHILD
+  ############################################################################################ -->
+  <NPCCharacter id="villager_child_amazonian" name="{=amazon_notable_child}Child" age="6" is_female="false"
+    default_group="Infantry" is_hero="false" occupation="Villager" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <BodyProperties version="4" age="6" weight="0.0108" build="0.0355"
+        key="000000020088000620714041420042255176122732224112816540976407085700E106030E7815251054034632C20004000000000000150E0000000045CC0003" />
+      <BodyPropertiesMax version="4" age="7" weight="0.4707" build="0.8009"
+        key="0022B40E408830109B8146699673AF9BEACCFBFB76569AB9A589CFAAC78B387B02FC76240F8936362654034632C200040000000000001577000000007DFC30C4" />
+    </face>
+    <Equipments>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.long_woolen_tunic" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentSet id="vla_bat_template_medium" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- VILLAGER TEENAGER
+  ############################################################################################ -->
+  <NPCCharacter id="villager_teenager_amazonian" name="{=amazon_notable_teenager}Teenager" age="14"
+    is_female="false" default_group="Infantry" is_hero="false" occupation="Villager"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <BodyProperties version="4" age="14" weight="0.0108" build="0.0355"
+        key="000000020088000620714041420042255176122732224112816540976407085700E106030E7815251054034632C20004000000000000150E0000000045CC0003" />
+      <BodyPropertiesMax version="4" age="15" weight="0.4707" build="0.8009"
+        key="0022B40E408830109B8146699673AF9BEACCFBFB76569AB9A589CFAAC78B387B02FC76240F8936362654034632C200040000000000001577000000007DFC30C4" />
+    </face>
+    <Equipments>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.long_woolen_tunic" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.cloth_apron" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.monk_robe" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentSet id="vla_bat_template_medium" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- VILLAGE WOMAN CHILD
+  ############################################################################################ -->
+  <NPCCharacter id="village_woman_child_amazonian" name="{=amazon_notable_child}Child" age="6" is_female="true"
+    default_group="Infantry" is_hero="false" occupation="Villager" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <BodyProperties version="4" age="6" weight="0.0108" build="0.0355"
+        key="000000020088000620714041420042255176122732224112816540976407085700E106030E7815251054034632C20004000000000000150E0000000045CC0003" />
+      <BodyPropertiesMax version="4" age="7" weight="0.4707" build="0.8009"
+        key="0022B40E408830109B8146699673AF9BEACCFBFB76569AB9A589CFAAC78B387B02FC76240F8936362654034632C200040000000000001577000000007DFC30C4" />
+    </face>
+    <Equipments>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.long_woolen_tunic" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentSet id="npc_armed_wanderer_equipment_template_vlandia" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- VILLAGE WOMAN TEENAGER
+  ############################################################################################ -->
+  <NPCCharacter id="village_woman_teenager_amazonian" name="{=amazon_notable_teenager}Teenager" age="14"
+    is_female="true" default_group="Infantry" is_hero="false" occupation="Villager"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <BodyProperties version="4" age="14" weight="0.0108" build="0.0355"
+        key="000000020088000620714041420042255176122732224112816540976407085700E106030E7815251054034632C20004000000000000150E0000000045CC0003" />
+      <BodyPropertiesMax version="4" age="15" weight="0.4707" build="0.8009"
+        key="0022B40E408830109B8146699673AF9BEACCFBFB76569AB9A589CFAAC78B387B02FC76240F8936362654034632C200040000000000001577000000007DFC30C4" />
+    </face>
+    <Equipments>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.long_woolen_tunic" />
+        <equipment slot="Leg" id="Item.ladys_shoe" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.cloth_apron" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.monk_robe" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentSet id="npc_armed_wanderer_equipment_template_vlandia" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- RANSOM BROKER
+  ############################################################################################ -->
+  <NPCCharacter id="ransom_broker_amazonian" default_group="Infantry" is_female="true"
+    is_hero="false" name="{=W2WXkiAh}Ransom Broker" occupation="RansomBroker"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Rich_1" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- GANGLEADER BODYGUARD
+  ############################################################################################ -->
+  <NPCCharacter id="gangleader_bodyguard_amazonian" default_group="Infantry" is_female="true"
+    name="{=LNNXiPyV}Gang Leader Bodyguard" occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level16_template_skills" level="16">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Gangleader_Bodyguard_Equipment" />
+      <EquipmentSet id="Amazonian_Gangleader_Bodyguard_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- MERCHANT NOTARY
+  ############################################################################################ -->
+  <NPCCharacter id="merchant_notary_amazonian" default_group="Infantry" is_female="true"
+    name="{=reoVAtrE}Merchant Notary" occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- ARTISAN NOTARY
+  ############################################################################################ -->
+  <NPCCharacter id="artisan_notary_amazonian" default_group="Infantry" is_female="true"
+    name="{=ECxiXTbF}Artisan Notary" occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- PREACHER NOTARY
+  ############################################################################################ -->
+  <NPCCharacter id="preacher_notary_amazonian" default_group="Infantry"
+    name="{=bLMGbLF8}Preacher Notary" occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.cloth_tunic" />
+        <equipment slot="Cape" id="Item.hood" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.monk_robe" />
+        <equipment slot="Cape" id="Item.scarf" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.monk_robe" />
+        <equipment slot="Cape" id="Item.hood" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.monk_robe" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.cloth_tunic" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Item0" id="Item.peasant_sickle_1_t1" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Body" id="Item.bandit_leather_water_flask" />
+        <equipment slot="Leg" id="Item.wrapped_shoes" />
+        <equipment slot="Cape" id="Item.hood" />
+        <equipment slot="Gloves" id="Item.leather_gloves" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.bandit_leather_water_flask" />
+        <equipment slot="Leg" id="Item.strapped_leather_boots" />
+        <equipment slot="Gloves" id="Item.leather_gloves" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Cape" id="Item.hood" />
+        <equipment slot="Body" id="Item.tunic_with_rolled_cloth" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.tunic_with_rolled_cloth" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.tunic_with_rolled_cloth" />
+        <equipment slot="Head" id="Item.leather_cap" />
+        <equipment slot="Leg" id="Item.strapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Cape" id="Item.hood" />
+        <equipment slot="Body" id="Item.long_hemp_tunic" />
+        <equipment slot="Leg" id="Item.wrapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.long_hemp_tunic" />
+        <equipment slot="Leg" id="Item.wrapped_shoes" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Cape" id="Item.hood" />
+        <equipment slot="Body" id="Item.long_woolen_tunic" />
+        <equipment slot="Leg" id="Item.strapped_leather_boots" />
+        <equipment slot="Gloves" id="Item.leather_gloves" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Body" id="Item.long_woolen_tunic" />
+        <equipment slot="Leg" id="Item.strapped_leather_boots" />
+      </EquipmentRoster>
+      <EquipmentRoster civilian="true">
+        <equipment slot="Cape" id="Item.hood" />
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Leg" id="Item.strapped_leather_boots" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Cape" id="Item.hood" />
+        <equipment slot="Body" id="Item.sackcloth_tunic" />
+        <equipment slot="Leg" id="Item.strapped_leather_boots" />
+      </EquipmentRoster>
+      <EquipmentSet id="npc_wanderer_equipment_template_vlandia" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- RURAL NOTARY
+  ############################################################################################ -->
+  <NPCCharacter id="rural_notable_notary_amazonian" default_group="Infantry" is_female="true"
+    name="{=AlmaRAib}Rural Notable Notary" occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- SHOP WORKER
+  ############################################################################################ -->
+  <NPCCharacter id="shop_worker_amazonian" default_group="Infantry" is_female="true"
+    name="{=275LD0Gh}Shop Worker" occupation="ShopWorker" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Wanderer_Smith_Equipment" />
+      <EquipmentSet id="Amazonian_Wanderer_Smith_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- TAVERN KEEPER
+  ############################################################################################ -->
+  <NPCCharacter id="tavernkeeper_amazonian" default_group="Infantry" is_female="true"
+    is_hero="false"
+    name="{=CsjtWt1g}Tavern Keeper" occupation="Tavernkeeper" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Tavernkeeper_Equipment" />
+      <EquipmentSet id="Amazonian_Tavernkeeper_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- GAME HOST
+  ############################################################################################ -->
+  <NPCCharacter id="taverngamehost_amazonian" default_group="Infantry" is_female="true"
+    is_hero="false" name="{=twCIejxn}Game Host" occupation="TavernGameHost"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <BodyProperties version="4" age="22.1" weight="0.0108" build="0.0355"
+        key="000000020088000620714041420042255176122732224112816540976407085700E106030E7815251054034632C20004000000000000150E0000000045CC0003" />
+      <BodyPropertiesMax version="4" age="39.14" weight="0.4707" build="0.8009"
+        key="0022B40E408830109B8146699673AF9BEACCFBFB76569AB9A589CFAAC78B387B02FC76240F8936362654034632C200040000000000001577000000007DFC30C4" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Taverngamehost_Equipment" />
+      <EquipmentSet id="Amazonian_Taverngamehost_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- MUSICIAN
+  ############################################################################################ -->
+  <NPCCharacter id="musician_amazonian" default_group="Infantry" is_female="true" is_hero="false"
+    name="{=zfCoeglY}Musician" occupation="Musician" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Musician_Equipment" />
+      <EquipmentSet id="Amazonian_Musician_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- TAVERN WENCH
+  ############################################################################################ -->
+  <NPCCharacter id="tavern_wench_amazonian" default_group="Infantry" name="{=z6RMWTaA}Tavern Maid"
+    is_female="true" is_hero="false" occupation="TavernWench" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Tavern_Wench_Equipment" />
+      <EquipmentSet id="Amazonian_Tavern_Wench_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- ARMORER
+  ############################################################################################ -->
+  <NPCCharacter id="armorer_amazonian" default_group="Infantry" is_female="true" is_hero="false"
+    occupation="Armorer" culture="Culture.amazonian" name="{=jx8ohENz}Armorer"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- HORSE MERCHANT
+  ############################################################################################ -->
+  <NPCCharacter id="horseMerchant_amazonian" default_group="Infantry" is_female="true"
+    is_hero="false" occupation="HorseTrader" culture="Culture.amazonian"
+    name="{=79ElOr2x}Horse Trader"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Rich_1" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- BARBER
+  ############################################################################################ -->
+  <NPCCharacter id="barber_amazonian" default_group="Infantry" is_female="true" is_hero="false"
+    occupation="Townsfolk" culture="Culture.amazonian" name="{=WH7EGGIg}Barber"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- MERCHANT
+  ############################################################################################ -->
+  <NPCCharacter id="merchant_amazonian" default_group="Infantry" is_female="true" is_hero="false"
+    occupation="GoodsTrader" culture="Culture.amazonian" name="{=thbcgVVO}Trader"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Rich_1" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- FEMALE BEGGAR
+  ############################################################################################ -->
+  <NPCCharacter id="female_beggar_amazonian" default_group="Infantry" is_female="true" level="1"
+    name="{=Xk9Lm2Qp}Beggar" occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Poor_1" />
+      <EquipmentSet id="Amazonian_Common_Poor_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- FEMALE DANCER
+  ############################################################################################ -->
+  <NPCCharacter id="female_dancer_amazonian" default_group="Infantry" name="{=X3KYysuv}Dancer"
+    is_female="true" is_hero="false" occupation="Townsfolk" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Female_Dancer_Equipment" />
+      <EquipmentSet id="Amazonian_Female_Dancer_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- GEAR PRACTICE
+  ############################################################################################ -->
+  <NPCCharacter id="gear_practice_dummy_amazonian" default_group="Infantry" is_hero="false"
+    occupation="Special" culture="Culture.amazonian" name="{=amazon_gear_dummy}Amazonian Gear Dummy"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.guard" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_sickle_1_t1" />
+        <equipment slot="Head" id="Item.padded_coif" />
+        <equipment slot="Body" id="Item.cloth_tunic" />
+        <equipment slot="Leg" id="Item.leather_cavalier_boots" />
+        <equipment slot="Gloves" id="Item.leather_gloves" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_sickle_1_t1" />
+        <equipment slot="Body" id="Item.long_woolen_tunic" />
+        <equipment slot="Leg" id="Item.leather_cavalier_boots" />
+        <equipment slot="Gloves" id="Item.leather_gloves" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_sickle_1_t1" />
+        <equipment slot="Body" id="Item.cloth_tunic" />
+        <equipment slot="Leg" id="Item.leather_cavalier_boots" />
+      </EquipmentRoster>
+      <EquipmentSet id="npc_wanderer_equipment_template_vlandia" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- PRACTICE 1
+  ############################################################################################ -->
+  <NPCCharacter id="weapon_practice_stage_1_amazonian" default_group="Infantry" is_hero="false"
+    occupation="Special" culture="Culture.amazonian" name="{=amazon_weapon_dummy}Amazon Weapon Dummy"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.guard" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_1_t2" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.khuzait_polearm_1_t4" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.khuzait_polearm_1_t4" />
+        <equipment slot="Item2" id="Item.highland_ranger_bow" />
+        <equipment slot="Item3" id="Item.barbed_arrows" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.western_spear_2_t2" />
+        <equipment slot="Item1" id="Item.wide_heater_shield" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_1_t2" />
+        <equipment slot="Item2" id="Item.highland_ranger_bow" />
+        <equipment slot="Item3" id="Item.barbed_arrows" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_1_t2" />
+        <equipment slot="Item1" id="Item.bound_horsemans_kite_shield" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_1_t2" />
+        <equipment slot="Item2" id="Item.highland_ranger_bow" />
+        <equipment slot="Item3" id="Item.barbed_arrows" />
+      </EquipmentRoster>
+      <EquipmentSet id="npc_wanderer_equipment_template_vlandia" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- PRACTICE 2
+  ############################################################################################ -->
+  <NPCCharacter id="weapon_practice_stage_2_amazonian" default_group="Infantry" is_hero="false"
+    occupation="Special" culture="Culture.amazonian" name="{=amazon_weapon_dummy}Amazon Weapon Dummy"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.guard" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_2_t3" />
+        <equipment slot="Item1" id="Item.wide_heater_shield" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_2_t3" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.khuzait_polearm_1_t4" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.western_spear_3_t3" />
+        <equipment slot="Item1" id="Item.bound_horsemans_kite_shield" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_2_t3" />
+        <equipment slot="Item2" id="Item.highland_ranger_bow" />
+        <equipment slot="Item3" id="Item.barbed_arrows" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_2_t3" />
+        <equipment slot="Item1" id="Item.wide_heater_shield" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_2_t3" />
+        <equipment slot="Item2" id="Item.highland_ranger_bow" />
+        <equipment slot="Item3" id="Item.barbed_arrows" />
+      </EquipmentRoster>
+      <EquipmentSet id="npc_wanderer_equipment_template_vlandia" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- PRACTICE 3
+  ############################################################################################ -->
+  <NPCCharacter id="weapon_practice_stage_3_amazonian" default_group="Infantry" is_hero="false"
+    occupation="Special" culture="Culture.amazonian" name="{=amazon_weapon_dummy}Amazon Weapon Dummy"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.guard" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_3_t4" />
+        <equipment slot="Item1" id="Item.wide_heater_shield" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_3_t4" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_2haxe_1_t4" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.western_spear_3_t3" />
+        <equipment slot="Item1" id="Item.wide_heater_shield" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_3_t4" />
+        <equipment slot="Item2" id="Item.highland_ranger_bow" />
+        <equipment slot="Item3" id="Item.barbed_arrows" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_2haxe_1_t4" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_2haxe_1_t4" />
+        <equipment slot="Item2" id="Item.highland_ranger_bow" />
+        <equipment slot="Item3" id="Item.barbed_arrows" />
+      </EquipmentRoster>
+      <EquipmentSet id="npc_wanderer_equipment_template_vlandia" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- GEAR DUMMY
+  ############################################################################################ -->
+  <NPCCharacter id="gear_dummy_amazonian" default_group="Infantry" is_hero="false"
+    occupation="Special" culture="Culture.amazonian" name="{=amazon_gear_dummy}Amazonian Gear Dummy"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.guard" />
+    </face>
+    <skills></skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_sickle_1_t1" />
+        <equipment slot="Head" id="Item.kettle_helmet_over_laced_coif" />
+        <equipment slot="Body" id="Item.aketon" />
+        <equipment slot="Leg" id="Item.leather_boots" />
+        <equipment slot="Gloves" id="Item.leather_gloves" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- Tournament templates for one, two and four participants -->
+  <!--  
+        One participant Equipment:
+        - Axe and shield
+        - Bow and Arrow (With Axe Backup)
+        - Two handed sword
+  -->
+
+  <!-- May Be Add Pugio for rofl? -->
+
+  <NPCCharacter id="tournament_template_amazonian_one_participant_set_v1" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_one_participant_set_v1"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_hammer_2_t1" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_one_participant_set_v2" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_one_participant_set_v2"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.hooked_cleaver" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_one_participant_set_v3" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_one_participant_set_v3"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_two_participant_set_v1" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_two_participant_set_v1"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_hammer_2_t1" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_hammer_2_t1" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_two_participant_set_v2" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_two_participant_set_v2"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_hammer_2_t1" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_two_participant_set_v3" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_two_participant_set_v3"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_maul_t1_2" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_maul_t1_2" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_two_participant_set_v4" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_two_participant_set_v4"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.empire_lance_1_t3_blunt" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.empire_lance_1_t3_blunt" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_four_participant_set_v1" default_group="Infantry"
+    level="6" name="{=!}tournament_template_vlandia_four_participant_set_v1"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_four_participant_set_v2" default_group="Infantry"
+    level="6" name="{=!}tournament_template_vlandia_four_participant_set_v2"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_maul_t1_2" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_maul_t1_2" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_maul_t1_2" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.peasant_maul_t1_2" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_four_participant_set_v3" default_group="Infantry"
+    level="6" name="{=!}tournament_template_vlandia_four_participant_set_v3"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_four_participant_set_v4" default_group="Infantry"
+    level="6" name="{=!}tournament_template_vlandia_four_participant_set_v4"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.pugio" />
+        <equipment slot="Item1" id="Item.throwing_stone" />
+        <equipment slot="Item2" id="Item.throwing_stone" />
+        <equipment slot="Item3" id="Item.throwing_stone" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+
+  <!-- 
+    This section contains notables for use in towns and villages
+    The game will auto generate them with names and use them throughout the game in Amazonian culuture
+  settlements
+    For towns, these are:
+      - Merchant
+      - Artisan
+      - GangLeader
+
+      Then for villages:
+      - Headman
+      - RuralNotable
+
+    Also preacher and outlaw, not sure what they are used for, but probs important
+  -->
+  <!-- First towns: Merchant, Artisan and GangLeader-->
+  <!-- voice="curt" -->
+  <NPCCharacter id="spc_notable_amazonian_merch_1" name="{=!} Clever Amazonian Merchant"
+    voice="ironic"
+    is_template="true" default_group="Infantry" is_female="true" is_hero="false"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills" occupation="Merchant"
+  >
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Calculating" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Rich_1" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="spc_notable_amazonian_merch_2" name="{=!} Daring Amazonian Merchant"
+    voice="earnest" is_template="true" default_group="Infantry" is_female="true" is_hero="false"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills" occupation="Merchant"
+  >
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Calculating" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Rich_1" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- voice="softspoken" -->
+  <NPCCharacter id="spc_notable_amazonian_merch_3" name="{=!} Generous Amazonian Merchant"
+    voice="earnest" is_template="true" default_group="Infantry" is_female="true" is_hero="false"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills" occupation="Merchant">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Rich_1" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="spc_notable_amazonian_artisan_1" name="{=!} Generous Amazonian Artisan"
+    voice="earnest" is_female="true" is_template="true" default_group="Infantry" is_hero="false"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills" occupation="Artisan">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Rich_1" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- voice="softspoken" -->
+  <NPCCharacter id="spc_notable_amazonian_artisan_2" name="{=!} Pacifist Amazonian Artisan"
+    voice="ironic" is_female="true" is_template="true" default_group="Infantry" is_hero="false"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills" occupation="Artisan">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Valor" value="-2" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Mercy" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Rich_1" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- voice="curt" -->
+  <NPCCharacter id="spc_notable_amazonian_gangleader_1" name="{=!} Noble Amazonian GangLeader"
+    voice="ironic" is_template="true" default_group="Infantry" is_female="true" is_hero="false"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills" occupation="GangLeader">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Mercy" value="1" />
+      <Trait id="Honor" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- voice="curt" -->
+  <NPCCharacter id="spc_notable_amazonian_gangleader_2" name="{=!} Harsh Amazonian GangLeader"
+    voice="ironic" is_template="true" default_group="Infantry" is_female="true" is_hero="false"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills" occupation="GangLeader">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Mercy" value="-1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="spc_notable_amazonian_gangleader_3" name="{=!} Timid Amazonian GangLeader"
+    voice="earnest" is_template="true" default_group="Infantry" is_female="true" is_hero="false"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills" occupation="GangLeader">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Mercy" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- Then Villages: Headman and RuralNotable -->
+  <!-- name="{=!} Brave Amazonian Headman" -->
+  <NPCCharacter id="spc_notable_amazonian_headman_1" name="{=!} amazonian devious headman"
+    voice="earnest" is_female="true" is_template="true" default_group="Infantry" is_hero="false"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills" occupation="Headman">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Calculating" value="-1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- voice="softspoken"  
+  i was need to change voice to earnest because other for headmans were
+  speaking like male 
+  version 1.5.7
+  11.11.26
+  -->
+  <!-- name="{=!} Peaceful Amazonian Headman" -->
+  <NPCCharacter id="spc_notable_amazonian_headman_2" name="{=!} amazonian rebellious headman"
+    voice="earnest" is_female="true" is_template="true" default_group="Infantry" is_hero="false"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills" occupation="Headman">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- voice="curt" -->
+  <!-- name="{=!}  Clever Amazonian Headman" -->
+  <NPCCharacter id="spc_notable_amazonian_headman_3" name="{=!} amazonian conservative headman"
+    voice="earnest" is_female="true" is_template="true" default_group="Infantry" is_hero="false"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills" occupation="Headman">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Calculating" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- voice="earnest" -->
+  <!-- name="{=!} Generous Amazonian Yeoman" -->
+  <NPCCharacter id="spc_notable_amazonian_rural_1" name="{=!} Amazonian gruff rural notable"
+    voice="earnest" is_female="true" is_template="true" default_group="Infantry" is_hero="false"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills"
+    occupation="RuralNotable">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- voice="curt" -->
+  <!-- name="{=!} Clever Amazonian Yeoman" -->
+  <NPCCharacter id="spc_notable_amazonian_rural_2" name="{=!} Amazonian rural notable agreeable"
+    voice="ironic"
+    is_female="true" is_template="true" default_group="Infantry" is_hero="false"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills"
+    occupation="RuralNotable">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Calculating" value="1" />
+      <Trait id="Generosity" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Middle_1" />
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- Extra character, Preachers -->
+  <NPCCharacter id="spc_amazonian_preacher" name="{=!} Righteous Amazonian Preacher" voice="earnest"
+    is_template="true" default_group="Infantry" is_female="true" culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level21_template_skills"
+    occupation="Preacher">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Traits>
+      <Trait id="Generosity" value="1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Common_Rich_1" />
+      <EquipmentSet id="Amazonian_Common_Rich_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- When a rebellion happens lords have to be generated, this is a template for Amazonian lords
+  to
+  generate from-->
+  <NPCCharacter id="spc_amazonian_noble_template" name="{=!} Amazonian Template Noble"
+    is_female="true" is_template="true" default_group="Infantry" is_hero="false"
+    culture="Culture.amazonian" skill_template="SkillSet.amazonian_super_lady_template_skills" occupation="Lord">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <Traits>
+      <Trait id="ArcherFIghtingSkills" value="10" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="CavalryFightingSkills" value="5" />
+      <Trait id="HuscarlFightingSkills" value="5" />
+      <Trait id="Commander" value="17" />
+      <Trait id="Politician" value="13" />
+      <Trait id="Manager" value="17" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Valor" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentSet id="Amazonian_Sagittarius_Equipment" />
+      <EquipmentSet id="Amazonian_Sagittarius_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- Teachers, used during child education stages -->
+  <!-- Master-at-arms -->
+  <NPCCharacter id="child_education_templates_stage_2_page_0_branch_0_amazonian"
+    name="{=!}stage_2_page_0_branch_0_amazonian"
+    age="28"
+    default_group="Infantry"
+    is_hero="false"
+    occupation="Lord"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills" is_female="true"
+    is_template="true">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentSet id="Teacher_Master_Equipment" />
+      <EquipmentSet id="Teacher_Master_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- Steward -->
+  <NPCCharacter id="child_education_templates_stage_2_page_0_branch_1_amazonian"
+    name="{=!}stage_2_page_0_branch_1_amazonian"
+    age="28"
+    default_group="Infantry"
+    is_hero="false"
+    occupation="Lord"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills" is_female="true"
+    is_template="true">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentSet id="Teacher_Steward_Equipment" />
+      <EquipmentSet id="Teacher_Steward_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- Artisan -->
+  <NPCCharacter id="child_education_templates_stage_2_page_0_branch_2_amazonian"
+    name="{=!}stage_2_page_0_branch_2_amazonian"
+    age="28"
+    default_group="Infantry"
+    is_hero="false"
+    occupation="Lord"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills" is_female="true"
+    is_template="true">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentSet id="Teacher_Artisan_Equipment" />
+      <EquipmentSet id="Teacher_Artisan_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- Scholar -->
+  <NPCCharacter id="child_education_templates_stage_2_page_0_branch_3_amazonian"
+    name="{=!}stage_2_page_0_branch_3_amazonian"
+    age="28"
+    default_group="Infantry"
+    is_hero="false"
+    occupation="Lord"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills" is_female="true"
+    is_template="true">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentSet id="Teacher_Scholar_Equipment" />
+      <EquipmentSet id="Teacher_Scholar_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- Huntsmen -->
+  <NPCCharacter id="child_education_templates_stage_2_page_0_branch_4_amazonian"
+    name="{=!}stage_2_page_0_branch_4_amazonian"
+    age="28"
+    default_group="Infantry"
+    is_hero="false"
+    occupation="Lord"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills" is_female="true"
+    is_template="true">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentSet id="Teacher_Huntsmen_Equipment" />
+      <EquipmentSet id="Teacher_Huntsmen_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- Minstrel -->
+  <NPCCharacter id="child_education_templates_stage_2_page_0_branch_5_amazonian"
+    name="{=!}stage_2_page_0_branch_5_amazonian"
+    age="28"
+    default_group="Infantry"
+    is_hero="false"
+    occupation="Lord"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level1_template_skills" is_female="true"
+    is_template="true">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills />
+    <Equipments>
+      <EquipmentSet id="Teacher_Minstrel_Equipment" />
+      <EquipmentSet id="Teacher_Minstrel_Equipment" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+</NPCCharacters>

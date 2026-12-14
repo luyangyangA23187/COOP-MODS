@@ -1,6 +1,6 @@
 # CoopFamily —— 联机用「家族 / 婚姻 / 生育」规则模组
 
-给 Bannerlord Coop（v0.1.7 / 游戏 v1.4.8）专用服务器做的规则模组：同性/近亲婚姻、快捷求婚、多配偶（后宫，第一个娶的是正妻、后面的是妾室）、抢婚、子女上限与入族、生育概率、快速成长。
+给 Bannerlord Coop（v0.1.7 / 游戏 v1.4.8）专用服务器做的规则模组：同性/近亲婚姻、快捷求婚、多配偶（后宫，第一个娶的是正妻、后面的是妾室）、抢婚、子女上限（家族上限 + 单人上限）与入族、生育概率、快速成长。
 服务端权威：**婚姻判定只在服务端**（`FamilyRules.EvaluateMarriageRequest`），客户端不跑规则，只做对话可见性的粗筛，并应用服务端广播的配偶文档（`doc=spouse`）。
 
 - 当前版本：**1.1.3**（版本号在 `CoopFamily.csproj` 与 `ModuleTemplate\SubModule.xml`，两处必须一致）
@@ -48,6 +48,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File mods\CoopFamily\uninstall.ps
 - **服务端那份是权威的**：能不能结婚、子女上限、生育概率都由它决定；
 - 客户端那份只影响**界面显示**；读不到时用 `Config.CreatePermissiveClientDefaults()` 的宽松默认值（关系门槛 0、同性/近亲允许、多配偶开），避免"只有主机能看到求婚"；
 - `minRelationForMarriage` 只有**显式配置过**才生效（`RelationGateConfigured`）。
+- `perHeroChildLimit`（默认 3）是**单人**上限：父母任一方自己活着的孩子达到这个数就不再怀；一夫多妻时按父母各自的孩子数分开算（`FamilyRules.CheckPerHeroChildLimit`），`0` = 关闭、只按家族上限（`playerMaxChildren` / `lordMaxChildren`）。
 
 键的完整列表见 `Config.cs` 与说明书。
 
@@ -118,5 +119,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\selftest-coopfamily-cl
 ## 发布流程
 
 1. `tools\bump-version.ps1 -Mod CoopFamily -Version X.Y.Z`
-2. 更新 `release-docs\安装说明.txt` 与 `../../CHANGELOG.md`
+2. 更新 `release-docs\安装说明.txt`
 3. `build.ps1` → 打 zip → `git commit` → `git tag CoopFamily-vX.Y.Z`

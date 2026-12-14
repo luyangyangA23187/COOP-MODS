@@ -8,6 +8,7 @@
 | `Features\Progression` / `Client\CharacterScreen` | 技能经验、兵种经验、升级速度、最低学习效率、技能精通与角色界面提醒 | [成长](成长.md) |
 | `Features\Items` | 物品与词缀的正版对象归一 | [物品](物品.md) |
 | `Features\Clan` | 新建家族部队补兵、就近征兵、不捐兵、不被 NPC 军团征召 | [家族部队](家族部队.md) |
+| `Features\Companion` | 跟同部队的家族成员对话，派人去别国招兵并按距离算往返时间 | [代征兵](代征兵.md) |
 | `Features\Kingdom` | 雇佣兵建军团、围城中参与王国决策 | [王国](王国.md) |
 | `Features\Battle` | 战场人数、原生 Agent 容量、坐骑预算、原生/托管性能优化与 host 无人马清理 | [战斗](战斗.md) |
 | `Features\Equipment` | 队伍界面换装、COOP 基线修正与装备防吞 | [装备](装备.md) |

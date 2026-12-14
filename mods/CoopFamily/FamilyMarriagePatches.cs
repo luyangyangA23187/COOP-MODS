@@ -202,11 +202,35 @@ namespace CoopFamily
                 return false;
             }
 
+            bool firstIsPlayer = FamilyRules.IsPlayerHero(firstHero);
+            bool secondIsPlayer = FamilyRules.IsPlayerHero(secondHero);
+            bool firstMarried = HasLivingSpouseOtherThan(firstHero, secondHero);
+            bool secondMarried = HasLivingSpouseOtherThan(secondHero, firstHero);
+            bool npcMonogamy = cfg.OnlyPlayerPolygamy && !firstIsPlayer && !secondIsPlayer;
+
             // 抢婚/多配偶时允许多段恋爱关系，否则已婚角色的旧恋情会直接卡死。
-            if (!cfg.AllowMultipleSpouses
+            // 若 OnlyPlayerPolygamy=true，NPC 之间仍走一夫一妻，不能多婚或互抢。
+            if ((!cfg.AllowMultipleSpouses || npcMonogamy)
                 && (HasOtherCourtship(firstHero, secondHero) || HasOtherCourtship(secondHero, firstHero)))
             {
                 return false;
+            }
+
+            if (cfg.AllowMultipleSpouses)
+            {
+                if (npcMonogamy && (firstMarried || secondMarried))
+                {
+                    return false;
+                }
+
+                if (firstIsPlayer != secondIsPlayer)
+                {
+                    bool npcMarried = firstIsPlayer ? secondMarried : firstMarried;
+                    if (npcMarried && !cfg.AllowMarryMarriedTarget)
+                    {
+                        return false;
+                    }
+                }
             }
 
             // 把已婚的别家族长卷进来会留下无主家族，只有玩家方参与时才需要拦。

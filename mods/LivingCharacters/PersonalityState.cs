@@ -8,6 +8,7 @@ namespace LivingCharacters
     /// 旧档缺少字段必须走 Legacy，保持旧 StringId 算法逐字一致。</summary>
     internal static class PersonalityState
     {
+        public const int MissingMode = -2;
         public const int LegacyMode = 0;
         public const int SeededMode = 1;
         public const int LegacyAlgorithmVersion = 0;

@@ -4,9 +4,9 @@
        客户端与服务端用同一份 DLL，运行时用 CoopBridge.Env.IsServer 分流。 -->
   <PropertyGroup>
     <AssemblyName>CoopBattleImmersion</AssemblyName>
-    <Version>0.4.2</Version>
-    <AssemblyVersion>0.4.2.0</AssemblyVersion>
-    <FileVersion>0.4.2.0</FileVersion>
+    <Version>0.6.0</Version>
+    <AssemblyVersion>0.6.0.0</AssemblyVersion>
+    <FileVersion>0.6.0.0</FileVersion>
     <RootNamespace>CoopBattleImmersion</RootNamespace>
     <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>

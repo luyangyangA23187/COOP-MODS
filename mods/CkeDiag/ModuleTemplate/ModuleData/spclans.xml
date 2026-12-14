@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Factions>
+
+
+<!-- ==================== RHODOK CLANS ==================== -->
+
+  <Faction id="rho_clan_culmarr"
+           name="{=clan.rho_clan_culmarr}德尔·库马拉"
+           tier="4"
+           owner="Hero.rho_lord_talbar"
+           culture="Culture.rhodok"
+           super_faction="Kingdom.rhodok"
+           initial_home_settlement="Settlement.town_N1"
+           banner_key="31.90.90.1836.1836.768.788.0.0.-30.305.116.126.659.659.594.713.0.1.23.304.116.126.659.659.951.698.0.0.341.315.116.126.451.451.771.748.0.1.-1.325.116.126.527.527.775.911.0.1.0" />
+
+  <Faction id="rho_clan_grunwald"
+           name="{=clan.cfe_BanuHatemClan}德尔·格伦瓦尔德"
+           tier="5"
+           owner="Hero.rho_lord_grunwalder"
+           culture="Culture.rhodok"
+           super_faction="Kingdom.rhodok"
+           initial_home_settlement="Settlement.town_N1"
+           banner_key="11.171.166.1528.1528.764.764.0.0.0.156.116.67.553.556.764.764.0.0.0" />
+
+   <Faction id="rho_clan_velucald"
+           name="{=clan.rho_clan_velucald}德尔·韦卢卡尔德"
+           tier="5"
+           owner="Hero.rho_lord_verluc"
+           culture="Culture.rhodok"
+           super_faction="Kingdom.rhodok"
+           initial_home_settlement="Settlement.town_N1"
+           banner_key="31.90.90.1836.1836.768.788.0.0.-30.301.116.90.647.647.764.694.0.1.-180.301.116.90.647.647.624.718.0.1.-150.301.116.90.647.647.917.712.0.1.-205.149.116.90.696.696.758.887.0.1.0" />
+
+  <Faction id="rho_clan_jalenald"
+           name="{=clan.rho_clan_jalenald}德尔·贾伦奥尔德"
+           tier="5"
+           owner="Hero.rho_lord_dumont"
+           culture="Culture.rhodok"
+           super_faction="Kingdom.rhodok"
+           initial_home_settlement="Settlement.town_N1"
+           banner_key="31.90.90.1836.1836.768.788.0.0.-30.306.116.90.659.659.594.713.0.1.23.306.116.90.659.659.951.698.0.0.341.346.116.90.451.451.775.883.0.1.-3" />
+
+
+<!-- ==================== DEL JELCHARA (rho_clan_jelchara) ==================== -->
+
+  <Faction id="rho_clan_jelchara"
+           name="{=clan.rho_clan_jelchara}德尔·杰尔查拉"
+           tier="4"
+           owner="Hero.rho_lord_graverth"
+           culture="Culture.rhodok"
+           super_faction="Kingdom.rhodok"
+           initial_home_settlement="Settlement.town_N1"
+           banner_key="31.90.90.1836.1836.768.788.0.0.-30.206.116.2.501.501.960.701.0.1.355.139.116.2.762.762.695.899.0.0.-12"
+           text = "德尔·杰尔查拉是查拉斯的富商，世世代代遭受海盗的骚扰，而男爵们却忙于挥剑试图开辟通往巴旦尼亚的道路。厌倦了等待那些不愿保护他们海岸的领主，该家族集结了附近的低地村民，加入了罗多克叛乱，希望推翻戴·科尔坦，夺回他们在查拉斯的家族家园。"/>
+
+
+<!-- ==================== SONS OF BEINLAND (minor faction) ==================== -->
+
+  <Faction
+        id="bein_sons"
+           name="贝因兰之子"
+           initial_home_settlement="Settlement.town_N1"
+           banner_key="31.89.89.1836.1836.768.788.1.0.-30.212.1.89.704.704.764.764.0.1.0"
+           color="FF019678"
+           color2="FF4E1A13"
+           culture="Culture.nord"
+         default_party_template="PartyTemplate.bein_sons_party_template"
+           settlement_banner_mesh="encounter_flag_f"
+           is_minor_faction="true"
+           is_outlaw="true"
+           tier="4"
+           text="贝因兰的子嗣是一支由贝因兰北海岸的捕鲸者和海象猎人组成的顽强雇佣兵团——他们是哈尔达尔的后裔，哈尔达尔最初建立了诺德维格，以便在国王、伯爵和收税官的势力范围之外生存。他们对大陆的纷争几乎漠不关心，用船桨和鱼叉换取斧头和标枪，并将他们的钢铁武器卖给任何能满足他们开价的人。他们固执、孤僻，在登船格斗中毫不留情，虽然是难以管教的盟友，却是顽强的守卫者，在薪水更高的士兵溃败之后，他们依然能坚守盾墙。">
+        <minor_faction_character_templates>
+            <template
+                id="NPCCharacter.bein_sons_leader" />
+                <template
+                id="NPCCharacter.bein_sons_hero1" />
+            <template
+                id="NPCCharacter.bein_sons_hero2" />
+                <template
+                id="NPCCharacter.bein_sons_hero3" />
+        </minor_faction_character_templates>
+  </Faction>
+
+<!-- ==================== COMPANY OF THE IRON THISTLE (mercenary clan) ==================== -->
+
+  <Faction
+        id="company_iron_thistle"
+           name="铁蓟团"
+           short_name="Iron Thistle"
+           initial_home_settlement="Settlement.village_V3_4"
+           banner_key="31.72.72.1836.1836.768.788.1.0.-30.207.153.72.735.735.775.793.0.1.-18"
+           color="FF00667F"
+           color2="FFA8CEAB"
+           culture="Culture.rhodok"
+         default_party_template="PartyTemplate.iron_thistle_party_template"
+           settlement_banner_mesh="encounter_flag_f"
+           is_minor_faction="true"
+           is_clan_type_mercenary="true"
+           tier="4"
+           text="铁蓟团是一支罗多克自由佣兵团，其名称取自紧紧抓附在伊斯蒂安纳尔周围梯田山坡上的多刺高地蓟草——顽固、尖锐，且无法根除。秉承罗多克的习俗，他们像一排竖起的长矛丛林一样作战，并由弩手提供掩护：在冲锋时射出弩箭，随后用一堵支撑的长矛墙来击碎残存的敌军。他们将长矛卖给任何能满足其开价的人，但为了任何能让罗多克统治高地山谷的事业，他们会战斗得最为激烈。">
+        <minor_faction_character_templates>
+            <template id="NPCCharacter.iron_thistle_leader" />
+            <template id="NPCCharacter.iron_thistle_hero1" />
+            <template id="NPCCharacter.iron_thistle_hero2" />
+            <template id="NPCCharacter.iron_thistle_hero3" />
+        </minor_faction_character_templates>
+  </Faction>
+
+</Factions>

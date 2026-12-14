@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rhodok ship upgrades: copies of every Nord-available piece plus ALL
+     ballista pieces, re-gated to Culture.rhodok (NavalDLC pieces untouched). -->
+<ShipUpgradePieces>
+	<ShipUpgradePiece
+			id="rho_side_northern_shields_lvl1"
+			name="{=rho_pavise_l1}Rhodok Board Shields"
+			description="{=rho_pavise_l1d}A row of sturdy plank board shields lashed to the rails, giving the crew cover and some protection from projectiles."
+			slot_prefab_child_id="rho_pavise_lvl1"
+			light_value="450"
+			medium_value="950"
+			heavy_value="1850"
+			required_port_level="1"
+			required_culture_1_id="Culture.rhodok"
+			required_culture_2_id="Culture.rhodok"
+			crew_shield_hit_points_bonus_multiplier="0.2"
+			combat_factor_bonus_multiplier="0.05">
+			<TargetSlots>
+				<ShipSlot
+					id="side" />
+			</TargetSlots>
+		</ShipUpgradePiece>
+	<ShipUpgradePiece
+			id="rho_side_northern_shields_lvl2"
+			name="{=rho_pavise_l2}Rhodok Reinforced Board Shields"
+			description="{=rho_pavise_l2d}Reinforced plank board shields along the sides, giving the crew cover and moderate protection from projectiles."
+			slot_prefab_child_id="rho_pavise_lvl2"
+			light_value="1050"
+			medium_value="2350"
+			heavy_value="4650"
+			required_port_level="2"
+			required_culture_1_id="Culture.rhodok"
+			required_culture_2_id="Culture.rhodok"
+			crew_shield_hit_points_bonus_multiplier="0.35"
+			combat_factor_bonus_multiplier="0.08">
+			<TargetSlots>
+				<ShipSlot
+					id="side" />
+			</TargetSlots>
+		</ShipUpgradePiece>
+	<ShipUpgradePiece
+			id="rho_side_northern_shields_lvl3"
+			name="{=rho_pavise_l3}Rhodok Pavises"
+			description="{=rho_pavise_l3d}A solid wall of tall Rhodok pavises, giving the crew cover and excellent protection from projectiles."
+			slot_prefab_child_id="rho_pavise_lvl3"
+			light_value="2250"
+			medium_value="5150"
+			heavy_value="10150"
+			required_port_level="3"
+			required_culture_1_id="Culture.rhodok"
+			required_culture_2_id="Culture.rhodok"
+			crew_shield_hit_points_bonus_multiplier="0.5"
+			combat_factor_bonus_multiplier="0.1">
+			<TargetSlots>
+				<ShipSlot
+					id="side" />
+			</TargetSlots>
+		</ShipUpgradePiece>
+</ShipUpgradePieces>

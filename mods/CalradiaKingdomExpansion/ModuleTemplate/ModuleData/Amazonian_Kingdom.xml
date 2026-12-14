@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Kingdoms>
+    <!--kingdom factions-->
+    <Kingdom
+        id="amazonian"
+        initial_home_settlement="Settlement.town_amazonian_01"
+        owner="Hero.amazonian_noble_1_1"
+        banner_key="11.1.19.1836.1836.768.788.1.0.-30.340.128.116.243.311.764.524.0.1.359.138.128.116.440.440.629.794.0.1.-1.138.128.116.440.440.899.794.0.0.0"
+        primary_banner_color="0xff830808"
+        secondary_banner_color="0xffcac1ba"
+        color="FF541D1A"
+        color2="FFcac1ba"
+        culture="Culture.amazonian"
+        settlement_banner_mesh="encounter_flag_a"
+        flag_mesh="info_screen_flags_b"
+        name="{=amazon_kingdom_name}Amazonia"
+        short_name="{=amazon_kingdom_short_name}Amazonia"
+        title="{=amazon_kingdom_title}The Land of the Amazonian Kingdom"
+        ruler_title="{=amazon_kingdom_ruler_title}The Great Guardian of the Amazons"
+        text="{=amazon_kingdom_text}It is difficult to call Amazonia a kingdom in the classical feudal sense of the word. The ruling dynasty does not always retain the crown by right of blood inheritance. The next ruler is chosen by a veche, where the leaders of the Amazonian clans gather. This unique system has existed since ancient times, which means it is also in effect in the current Fourth Kingdom of the Amazons. However, the immutable law is far from the only problem for Taarna, the acting ruler of Amazonia. The kingdom is wedged between hostile Sturgia and the Khuzait Khanate, while the Imperials have long dreamed of exacting tribute from the Amazonian clans. On top of this, Amazonia is effectively divided into two parts: the mountainous and the steppe, and these differences run much deeper than they appear. While the steppe Amazons are known for their free-spirited ways and horsemanship, the mountain maidens preserve ancient traditions, live in the forests, and excel with the bow. Moreover, the mountain and steppe clans often feud with each other. In other words, the ruler of Amazonia must navigate between the west and east of the realm, maintain peace with neighbours, and, of course, lead armies. Yet when war comes to these lands, the Amazons set aside politics and unite their forces to defend their homeland.">
+        <relationships>
+            <relationship
+                kingdom="Kingdom.khuzait"
+                value="-1"
+                isAtWar="true" />
+        </relationships>
+        <policies>
+            <policy
+                id="policy_feudal_inheritance" />
+        </policies>
+    </Kingdom>
+</Kingdoms>

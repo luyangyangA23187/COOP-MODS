@@ -104,6 +104,10 @@ battle_formation_casualty_cache = false
 battle_horse_cleanup = true
 battle_horse_cleanup_delay_seconds = 30
 
+# 白天战场：野战与攻城进场后把场景时间固定为 12:00。
+# 只改光照与火把显示，不动战役时间、不影响战斗结算与行动力；只在本机客户端生效。
+battle_daytime = true
+
 # ── 家族界面角色工具（客户端） ───────────────────────────────
 
 appearance_enable = true
@@ -112,6 +116,22 @@ appearance_enable = true
 # 未分配属性点和专精点按当前等级完整重建，技能等级与技能经验归零（角色等级不变）。
 # 洗完按 C 打开角色界面重新点。
 perk_reset_enable = true
+
+# true = 家族界面也允许给酒馆雇佣的同伴改名（同步到所有玩家）。
+companion_rename_enable = true
+
+# ── 家族成员代征兵 ──────────────────────────────────────────
+
+# true = 跟队伍里的家族成员对话时多一个「我有件事跟你谈谈」→「我要你代我征兵」，
+# 选国家 → 选平民/贵族兵 → 选数量，付原版兵价后派人出发，按距离给来回时间，回来时带回该数量的兵。
+# 魅力 1 点解锁 1 个数量档（10/20/50/100/200/300）；有人正在代招时入口选项置灰。
+companion_recruit_enable = true
+
+# 折算来回赶路用的固定部队速度：小时 = 距离 / speed，天数向上取整。
+companion_recruit_speed = 4.0
+
+# 征兵本身固定耗几天（不含往返）。
+companion_recruit_days = 1
 
 # ── 诊断 ────────────────────────────────────────────────────
 

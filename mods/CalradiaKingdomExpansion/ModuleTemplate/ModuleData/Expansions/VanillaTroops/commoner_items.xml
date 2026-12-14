@@ -1,0 +1,164 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item
+  id="yddcjj"
+  name="大把穿甲箭"
+  body_name="bo_capsule_arrow"
+  holster_body_name="bo_arrow_bl_a_quiver"
+  mesh="arrow_bl_a"
+  holster_mesh="arrow_bl_a_quiver"
+  holster_mesh_with_weapon="arrow_bl_a_quiver"
+  weight="0.041"
+  flying_mesh="arrow_bl_flying"
+  appearance="1"
+  Type="Arrows"
+  item_holsters="quiver_back_middle:quiver_bolts_2:quiver_bolts"
+  holster_position_shift="0.0,0.0,0.15">
+  <ItemComponent>
+  <Weapon
+  weapon_class="Arrow"
+  stack_amount="30"
+  physics_material="missile"
+  thrust_speed="0"
+  speed_rating="0"
+  missile_speed="10"
+  weapon_length="97"
+  thrust_damage="4"
+  thrust_damage_type="Pierce"
+  item_usage="arrow_right"
+  passby_sound_code="event:/mission/combat/missile/passby"
+  rotation="0, -80, 25"
+  sticking_position="0,-0.97,0"
+  sticking_rotation="90,0,0"
+  center_of_mass="0,0,-0.13"
+  modifier_group="arrow">
+  <WeaponFlags
+  Consumable="true"
+  AmmoSticksWhenShot="true"
+  AmmoBreaksOnBounceBack="true" />
+  </Weapon>
+  </ItemComponent>
+  <Flags />
+  </Item>
+  <CraftedItem
+  id="YZKYM"
+  name="优质阔叶矛"
+  crafting_template="TwoHandedPolearm"
+  culture="Culture.sturgia"
+  modifier_group="polearm">
+  <Pieces>
+  <Piece
+  id="spear_blade_40"
+  Type="Blade"
+  scale_factor="100" />
+  <Piece
+  id="spear_guard_7"
+  Type="Guard"
+  scale_factor="100" />
+  <Piece
+  id="spear_handle_16"
+  Type="Handle"
+  scale_factor="100" />
+  </Pieces>
+  </CraftedItem>
+  <CraftedItem
+  id="qxtm"
+  name="步兵投矛"
+  crafting_template="TwoHandedPolearm"
+  culture="Culture.empire"
+  modifier_group="polearm">
+  <Pieces>
+  <Piece
+  id="spear_blade_1"
+  Type="Blade"
+  scale_factor="100" />
+  <Piece
+  id="spear_handle_14"
+  Type="Handle"
+  scale_factor="100" />
+  </Pieces>
+  </CraftedItem>
+  <CraftedItem
+  id="CGL"
+  name="长钩镰"
+  crafting_template="TwoHandedPolearm"
+  culture="Culture.vlandia"
+  modifier_group="polearm">
+  <Pieces>
+  <Piece
+  id="spear_blade_33"
+  Type="Blade"
+  scale_factor="120" />
+  <Piece
+  id="spear_handle_8"
+  Type="Handle"
+  scale_factor="80" />
+  <Piece
+  id="default_polearm_pommel"
+  Type="Pommel" />
+  </Pieces>
+  </CraftedItem>
+  <CraftedItem
+  id="YWQQQ"
+  name="燕尾轻骑枪"
+  crafting_template="TwoHandedPolearm"
+  culture="Culture.vlandia"
+  modifier_group="polearm">
+  <Pieces>
+  <Piece
+  id="spear_blade_20"
+  Type="Blade"
+  scale_factor="100" />
+  <Piece
+  id="spear_banner_10"
+  Type="Guard"
+  scale_factor="90" />
+  <Piece
+  id="spear_handle_23"
+  Type="Handle"
+  scale_factor="110" />
+  </Pieces>
+  </CraftedItem>
+  <CraftedItem
+  id="DGQXBQ"
+  name="倒刺标枪"
+  crafting_template="Javelin"
+  culture="Culture.empire"
+  modifier_group="spear_dart_throwing">
+  <Pieces>
+  <Piece
+  id="spear_blade_38"
+  Type="Blade"
+  scale_factor="100" />
+  <Piece
+  id="spear_handle_2"
+  Type="Handle"
+  scale_factor="120" />
+  </Pieces>
+  </CraftedItem>
+  <CraftedItem
+  id="DGBQ"
+  name="帝国标枪"
+  crafting_template="Javelin"
+  culture="Culture.empire"
+  modifier_group="spear_dart_throwing">
+  <Pieces>
+  <Piece
+  id="spear_blade_38"
+  Type="Blade"
+  scale_factor="120" />
+  <Piece
+  id="spear_guard_7"
+  Type="Guard"
+  scale_factor="80" />	
+  <Piece
+  id="spear_handle_11"
+  Type="Handle"
+  scale_factor="120" />
+  <Piece
+  id="spear_pommel_5"
+  Type="Pommel"
+  scale_factor="100" />
+  </Pieces>
+  </CraftedItem>
+</Items>

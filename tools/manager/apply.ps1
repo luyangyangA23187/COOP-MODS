@@ -22,6 +22,7 @@ function Fail($msg) {
 function Find-Install {
     $candidates = @()
     if ($Install) { $candidates += $Install }
+    $candidates += 'D:\File\WorkSpace\dsh-im\coop-mods-workspace\COOP 1.5.7\DedicatedServer-v019'
     $candidates += 'D:\File\WorkSpace\dsh-im\coop-mods-workspace\COOP 1.4.8\DedicatedServer'
     if ($env:ProgramFiles) {
         $candidates += (Join-Path $env:ProgramFiles 'Steam\steamapps\workshop\content\261550\3770450698\DedicatedServer')
@@ -181,5 +182,5 @@ if (-not $main.Text.Contains($markerBegin)) {
 
 Write-Host ""
 Write-Host "== 注入完成 ==" -ForegroundColor Green
-Write-Host "完全退出管理器（托盘 → 退出管理器）后重新启动，左侧导航会多出「模组」。" -ForegroundColor Cyan
+Write-Host "完全退出管理器（托盘 → 退出管理器）后重新启动，左侧导航会多出「模组增强」。" -ForegroundColor Cyan
 Write-Host "撤销：powershell -File tools\manager\apply.ps1 -Remove" -ForegroundColor DarkGray

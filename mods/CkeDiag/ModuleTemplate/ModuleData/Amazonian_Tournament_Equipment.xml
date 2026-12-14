@@ -1,0 +1,262 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<NPCCharacters>
+  <NPCCharacter id="tournament_template_amazonian_one_participant_set_v1_standard" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_one_participant_set_v1"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.battle_axe_t4" />
+        <equipment slot="Item1" id="Item.leather_round_shield" />
+        <equipment slot="Item2" id="Item.eastern_spear_4_t4" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_one_participant_set_v2_standard" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_one_participant_set_v2"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.sturgia_mace_2_t4" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_one_participant_set_v3_standard" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_one_participant_set_v3"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.battania_polearm_1_t5" />
+        <equipment slot="Item1" id="Item.decorated_steppe_shield" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_two_participant_set_v1_standard" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_two_participant_set_v1"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.khuzait_sword_2_t3" />
+        <equipment slot="Item1" id="Item.eastern_javelin_1_t2" />
+        <equipment slot="Item2" id="Item.decorated_steppe_shield" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.khuzait_sword_2_t3" />
+        <equipment slot="Item1" id="Item.decorated_steppe_shield" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_two_participant_set_v2_standard" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_two_participant_set_v2"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.highland_ranger_bow" />
+        <equipment slot="Item1" id="Item.barbed_arrows" />
+        <equipment slot="Item2" id="Item.battania_2hsword_4_t4" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.empire_mace_2_t4" />
+        <equipment slot="Item1" id="Item.stronger_reinforced_kite_shield" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_two_participant_set_v3_standard" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_two_participant_set_v3"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.battania_2hsword_4_t4" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.battania_2hsword_4_t4" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_two_participant_set_v4_standard" default_group="Infantry"
+    level="6" name="{=!}tournament_template_amazonian_two_participant_set_v4"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.northern_axe_t3" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.northern_axe_t3" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_four_participant_set_v1_standard" default_group="Infantry"
+    level="6" name="{=!}tournament_template_vlandia_four_participant_set_v1"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.battania_polearm_1_t5" />
+        <equipment slot="Item1" id="Item.eastern_javelin_3_t4" />
+        <equipment slot="Item2" id="Item.eastern_javelin_3_t4" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.battania_polearm_1_t5" />
+        <equipment slot="Item1" id="Item.eastern_javelin_3_t4" />
+        <equipment slot="Item2" id="Item.eastern_javelin_3_t4" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.sturgia_axe_5_t5" />
+        <equipment slot="Item1" id="Item.heavy_round_shield" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.sturgia_axe_5_t5" />
+        <equipment slot="Item1" id="Item.heavy_round_shield" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_four_participant_set_v2_standard" default_group="Infantry"
+    level="6" name="{=!}tournament_template_vlandia_four_participant_set_v2"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.battania_2hsword_4_t4" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.battania_2hsword_4_t4" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.empire_mace_2_t4" />
+        <equipment slot="Item1" id="Item.tall_heater_shield" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.empire_mace_2_t4" />
+        <equipment slot="Item1" id="Item.tall_heater_shield" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_four_participant_set_v3_standard" default_group="Infantry"
+    level="6" name="{=!}tournament_template_vlandia_four_participant_set_v3"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.khuzait_polearm_1_t4" />
+        <equipment slot="Item1" id="Item.steppe_war_bow" />
+        <equipment slot="Item2" id="Item.steppe_arrows" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.khuzait_polearm_1_t4" />
+        <equipment slot="Item1" id="Item.steppe_war_bow" />
+        <equipment slot="Item2" id="Item.steppe_arrows" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.tall_heater_shield" />
+        <equipment slot="Item1" id="Item.sturgia_axe_5_t5" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.tall_heater_shield" />
+        <equipment slot="Item1" id="Item.sturgia_axe_5_t5" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="tournament_template_amazonian_four_participant_set_v4_standard" default_group="Infantry"
+    level="6" name="{=!}tournament_template_vlandia_four_participant_set_v4"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.infantry_heavyinfantry_level6_template_skills">
+    <face>
+      <face_key_template value="BodyProperty.mod_amazonian_face_template_young" />
+    </face>
+    <skills></skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.khuzait_sword_1_t2" />
+        <equipment slot="Item1" id="Item.decorated_steppe_shield" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.khuzait_sword_1_t2" />
+        <equipment slot="Item1" id="Item.decorated_steppe_shield" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.battania_2hsword_4_t4" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.battania_2hsword_4_t4" />
+      </EquipmentRoster>
+      <EquipmentSet id="Amazonian_Common_Middle_1" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+</NPCCharacters>

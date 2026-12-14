@@ -2,7 +2,7 @@
 <Module>
 	<Name value="Multiple Fix"/>
 	<Id value="MultipleFix"/>
-	<Version value="v2.4.2" />
+	<Version value="v2.5.1" />
 	<DefaultModule value="false"/>
 	<ModuleCategory value="Singleplayer"/>
 	<Official value="false"/>
@@ -20,5 +20,8 @@
 		</SubModule>
 	</SubModules>
 	<Xmls>
+		<XmlNode>
+			<XmlName id="Skins" path="skins" />
+		</XmlNode>
 	</Xmls>
 </Module>

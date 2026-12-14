@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rhodok naval party templates. Mirror the NavalDLC per-culture naval templates
+     so the Rhodok culture is a fully-configured naval culture:
+       * fishing_party_template_rhodok  -> fishing villages (e.g. Grumarr) spawn
+         fishing parties that drop fish (food) at their bound town (Jalen).
+       * patrol_party_rhodok_template_coastal -> naval patrols when a Rhodok
+         kingdom enacts the coastal edict (CultureObject.SettlementPatrolPartyTemplateNaval,
+         which NavalDLC dereferences without a null guard). -->
+<partyTemplates>
+	<MBPartyTemplate
+		id="fishing_party_template_rhodok">
+		<stacks>
+			<PartyTemplateStack
+				min_value="15"
+				max_value="25"
+				troop="NPCCharacter.rhodok_villager" />
+		</stacks>
+		<ship_hulls>
+			<ShipTemplateStack
+				min_value="2"
+				max_value="2"
+				id="ShipHull.fishing_ship" />
+		</ship_hulls>
+	</MBPartyTemplate>
+	<MBPartyTemplate
+		id="patrol_party_rhodok_template_coastal">
+		<stacks>
+			<PartyTemplateStack
+				min_value="12"
+				max_value="22"
+				troop="NPCCharacter.rhodok_river_warrior" />
+			<PartyTemplateStack
+				min_value="9"
+				max_value="15"
+				troop="NPCCharacter.rhodok_crossbowman" />
+			<PartyTemplateStack
+				min_value="14"
+				max_value="15"
+				troop="NPCCharacter.rhodok_rivergarde" />
+			<PartyTemplateStack
+				min_value="9"
+				max_value="10"
+				troop="NPCCharacter.rhodok_riverman" />
+			<PartyTemplateStack
+				min_value="9"
+				max_value="15"
+				troop="NPCCharacter.rhodok_riverskiff" />
+			<PartyTemplateStack
+				min_value="13"
+				max_value="18"
+				troop="NPCCharacter.rhodok_sharpshooter" />
+		</stacks>
+		<ship_hulls>
+			<!-- Match the proven NavalDLC/NS coastal-patrol pattern: a single
+			     ShipTemplateStack of 2 identical MEDIUM hulls (Barlinnger).
+			     A mixed medium+light pair crashed the daily-tick patrol spawn. -->
+			<ShipTemplateStack
+				min_value="2"
+				max_value="2"
+				id="ShipHull.battanian_medium_ship" />
+		</ship_hulls>
+	</MBPartyTemplate>
+</partyTemplates>

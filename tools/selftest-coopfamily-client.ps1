@@ -1,5 +1,4 @@
-﻿
-param(
+﻿param(
     [string]$BannerlordRoot = 'D:\Games\steam\steamapps\common\Mount & Blade II Bannerlord',
     [string]$ModDll = ''
 )
@@ -24,6 +23,8 @@ $logDir = Join-Path ([System.IO.Path]::GetTempPath()) ('coopfamily-client-selfte
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
 $env:COOPDATA_DIR = $logDir
+# 自检断言在日志里找补丁行，显式把等级开到 debug（分发包默认 Error）。
+$env:COOP_MOD_LOG = 'debug'
 $env:COOPFAMILY_LOG_DIR = $logDir
 
 $resolver = [System.ResolveEventHandler] {
@@ -217,9 +218,10 @@ if ($null -eq $rulesType) {
     $sameGender = $rulesType.GetMethod('CheckSameGender', $flags)
     $relatedRule = $rulesType.GetMethod('CheckRelated', $flags)
     $childLimit = $rulesType.GetMethod('CheckChildLimit', $flags)
-    $rulesOk = ($null -ne $sameGender) -and ($null -ne $relatedRule) -and ($null -ne $childLimit)
+    $perHeroLimit = $rulesType.GetMethod('CheckPerHeroChildLimit', $flags)
+    $rulesOk = ($null -ne $sameGender) -and ($null -ne $relatedRule) -and ($null -ne $childLimit) -and ($null -ne $perHeroLimit)
     if (-not $rulesOk) {
-        Write-Host '  FAIL  CheckSameGender / CheckRelated / CheckChildLimit 缺方法' -ForegroundColor Red
+        Write-Host '  FAIL  CheckSameGender / CheckRelated / CheckChildLimit / CheckPerHeroChildLimit 缺方法' -ForegroundColor Red
     } else {
         $ruleCases = @(
             @{ m = $sameGender;  args = @($false, $false, $true);  pass = $true;  label = '异性' },
@@ -231,7 +233,11 @@ if ($null -eq $rulesType) {
             @{ m = $relatedRule; args = @($true,  $false);         pass = $false; label = '近亲+未开启' },
             @{ m = $childLimit;  args = @(3, 30);                  pass = $true;  label = '子女 3/30' },
             @{ m = $childLimit;  args = @(30, 30);                 pass = $false; label = '子女 30/30 到顶' },
-            @{ m = $childLimit;  args = @(0, 0);                   pass = $false; label = '子女上限 0' }
+            @{ m = $childLimit;  args = @(0, 0);                   pass = $false; label = '子女上限 0' },
+            @{ m = $perHeroLimit; args = @(2, 2, 3);               pass = $true;  label = '父母各 2 个 / 单人上限 3' },
+            @{ m = $perHeroLimit; args = @(3, 1, 3);               pass = $false; label = '母亲 3 个到顶' },
+            @{ m = $perHeroLimit; args = @(1, 3, 3);               pass = $false; label = '父亲 3 个到顶（一夫多妻）' },
+            @{ m = $perHeroLimit; args = @(9, 9, 0);               pass = $true;  label = '单人上限 0 = 关闭' }
         )
         foreach ($c in $ruleCases) {
             $verdict = $c.m.Invoke($null, [object[]]$c.args)
@@ -456,7 +462,7 @@ if ($marryOk) { Write-Host 'PASS: 婚姻命令就绪（marry.request / marry.sei
 else { Write-Host 'FAIL: 婚姻命令缺失或 Kind 名不一致（求婚点了没反应）' -ForegroundColor Red }
 if ($directOk) { Write-Host 'PASS: directproposal 端别门正确（只有服务端装，客户端走命令）' -ForegroundColor Green }
 else { Write-Host 'FAIL: directproposal 端别门不对（客户端会白装一套跑不到的补丁 / 服务端反而没装）' -ForegroundColor Red }
-if ($rulesOk) { Write-Host 'PASS: 婚姻规则纯逻辑正确（同性 / 近亲 / 子女上限各档）' -ForegroundColor Green }
+if ($rulesOk) { Write-Host 'PASS: 婚姻规则纯逻辑正确（同性 / 近亲 / 家族与单人子女上限各档）' -ForegroundColor Green }
 else { Write-Host 'FAIL: 婚姻规则纯逻辑不对（服务端会放行不该放行的婚事）' -ForegroundColor Red }
 if ($graphOk) { Write-Host 'PASS: 配偶文档编解码往返一致（含中文 id / 空边 / 多妻）' -ForegroundColor Green }
 else { Write-Host 'FAIL: 配偶文档编解码往返不一致（客户端会落错指针）' -ForegroundColor Red }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using CoopBridge;
@@ -30,7 +30,10 @@ namespace MultipleFix
             new BattleFormationCacheFeature(),
             new EquipmentProtectionFeature(),
             new EquipmentSyncFeature(),
-            new ClanPanelFeature()
+            new ClanPanelFeature(),
+            new CompanionRenameFeature(),
+            new DayTimeBattleFeature(),
+            new CompanionRecruitFeature()
         };
 
         private static readonly List<ModFeature> EnabledFeatures = new List<ModFeature>();
@@ -51,6 +54,13 @@ namespace MultipleFix
                 // 静态状态一律挂在 Session 上，新存档 / 断线时自动清。
                 Env.Refresh();
                 HookSession();
+
+                // Watchdog 占了调试器槽，原生崩溃只能由进程内自己转储。
+                // 转储要挂 VEH，默认关闭；抓崩溃时设 MULTIPLEFIX_CRASH_DUMP=1。
+                if (Env.IsServer && NativeCrashDump.IsEnabled)
+                {
+                    NativeCrashDump.Install();
+                }
 
                 SyncKernel.Init("multipleFix");
                 AppearanceServer.Install();
@@ -130,6 +140,8 @@ namespace MultipleFix
                 XpFeature.ResetSession();
                 ClanPartyInitialTroopsFeature.ResetSession();
                 ItemIdentityFeature.ResetSession();
+                CompanionRecruitState.Reset();
+                CompanionRecruitRules.ResetCache();
                 if (Env.IsClient)
                 {
                     AppearanceEditor.ResetSession();
@@ -244,6 +256,25 @@ namespace MultipleFix
             catch (Exception e)
             {
                 Log.Error("[battle-horses] 战场行为挂载失败: " + e);
+            }
+
+            try
+            {
+                // Coop 的联机战斗在 OnMissionBehaviorInitialize 时 MissionTeamAIType 还未就绪（IsFieldBattle/IsSiegeBattle 常为 false），
+                // 按 Combat 且排除对话场景挂载，保证进场后 Scene.TimeOfDay 能钉到 12:00。
+                bool isConversation = mission != null && !string.IsNullOrEmpty(mission.SceneName)
+                    && mission.SceneName.StartsWith("conversation_", StringComparison.OrdinalIgnoreCase);
+                if (!Env.IsServer && Cfg != null && Cfg.BattleDayTime && mission != null
+                    && mission.CombatType == Mission.MissionCombatType.Combat
+                    && !isConversation)
+                {
+                    mission.AddMissionBehavior(new DayTimeBattleLogic());
+                    Log.Info("[daybattle] 已挂载白天战场（场景=" + (mission.SceneName ?? "<null>") + "，时间固定 12:00）");
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[daybattle] 战场行为挂载失败: " + e);
             }
         }
 

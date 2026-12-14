@@ -1,0 +1,205 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="Deutsch" />
+  </tags>
+  <strings>
+    <string id="0dj20Nox" text="Ausgebildeter Rhodok-Speerträger" />
+    <string id="1vUIhkC7" text="Langer Rhodok-Eschenstab" />
+    <string id="3Dx5MOKn" text="Stumpfe Sternfalchionklinge" />
+    <string id="3swwRJxl" text="Rhodok-Flussjäger" />
+    <string id="4n5AVfU8" text="Ein niedriges, flachbodiges Flussboot, gedrungen, aber der wendigste Rumpf auf dem Wasser." />
+    <string id="5ADretA1" text="Skiff-Schleuder" />
+    <string id="6B744rGW" text="Rhodok-Dorfältester" />
+    <string id="6KGblfU4" text="Beinlandsk-Drengr" />
+    <string id="75JMQE4P" text="Rhodok-Veteranenarmbrustschütze" />
+    <string id="8CmxJVBy" text="Stoffwappenrock über Kettenhemd" />
+    <string id="8OkrrMHr" text="Stumpfer Eisenhippenkopf" />
+    <string id="8bXsIwwr" text="Beinlandsk-Krieger" />
+    <string id="AkYckUV0" text="Hochhäuptling" />
+    <string id="BbHUFRQ2" text="Rhodok-Gravurschwert" />
+    <string id="BvigUPFj" text="{FIRSTNAME} der Kahnführer" />
+    <string id="DASj81ok" text="Rhodok-Admiralsscharfschütze" />
+    <string id="DHwJGEVQ" text="Ausgebildeter Rhodok-Armbrustschütze" />
+    <string id="DSXfrmhZ" text="Rhodok-Flusssohn" />
+    <string id="DUiNrlwn" text="Rhodok-Ältester" />
+    <string id="Ddms2MNU" text="Ein breitdeckiges Flusskriegsschiff mit erhöhtem Mittelkastell, tödlich für Armbrustschützen und Plänkler im Fernkampf." />
+    <string id="E0l0xTrk" text="Beinlandsk-Veteranenkrieger" />
+    <string id="E1eTEHAK" text="{FIRSTNAME} Schnellbolzen" />
+    <string id="ERLtabTT" text="Rhodok-Schläger" />
+    <string id="ElQm5sdX" text="Langer umwickelter Rhodok-Hartholzschaft" />
+    <string id="GFWKiA51" text="Rhodok-Flusskrieger" />
+    <string id="GKhz15CX" text="Stumpfer Atgeirkopf" />
+    <string id="HmlipyMB" text="Wappenrock aus gekochtem Leder über Kettenhemd" />
+    <string id="JEqowns2" text="Dornwallbanner" />
+    <string id="KI489tEn" text="Langer Rhodok-Eschenschaft" />
+    <string id="Kb0FacoP" text="Rhodok-Glefe" />
+    <string id="Le5Cmm8j" text="Gehärteter Rhodok-Eschenstab" />
+    <string id="MWn5CY3G" text="Turnier-Kriegsbeil" />
+    <string id="MhdMIzXs" text="Rhodok-Dorfvorsteher" />
+    <string id="N063xan8" text="Verstärkter Rhodok-Kiefernschaft" />
+    <string id="N94U3vDZ" text="Rhodok-Langhippe" />
+    <string id="NPCWnCXa" text="{FIRSTNAME} Bolzenschmied" />
+    <string id="Ndtx8PxJ" text="Rhodok-Flusswache" />
+    <string id="QYz3EGy0" text="Turnier-Banditengroßaxt" />
+    <string id="R95UDVkS" text="Rhodok-Scharfschütze" />
+    <string id="RJnUkzYx" text="Kurzhippen-Zweihandaxtkopf" />
+    <string id="RjuXPuBw" text="Rhodok-Flussskiff" />
+    <string id="RslPcyjx" text="Rhodok-Feldwebel" />
+    <string id="SCZlVrYh" text="Rhodok-Städterin" />
+    <string id="Sz8j1ed8" text="Ein breites, niedriges Frachtschiff mit Rahsegel. Langsam im Kampf, doch mit tiefem Laderaum schleppt der Knarr rhodokische Handelsgüter und Vorräte die Flussküsten entlang." />
+    <string id="TQcUn609" text="Beschuppte Kettenbeinlinge" />
+    <string id="U5w3CliC" text="Langer Rhodok-Speerschaft aus Mahagoni" />
+    <string id="WFLJoDgl" text="Rhodok-Kommandantenhelm" />
+    <string id="WcJNUhZv" text="Rhodok-Händler" />
+    <string id="XaUXhfTN" text="Verstärkter Eisenhut mit Kettenhaube" />
+    <string id="YPKKoGq5" text="Rhodok-Pikenschaft aus gehärteter Eiche" />
+    <string id="YR82DKcS" text="Rhodok-Handwerker" />
+    <string id="YRa2njpq" text="Bolzenbanner" />
+    <string id="Z0kpkOoT" text="Verstärkte Schuppen über Kettenhemd" />
+    <string id="Z2kX7Vie" text="{FIRSTNAME} Knochensäge" />
+    <string id="Z84yAcxt" text="Eisenhut mit gemailter Bundhaube" />
+    <string id="Z9vS7OQt" text="Rhodok-Veteranenmilizionär" />
+    <string id="ZT2jJ4So" text="{FIRSTNAME} Pikenwart" />
+    <string id="a9RSQzhq" text="Rhodok-Kriegspike" />
+    <string id="bJYaTFFj" text="Rhodok-Flusswart" />
+    <string id="bYVKeJmx" text="Banner des Waldläufers" />
+    <string id="bqFI6Wb0" text="Turnier-Kurzhippe" />
+    <string id="cJhsprIT" text="Banner der Pikenwand" />
+    <string id="cMjxtDqf" text="Banner des Scharfschützen" />
+    <string id="d51sBtFB" text="Rhodok-Schuppenkürass" />
+    <string id="dIhT6QJv" text="Rhodok-Speerträger" />
+    <string id="dJwvH6YJ" text="Rhodok-Bauer" />
+    <string id="e5TncQNZ" text="Rhodok-Veteranenspeerträger" />
+    <string id="eZWUdanO" text="Langer umwickelter Rhodok-Eichenschaft" />
+    <string id="f8QOC9Tu" text="Rhodok-Armbrustschütze" />
+    <string id="fATD4y2H" text="Rhodok-Kriegsspeer" />
+    <string id="gc8RRmpS" text="Verzierter langer Rhodok-Kiefernschaft" />
+    <string id="hNmEYEJp" text="Rhodok-Dorffrau" />
+    <string id="hStKlacE" text="Verstärkte Schuppenhandschuhe" />
+    <string id="hcYo09jT" text="Rhodok-Veteranenmiliz-Armbrustschütze" />
+    <string id="hvg5jsg1" text="Die rhodokische Rebellion entfachte Grunwalder, mit den Bergstämmen und dem Flussvolk rund um den Rhin. Grunwalder lehrte sie, sich gegen ihre vlandischen Unterdrücker zu wehren." />
+    <string id="kFmZ1j6C" text="Langer Rhodok-Speerstab aus Eiche" />
+    <string id="kfpnPcwI" text="Verstärkter langer Rhodok-Kiefernschaft" />
+    <string id="lJNlMFN7" text="{FIRSTNAME} Eisenbolzen" />
+    <string id="mfnFTaun" text="{FIRSTNAME} Eberfluch" />
+    <string id="oWMWoiZR" text="Extralanger Rhodok-Mahagonischaft" />
+    <string id="od77XIEY" text="Rhodok-Pikenier" />
+    <string id="pJNK4Lxk" text="Turnierglefe" />
+    <string id="pmaoovp6" text="Rhodok-Bergschwert" />
+    <string id="q6gtgDrV" text="Rhodok-Städter" />
+    <string id="r4FYIK9H" text="{FIRSTNAME} die Hippe" />
+    <string id="r9wjwMpR" text="Banner des Bolzensturms" />
+    <string id="rXWngScD" text="Rhodok-Pavese" />
+    <string id="rhoD5" text="Rhodok-Kaufmann" />
+    <string id="rho_blackfish_armor01" text="Flussschuppenrüstung" />
+    <string id="rho_boarskin_cape01" text="Rhodok-Wildschweinledermantel" />
+    <string id="rho_boarskin_mantle01" text="Wildschweinlederkapuze" />
+    <string id="rho_bronze_scale_shoulders01" text="Bronzeschuppenschultern" />
+    <string id="rho_darkscale_armor01" text="Dunkelschuppenrüstung" />
+    <string id="rho_elite_helm01" text="Rhodok-Elitehelm" />
+    <string id="rho_hunters_shawl01" text="Flussleute-Schal" />
+    <string id="rho_mail_gorget01" text="Kettenkragen" />
+    <string id="rho_pavise_l1" text="Rhodok-Plankenschilde" />
+    <string id="rho_pavise_l1d" text="Eine Reihe fester Plankenschilde an der Reling vertäut, die der Mannschaft Deckung und einigen Schutz vor Geschossen gibt." />
+    <string id="rho_pavise_l2" text="Verstärkte Rhodok-Plankenschilde" />
+    <string id="rho_pavise_l2d" text="Verstärkte Plankenschilde an den Seiten, die der Mannschaft Deckung und mäßigen Schutz vor Geschossen geben." />
+    <string id="rho_pavise_l3" text="Rhodok-Pavesen" />
+    <string id="rho_pavise_l3d" text="Eine geschlossene Wand hoher rhodokischer Pavesen, die der Mannschaft Deckung und ausgezeichneten Schutz vor Geschossen gibt." />
+    <string id="rho_plankshield01" text="Rhodok-Plankenschild" />
+    <string id="rho_rough_mail_cape01" text="Verstärkter Waldmantel" />
+    <string id="rho_sarge2_armor01" text="Lederschuppenrüstung" />
+    <string id="rho_sarge_armor01" text="Brigantine mit gekochtem Leder" />
+    <string id="rho_sarge_greathelm01" text="Großer Helm des Rhodok-Feldwebels" />
+    <string id="rho_sloven_c01" text="Wattierte Tunika über Kettenhemd" />
+    <string id="rho_svh" text="Rhodok-Feldwebel-Voulgekopf" />
+    <string id="rho_warlord_armor01" text="Lederschuppen-Kriegsherrnrüstung" />
+    <string id="rho_warlord_boots01" text="Lederschuppen-Kriegsherrnstiefel" />
+    <string id="rho_warlord_bracers01" text="Lederschuppen-Kriegsherrnfäustlinge" />
+    <string id="rho_warlord_shoulders01" text="Eisenschuppen-Kriegsherrnschultern" />
+    <string id="rho_warlord_shoulders_b01" text="Bronzeschuppen-Kriegsherrnschultern" />
+    <string id="rhodok_scale_hood01" text="Rhodok-Schuppenkapuze" />
+    <string id="rhw0_a" text="Ich lernte das Knochensetzen in den rhodokischen Hügelstädten. Für Hofärzte haben wir da oben kein Geld, also behelfen wir uns — Knochen richten, Pfeil ziehen, den Rest nähen. Die Armbrust lernte ich neben der Nadel. Ein Wundarzt, der seine eigenen Verwundeten nicht schützen kann, lebt nicht lange." />
+    <string id="rhw0_b" text="Ich folgte der Stadtmiliz von Belagerung zu Belagerung. Ich habe gesehen, was eine swadische Lanze mit einem Mann macht, und was ein rhodokischer Bolzen mit dem Narren auf dem Pferd macht. Ich hielt mehr Armbrustschützen am Atmen als die Gebete jedes Priesters." />
+    <string id="rhw0_c" text="Aber am Heilen der Armen ist kein Silber, und die Herren zahlen nur für ihre eigenen Leute. Also nahm ich meine Nadeln und meine Armbrust und ging auf die Straße." />
+    <string id="rhw0_d" text="Ich halte deine Verwundeten auf den Beinen und jage dem, der sie umgeworfen hat, einen Bolzen durch. Das sind zwei ehrliche Handwerke für ein Maul zum Stopfen." />
+    <string id="rhw0_g" text="Ich bin ein Knochensäger aus den rhodokischen Hügeln — ich flicke Männer, und ich schieße auf die, die sie zerbrechen." />
+    <string id="rhw0_pre" text="Gut, ich erzähle sie. Es ist aber mehr Blut als Ruhm darin." />
+    <string id="rhw0_r1" text="Ein Heiler, der kämpfen kann. Du wärst willkommen." />
+    <string id="rhw0_r2" text="Blutige Nadeln und eine Armbrust. Ich bin nicht sicher, was mich mehr beunruhigt." />
+    <string id="rhw1_a" text="Meine Familie hielt drei Generationen lang eine Pike auf der Stadtmauer. Als die Swadier durch die Pässe heraufkamen, hatten wir keine Pferde und keine Ritter — nur eine Wand aus Spitzen und den Mut, dahinter zu stehen. Das ist die rhodokische Art, Krieg zu führen." />
+    <string id="rhw1_b" text="Mit fünfzehn nahm ich die Pike meines Großvaters. Ich stand im ersten Glied an den hohen Pässen, als die schwere Reiterei kam, und sie brachen an uns wie Wasser am Fels. Ich lief nicht. Das ist die ganze Kunst des Pikeniers — du stellst die Füße, und du läufst nicht." />
+    <string id="rhw1_c" text="Dann hörte das Kämpfen auf, die Mauer brauchte mich nicht mehr, und ein junger Mann mit einem langen Stock und ohne Land muss irgendwo hin damit." />
+    <string id="rhw1_d" text="Gib mir einen Platz in deiner Linie und einen Ansturm zum Brechen, und ich halte die Stelle, an der tapferere Männer sich umdrehen." />
+    <string id="rhw1_g" text="Ich bin ein rhodokischer Pikenier. Ich halte die Linie und breche Reiterei — so einfach ist das." />
+    <string id="rhw1_pre" text="Gern. Es ist nicht viel, aber jedes Wort ist wahr." />
+    <string id="rhw1_r1" text="Feste Füße im ersten Glied. Das kann ich brauchen." />
+    <string id="rhw1_r2" text="Ein Junge und eine Pike. Komm wieder, wenn Grau im Bart ist." />
+    <string id="rhw2_a" text="Mein Vater schmiedete Bolzen für die Miliz, und sein Vater vor ihm. Eine rhodokische Armbrust taugt nur so viel wie der Bolzen, den sie speit, und unsere bogen nicht, splitterten nicht und glitten nicht am Plattenpanzer ab." />
+    <string id="rhw2_b" text="Ich schätze das Zuggewicht eines Mannes mit dem Auge und schmiede die Spitze passend dazu. Ich machte Bolzen, die swadisches Harnisch sauber durchschlugen, und die Hauptleute kannten mein Zeichen und zahlten das Doppelte." />
+    <string id="rhw2_c" text="Aber eine Esse kettet dich an eine einzige Stadt, und ich wollte sehen, wessen Rüstung meine Arbeit durchstößt. Also packte ich mein Werkzeug, hängte mir eine eigene Armbrust um und ging." />
+    <string id="rhw2_d" text="Ich halte deine Armbrüste mit Bolzen versorgt, die beißen, und schieße selbst eine ganze Menge. An Rüstung, die Löcher braucht, herrscht nie Mangel." />
+    <string id="rhw2_g" text="Ich bin ein Bolzenschmied — ich schmiede Armbrustbolzen, die durch alles gehen, und treffe obendrein." />
+    <string id="rhw2_pre" text="Sehr gern. Ich sehnte mich danach, mit jemandem zu reden, der kein Amboss ist." />
+    <string id="rhw2_r1" text="Schmied und Schütze zugleich. Das ist selten." />
+    <string id="rhw2_r2" text="Achtzehn und schon eines ehrlichen Handwerks überdrüssig. Ich verzichte." />
+    <string id="rhw3_a" text="Ich wuchs dort auf, wo die rhodokischen Täler ins Flachland auslaufen und die Flüsse schnell fließen. Wir fuhren Boote — Handel, wenn es Handel gab, und Raub, wenn nicht. Die Herren nannten uns Banditen. Wir nannten es Essen." />
+    <string id="rhw3_b" text="Ich kenne jede Untiefe und jede Strömung von den Quellen abwärts. Ich nahm Zoll von swadischen Kähnen, die meinten, der Fluss gehöre ihren Herren. Er gehört dem, der am schnellsten mit dem Enterhaken ist." />
+    <string id="rhw3_c" text="Ich wurde zu bekannt dafür. Ein Mann mit einem Preis auf dem Kopf lernt, in Bewegung zu bleiben — oder er lernt nicht mehr lange etwas." />
+    <string id="rhw3_d" text="Ich kann ein Boot führen, einen Fluss lesen und ein Deck mit Gewalt nehmen. Zeig mir irgendetwas, das schwimmt, und ich hole es dir." />
+    <string id="rhw3_g" text="Ich bin ein rhodokischer Flussräuber — Boote, Entern und Zoll. Meist das Letzte." />
+    <string id="rhw3_pre" text="Die kurze Fassung also. Für lange Reden habe ich keine Geduld." />
+    <string id="rhw3_r1" text="Ein Flussmann, der kämpfen kann. Nützlich auf dem Wasser." />
+    <string id="rhw3_r2" text="Ein Bandit, nach deiner eigenen Erzählung. Warum sollte ich dir trauen?" />
+    <string id="rhw4_a" text="Ich trug eine Hippe im Stadtaufgebot — die Stangenwaffe des armen Mannes, ein Haken am einen Ende, um einen Reiter herunterzuziehen, und eine Klinge für alles danach. Nicht jeder Rhodok kann sich eine richtige Pike leisten, also behelfen sich die hinteren Glieder mit der Hippe." />
+    <string id="rhw4_b" text="Ehrlich gesagt war ich immer besser darin, Geldbeutel zu heben als Reiter. Das Aufgebot und ich trennten uns wegen einer fehlenden Soldkiste. Zumindest in ihrer Fassung." />
+    <string id="rhw4_c" text="Also heißt es jetzt: anheuern, bezahlt werden und weiterziehen, bevor die Fragen anfangen. Eine Hippe ist eine Hippe, ob die Arbeit eine Schlacht ist oder eine Seitengasse." />
+    <string id="rhw4_d" text="Ich hake dir einen Ritter aus dem Sattel oder bewache die Kasse deines Lagers — aber verlange besser nicht beides zugleich. Du entscheidest, was du mir anvertraust." />
+    <string id="rhw4_g" text="Ich bin eine Hippe aus Rhodok — gut mit einem Haken und besser mit fremdem Geld." />
+    <string id="rhw4_pre" text="Ha. Bist du sicher? Es ist keine hübsche Geschichte." />
+    <string id="rhw4_r1" text="Wenigstens ehrlich darin, ein Halunke zu sein. Steig ein." />
+    <string id="rhw4_r2" text="Ein Dieb mit einer Stangenwaffe. Ich behalte meinen Beutel und meinen Abstand." />
+    <string id="rhw5_a" text="Ich komme aus den Hochwäldern, wo die Eber größer werden als ein Mann und doppelt so wütend. Meine Familie jagte sie — Speer gesetzt, Füße verankert, und man lässt das Tier sich selbst in die Spitze laufen. So haben Rhodoks einen Ansturm immer empfangen, ob auf vier Beinen oder vier Hufen." />
+    <string id="rhw5_b" text="Ein anstürmender Eber lehrt einen Speerträger mehr als jeder Feldwebel. Du zuckst nicht. Du stellst die Füße, vertraust dem Schaft und lässt Gewicht und Furcht das Sterben besorgen." />
+    <string id="rhw5_c" text="Aber die Wälder wurden licht, und die Herren beanspruchten die Jagdrechte, wie Herren es tun. Ein Jäger ohne Wald ist nur ein Mann mit einem Speer, der nach etwas sucht, das des Tötens wert ist." />
+    <string id="rhw5_d" text="Stell mich mit einem Speer in deine Linie und lass die Pferde kommen. Ich habe Schlimmerem standgehalten als einem Ritter — und der Eber zahlte nicht halb so gut." />
+    <string id="rhw5_g" text="Sie nennen mich Eberfluch. Ich jagte die großen Eber des rhodokischen Hochlands, und ein Pferd kommt ziemlich ähnlich heran." />
+    <string id="rhw5_pre" text="Wenn du Geduld hast. Ich rede langsam." />
+    <string id="rhw5_r1" text="Ein Mann, der einem anstürmenden Eber gegenüberstand, zuckt vor Reiterei nicht zurück." />
+    <string id="rhw5_r2" text="Schweinestechen ist kein Krieg, Junge." />
+    <string id="rhw6_a" text="Ich bin eine Jägerin aus den Küstenhügeln. Wir bringen Fleisch mit der Armbrust auf den Tisch, nicht mit Gebeten. Sie fingen an, mich Eisenbolzen zu nennen, weil ich nicht danebenschieße — und wen ich treffe, der steht nicht wieder auf." />
+    <string id="rhw6_b" text="Als die Räuber vom Wasser her kamen, waren die Männer an den Pässen, also hielten die Frauen die Klippen. Ich lernte, ein fahrendes Boot vorzuhalten und dem Rudergänger einen Bolzen durchzujagen. Ein Schiff ohne Hand am Ruder fährt dorthin, wo die Felsen es haben wollen." />
+    <string id="rhw6_c" text="Danach kam mir eine stille Hügelstadt sehr klein vor. Die Arbeit ist jetzt auf dem Wasser, und ich gehe, wo die Arbeit ist." />
+    <string id="rhw6_d" text="Gib mir eine Reling zum Anlehnen, und ich lichte ein feindliches Deck, ehe sie überhaupt längsseits gehen. Die Armbrust ist bei jedem Wetter dieselbe — schwer zu haben ist nur das Zielen." />
+    <string id="rhw6_g" text="Ich bin Eisenbolzen, eine rhodokische Jägerin. Ich schieße nicht daneben — an Land wie auf dem Wasser." />
+    <string id="rhw6_pre" text="Kurz. Ich schieße lieber, als zu reden." />
+    <string id="rhw6_r1" text="Eine Schützin, die auf See kämpfen kann. Dann an Bord." />
+    <string id="rhw6_r2" text="Große Worte. Eine Hügelkuppe ist nicht das Deck eines stampfenden Schiffs." />
+    <string id="rhw7_a" text="Das schnellste Nachladen im ganzen Tal, und ich habe die Wetten gewonnen, um es zu beweisen. Schnellbolzen nannten sie mich — ich habe einen zweiten Bolzen in der Luft, bevor deiner den Boden trifft." />
+    <string id="rhw7_b" text="Ich lief als Kundschafterin für die Miliz, voraus durch die Pässe, zählte swadische Lanzen und kam lebend zurück, um zu sagen wie viele. Schnelligkeit ist das ganze Handwerk — schnelles Auge, schneller Fuß, schnell im Lösen." />
+    <string id="rhw7_c" text="Kundschaften bringt nichts ein, wenn kein Krieg ist, und Stillstehen langweilt mich zu Tränen. Also suchte ich mir ein schnelleres Leben." />
+    <string id="rhw7_d" text="Schick mich voraus, und ich sage dir, was hinter dem nächsten Kamm liegt, bevor sie merken, dass ich geschaut habe — und lasse ihnen zwei Bolzen da, falls sie mich erwischen." />
+    <string id="rhw7_g" text="Ich bin Schnellbolzen — schnellste Armbrust und schnellste Füße der rhodokischen Hügel, und ich wette auf beides." />
+    <string id="rhw7_pre" text="Oh, du wirst das Fragen bereuen — aber bitte sehr." />
+    <string id="rhw7_r1" text="Schnelles Auge und schnelle Armbrust — genau das, was ich vorn brauche." />
+    <string id="rhw7_r2" text="Lauter Tempo und Angeberei. Ich glaub's, wenn ich's sehe." />
+    <string id="ru8PhMHf" text="Rhodok-Häuptlingshelm" />
+    <string id="sCyzhtcX" text="Knorriger lederumwickelter Langschaft" />
+    <string id="sarcf7LK" text="Stumpfer Banditenaxtkopf" />
+    <string id="tS6J4ps8" text="Hochland-Kriegsglefenkopf" />
+    <string id="trxOem9Z" text="Rhodok-Prediger" />
+    <string id="uKT7EYbB" text="Langer Rhodok-Mahagonischaft" />
+    <string id="ubVJNMam" text="Stählerne Kettenfäustlinge" />
+    <string id="vGIuAGeq" text="Verstärkter Rhodok-Eschenstab" />
+    <string id="vNk7Dmwa" text="Rhodok-Stammeskrieger" />
+    <string id="vhClekkJ" text="Rhodok-Pikenwache" />
+    <string id="x5wrWZMg" text="Rhodok-Kriegsbeil" />
+    <string id="x6CbYpyo" text="Banner der gestützten Piken" />
+    <string id="xSi9s8i9" text="Verstärkter Wappenrock über Kettenhemd" />
+    <string id="yLnC04f9" text="Gebündelte Bolzen" />
+    <string id="z4TJef4r" text="Armbrustbanner" />
+    <string id="z5iKy4Rf" text="Rhodok-Kahnführer" />
+    <string id="zNnm9IYa" text="Rhodok-Pilumschaft" />
+    <string id="zibHkaLZ" text="Banner des Schützen" />
+  </strings>
+</base>

@@ -60,7 +60,7 @@ assert.deepStrictEqual(multipleFix.pages.map(page => page.title),
   ['成长', '家族', '王国', '战斗', '角色', '排障']);
 const multiplePageIds = new Set(multipleFix.pages.map(page => page.id));
 multipleFix.groups.forEach(group => assert.ok(multiplePageIds.has(group.page), '分组缺少有效功能页：' + group.title));
-const expectedMultipleBasic = { growth: 9, clan: 5, kingdom: 2, battle: 5, roles: 4, system: 1 };
+const expectedMultipleBasic = { growth: 10, clan: 3, kingdom: 1, battle: 5, roles: 4, system: 1 };
 for (const [page, expected] of Object.entries(expectedMultipleBasic)) {
   const count = multipleFix.groups.filter(group => group.page === page && !group.advanced)
     .flatMap(group => group.fields).length;
@@ -77,6 +77,9 @@ for (const key of ['mastery_enable', 'mastery_companions', 'mastery_ai_lords', '
   'mastery_start_offset', 'mastery_level_step', 'skill_limit_display', 'hero_list_markers']) {
   assert.ok(multipleFields.has(key), 'MultipleFix 缺少成长/角色字段：' + key);
 }
+const smithingSpeed = multipleFields.get('smithing_part_learning_speed');
+assert.ok(smithingSpeed && smithingSpeed.default === 3 && smithingSpeed.min === 0.1 && smithingSpeed.max === 20,
+  '锻造零件研究速度必须默认 3，范围 0.1~20');
 
 const living = schema.sections.livingCharacters;
 const livingKeys = living.groups.flatMap(group => group.fields);
@@ -97,7 +100,7 @@ assert.ok(managerSource.includes('data-subsection-panel') && managerSource.inclu
   'MultipleFix 功能页签必须有独立的显示切换逻辑');
 assert.ok(managerSource.includes('advancedHubs[pageKey]'), '高级设置必须归属当前功能页，不能全模组混放');
 
-const expectedBasicCounts = { familyRules: 7, affixLoot: 7, livingCharacters: 7, battleImmersion: 14, hoi: 2 };
+const expectedBasicCounts = { familyRules: 7, affixLoot: 7, livingCharacters: 7, battleImmersion: 13, hoi: 2 };
 for (const [sectionKey, expectedBasicCount] of Object.entries(expectedBasicCounts)) {
   const section = schema.sections[sectionKey];
   assert.ok(section.groups && section.groups.length, sectionKey + ' 缺少分组');

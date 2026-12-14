@@ -1,0 +1,205 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="Türkçe" />
+  </tags>
+  <strings>
+    <string id="0dj20Nox" text="Rhodok Eğitimli Mızrakçısı" />
+    <string id="1vUIhkC7" text="Rhodok Uzun Dişbudak Sopası" />
+    <string id="3Dx5MOKn" text="Kör Yıldız Pala Namlusu" />
+    <string id="3swwRJxl" text="Rhodok Nehir Avcısı" />
+    <string id="4n5AVfU8" text="Alçak, düz tabanlı bir nehir teknesi; bodur ama sudaki en manevra kabiliyetli gövde." />
+    <string id="5ADretA1" text="Kayık Sapanı" />
+    <string id="6B744rGW" text="Rhodok Köy İhtiyarı" />
+    <string id="6KGblfU4" text="Beinlandsk Drengr" />
+    <string id="75JMQE4P" text="Rhodok Kıdemli Arbaletçisi" />
+    <string id="8CmxJVBy" text="Zincir Üstü Kumaş Cüppe" />
+    <string id="8OkrrMHr" text="Kör Demir Gagalı Başı" />
+    <string id="8bXsIwwr" text="Beinlandsk Savaşçısı" />
+    <string id="AkYckUV0" text="Yüce Reis" />
+    <string id="BbHUFRQ2" text="Rhodok Kazımalı Kılıcı" />
+    <string id="BvigUPFj" text="{FIRSTNAME} Mavnacı" />
+    <string id="DASj81ok" text="Rhodok Amiral Keskin Nişancısı" />
+    <string id="DHwJGEVQ" text="Rhodok Eğitimli Arbaletçisi" />
+    <string id="DSXfrmhZ" text="Rhodok Nehir Oğlu" />
+    <string id="DUiNrlwn" text="Rhodok İhtiyarı" />
+    <string id="Ddms2MNU" text="Geniş güverteli, yükseltilmiş orta kaleli bir nehir savaş gemisi; menzilli çarpışmalarda arbaletçiler ve avcılar için ölümcül." />
+    <string id="E0l0xTrk" text="Beinlandsk Kıdemli Savaşçısı" />
+    <string id="E1eTEHAK" text="{FIRSTNAME} Tezok" />
+    <string id="ERLtabTT" text="Rhodok Kabadayısı" />
+    <string id="ElQm5sdX" text="Rhodok Sarımlı Sert Ahşap Uzun Sapı" />
+    <string id="GFWKiA51" text="Rhodok Nehir Savaşçısı" />
+    <string id="GKhz15CX" text="Kör Atgeir Başı" />
+    <string id="HmlipyMB" text="Zincir Üstü Haşlanmış Deri Cüppe" />
+    <string id="JEqowns2" text="Dikenduvar Sancağı" />
+    <string id="KI489tEn" text="Rhodok Uzun Dişbudak Sapı" />
+    <string id="Kb0FacoP" text="Rhodok Glaive'i" />
+    <string id="Le5Cmm8j" text="Rhodok Sertleştirilmiş Dişbudak Sopası" />
+    <string id="MWn5CY3G" text="Turnuva Savaş Satırı" />
+    <string id="MhdMIzXs" text="Rhodok Muhtarı" />
+    <string id="N063xan8" text="Rhodok Takviyeli Çam Sapı" />
+    <string id="N94U3vDZ" text="Rhodok Uzun Gagalısı" />
+    <string id="NPCWnCXa" text="{FIRSTNAME} Ok Ustası" />
+    <string id="Ndtx8PxJ" text="Rhodok Nehir Muhafızı" />
+    <string id="QYz3EGy0" text="Turnuva Haydut Büyük Baltası" />
+    <string id="R95UDVkS" text="Rhodok Keskin Nişancısı" />
+    <string id="RJnUkzYx" text="Kısa Gagalı Çift Elli Balta Başı" />
+    <string id="RjuXPuBw" text="Rhodok Nehir Kayıkçısı" />
+    <string id="RslPcyjx" text="Rhodok Çavuşu" />
+    <string id="SCZlVrYh" text="Rhodok Kentli Kadını" />
+    <string id="Sz8j1ed8" text="Geniş, alçak, kare yelkenli bir yük gemisi. Dövüşte yavaştır ama derin ambarıyla knarr, Rhodok ticaret mallarını ve erzağı nehir kıyıları boyunca taşır." />
+    <string id="TQcUn609" text="Pullu Zincir Dizlikler" />
+    <string id="U5w3CliC" text="Rhodok Maun Uzun Mızrak Sapı" />
+    <string id="WFLJoDgl" text="Rhodok Komutan Miğferi" />
+    <string id="WcJNUhZv" text="Rhodok Tüccarı" />
+    <string id="XaUXhfTN" text="Zincir Başlıklı Takviyeli Çaydanlık" />
+    <string id="YPKKoGq5" text="Rhodok Kurutulmuş Meşe Pike Sapı" />
+    <string id="YR82DKcS" text="Rhodok Zanaatkârı" />
+    <string id="YRa2njpq" text="Kısa Ok Sancağı" />
+    <string id="Z0kpkOoT" text="Zincir Üstü Takviyeli Pul" />
+    <string id="Z2kX7Vie" text="{FIRSTNAME} Kemikçi" />
+    <string id="Z84yAcxt" text="Zincir Başlıklı Çaydanlık Miğfer" />
+    <string id="Z9vS7OQt" text="Rhodok Kıdemli Milisi" />
+    <string id="ZT2jJ4So" text="{FIRSTNAME} Pike Bekçisi" />
+    <string id="a9RSQzhq" text="Rhodok Savaş Pikesi" />
+    <string id="bJYaTFFj" text="Rhodok Nehir Bekçisi" />
+    <string id="bYVKeJmx" text="Kolcu Sancağı" />
+    <string id="bqFI6Wb0" text="Turnuva Kısa Gagalısı" />
+    <string id="cJhsprIT" text="Pike Duvarı Sancağı" />
+    <string id="cMjxtDqf" text="Keskin Nişancı Sancağı" />
+    <string id="d51sBtFB" text="Rhodok Pullu Göğüslüğü" />
+    <string id="dIhT6QJv" text="Rhodok Mızrakçısı" />
+    <string id="dJwvH6YJ" text="Rhodok Köylüsü" />
+    <string id="e5TncQNZ" text="Rhodok Kıdemli Mızrakçısı" />
+    <string id="eZWUdanO" text="Rhodok Uzun Sarımlı Meşe Sapı" />
+    <string id="f8QOC9Tu" text="Rhodok Arbaletçisi" />
+    <string id="fATD4y2H" text="Rhodok Savaş Mızrağı" />
+    <string id="gc8RRmpS" text="Rhodok Süslü Uzun Çam Sapı" />
+    <string id="hNmEYEJp" text="Rhodok Köy Kadını" />
+    <string id="hStKlacE" text="Takviyeli Pullu Eldivenler" />
+    <string id="hcYo09jT" text="Rhodok Kıdemli Milis Arbaletçisi" />
+    <string id="hvg5jsg1" text="Rhodok İsyanı'nı Grunwalder başlattı. Rhin çevresindeki dağ kabileleri ve nehir halkıyla birlikte. Grunwalder onlara Vlandia zulmüne karşı kendilerini savunmayı öğretti." />
+    <string id="kFmZ1j6C" text="Rhodok Meşe Uzun Mızrak Sopası" />
+    <string id="kfpnPcwI" text="Rhodok Takviyeli Uzun Çam Sapı" />
+    <string id="lJNlMFN7" text="{FIRSTNAME} Demirok" />
+    <string id="mfnFTaun" text="{FIRSTNAME} Yabandomuzu Belası" />
+    <string id="oWMWoiZR" text="Rhodok Ekstra Uzun Maun Sapı" />
+    <string id="od77XIEY" text="Rhodok Pikecisi" />
+    <string id="pJNK4Lxk" text="Turnuva Glaive'i" />
+    <string id="pmaoovp6" text="Rhodok Dağ Kılıcı" />
+    <string id="q6gtgDrV" text="Rhodok Kentlisi" />
+    <string id="r4FYIK9H" text="{FIRSTNAME} Gagalı" />
+    <string id="r9wjwMpR" text="Ok Fırtınası Sancağı" />
+    <string id="rXWngScD" text="Rhodok Pavisesi" />
+    <string id="rhoD5" text="Rhodok Taciri" />
+    <string id="rho_blackfish_armor01" text="Nehir Pullu Zırh" />
+    <string id="rho_boarskin_cape01" text="Rhodok Yabandomuzu Pelerini" />
+    <string id="rho_boarskin_mantle01" text="Yabandomuzu Derisi Başlık" />
+    <string id="rho_bronze_scale_shoulders01" text="Bronz Pullu Omuzluklar" />
+    <string id="rho_darkscale_armor01" text="Kara Pullu Zırh" />
+    <string id="rho_elite_helm01" text="Rhodok Seçkin Miğferi" />
+    <string id="rho_hunters_shawl01" text="Nehir Halkı Atkısı" />
+    <string id="rho_mail_gorget01" text="Zincir Boyunluk" />
+    <string id="rho_pavise_l1" text="Rhodok Tahta Kalkanları" />
+    <string id="rho_pavise_l1d" text="Küpeştelere bağlanmış sağlam tahta kalkanlardan bir sıra; mürettebata siper ve mermilere karşı bir miktar koruma sağlar." />
+    <string id="rho_pavise_l2" text="Rhodok Takviyeli Tahta Kalkanları" />
+    <string id="rho_pavise_l2d" text="Yanlar boyunca takviyeli tahta kalkanlar; mürettebata siper ve mermilere karşı orta düzeyde koruma sağlar." />
+    <string id="rho_pavise_l3" text="Rhodok Pavise Kalkanları" />
+    <string id="rho_pavise_l3d" text="Uzun Rhodok pavise kalkanlarından oluşan sağlam bir duvar; mürettebata siper ve mermilere karşı mükemmel koruma sağlar." />
+    <string id="rho_plankshield01" text="Rhodok Tahta Kalkanı" />
+    <string id="rho_rough_mail_cape01" text="Takviyeli Orman Pelerini" />
+    <string id="rho_sarge2_armor01" text="Deri Pullu Zırh" />
+    <string id="rho_sarge_armor01" text="Haşlanmış Deriyle Brigandin" />
+    <string id="rho_sarge_greathelm01" text="Rhodok Çavuşunun Büyük Miğferi" />
+    <string id="rho_sloven_c01" text="Zincir Üstü Kapitone Tunik" />
+    <string id="rho_svh" text="Rhodok Çavuş Voulge Başı" />
+    <string id="rho_warlord_armor01" text="Deri Pullu Savaş Ağası Zırhı" />
+    <string id="rho_warlord_boots01" text="Deri Pullu Savaş Ağası Çizmeleri" />
+    <string id="rho_warlord_bracers01" text="Deri Pullu Savaş Ağası Eldivenleri" />
+    <string id="rho_warlord_shoulders01" text="Demir Pullu Savaş Ağası Omuzlukları" />
+    <string id="rho_warlord_shoulders_b01" text="Bronz Pullu Savaş Ağası Omuzlukları" />
+    <string id="rhodok_scale_hood01" text="Rhodok Pullu Başlığı" />
+    <string id="rhw0_a" text="Rhodok tepe kasabalarında kırıkçı olarak yetiştim. Yukarıda saray hekimlerine verecek paramız yok, biz idare ederiz — kemiği yerine oturt, oku çek, kalanını dik. İğneyle birlikte arbaleti de öğrendim. Kendi yaralısını koruyamayan cerrah uzun yaşamaz." />
+    <string id="rhw0_b" text="Kasaba milisinin peşinden kuşatmadan kuşatmaya gittim. Bir Swadia mızrağının insana ne yaptığını, bir Rhodok okunun at üstündeki budalaya ne yaptığını gördüm. Hiçbir rahibin duasından daha çok arbaletçiyi nefes alır tuttum." />
+    <string id="rhw0_c" text="Ama yoksulu iyileştirmekte gümüş yok, lordlar da yalnız kendi adamlarını yamatır. Ben de iğnelerimi ve arbaletimi alıp yola düştüm." />
+    <string id="rhw0_d" text="Yaralılarını ayakta tutar, onları deviren her kimse ona bir ok geçiririm. Bu, tek boğazda iki dürüst zanaat eder." />
+    <string id="rhw0_g" text="Rhodok tepelerinden bir kemikçiyim — adam onarır, onları kıranları vururum." />
+    <string id="rhw0_pre" text="Peki, anlatayım. Ama zaferden çok kan var içinde." />
+    <string id="rhw0_r1" text="Dövüşebilen bir şifacı. Aramıza hoş geldin." />
+    <string id="rhw0_r2" text="Kanlı iğneler ve bir arbalet. Hangisi beni daha çok endişelendiriyor bilemedim." />
+    <string id="rhw1_a" text="Ailem üç kuşak boyunca kasaba surunda pike tuttu. Swadialılar geçitlerden geldiğinde ne atımız vardı ne şövalyemiz — yalnızca bir uç duvarı ve arkasında durma cesareti. Rhodok'un savaş usulü budur." />
+    <string id="rhw1_b" text="Dedemin pikesini on beşimde aldım. Ağır süvari üstümüze geldiğinde yüksek geçitlerde ön safta durdum ve kayaya çarpan su gibi üstümüzde kırıldılar. Kaçmadım. Bir pikecinin bütün hüneri budur — ayağını sağlam bas ve kaçma." />
+    <string id="rhw1_c" text="Sonra çarpışmalar bitti, surun bana ihtiyacı kalmadı; uzun bir sopası olup toprağı olmayan genç bir adam da onu koyacak bir yer aramak zorunda." />
+    <string id="rhw1_d" text="Bana hattında bir yer ve kırılacak bir hücum ver; daha cesur adamların dönüp kaçtığı yeri ben tutarım." />
+    <string id="rhw1_g" text="Rhodok pikecisiyim. Hattı tutar, süvariyi kırarım — bu kadar basit." />
+    <string id="rhw1_pre" text="Memnuniyetle. Uzun değil ama her kelimesi doğru." />
+    <string id="rhw1_r1" text="Ön safta sağlam ayaklar. Bu işime yarar." />
+    <string id="rhw1_r2" text="Bir oğlan ve bir pike. Sakalın ağarınca geri gel." />
+    <string id="rhw2_a" text="Babam milis için ok — arbalet okları — döverdi, ondan önce de dedem. Bir Rhodok arbaleti, tükürdüğü ok kadar iyidir; bizimkiler ne eğilir, ne yarılır, ne de zırhtan döner." />
+    <string id="rhw2_b" text="Bir adamın çekiş gücünü gözümle kestirir, başlığı ona göre döverim. Swadia zırhını temiz delen oklar yaptım; yüzbaşılar damgamı bilir, iki katını öderdi." />
+    <string id="rhw2_c" text="Ama ocak seni tek bir kasabaya zincirler; ben işimin kimin zırhını deldiğini görmek istedim. Aletlerimi topladım, kendime bir arbalet astım ve ayrıldım." />
+    <string id="rhw2_d" text="Arbaletlerini ısıran oklarla besler, kendim de epeyce atarım. Delik isteyen zırh hiç eksik olmaz." />
+    <string id="rhw2_g" text="Ok ustasıyım — her şeyi delen arbalet okları döverim, üstelik nişanım da düzgündür." />
+    <string id="rhw2_pre" text="Seve seve. Örs olmayan biriyle konuşmayı özlemiştim." />
+    <string id="rhw2_r1" text="Hem demirci hem nişancı. Bu nadirdir." />
+    <string id="rhw2_r2" text="On sekizinde ve dürüst bir zanaattan çoktan sıkılmış. Geçerim." />
+    <string id="rhw3_a" text="Rhodok vadilerinin ovaya döküldüğü, nehirlerin hızlı aktığı yerde büyüdüm. Tekne işletirdik — ticaret varsa ticaret, yoksa yağma. Lordlar bize haydut dedi. Biz buna karnını doyurmak dedik." />
+    <string id="rhw3_b" text="Kaynaklardan aşağı her sığlığı ve akıntıyı bilirim. Nehrin efendilerine ait olduğunu sanan Swadia mavnalarından geçiş parası aldım. Nehir, kancasını en çabuk atanındır." />
+    <string id="rhw3_c" text="Bu işte fazla tanınır oldum. Başına ödül konan adam ya yürümeyi öğrenir ya da uzun süre bir şey öğrenemez." />
+    <string id="rhw3_d" text="Tekne sürer, nehir okur, güverteyi zorla alırım. Beni yüzen herhangi bir şeye yönelt, sana getireyim." />
+    <string id="rhw3_g" text="Rhodok nehir akıncısıyım — tekne, borda ve geçiş parası. Çoğunlukla sonuncusu." />
+    <string id="rhw3_pre" text="Kısa olanı, o hâlde. Uzun lafa sabrım yok." />
+    <string id="rhw3_r1" text="Dövüşebilen bir nehir adamı. Suda işe yarar." />
+    <string id="rhw3_r2" text="Kendi ağzınla haydutsun. Sana neden güveneyim?" />
+    <string id="rhw4_a" text="Kasaba levyesinde gagalı taşıdım — fakirin mızrağı; bir ucunda süvariyi yere çeken kanca, gerisi için de bir ağız. Her Rhodok doğru dürüst bir pike alamaz, arka saflar da gagalıyla idare eder." />
+    <string id="rhw4_b" text="Doğrusu, süvari indirmekten çok kese kaldırmakta iyiydim. Levye ile yollarımız kayıp bir maaş sandığı yüzünden ayrıldı. Onların anlattığı hâliyle." />
+    <string id="rhw4_c" text="Şimdi iş şu: tutul, paranı al ve sorular başlamadan yürü. Gagalı gagalıdır; iş savaş da olsa arka sokak da." />
+    <string id="rhw4_d" text="Bir şövalyeyi eyerinden kancalarım ya da kampının kesesine göz kulak olurum — ama ikisini birden isteme. Hangisinde bana güveneceğin senin bileceğin iş." />
+    <string id="rhw4_g" text="Rhodoklu bir gagalıyım — kancayla iyiyim, başkasının parasıyla daha iyi." />
+    <string id="rhw4_pre" text="Ha. Emin misin? Hoş bir hikâye değil." />
+    <string id="rhw4_r1" text="Hiç değilse serseri olduğunu saklamıyor. Bin arabaya." />
+    <string id="rhw4_r2" text="Mızraklı bir hırsız. Kesemi de mesafemi de korurum." />
+    <string id="rhw5_a" text="Yüksek ormanlardan geliyorum; yabandomuzlarının bir adamdan iri, iki katı öfkeli olduğu yerden. Ailem onları avlardı — mızrak sabit, ayaklar sağlam, bırak hayvan kendini uca sürsün. Rhodoklar bir hücumu hep böyle karşılamıştır, ister dört ayak olsun ister dört nal." />
+    <string id="rhw5_b" text="Hücum eden bir yabandomuzu, bir mızrakçıya hiçbir çavuşun öğretemeyeceğini öğretir. İrkilmezsin. Ayağını sağlam basar, sapa güvenir, ölme işini ağırlığa ve korkuya bırakırsın." />
+    <string id="rhw5_c" text="Ama ormanlar seyreldi, lordlar da av hakkını kendine aldı — lordların yaptığı gibi. Ormanı kalmamış bir avcı, elinde mızrakla öldürmeye değer bir şey arayan bir adamdan ibarettir." />
+    <string id="rhw5_d" text="Beni hattına bir mızrakla koy ve bırak atlar gelsin. Bir şövalyeden beterine göğüs gerdim — üstelik yabandomuzu bunun yarısı kadar bile ödemezdi." />
+    <string id="rhw5_g" text="Bana Yabandomuzu Belası derler. Rhodok yaylalarının büyük domuzlarını avladım; at da aşağı yukarı aynı gelir." />
+    <string id="rhw5_pre" text="Sabrın varsa. Yavaş konuşurum." />
+    <string id="rhw5_r1" text="Hücum eden bir yabandomuzuna göğüs germiş adam süvariden irkilmez." />
+    <string id="rhw5_r2" text="Domuz şişlemek savaş değildir evlat." />
+    <string id="rhw6_a" text="Kıyı tepelerinden bir avcı kadınım. Sofraya eti duayla değil, arbaletle koyarız. Bana Demirok demeye başladılar, çünkü ıskalamam — vurduklarım da bir daha kalkmaz." />
+    <string id="rhw6_b" text="Akıncılar sudan gelmeye başlayınca erkekler geçitlerdeydi, kayalıkları kadınlar tuttu. Hareket hâlindeki bir tekneye önden nişan almayı ve dümenciye ok geçirmeyi öğrendim. Dümeninde el olmayan gemi, kayalar nereyi isterse oraya gider." />
+    <string id="rhw6_c" text="Ondan sonra sessiz bir tepe kasabası çok küçük geldi. İş artık suda, ben de işin olduğu yere giderim." />
+    <string id="rhw6_d" text="Bana yaslanacak bir küpeşte ver, daha yanaşmadan düşman güvertesini seyrelteyim. Arbalet her havada aynıdır — zor olan nişandır." />
+    <string id="rhw6_g" text="Ben Demirok, bir Rhodok avcı kadınıyım. Iskalamam — karada da suda da." />
+    <string id="rhw6_pre" text="Kısaca. Konuşmaktansa atmayı yeğlerim." />
+    <string id="rhw6_r1" text="Denizde de dövüşebilen bir nişancı. Gemiye, öyleyse." />
+    <string id="rhw6_r2" text="Cesur laflar. Tepe başı, yalpalayan bir güverte değildir." />
+    <string id="rhw7_a" text="Bütün vadinin en hızlı doldurucusu benim, üstelik bahisleri kazanarak kanıtladım. Bana Tezok demeye başladılar — seninki daha toprağa düşmeden ikinci okum havada olur." />
+    <string id="rhw7_b" text="Milis için izci olarak koştum; geçitlerde önden gider, Swadia mızraklarını sayar ve kaç tane olduğunu söylemeye sağ dönerdim. Bu zanaatın tamamı hızdır — çabuk göz, çabuk ayak, çabuk atış." />
+    <string id="rhw7_c" text="Savaş yokken izcilik para etmez, kımıldamadan durmak da beni gözyaşına boğar. Ben de daha hızlı bir hayat aramaya çıktım." />
+    <string id="rhw7_d" text="Beni önden gönder; bir sonraki sırtın ardında ne var, onlar baktığımı anlamadan sana söyleyeyim — yakalarlarsa da içlerinde iki ok bırakayım." />
+    <string id="rhw7_g" text="Ben Tezok — Rhodok tepelerinin en hızlı arbaleti ve en hızlı ayakları; ikisine de bahse girerim." />
+    <string id="rhw7_pre" text="Ah, sorduğuna pişman olacaksın — ama al bakalım." />
+    <string id="rhw7_r1" text="Çabuk göz, çabuk arbalet — önden keşif için tam ihtiyacım olan." />
+    <string id="rhw7_r2" text="Hep hız ve caka. Görünce inanırım." />
+    <string id="ru8PhMHf" text="Rhodok Reis Miğferi" />
+    <string id="sCyzhtcX" text="Budaklı Deri Sarımlı Uzun Sap" />
+    <string id="sarcf7LK" text="Kör Haydut Balta Başı" />
+    <string id="tS6J4ps8" text="Dağlık Savaş Glaive Başı" />
+    <string id="trxOem9Z" text="Rhodok Vaizi" />
+    <string id="uKT7EYbB" text="Rhodok Uzun Maun Sapı" />
+    <string id="ubVJNMam" text="Çelik Zincir Eldivenler" />
+    <string id="vGIuAGeq" text="Rhodok Takviyeli Dişbudak Sopası" />
+    <string id="vNk7Dmwa" text="Rhodok Kabile Savaşçısı" />
+    <string id="vhClekkJ" text="Rhodok Pike Muhafızı" />
+    <string id="x5wrWZMg" text="Rhodok Savaş Satırı" />
+    <string id="x6CbYpyo" text="Dayanan Pikeler Sancağı" />
+    <string id="xSi9s8i9" text="Zincir Üstü Takviyeli Cüppe" />
+    <string id="yLnC04f9" text="Paketli Oklar" />
+    <string id="z4TJef4r" text="Arbalet Sancağı" />
+    <string id="z5iKy4Rf" text="Rhodok Mavnacısı" />
+    <string id="zNnm9IYa" text="Rhodok Pilum Sapı" />
+    <string id="zibHkaLZ" text="Nişancı Sancağı" />
+  </strings>
+</base>

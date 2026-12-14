@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using CoopBridge;
@@ -7,6 +7,7 @@ using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.CampaignSystem.Election;
 using TaleWorlds.CampaignSystem.MapEvents;
 using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
 using TaleWorlds.Localization;
 
@@ -36,6 +37,11 @@ namespace LivingCharacters
 
         // 投票可以部分失败后重试；按具体方法去重，不能把已成功的决策再乘一次。
         private static readonly HashSet<string> VotePatchedTargets = new HashSet<string>(StringComparer.Ordinal);
+
+        public static void ResetSession()
+        {
+            RelationCarry.Clear();
+        }
 
         public static bool Install()
         {
@@ -231,7 +237,7 @@ namespace LivingCharacters
                         WarExhaustion.Get(KingdomOf(actor), Arg(__args, 1) as Kingdom));
                 }
 
-                Apply(actor, "宣战", mod, ref __result);
+                AddConverted(actor, "宣战", mod, ref __result);
             }
             catch (Exception e)
             {
@@ -263,7 +269,7 @@ namespace LivingCharacters
                         WarExhaustion.Get(KingdomOf(actor), Arg(__args, 1) as Kingdom));
                 }
 
-                Apply(actor, "议和", mod, ref __result);
+                AddConverted(actor, "议和", mod, ref __result);
             }
             catch (Exception e)
             {
@@ -280,6 +286,10 @@ namespace LivingCharacters
             try
             {
                 Clan clan = Arg(__args, 0) as Clan;
+                if (clan == null || PlayerProbe.Of(clan) != PlayerKind.NotPlayer)
+                {
+                    return;
+                }
                 Hero actor = LeaderOf(clan);
                 if (actor == null)
                 {
@@ -307,9 +317,14 @@ namespace LivingCharacters
                     affinity = MemoryStore.Instance.GetImpression(actor, ruler).Affinity;
                 }
 
-                Apply(actor, "投靠", PersonalityModifiers.JoinKingdom(
+                float joinFactor = PersonalityModifiers.JoinKingdom(
                     PersonalityCalculator.Compute(actor), relation01, affinity,
-                    Config.Current.PersonalityWeight), ref __result);
+                    Config.Current.PersonalityWeight);
+                if (PersonalityTraits.HasTag(Id(actor), "pm_ambitious"))
+                {
+                    joinFactor *= PersonalityModifiers.Blend(0.85f, Config.Current.PersonalityWeight);
+                }
+                Apply(actor, "投靠", joinFactor, ref __result);
             }
             catch (Exception e)
             {
@@ -415,15 +430,23 @@ namespace LivingCharacters
             }
             try
             {
-                Hero leader = ModelPostfixes.EffectiveLeader(Arg(__args, 2) as MobileParty);
+                MobileParty party = Arg(__args, 2) as MobileParty;
+                if (party == null || PlayerProbe.Of(party) != PlayerKind.NotPlayer
+                    || party.Army != null || party.SiegeEvent != null)
+                {
+                    return;
+                }
+                Hero leader = party.LeaderHero;
                 if (leader == null)
                 {
                     return;
                 }
-                Apply(leader, "攻势巡逻", PersonalityModifiers.PatrolOffensive(
+                float mod = PersonalityModifiers.PatrolOffensive(
                     PersonalityCalculator.Compute(leader), Config.Current.PersonalityWeight,
-                    PersonalityCombos.CombatBonus(leader)),
-                    ref __result);
+                    PersonalityCombos.CombatBonus(leader));
+                if (mod < 0.6f) mod = 0.6f;
+                else if (mod > 1.6f) mod = 1.6f;
+                Apply(leader, "攻势巡逻", mod, ref __result);
             }
             catch (Exception e)
             {
@@ -439,15 +462,23 @@ namespace LivingCharacters
             }
             try
             {
-                Hero leader = ModelPostfixes.EffectiveLeader(Arg(__args, 2) as MobileParty);
+                MobileParty party = Arg(__args, 2) as MobileParty;
+                if (party == null || PlayerProbe.Of(party) != PlayerKind.NotPlayer
+                    || party.Army != null || party.SiegeEvent != null)
+                {
+                    return;
+                }
+                Hero leader = party.LeaderHero;
                 if (leader == null)
                 {
                     return;
                 }
-                Apply(leader, "守势巡逻", PersonalityModifiers.PatrolDefensive(
+                float mod = PersonalityModifiers.PatrolDefensive(
                     PersonalityCalculator.Compute(leader), Config.Current.PersonalityWeight,
-                    PersonalityCombos.DefenseBonus(leader)),
-                    ref __result);
+                    PersonalityCombos.DefenseBonus(leader));
+                if (mod < 0.6f) mod = 0.6f;
+                else if (mod > 1.6f) mod = 1.6f;
+                Apply(leader, "守势巡逻", mod, ref __result);
             }
             catch (Exception e)
             {
@@ -542,8 +573,9 @@ namespace LivingCharacters
             }
         }
 
-        /// <summary>王国投票：所有 `KingdomDecision` 子类的 `DetermineSupport`（PM 的 IdeologyPolicyPatch）。</summary>
-        private static void VotePostfix(object[] __args, ref float __result)
+        /// <summary>王国投票：所有 `KingdomDecision` 子类的 `DetermineSupport`。
+        /// 宣战/议和/政策照 PM 1.0.4 改成加固定点数（`WarPeaceDecisionInfluence`），其余决策仍是整票倍率。</summary>
+        private static void VotePostfix(object __instance, object[] __args, ref float __result)
         {
             if (!Ready(Config.Current.AiVote))
             {
@@ -551,19 +583,87 @@ namespace LivingCharacters
             }
             try
             {
-                Hero actor = LeaderOf(Arg(__args, 0) as Clan);
+                Clan clan = Arg(__args, 0) as Clan;
+                if (clan == null || PlayerProbe.Of(clan) != PlayerKind.NotPlayer)
+                {
+                    return;
+                }
+                Hero actor = LeaderOf(clan);
                 if (actor == null)
                 {
                     return;
                 }
+                float weight = Config.Current.PersonalityWeight;
+
+                DeclareWarDecision war = __instance as DeclareWarDecision;
+                if (war != null)
+                {
+                    DeclareWarDecision.DeclareWarDecisionOutcome outcome =
+                        Arg(__args, 1) as DeclareWarDecision.DeclareWarDecisionOutcome;
+                    if (outcome == null)
+                    {
+                        return;
+                    }
+                    float bias = VoteInfluence.War(PersonalityCalculator.Compute(actor),
+                        VoteInfluence.InstabilityOf(clan), VoteInfluence.AffinityOf(actor, war.FactionToDeclareWarOn)) * weight;
+                    AddPoints(actor, "宣战票", outcome.ShouldWarBeDeclared ? bias : -bias, ref __result);
+                    return;
+                }
+
+                MakePeaceKingdomDecision peace = __instance as MakePeaceKingdomDecision;
+                if (peace != null)
+                {
+                    MakePeaceKingdomDecision.MakePeaceDecisionOutcome outcome =
+                        Arg(__args, 1) as MakePeaceKingdomDecision.MakePeaceDecisionOutcome;
+                    if (outcome == null)
+                    {
+                        return;
+                    }
+                    float bias = VoteInfluence.Peace(PersonalityCalculator.Compute(actor),
+                        VoteInfluence.InstabilityOf(clan), VoteInfluence.AffinityOf(actor, peace.FactionToMakePeaceWith)) * weight;
+                    AddPoints(actor, "议和票", outcome.ShouldPeaceBeDeclared ? bias : -bias, ref __result);
+                    return;
+                }
+
+                KingdomPolicyDecision policy = __instance as KingdomPolicyDecision;
+                if (policy != null)
+                {
+                    KingdomPolicyDecision.PolicyDecisionOutcome outcome =
+                        Arg(__args, 1) as KingdomPolicyDecision.PolicyDecisionOutcome;
+                    PolicyObject target = policy.Policy;
+                    if (outcome == null || target == null)
+                    {
+                        return;
+                    }
+                    float bias = VoteInfluence.Policy(PersonalityCalculator.Compute(actor),
+                        target.EgalitarianWeight, target.OligarchicWeight, target.AuthoritarianWeight,
+                        outcome.ShouldDecisionBeEnforced, IsInverted(policy)) * weight;
+                    AddPoints(actor, "政策票", bias, ref __result);
+                    return;
+                }
+
                 Apply(actor, "投票", PersonalityModifiers.VoteSupport(
-                    PersonalityCalculator.Compute(actor), Config.Current.PersonalityWeight),
-                    ref __result);
+                    PersonalityCalculator.Compute(actor), weight), ref __result);
             }
             catch (Exception e)
             {
                 Log.Error("[ai] 投票后置失败", e);
             }
+        }
+
+        private static FieldInfo _invertedField;
+        private static bool _invertedFieldTried;
+
+        /// <summary>`KingdomPolicyDecision._isInvertedDecision` 是私有字段，1.5.7 没有公开访问器。</summary>
+        private static bool IsInverted(KingdomPolicyDecision policy)
+        {
+            if (!_invertedFieldTried)
+            {
+                _invertedFieldTried = true;
+                _invertedField = typeof(KingdomPolicyDecision).GetField("_isInvertedDecision",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+            }
+            return _invertedField != null && (bool)_invertedField.GetValue(policy);
         }
 
         /// <summary>自动战斗优势：PM 给攻/守双方各加一项「指挥官性格加成」。</summary>
@@ -651,6 +751,11 @@ namespace LivingCharacters
                 {
                     return;
                 }
+                if (mobileParty.Army != null && mobileParty.Army.LeaderParty != null
+                    && PlayerProbe.Of(mobileParty.Army.LeaderParty) != PlayerKind.NotPlayer)
+                {
+                    return;
+                }
 
                 Hero leader = mobileParty.LeaderHero;
                 float mod = 1f;
@@ -667,7 +772,8 @@ namespace LivingCharacters
                     {
                         continue;
                     }
-                    int extra = (int)(mod * mobileParty.MemberRoster.GetElementNumber(i)
+                    // PM `AiTroopGrowthPatch`：`AiTroopXpMultiplier` 默认 6f。
+                    int extra = (int)(6f * mod * mobileParty.MemberRoster.GetElementNumber(i)
                         * (5f + character.Level));
                     if (extra > 0)
                     {
@@ -887,6 +993,22 @@ namespace LivingCharacters
             }
         }
 
+        /// <summary>PM `WarPeaceDecisionInfluence` 的加性收口：Δ分 = (倍率-1) × max(20, |原分|×0.1)，单票封顶 ±45。
+        /// 宣战/议和的分差动辄上百，乘倍率在低分时几乎没有效果，PM 1.0.4 因此改成加固定点数。</summary>
+        private static void AddConverted(Hero actor, string domain, float factor, ref float result)
+        {
+            factor = PersonalityModifiers.SafetyClamp(factor, Config.Current.AiMaxDelta);
+            if (float.IsNaN(factor) || float.IsInfinity(factor))
+            {
+                return;
+            }
+            float scale = Math.Max(20f, Math.Abs(result) * 0.1f);
+            float points = (factor - 1f) * scale;
+            if (points > 45f) points = 45f;
+            else if (points < -45f) points = -45f;
+            AddPoints(actor, domain, points, ref result);
+        }
+
 
         /// <summary>战斗结束后给双方统领设「攻击意向 / 避战意向」，24 游戏小时后原版自动恢复。由 <see cref="LivingCharactersBehavior.RegisterEvents"/> 挂在 `CampaignEvents.MapEventEnded`（服务端）。</summary>
         public static void OnMapEventEndedStance(MapEvent mapEvent)
@@ -972,7 +1094,8 @@ namespace LivingCharacters
 
         private static bool Ready(bool domainOn)
         {
-            return Config.Current.Enable && Config.Current.AiEnable && domainOn && Env.IsServer;
+            return Config.Current.Enable && Config.Current.AiEnable && domainOn && Env.IsServer
+                && PersonalityState.Ready;
         }
 
         private static void Apply(Hero actor, string domain, float factor, ref float result)

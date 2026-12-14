@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strings>
+
+	<!-- Strings for Amazon Faction with Scenarios Options -->
+	<string
+		id="str_campaign_starting_options_item_name.amazonian"
+		text="{=ama_start_name}Amazons" />
+	<string
+		id="str_advanced_start_value_name.amazonian"
+		text="{=ama_start_name}Amazons" />
+
+	<!-- Strings for Amazon Faction -->
+	<string id="str_faction_ruler.amazonian"
+		text="{=amazon_faction_ruler}The Son of Mother, Great Amazon" />
+	<string id="str_faction_ruler.amazonian_f"
+		text="{=amazon_faction_ruler_f}The Daughter of Mother, Great Guardian of the Amazons" />
+	<string id="str_faction_official.amazonian" text="{=amazon_faction_official}a Great Servant" />
+	<string id="str_faction_official.amazonian_f"
+		text="{=amazon_faction_official_f}a Great Amazon Princess" />
+	<string id="str_faction_ruler_term_in_speech.amazonian"
+		text="{=amazon_faction_ruler_term_in_speech}{?RULER.GENDER}The Daughter of Mother, Great Guardian of the Amazons{?}The Son of Mother, Great Amazon{\?} {RULER.NAME}" />
+	<string id="str_faction_informal_name_for_culture.amazonian"
+		text="{=amazon_faction_make_kingdom}Amazonia" />
+	<string id="str_adjective_for_culture.amazonian"
+		text="{=amazon_faction_make_kingdom_adjective}amazonian" />
+	<!-- used when speak with npc -->
+	<string id="str_faction_ruler_name_with_title.amazonian"
+		text="{=amazon_faction_ruler_name_with_title}{?RULER.GENDER}Great Guardian of the Amazons{?}The Son of Mother, Great Amazon{\?} {RULER.NAME}" />
+	<string id="str_faction_noble_name_with_title.amazonian"
+		text="{=amazon_faction_noble_name_with_title}{?RULER.GENDER}Great Amazon Princess{?} Great Servant{\?} {RULER.NAME}" />
+	<string id="str_culture_rich_name.amazonian" text="{=culture_rich_name}Amazon" />
+	<string id="str_culture_description.amazonian"
+		text="{=culture_description}Amazons are brave female warriors who settled around mount Iltan many centuries ago. Their semi-barbaric kingdom became a haven for all the destitute women of Calradia. The Amazon kingdom has experienced conquests more than once, but each time it rebelled stronger than it was. If you want to survive in this world, you need to explore this world and borrow the best from it — this is the principle that Amazons adhere to. For example, the Amazons learned archery and horseback riding from the Khuzaites, and infantry combat tactics from the Sturgians. As a result, the Amazons have a superior and balanced army. Over time, under the pressure of hostile neighbors, the matriarchal kingdom has given the world a unique feudal system where even a man from the commoners can one day lead the kingdom. Men who are ready to defend their kingdom are welcome here." />
+	<string id="str_adjective_for_faction.amazonian" text="{=amazon_adjective_for_faction}Amazonian" />
+	<string id="str_short_term_for_faction.amazonian"
+		text="{=amazon_short_term_for_faction}Amazonians" />
+	<string id="str_neutral_term_for_culture.amazonian"
+		text="{=amazon_neutral_term_for_culture}Amazon" />
+	<string id="str_faction_formal_name_for_culture.amazonian"
+		text="{=amazon_formal_name_for_culture}The Land of the Amazonian Kingdom" />
+
+	<string id="str_liege_title.amazonian" text="{=liege_title_man}The Son of Mother, Great Amazon">
+		<tags>
+			<tag tag_name="AmazonianTag" />
+		</tags>
+	</string>
+	<string id="str_liege_title_female.amazonian"
+		text="{=liege_title_female}The Daughter of Mother, Great Guardian of the Amazons">
+		<tags>
+			<tag tag_name="AmazonianTag" />
+		</tags>
+	</string>
+
+	<string id="prebackstory.spc_amazonian_wanderer_braverider"
+		text="{=prebackstory_braverider}I am an Amazonian rider. Well... I used to be one." />
+	<string id="backstory_a.spc_amazonian_wanderer_braverider"
+		text="{=backstory_a_braverider}A moon ago, our warband clashed with the Sturgians near Nurstrom. They outnumbered us greatly. I thought my end had come. I was gravely wounded. Thankfully, Taarna's scouts came to our aid just in time." />
+	<string id="backstory_b.spc_amazonian_wanderer_braverider"
+		text="{=backstory_b_braverider}Taarna saved my life — she cut down the Sturgian right before my eyes. But my beloved Tailswisher... My horse was killed by a Sturgian axe-blow." />
+	<string id="backstory_c.spc_amazonian_wanderer_braverider"
+		text="{=backstory_c_braverider}Taarna took care of me. Her healers mended my wounds, but my heart still aches for Tailswisher. I miss him so much! Since that day, I know not what to do with myself. That battle has broken me." />
+	<string id="response_1.spc_amazonian_wanderer_braverider"
+		text="{=response_1_braverider}My heart grieves for the loss of your faithful steed." />
+	<string id="response_2.spc_amazonian_wanderer_braverider"
+		text="{=response_2_braverider}Hmm... Do the fates of the wretched and the destitute mean nothing to you, then?" />
+	<string id="backstory_d.spc_amazonian_wanderer_braverider"
+		text="{=backstory_d_braverider}Yet I still wish to serve Taarna's cause. I must be strong. I am a skilled horsewoman — I have proven my courage and valor. If you have need of a rider, I would join you. Is there a place for me in your warband?..." />
+	<string id="generic_backstory.spc_amazonian_wanderer_braverider"
+		text="{=generic_backstory_braverider}I am an Amazonian rider who lost her beloved horse, Tailswisher, in battle against the Sturgians. Though it has shattered my heart, I remain ready to serve Taarna's cause. If you have a place, I would join you." />
+	<string id="prebackstory.spc_amazonian_wanderer_ranger"
+		text="{=prebackstory_ranger}Sit here! Lets's drink to our meeting!" />
+	<string id="backstory_a.spc_amazonian_wanderer_ranger"
+		text="{=backstory_a_ranger}I come from a small but proud Amazon clan. My kin have neither rich lands nor gold — not yet, anyway." />
+	<string id="backstory_b.spc_amazonian_wanderer_ranger"
+		text="{=backstory_b_ranger}That is why I dream of becoming a Sagittarius one day — an elite archer of Amazonia — to bring glory to my clan and amass gold. The Sagittarian are masters of the bow and the two-handed blade." />
+	<string id="backstory_c.spc_amazonian_wanderer_ranger"
+		text="{=backstory_c_ranger}Earning the title of Sagittarius is no easy feat. Only the strongest markswomen of Amazonia are granted that honor. But with that title, I could secure my family's future." />
+	<string id="response_1.spc_amazonian_wanderer_ranger"
+		text="{=response_1_ranger}Let us drink to dreams that come true!" />
+	<string id="response_2.spc_amazonian_wanderer_ranger"
+		text="{=response_2_ranger}That is all well and good... But all you know is how to fling sticks from a string?" />
+	<string id="backstory_d.spc_amazonian_wanderer_ranger"
+		text="{=backstory_d_ranger}I have been trained in archery — and beyond that, the Sagittarian have taught me battle tactics, letters, and numbers. I wish to join you. By your side, I will gain the experience that will help me become a true Sagittarius." />
+	<string id="generic_backstory.spc_amazonian_wanderer_ranger"
+		text="{=generic_backstory_ranger}I am an Amazonian bowmaid. One day, I dream of becoming a Sagittarius. That is what they call the finest archers of Amazonia — and that title would bring glory to my clan." />
+	<string id="prebackstory.spc_amazonian_wanderer_merchant"
+		text="{=prebackstory_merchant}I am a trader. Until recently, I ran my own caravan. A very profitable one, at that." />
+	<string id="backstory_a.spc_amazonian_wanderer_merchant"
+		text="{=backstory_a_merchant}Trade is simple enough. Buy cheap, sell dear. That is all there is to it. I sold furs in the south, bought dates there, and then sold them at a steep markup in the Sturgian towns. But then, a fortunate deal fell into my lap." />
+	<string id="backstory_b.spc_amazonian_wanderer_merchant"
+		text="{=backstory_b_merchant}I bought weapons from a smithy and sold them forty times over to a local lord who was rushing to raise recruits. That is when I understood: in a world where wars never truly end, it is far better to sell swords, shields, and horses than to run around hawking dates from town to town." />
+	<string id="backstory_c.spc_amazonian_wanderer_merchant"
+		text="{=backstory_c_merchant}But not all nobles are honest and honorable. One lord cheated me. He seized all the weapons I had bought for resale and plundered my caravan. On top of that, I had to pay a ransom for my people — they had been taken captive. I could not abandon them. And so I was left with nothing. Now I am wondering what to do with myself." />
+	<string id="response_1.spc_amazonian_wanderer_merchant"
+		text="{=response_1_merchant}You acted honorably. Few would give away all their coin for a ransom." />
+	<string id="response_2.spc_amazonian_wanderer_merchant"
+		text="{=response_2_merchant}Greed gutted that sucker. Better to run around with rotting dates than to profit from war." />
+	<string id="backstory_d.spc_amazonian_wanderer_merchant"
+		text="{=backstory_d_merchant}In any case, I have learned my lesson and am ready to start over from nothing. Speaking of which — do you happen to need someone who understands trade? I could run a caravan, or even take charge of your warband's coffers. I believe that together, we could achieve much." />
+	<string id="generic_backstory.spc_amazonian_wanderer_merchant"
+		text="{=generic_backstory_merchant}I used to run my own caravan. I started trading in weapons because it was far more profitable than dates and furs. But a lord seized my weapons and plundered the caravan. I ransomed my people and was left with nothing. Now I am looking for honest work." />
+	<string id="prebackstory.spc_amazonian_wanderer_servant"
+		text="{=prebackstory_servant}Well, I am a simple peasant who lost his home to the endless wars. I was left all alone with nowhere to go." />
+	<string id="backstory_a.spc_amazonian_wanderer_servant"
+		text="{=backstory_a_servant}But then I remembered what my mother told me about the Amazons — valiant women whose ladies care for the common folk. Or at least do not oppress them as much as the other tyrant lords do." />
+	<string id="backstory_b.spc_amazonian_wanderer_servant"
+		text="{=backstory_b_servant}My mother also said that they take men into their service. They call these men Servants. That is what I want to become — a Servant. I want to protect the weak and the wretched, just like the Amazons do. Perhaps it sounds foolish, but I believe they make this terrible world a little bit better." />
+	<string id="backstory_c.spc_amazonian_wanderer_servant"
+		text="{=backstory_c_servant}I am ready to fight. I just want peasants like me to live in peace. And if my mother could not become an Amazon, then perhaps I can help them as a Servant." />
+	<string id="response_1.spc_amazonian_wanderer_servant"
+		text="{=response_1_servant}I hope you succeed. The Amazons need men like you. Your mother would be proud of you." />
+	<string id="response_2.spc_amazonian_wanderer_servant"
+		text="{=response_2_servant}Who would need you? The Amazons will do just fine without you." />
+	<string id="backstory_d.spc_amazonian_wanderer_servant"
+		text="{=backstory_d_servant}I know how to fight. I will be loyal to my lieder. I am stout and strong. Could you use such a man?" />
+	<string id="generic_backstory.spc_amazonian_wanderer_servant"
+		text="{=generic_backstory_servant}I lost my home to a terrible war. That is why I want to become a Servant of the Amazons — to protect the common folk." />
+	<string id="prebackstory.spc_amazonian_wanderer_healer"
+		text="{=prebackstory_healer}I see pain and hope in your eyes. One day, whole armies will march under your banner. You ask how I know? I shall tell you. I am an Amazonian priestess. And Amazonian priestesses are taught to see the future." />
+	<string id="backstory_a.spc_amazonian_wanderer_healer"
+		text="{=backstory_a_healer}My sister priestesses taught me medicine and many other... arts, so to speak. Without a man, an Amazon cannot exist. When an Amazon is born, she takes all the strength of the man, but not his weaknesses. That is what our Mother taught. We must preserve and pass on the blood that flows in the veins of great or worthy men." />
+	<string id="backstory_b.spc_amazonian_wanderer_healer"
+		text="{=backstory_b_healer}The male Servants help our cause. I am endlessly grateful to them for their service. And so that their labors are not in vain and that our people may survive, the Amazonian priestesses are called upon to seduce noble lords. The Mother preached to us: we need the Great Child of the Mother. This Great Child of the Mother will be born from a warlord who leads armies and an Amazon who loves him. This will be the Great Child of the Mother, who will one day grow up and save the Amazonian people. And this child will come from a man who has proven his greatness. I sincerely believe in this prophecy." />
+	<string id="backstory_c.spc_amazonian_wanderer_healer"
+		text="{=backstory_c_healer}But you know it yourselves: fate is a treacherous thing. One should not rely on chance. The Great Mother taught us to rely on ourselves. We all deserve better. And who knows... Perhaps you will become the parent of our Great Child of the Mother. Or... who were your parents?" />
+	<string id="response_1.spc_amazonian_wanderer_healer"
+		text="{=response_1_healer}When the survival of an entire people is at stake, any means are justified." />
+	<string id="response_2.spc_amazonian_wanderer_healer"
+		text="{=response_2_healer}People will invent anything to justify cruelty and deceit." />
+	<string id="backstory_d.spc_amazonian_wanderer_healer"
+		text="{=backstory_d_healer}Believe me or not. I do not force you to accept my faith. I will only say that thanks to the Amazonian priestesses, my people remain strong. Our children have saved thousands of lives, and the Amazonian priestesses are no worse than the Aserai physicians. I am proud of my work." />
+	<string id="generic_backstory.spc_amazonian_wanderer_healer"
+		text="{=generic_backstory_healer}I am an Amazonian priestess. I possess the arts of healing and seduction. Our children are fathered by noble lords. We must preserve and pass on the blood that flows in the veins of great warlords. We must fulfill the prophecy: one day the Great Child of the Mother will be born from a warlord and an Amazon who loves him. This Great Child of the Mother will save us from destruction. Through our service, the Amazons remain a strong people." />
+	<string id="prebackstory.spc_amazonian_wanderer_mother_soldiers"
+		text="{=prebackstory_mother_soldiers}My mother was a Sagittarius, and my father was a Servant from Sturgian lands. Since childhood, I loved reading books about famous warlords, so I wanted to found my own clan." />
+	<string id="backstory_a.spc_amazonian_wanderer_mother_soldiers"
+		text="{=backstory_a_mother_soldiers}But it is one thing to read about war, and quite another to defend one's homeland with bow and axe. I became a mercenary and built a successful career. I commanded the defense of settlements, studied engineering, and was trusted to lead entire warbands. I proved to the soldiers that a woman can lead in battle." />
+	<string id="backstory_b.spc_amazonian_wanderer_mother_soldiers"
+		text="{=backstory_b_mother_soldiers}Once, I signed a contract with the Vlandians. When I joined their army with the warband entrusted to me... I had a romance with one of the lords. I shall keep his name a secret. We wanted to marry, but his parents were against our union." />
+	<string id="backstory_c.spc_amazonian_wanderer_mother_soldiers"
+		text="{=backstory_c_mother_soldiers}His parents forced my betrothed to break off the engagement. They slandered me horribly to make him stop loving me. Though my betrothed did not believe the lies, he still married a Vlandian aristocrat. I sincerely wish him happiness, and for myself — to finally decide what matters more: to found a clan or to find quiet family happiness." />
+	<string id="response_1.spc_amazonian_wanderer_mother_soldiers"
+		text="{=response_1_mother_soldiers}A sad tale... I wish you happiness, whatever form it takes." />
+	<string id="response_2.spc_amazonian_wanderer_mother_soldiers"
+		text="{=response_2_mother_soldiers}I suspect his parents had reasons not to trust you. Can a Vlandian baron marry a woman who has spent half her life with smelly soldiers?" />
+	<string id="backstory_d.spc_amazonian_wanderer_mother_soldiers"
+		text="{=backstory_d_mother_soldiers}Nevertheless, I know for certain that I want to serve a worthy and honest lider. I am a brave Amazon who has fought in dozens of battles. It is no accident that they call me the Mother of Soldiers. I dream of founding my own clan — a clan that would serve its kingdom loyally." />
+	<string id="generic_backstory.spc_amazonian_wanderer_mother_soldiers"
+		text="{=generic_backstory_mother_soldiers}They call me the Mother of Soldiers, and not without reason. I rose from a simple mercenary to a commander of mercenary warbands. I have fought in dozens of battles and I know how to win. I dream of founding my own clan that would serve its kingdom loyally." />
+	<string id="prebackstory.spc_amazonian_wanderer_rogue"
+		text="{=prebackstory_rogue}Well, hello there, stranger. You wouldn't happen to be interested in services that could get a hand chopped off around here?" />
+	<string id="backstory_a.spc_amazonian_wanderer_rogue"
+		text="{=backstory_a_rogue}Don't strain yourself so much. I'm joking. Or maybe I'm not. Either way, I think you understand what I do. Let's just say I do things the local guards would hardly be thrilled about." />
+	<string id="backstory_b.spc_amazonian_wanderer_rogue"
+		text="{=backstory_b_rogue}And what else am I supposed to do? Life is like that. I grew up an orphan. Without a coin to my name. I was left at the temple of the Amazonian priestesses, where they raised me. I would never harm the priestesses — they took me in. But I am no holy woman. Alas. They promised to shelter me if I changed my ways." />
+	<string id="backstory_c.spc_amazonian_wanderer_rogue"
+		text="{=backstory_c_rogue}So, come to me for special services. I will do the deed for you. I am not opposed to earning coin. If you do not deceive me, then I will not stick a knife in your back. Remember that." />
+	<string id="response_1.spc_amazonian_wanderer_rogue"
+		text="{=response_1_rogue}It seems you are a roguish woman with a noble heart." />
+	<string id="response_2.spc_amazonian_wanderer_rogue"
+		text="{=response_2_rogue}A thief is a thief." />
+	<string id="backstory_d.spc_amazonian_wanderer_rogue"
+		text="{=backstory_d_rogue}I care not what you think of me. Only the Mother may judge me. I will answer to her for all my sins. Any more questions?" />
+	<string id="generic_backstory.spc_amazonian_wanderer_rogue"
+		text="{=generic_backstory_rogue}I am a street urchin taken in and raised by the Amazonian priestesses, to whom I will be forever grateful. I handle errands that the local guards would hardly be thrilled about. I will do the deed for you. For a generous fee, of course. If you do not deceive me, then I will not stick a knife in your back. Remember that." />
+	<string id="prebackstory.spc_amazonian_wanderer_avenger"
+		text="{=prebackstory_avenger}You are unlikely to find joy in my tale... But since you ask..." />
+	<string id="backstory_a.spc_amazonian_wanderer_avenger"
+		text="{=backstory_a_avenger}I lived in the Khuzait steppes, herding sheep and horses alongside my husband. One day, a warband from a local clan chieftain came to my village, and that chieftain set his eyes upon me." />
+	<string id="backstory_b.spc_amazonian_wanderer_avenger"
+		text="{=backstory_b_avenger}My husband stood up for me. The chieftain took his words as an insult and slew him before the eyes of the entire village. I barely managed to flee." />
+	<string id="backstory_c.spc_amazonian_wanderer_avenger"
+		text="{=backstory_c_avenger}The next night, I returned to the village. I crept into his tent and slit the chieftain's throat. The last thing he saw was my smile. His guards awoke, and I fled again. If you know your land, you can hide even in the open steppe." />
+	<string id="response_1.spc_amazonian_wanderer_avenger"
+		text="{=response_1_avenger}You acted justly. He paid for his crime." />
+	<string id="response_2.spc_amazonian_wanderer_avenger"
+		text="{=response_2_avenger}Still, that was vigilantism." />
+	<string id="backstory_d.spc_amazonian_wanderer_avenger"
+		text="{=backstory_d_avenger}I decided to become an Amazon. I joined a garrison, learned archery and horsemanship. I served my military service, and now I am free as the wind. A hunt has been declared for me in Khuzait lands, but I fear nothing. Let them try to find me. I can defend myself." />
+	<string id="generic_backstory.spc_amazonian_wanderer_avenger"
+		text="{=generic_backstory_avenger}I was a happy Khuzait wife until a local chieftain set his eyes upon me. He cut down my husband, and I avenged him — I slit that filth's throat. The Amazons taught me archery and horsemanship. Though the Khuzaits hunt me for the killing, I can defend myself." />
+	<string id="prebackstory.spc_amazonian_wanderer_smith"
+		text="{=prebackstory_smith}I think you can guess from my clothes what I do for a living. The Amazons hold my profession in high regard." />
+	<string id="backstory_a.spc_amazonian_wanderer_smith"
+		text="{=backstory_a_smith}Actually, I am originally from the Empire lands. A few years ago, Taarna passed a law inviting smiths from all over Calradia to Amazon lands for decent pay. So I decided to try my luck." />
+	<string id="backstory_b.spc_amazonian_wanderer_smith"
+		text="{=backstory_b_smith}I worked in the Amazon forges for two years. Day after day, I forged weapons and armor for them, earning a good sum. I secured a comfortable old age for my parents, built them a house, and hired servants." />
+	<string id="backstory_c.spc_amazonian_wanderer_smith"
+		text="{=backstory_c_smith}Now I have decided to rest and see the world. After all, work is part of life, not life itself." />
+	<string id="response_1.spc_amazonian_wanderer_smith"
+		text="{=response_1_smith}You have golden hands. Good smiths never find themselves without work." />
+	<string id="response_2.spc_amazonian_wanderer_smith"
+		text="{=response_2_smith}Yes, you know how to forge weapons, but do you know how to use them?" />
+	<string id="backstory_d.spc_amazonian_wanderer_smith"
+		text="{=backstory_d_smith}I am always ready to learn something new. If you need the finest weapons in Calradia, come to me." />
+	<string id="generic_backstory.spc_amazonian_wanderer_smith"
+		text="{=generic_backstory_smith}I am a master smith. I worked in the Amazon forges for several years and earned a good sum thanks to Taarna's law. Now I am resting, but I am open to work offers." />
+	<string id="prebackstory.spc_amazonian_wanderer_refugee"
+		text="{=prebackstory_refugee}Please, help me... My village was burned to the ground..." />
+	<string id="backstory_a.spc_amazonian_wanderer_refugee"
+		text="{=backstory_a_refugee}It was the Imperials... Why did they slaughter the whole village? My fellow villagers were just fishermen. We were not at war with anyone. We always lived in peace." />
+	<string id="backstory_b.spc_amazonian_wanderer_refugee"
+		text="{=backstory_b_refugee}Since then, I have been wandering from town to town, begging for alms until the town guards drive me away. I have heard of the Amazons. They say every woman can find a home and protection there..." />
+	<string id="backstory_c.spc_amazonian_wanderer_refugee"
+		text="{=backstory_c_refugee}I do not know what to do. I am so hungry. I am all alone in this world. I still dream of my village burning." />
+	<string id="response_1.spc_amazonian_wanderer_refugee"
+		text="{=response_1_refugee}I am so sorry. You did not deserve such misfortune. Take 50 denars. That should be enough for a month of decent living." />
+	<string id="response_2.spc_amazonian_wanderer_refugee"
+		text="{=response_2_refugee}Alas, villages are being burned all across Calradia these days, but here are 10 denars. I hope you are not lying." />
+	<string id="backstory_d.spc_amazonian_wanderer_refugee"
+		text="{=backstory_d_refugee}Thank you! May the gods bless you! And if I may... Please, take me with you. I am tired of hunger and shivering through the nights under the town walls. I promise I will serve you faithfully. I know little, it is true, but I would never betray you. I will learn whatever you command." />
+	<string id="generic_backstory.spc_amazonian_wanderer_refugee"
+		text="{=generic_backstory_refugee}The Imperials burned my village, and since then I have been wandering from town to town, begging for food and alms. I am so frightened and lonely. Please, I beg you, take me with you. I will help you. I promise. I will learn whatever you command — just do not abandon me here..." />
+
+	<string id="str_player_brother_name.amazonian" text="{=amazon_name_male_rSdf4gHj}Faminor" />
+	<string id="str_player_little_sister_name.amazonian"
+		text="{=amazon_name_female_u7v8w9x0}Astra" />
+	<string id="str_player_little_brother_name.amazonian"
+		text="{=amazon_name_male_gCxv9zXc}Selenor" />
+	<string id="str_player_mother_name.amazonian" text="{=amazon_name_female_y9z0a1b2}Narra" />
+	<string id="str_player_father_name.amazonian" text="{=amazon_name_male_fBnm8iOp}Varamir" />
+</strings>

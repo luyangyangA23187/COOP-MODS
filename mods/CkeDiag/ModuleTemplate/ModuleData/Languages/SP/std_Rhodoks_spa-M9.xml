@@ -1,0 +1,205 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="Español (LA)" />
+  </tags>
+  <strings>
+    <string id="0dj20Nox" text="Lancero entrenado rodok" />
+    <string id="1vUIhkC7" text="Bastón largo de fresno rodok" />
+    <string id="3Dx5MOKn" text="Hoja de falchion estrellado roma" />
+    <string id="3swwRJxl" text="Cazador del río rodok" />
+    <string id="4n5AVfU8" text="Una embarcación fluvial baja y de fondo plano, rechoncha, pero el casco más maniobrable del agua." />
+    <string id="5ADretA1" text="Honda de esquife" />
+    <string id="6B744rGW" text="Anciano de aldea rodok" />
+    <string id="6KGblfU4" text="Drengr beinlandés" />
+    <string id="75JMQE4P" text="Ballestero veterano rodok" />
+    <string id="8CmxJVBy" text="Tabardo de tela sobre malla" />
+    <string id="8OkrrMHr" text="Cabeza de bill de hierro roma" />
+    <string id="8bXsIwwr" text="Guerrero beinlandés" />
+    <string id="AkYckUV0" text="Gran Cacique" />
+    <string id="BbHUFRQ2" text="Espada grabada rodok" />
+    <string id="BvigUPFj" text="{FIRSTNAME} el Barquero" />
+    <string id="DASj81ok" text="Tirador almirante rodok" />
+    <string id="DHwJGEVQ" text="Ballestero entrenado rodok" />
+    <string id="DSXfrmhZ" text="Hijo del río rodok" />
+    <string id="DUiNrlwn" text="Anciano rodok" />
+    <string id="Ddms2MNU" text="Un buque de guerra fluvial de cubierta ancha con castillo central elevado, letal para ballesteros y hostigadores en el combate a distancia." />
+    <string id="E0l0xTrk" text="Guerrero veterano beinlandés" />
+    <string id="E1eTEHAK" text="{FIRSTNAME} Virote Veloz" />
+    <string id="ERLtabTT" text="Matón rodok" />
+    <string id="ElQm5sdX" text="Astil largo de madera dura forrado rodok" />
+    <string id="GFWKiA51" text="Guerrero del río rodok" />
+    <string id="GKhz15CX" text="Cabeza de atgeir roma" />
+    <string id="HmlipyMB" text="Tabardo de cuero hervido sobre malla" />
+    <string id="JEqowns2" text="Estandarte del muro de espinas" />
+    <string id="KI489tEn" text="Astil largo de fresno rodok" />
+    <string id="Kb0FacoP" text="Guja rodok" />
+    <string id="Le5Cmm8j" text="Bastón de fresno endurecido rodok" />
+    <string id="MWn5CY3G" text="Cuchilla de guerra de torneo" />
+    <string id="MhdMIzXs" text="Cabecilla rodok" />
+    <string id="N063xan8" text="Astil de pino reforzado rodok" />
+    <string id="N94U3vDZ" text="Pico largo rodok" />
+    <string id="NPCWnCXa" text="{FIRSTNAME} Forjavirotes" />
+    <string id="Ndtx8PxJ" text="Guardia del río rodok" />
+    <string id="QYz3EGy0" text="Gran hacha de bandido de torneo" />
+    <string id="R95UDVkS" text="Tirador rodok" />
+    <string id="RJnUkzYx" text="Cabeza de hacha a dos manos de bill corto" />
+    <string id="RjuXPuBw" text="Esquife fluvial rodok" />
+    <string id="RslPcyjx" text="Sargento rodok" />
+    <string id="SCZlVrYh" text="Ciudadana rodok" />
+    <string id="Sz8j1ed8" text="Un carguero ancho y bajo de vela cuadra. Lento en combate, pero con bodega profunda, el knarr acarrea mercancías y suministros rodoks por las riberas." />
+    <string id="TQcUn609" text="Calzas de malla escamada" />
+    <string id="U5w3CliC" text="Astil largo de lanza de caoba rodok" />
+    <string id="WFLJoDgl" text="Yelmo de comandante rodok" />
+    <string id="WcJNUhZv" text="Comerciante rodok" />
+    <string id="XaUXhfTN" text="Capacete reforzado con cofia de malla" />
+    <string id="YPKKoGq5" text="Astil de pica de roble curado rodok" />
+    <string id="YR82DKcS" text="Artesano rodok" />
+    <string id="YRa2njpq" text="Estandarte del virote" />
+    <string id="Z0kpkOoT" text="Escamas reforzadas sobre malla" />
+    <string id="Z2kX7Vie" text="{FIRSTNAME} Sierrahuesos" />
+    <string id="Z84yAcxt" text="Capacete con capucha de armar de malla" />
+    <string id="Z9vS7OQt" text="Miliciano veterano rodok" />
+    <string id="ZT2jJ4So" text="{FIRSTNAME} Guardapicas" />
+    <string id="a9RSQzhq" text="Pica de guerra rodok" />
+    <string id="bJYaTFFj" text="Guardián del río rodok" />
+    <string id="bYVKeJmx" text="Estandarte del montaraz" />
+    <string id="bqFI6Wb0" text="Bill corto de torneo" />
+    <string id="cJhsprIT" text="Estandarte del muro de picas" />
+    <string id="cMjxtDqf" text="Estandarte del tirador de élite" />
+    <string id="d51sBtFB" text="Coraza de escamas rodok" />
+    <string id="dIhT6QJv" text="Lancero rodok" />
+    <string id="dJwvH6YJ" text="Campesino rodok" />
+    <string id="e5TncQNZ" text="Lancero veterano rodok" />
+    <string id="eZWUdanO" text="Astil largo de roble forrado rodok" />
+    <string id="f8QOC9Tu" text="Ballestero rodok" />
+    <string id="fATD4y2H" text="Lanza de guerra rodok" />
+    <string id="gc8RRmpS" text="Astil largo de pino decorado rodok" />
+    <string id="hNmEYEJp" text="Aldeana rodok" />
+    <string id="hStKlacE" text="Guantes de escamas reforzados" />
+    <string id="hcYo09jT" text="Ballestero miliciano veterano rodok" />
+    <string id="hvg5jsg1" text="La rebelión rodok la encendió Grunwalder, con las tribus de montaña y la gente de los ríos del Rhin. Grunwalder les enseñó a defenderse de sus opresores vlandios." />
+    <string id="kFmZ1j6C" text="Bastón largo de lanza de roble rodok" />
+    <string id="kfpnPcwI" text="Astil largo de pino reforzado rodok" />
+    <string id="lJNlMFN7" text="{FIRSTNAME} Virote de Hierro" />
+    <string id="mfnFTaun" text="{FIRSTNAME} Azote de Jabalíes" />
+    <string id="oWMWoiZR" text="Astil de caoba extralargo rodok" />
+    <string id="od77XIEY" text="Piquero rodok" />
+    <string id="pJNK4Lxk" text="Guja de torneo" />
+    <string id="pmaoovp6" text="Espada de montaña rodok" />
+    <string id="q6gtgDrV" text="Ciudadano rodok" />
+    <string id="r4FYIK9H" text="{FIRSTNAME} el Podón" />
+    <string id="r9wjwMpR" text="Estandarte de la tormenta de virotes" />
+    <string id="rXWngScD" text="Pavés rodok" />
+    <string id="rhoD5" text="Mercader rodok" />
+    <string id="rho_blackfish_armor01" text="Armadura de escamas fluviales" />
+    <string id="rho_boarskin_cape01" text="Capa de piel de jabalí rodok" />
+    <string id="rho_boarskin_mantle01" text="Capucha de piel de jabalí" />
+    <string id="rho_bronze_scale_shoulders01" text="Hombreras de escamas de bronce" />
+    <string id="rho_darkscale_armor01" text="Armadura de escamas oscuras" />
+    <string id="rho_elite_helm01" text="Yelmo de élite rodok" />
+    <string id="rho_hunters_shawl01" text="Bufanda de los ribereños" />
+    <string id="rho_mail_gorget01" text="Gorjal de malla" />
+    <string id="rho_pavise_l1" text="Paveses de tablones rodok" />
+    <string id="rho_pavise_l1d" text="Una hilera de recios paveses de tablones amarrados a la borda, que dan a la tripulación cobertura y cierta protección contra proyectiles." />
+    <string id="rho_pavise_l2" text="Paveses de tablones reforzados rodok" />
+    <string id="rho_pavise_l2d" text="Paveses de tablones reforzados a lo largo de los costados, que dan a la tripulación cobertura y protección moderada contra proyectiles." />
+    <string id="rho_pavise_l3" text="Paveses rodoks" />
+    <string id="rho_pavise_l3d" text="Un muro macizo de altos paveses rodoks, que da a la tripulación cobertura y excelente protección contra proyectiles." />
+    <string id="rho_plankshield01" text="Pavés de tablones rodok" />
+    <string id="rho_rough_mail_cape01" text="Capa silvestre reforzada" />
+    <string id="rho_sarge2_armor01" text="Armadura de escamas de cuero" />
+    <string id="rho_sarge_armor01" text="Brigantina con cuero hervido" />
+    <string id="rho_sarge_greathelm01" text="Gran yelmo de sargento rodok" />
+    <string id="rho_sloven_c01" text="Túnica acolchada sobre malla" />
+    <string id="rho_svh" text="Cabeza de vulge de sargento rodok" />
+    <string id="rho_warlord_armor01" text="Armadura de señor de la guerra de escamas de cuero" />
+    <string id="rho_warlord_boots01" text="Botas de señor de la guerra de escamas de cuero" />
+    <string id="rho_warlord_bracers01" text="Mitones de señor de la guerra de escamas de cuero" />
+    <string id="rho_warlord_shoulders01" text="Hombreras de señor de la guerra de escamas de hierro" />
+    <string id="rho_warlord_shoulders_b01" text="Hombreras de señor de la guerra de escamas de bronce" />
+    <string id="rhodok_scale_hood01" text="Capucha de escamas rodok" />
+    <string id="rhw0_a" text="Me formé como algebrista en los pueblos de las colinas rodoks. Allá arriba no hay monedas para médicos de corte, así que nos apañamos: colocar el hueso, sacar la flecha, coser lo que quede. Aprendí la ballesta junto con la aguja. Un cirujano que no sabe guardar a sus propios heridos dura poco." />
+    <string id="rhw0_b" text="Seguí a la milicia del pueblo de asedio en asedio. He visto lo que una lanza swadia le hace a un hombre, y lo que un virote rodok le hace al necio del caballo. Mantuve respirando a más ballesteros que las plegarias de cualquier sacerdote." />
+    <string id="rhw0_c" text="Pero no hay plata en remendar a los pobres, y los señores solo pagan por parchear a los suyos. Así que tomé mis agujas y mi ballesta y me eché al camino." />
+    <string id="rhw0_d" text="Puedo mantener en pie a tus heridos y meterle un virote a quien los derribó. Son dos oficios honrados en una sola boca que alimentar." />
+    <string id="rhw0_g" text="Soy un sierrahuesos de las colinas rodoks: remiendo hombres y disparo a los que los rompen." />
+    <string id="rhw0_pre" text="Sí, la contaré. Pero tiene más sangre que gloria." />
+    <string id="rhw0_r1" text="Un sanador que sabe pelear. Serías bienvenido." />
+    <string id="rhw0_r2" text="Agujas ensangrentadas y una ballesta. No sé cuál me inquieta más." />
+    <string id="rhw1_a" text="Mi familia sostuvo una pica en el muro del pueblo durante tres generaciones. Cuando los swadios subieron por los pasos no teníamos caballos ni caballeros, solo un muro de puntas y el temple de aguantar detrás. Esa es la forma rodok de hacer la guerra." />
+    <string id="rhw1_b" text="Tomé la pica de mi abuelo a los quince. Aguanté la primera fila en los pasos altos cuando vino la caballería pesada, y se rompieron contra nosotros como el agua contra la roca. No corrí. En eso consiste todo el oficio del piquero: plantas los pies y no corres." />
+    <string id="rhw1_c" text="Luego cesaron los combates, el muro ya no me necesitaba, y un joven con un palo largo y sin tierras ha de buscar dónde ponerlo." />
+    <string id="rhw1_d" text="Dame un puesto en tu línea y una carga que romper, y sostendré el sitio del que otros más valientes salen huyendo." />
+    <string id="rhw1_g" text="Soy piquero rodok. Sostengo la línea y rompo caballería; así de sencillo." />
+    <string id="rhw1_pre" text="Con gusto. No es larga, pero cada palabra es cierta." />
+    <string id="rhw1_r1" text="Pies firmes en la primera fila. Eso me sirve." />
+    <string id="rhw1_r2" text="Un chaval y una pica. Vuelve cuando tengas canas en la barba." />
+    <string id="rhw2_a" text="Mi padre forjaba virotes para la milicia, y su padre antes que él. Una ballesta rodok vale lo que vale el virote que escupe, y los nuestros no se doblaban, ni se partían, ni resbalaban en la plancha." />
+    <string id="rhw2_b" text="Calculo a ojo la tensión de un hombre y forjo la punta a su medida. Hice virotes que atravesaban limpios el arnés swadio, y los capitanes conocían mi marca y la pagaban al doble." />
+    <string id="rhw2_c" text="Pero una fragua te encadena a un solo pueblo, y yo quería ver qué armaduras perforaba mi trabajo. Así que recogí las herramientas, me colgué una ballesta y me marché." />
+    <string id="rhw2_d" text="Mantendré tus ballestas surtidas de virotes que muerden, y soltaré unos cuantos yo mismo. Nunca falta armadura pidiendo agujeros." />
+    <string id="rhw2_g" text="Soy forjavirotes: forjo virotes que atraviesan cualquier cosa, y además tiro derecho." />
+    <string id="rhw2_pre" text="Encantado. Me moría por hablar con alguien que no fuera un yunque." />
+    <string id="rhw2_r1" text="Herrero y tirador a la vez. Eso es raro." />
+    <string id="rhw2_r2" text="Dieciocho años y ya aburrido de un oficio honrado. Paso." />
+    <string id="rhw3_a" text="Crecí donde los valles rodoks se derraman hacia las tierras bajas y los ríos corren rápido. Llevábamos barcas: comercio cuando lo había, y saqueo cuando no. Los señores nos llamaban bandidos. Nosotros lo llamábamos comer." />
+    <string id="rhw3_b" text="Conozco cada bajío y cada corriente desde las cabeceras. Cobré peaje a barcazas swadias que creían que el río pertenecía a sus amos. Pertenece a quien es más rápido con el garfio." />
+    <string id="rhw3_c" text="Me hice demasiado conocido por ello. Un hombre con precio en la cabeza aprende a no quedarse quieto, o deja de aprender muy pronto." />
+    <string id="rhw3_d" text="Sé llevar una barca, leer un río y tomar una cubierta por la fuerza. Señálame cualquier cosa que flote y te la traigo." />
+    <string id="rhw3_g" text="Soy un saqueador de ríos rodok: barcas, abordaje y peaje. Sobre todo lo último." />
+    <string id="rhw3_pre" text="La versión corta, entonces. No tengo paciencia para charlas largas." />
+    <string id="rhw3_r1" text="Un hombre de río que sabe pelear. Útil en el agua." />
+    <string id="rhw3_r2" text="Un bandido, según tu propio relato. ¿Por qué habría de fiarme?" />
+    <string id="rhw4_a" text="Llevé un podón en la leva del pueblo: el arma de asta del pobre, un gancho en un extremo para derribar al jinete y una hoja para todo lo demás. No todos los rodoks pueden pagarse una pica de verdad, así que las filas traseras se apañan con el podón." />
+    <string id="rhw4_b" text="A decir verdad, siempre se me dio mejor levantar bolsas que jinetes. La leva y yo nos separamos por un cofre de paga desaparecido. Según su versión, al menos." />
+    <string id="rhw4_c" text="Así que ahora es: engancharse, cobrar y largarse antes de que empiecen las preguntas. Un podón es un podón, sea el trabajo una batalla o un callejón." />
+    <string id="rhw4_d" text="Descolgaré a un caballero de su silla o vigilaré la caja de tu campamento, aunque mejor no me pidas ambas cosas a la vez. Tú eliges qué me confías." />
+    <string id="rhw4_g" text="Soy un podón de Rodok: bueno con el gancho y mejor con el dinero ajeno." />
+    <string id="rhw4_pre" text="Ja. ¿Seguro? No es una historia bonita." />
+    <string id="rhw4_r1" text="Al menos es honesto sobre ser un pillo. Sube." />
+    <string id="rhw4_r2" text="Un ladrón con arma de asta. Guardaré mi bolsa, y las distancias." />
+    <string id="rhw5_a" text="Vengo de los bosques altos, donde los jabalíes crecen más grandes que un hombre y el doble de furiosos. Mi familia los cazaba: venablo calzado, pies afirmados, y dejas que la bestia se ensarte sola. Así han recibido siempre los rodoks una carga, sea de cuatro patas o de cuatro cascos." />
+    <string id="rhw5_b" text="Un jabalí embistiendo enseña a un lancero más que cualquier sargento. No te encoges. Plantas los pies, confías en el asta y dejas que el peso y el miedo hagan la matanza." />
+    <string id="rhw5_c" text="Pero los bosques ralearon y los señores reclamaron los derechos de caza, como hacen los señores. Un cazador sin monte no es más que un hombre con un venablo buscando algo que valga la pena matar." />
+    <string id="rhw5_d" text="Ponme en tu línea con un venablo y deja que vengan los caballos. He aguantado cosas peores que un caballero, y el jabalí no pagaba ni la mitad de bien." />
+    <string id="rhw5_g" text="Me llaman Azote de Jabalíes. Cacé los grandes jabalíes de las tierras altas rodoks, y un caballo llega de forma muy parecida." />
+    <string id="rhw5_pre" text="Si tienes paciencia. Hablo despacio." />
+    <string id="rhw5_r1" text="Un hombre que ha encarado un jabalí embistiendo no se encoge ante la caballería." />
+    <string id="rhw5_r2" text="Pinchar cerdos no es la guerra, muchacho." />
+    <string id="rhw6_a" text="Soy cazadora de las colinas de la costa. Ponemos carne en la mesa con ballesta, no con rezos. Empezaron a llamarme Virote de Hierro porque no fallo, y los que alcanzo no se levantan." />
+    <string id="rhw6_b" text="Cuando los saqueadores empezaron a llegar por el agua, los hombres estaban en los pasos, así que las mujeres tomamos los acantilados. Aprendí a adelantar a una barca en marcha y meterle un virote al timonel. Un barco sin mano al timón va a donde quieran las rocas." />
+    <string id="rhw6_c" text="Después de aquello, un pueblo tranquilo de colinas se me hizo muy pequeño. El trabajo está ahora en el agua, y yo voy donde está el trabajo." />
+    <string id="rhw6_d" text="Dame una borda donde apoyarme y aclararé una cubierta enemiga antes de que aborden. La ballesta es igual con cualquier tiempo; lo difícil es la puntería." />
+    <string id="rhw6_g" text="Soy Virote de Hierro, cazadora rodok. No fallo, ni en tierra ni en el agua." />
+    <string id="rhw6_pre" text="Brevemente. Prefiero disparar a hablar." />
+    <string id="rhw6_r1" text="Una tiradora que sabe pelear en el mar. A bordo, entonces." />
+    <string id="rhw6_r2" text="Palabras audaces. La cima de una colina no es la cubierta de un barco cabeceando." />
+    <string id="rhw7_a" text="La recarga más rápida de todo mi valle, y he ganado las apuestas que lo prueban. Virote Veloz me pusieron: tengo un segundo virote en el aire antes de que el tuyo toque el suelo." />
+    <string id="rhw7_b" text="Serví de explorador para la milicia, adelantándome por los pasos, contando lanzas swadias y volviendo viva para decir cuántas. La velocidad es todo el oficio: ojo rápido, pie rápido y rápido en soltar." />
+    <string id="rhw7_c" text="Explorar no da nada sin guerra, y quedarme quieta me aburre hasta las lágrimas. Así que salí a buscar una vida más rápida." />
+    <string id="rhw7_d" text="Mándame delante y te diré qué hay tras la próxima loma antes de que sepan que he mirado, y les dejaré dos virotes si me pillan en ello." />
+    <string id="rhw7_g" text="Soy Virote Veloz: la ballesta más rápida y los pies más rápidos de las colinas rodoks, y apuesto por ambos." />
+    <string id="rhw7_pre" text="Ah, te arrepentirás de preguntar, pero aquí va." />
+    <string id="rhw7_r1" text="Ojo rápido y ballesta rápida: justo lo que necesito por delante." />
+    <string id="rhw7_r2" text="Pura velocidad y fanfarronería. Lo creeré cuando lo vea." />
+    <string id="ru8PhMHf" text="Yelmo de cacique rodok" />
+    <string id="sCyzhtcX" text="Astil largo nudoso forrado en cuero" />
+    <string id="sarcf7LK" text="Cabeza de hacha de bandido roma" />
+    <string id="tS6J4ps8" text="Cabeza de guja de guerra de las tierras altas" />
+    <string id="trxOem9Z" text="Predicador rodok" />
+    <string id="uKT7EYbB" text="Astil largo de caoba rodok" />
+    <string id="ubVJNMam" text="Mitones de malla de acero" />
+    <string id="vGIuAGeq" text="Bastón de fresno reforzado rodok" />
+    <string id="vNk7Dmwa" text="Tribal rodok" />
+    <string id="vhClekkJ" text="Guardia de picas rodok" />
+    <string id="x5wrWZMg" text="Cuchilla de guerra rodok" />
+    <string id="x6CbYpyo" text="Estandarte de las picas firmes" />
+    <string id="xSi9s8i9" text="Tabardo reforzado sobre malla" />
+    <string id="yLnC04f9" text="Virotes empaquetados" />
+    <string id="z4TJef4r" text="Estandarte de la ballesta" />
+    <string id="z5iKy4Rf" text="Barquero rodok" />
+    <string id="zNnm9IYa" text="Astil de pilum rodok" />
+    <string id="zibHkaLZ" text="Estandarte del tirador" />
+  </strings>
+</base>

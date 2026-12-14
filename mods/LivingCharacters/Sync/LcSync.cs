@@ -189,6 +189,7 @@ namespace LivingCharacters
                     Outbox.RemoveAt(0);
                 }
 
+                _nextSeq++;
                 int start = _nextSeq - Outbox.Count;
                 List<string[]> snapshot = new List<string[]>(Outbox);
                 SyncKernel.Publish(ActionDoc, writer =>
@@ -204,7 +205,6 @@ namespace LivingCharacters
                         }
                     }
                 });
-                _nextSeq++;
             }
             catch (Exception e)
             {

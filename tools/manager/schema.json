@@ -30,7 +30,7 @@
         {
           "title": "生育概率与子女归属",
           "advanced": true,
-          "fields": ["enableCustomPregnancy", "childJoinsMotherClan", "chanceMainHero", "chancePlayerClan", "chanceOthers", "playerMaxChildren", "lordMaxChildren"]
+          "fields": ["enableCustomPregnancy", "childJoinsMotherClan", "chanceMainHero", "chancePlayerClan", "chanceOthers", "playerMaxChildren", "lordMaxChildren", "perHeroChildLimit"]
         },
         {
           "title": "孕期与出生",
@@ -112,7 +112,7 @@
           "label": "求婚时聘礼归零",
           "description": "快捷求婚走 barter 界面时把价格压到 0，否则 AI 会因 -声望 直接拒绝。关掉则要自己掏聘礼。",
           "type": "bool",
-          "default": true
+          "default": false
         },
         {
           "key": "enableNpcMarriage",
@@ -290,6 +290,16 @@
           "step": 1
         },
         {
+          "key": "perHeroChildLimit",
+          "label": "单人子女上限（默认 3）",
+          "description": "父母任一方自己的孩子达到这个数就不再生育；一夫多妻时按父母各自的孩子数分开算。0 表示关闭，只按上面的家族上限算。",
+          "type": "number",
+          "default": 3,
+          "min": 0,
+          "max": 300,
+          "step": 1
+        },
+        {
           "key": "enableFastGrowth",
           "label": "开启孩子快速成长",
           "description": "让孩子每天额外成长；速度和停止年龄在高级设置。",
@@ -405,7 +415,7 @@
         {
           "page": "battle",
           "title": "人数与性能",
-          "fields": ["battle_size_override", "battle_size", "battle_max_live_agents", "battle_performance", "battle_horse_cleanup"]
+          "fields": ["battle_size_override", "battle_size", "battle_max_live_agents", "battle_performance", "battle_horse_cleanup", "battle_daytime"]
         },
         {
           "page": "battle",
@@ -430,6 +440,18 @@
           "page": "roles",
           "title": "家族界面角色工具",
           "fields": ["appearance_enable", "perk_reset_enable"]
+        },
+        {
+          "page": "roles",
+          "title": "家族成员代征兵",
+          "note": "对话入口在队伍里的家族成员身上；有人正在代招时入口置灰。",
+          "fields": ["companion_recruit_enable"]
+        },
+        {
+          "page": "roles",
+          "title": "代征兵细则",
+          "advanced": true,
+          "fields": ["companion_recruit_speed", "companion_recruit_days"]
         },
         {
           "page": "roles",
@@ -698,6 +720,13 @@
           "step": 5
         },
         {
+          "key": "battle_daytime",
+          "label": "白天战场（12:00）",
+          "description": "野战与攻城进场后把场景时间固定为正午，只改光照与火把显示，不动战役时间、不影响战斗结算。只在本机客户端生效。",
+          "type": "bool",
+          "default": true
+        },
+        {
           "key": "skill_limit_display",
           "label": "显示技能上限与保底位置",
           "description": "客户端角色界面显示原版学习上限、保底效率起点和最低学习效率，并移动原版指示条标出保底位置。",
@@ -710,6 +739,27 @@
           "description": "客户端角色下拉列表用符号标出未分配属性/专精点和待选专长，不修改英雄数据。",
           "type": "bool",
           "default": true
+        },
+        {
+          "key": "companion_recruit_enable",
+          "label": "家族成员代征兵",
+          "description": "跟队伍里的家族成员对话时多一个「我有件事跟你谈谈」→「我要你代我征兵」：选国家 → 平民/贵族兵 → 数量，按原版兵价预付，派人出发，按距离算来回时间，回来带回所选的兵。魅力 1 点解锁 1 个数量档（10/20/50/100/200/300）。有人正在代招时入口选项置灰。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "companion_recruit_speed",
+          "label": "代征兵赶路速度",
+          "description": "折算来回时间用的固定部队速度：小时 = 距离 / 速度，天数向上取整，再加固定征兵天数。",
+          "type": "float",
+          "default": 4.0
+        },
+        {
+          "key": "companion_recruit_days",
+          "label": "代征兵固定天数",
+          "description": "征兵本身固定耗几天（不含往返赶路）。",
+          "type": "int",
+          "default": 1
         },
         {
           "key": "debug_log",
@@ -850,7 +900,7 @@
           "title": "战斗、补兵与经济",
           "note": "第三方混战、厌战、自动结算和双端显示数值。",
           "advanced": true,
-          "fields": ["ai_third_party", "ai_war_exhaustion", "ai_third_party_radius", "ai_third_party_max", "ai_third_party_waves", "ai_third_party_events", "ai_third_party_morale", "ai_third_party_skip_player_battle", "ai_battle", "ai_troop_growth", "ai_wage", "ai_size_limit", "ai_influence_cost"]
+          "fields": ["ai_third_party", "ai_war_exhaustion", "ai_world_initiative", "ai_governance", "ai_honor_debt", "ai_generosity_gift", "gift_offer", "ai_notify", "ai_track", "ai_social_bonds", "ai_natural_relations", "ai_natural_relation_points_per_year", "ai_admiration", "ai_third_party_radius", "ai_third_party_max", "ai_third_party_waves", "ai_third_party_events", "ai_third_party_morale", "ai_third_party_skip_player_battle", "ai_battle", "ai_troop_growth", "ai_wage", "ai_size_limit", "ai_influence_cost"]
         },
         {
           "title": "人物页与事件",
@@ -1018,9 +1068,9 @@
         {
           "key": "ai_war_exhaustion_scale",
           "label": "厌战累积倍率",
-          "description": "对应 PM 的 WarExhaustionScale（它的滑杆是 0.2~3.0，默认 1.0）。只改「厌战涨多快」，不改效果：宣战分 ×(1−厌战/100×0.5)、议和分 ×(1+厌战/100×0.8)。实测 1.0 时约 26 个游戏天到临界值 70；0.5 约 52 天；0.2（PM 下限）约 130 天。",
+          "description": "对应 PM 的 WarExhaustionScale（0.2~3.0，默认 1.0）。只改「厌战涨多快」，不改效果：宣战分 ×(1−厌战/100×0.5)、议和分 ×(1+厌战/100×0.8)。实测 1.0 时约 26 个游戏天到临界值 70；0.5 约 52 天；0.2（PM 下限）约 130 天。",
           "type": "number",
-          "default": 0.5,
+          "default": 1,
           "min": 0.1,
           "max": 3,
           "step": 0.05
@@ -1029,6 +1079,86 @@
           "key": "ai_war_exhaustion",
           "label": "厌战系统",
           "description": "按「受影响的国 → 对手」累积 0~100（战斗伤亡、掠村、领主被杀/被俘、丢城、商队被毁、围城，外加每日每对交战 +2.5），每次乘该国统治者的性格系数。关掉后连状态都不记。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_world_initiative",
+          "label": "诸侯自建军团 / 久战请和",
+          "description": "每 6 游戏小时扫一次被围攻的要地，让附近有资格的族长按性格掷概率自建军团去救；每天再让久战、家族性格偏稳的族长发起议和（交战满 5 天、家族与王国各 20 天冷却、影响力够才提）。只在服务端判定与执行。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_governance",
+          "label": "封地月度施政",
+          "description": "每 21 天按封地领主（含总督 20% 权重）的性格选一项施政：抚恤、市集、民兵、积蓄、加税、安抚，评分过 0.48 才执行，花钱改金币/炉户/繁荣/忠诚/治安/民兵。只在服务端结算。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_honor_debt",
+          "label": "恩情与救援",
+          "description": "玩家释放或救下的敌方领主会记下恩情；该玩家被俘时，欠人情的领主带兵来救（围城劫狱或追击押送队）。多人下按任一在线玩家的英雄判定。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_generosity_gift",
+          "label": "慷慨赠金",
+          "description": "有慷慨特质的领主每 3 天挑一次，给关系 20 以上、金币少于 6 万、距离 55 以内的玩家送最多 2000 第纳尔（受其钱包 15% 上限），好感 +1 并弹一条提示。只在服务端结算。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "gift_offer",
+          "label": "对话送礼",
+          "description": "和领主对话时可选「我想送你些薄礼」，四档 10k/50k/100k/200k 第纳尔换好感（按你的魅力、他的经济与慷慨/仁慈/荣誉放大，单次 1~20 点，关系 40 以上递减）；同一领主三天冷却。服务端扣钱加关系，客户端只置灰选项。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_notify",
+          "label": "AI 行动通知（客户端）",
+          "description": "把追击、驰援、回防、第三方介入、复仇立誓这类 AI 行动弹成左侧通知。默认关：只写服务端日志，避免每小时刷屏。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "ai_track",
+          "label": "行军指令追踪",
+          "description": "给性格驱动下达的「追击 / 驰援 / 守土」指令记账，每小时核对是否到位（达成、目标消失、超期、被玩家改道），只写日志，不改游戏状态。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_social_bonds",
+          "label": "后台交情账本",
+          "description": "同处一地的领主每天累积交情、每周衰减 3%；交情会推动后续的关系演化，也供界面读取。PM 默认开。",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "ai_natural_relations",
+          "label": "后台关系演化",
+          "description": "每天给定额度，把成对领主的关系朝性格 / 文化 / 家族 / 交情 / 记忆推出的目标值推进，每年 6 点。PM 默认关。",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "key": "ai_natural_relation_points_per_year",
+          "label": "关系演化每年点数",
+          "description": "PM 原值 6；调大关系网变化更快，只对「后台关系演化」生效。",
+          "type": "number",
+          "default": 6,
+          "min": 0,
+          "max": 60,
+          "step": 1
+        },
+        {
+          "key": "ai_admiration",
+          "label": "声望分",
+          "description": "按战场胜仗、阵斩、竞技场胜场与家族等级算出别人对角色的敬仰 0~1，供后续界面与求偶文案使用。PM 默认开。",
           "type": "bool",
           "default": true
         },
@@ -1086,7 +1216,7 @@
         {
           "key": "ai_drive_move",
           "label": "驱动时顺带下移动令",
-          "description": "true（默认）：驰援友军 / 回防老家 会真的下 SetMoveGoToPoint / SetMoveGoToSettlement，部队当场转向。false：这两档整档停跑（它们本来就靠移动令实现）；追击宿敌 / 扑杀弱敌 不受影响。",
+          "description": "true（默认）：避战回城 / 驰援友军 / 回防老家 会真的下 SetMoveGoToSettlement / SetMoveGoToPoint，部队当场转向。false：这三档整档停跑（它们本来就靠移动令实现）；追击宿敌 / 扑杀弱敌 不受影响。",
           "type": "bool",
           "default": true
         },
@@ -1164,14 +1294,14 @@
         {
           "key": "ai_war",
           "label": "域：宣战",
-          "description": "PM DeclareWarScorePatch。宣战分 ×(1+(好战+冒险*0.5-外交*0.5-仁慈*0.3)*0.6 类)，再乘借刀杀人与厌战。",
+          "description": "PM WarPeaceDecisionInfluence：宣战分 +=(性格倍率-1)×max(20, 原分×0.1)，单票封顶 ±45；再算借刀杀人与厌战。",
           "type": "bool",
           "default": true
         },
         {
           "key": "ai_peace",
           "label": "域：议和",
-          "description": "PM DeclarePeaceScorePatch。议和分 ×(外交+仁慈*0.5+经营*0.3-好战*0.3 类)，再乘厌战加成。",
+          "description": "PM WarPeaceDecisionInfluence：议和分 +=(性格倍率-1)×max(20, 原分×0.1)，单票封顶 ±45；再算厌战加成。",
           "type": "bool",
           "default": true
         },
@@ -1206,7 +1336,7 @@
         {
           "key": "ai_vote",
           "label": "域：王国投票",
-          "description": "PM IdeologyPolicyPatch。所有 KingdomDecision 子类的投票倾向（按决策类型反射挂载）。",
+          "description": "宣战/议和/王国政策按 PM 1.0.4 的 WarPeaceDecisionInfluence 加固定点数（±18 封顶），其余 KingdomDecision 子类仍是整票倍率。",
           "type": "bool",
           "default": true
         },

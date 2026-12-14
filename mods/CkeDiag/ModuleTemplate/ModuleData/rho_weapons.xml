@@ -1,0 +1,784 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+	<!-- Rhodok weapons (moved out of NightmareSails naval_weapons.xml). -->
+		<CraftedItem
+		id="rho_sword_1_t6"
+		name="{=BbHUFRQ2}Rhodok Engraved Sword"
+		crafting_template="OneHandedSword"
+		is_merchandise="true"
+		culture="Culture.rhodok"
+		modifier_group="sword">
+		<Pieces>
+			<Piece
+				id="battania_noble_blade_1"
+				Type="Blade"
+				scale_factor="75" />
+			<Piece
+				id="vlandian_noble_guard_2"
+				Type="Guard"
+				scale_factor="90" />
+			<Piece
+				id="nord_sword_grip_06"
+				Type="Handle"
+				scale_factor="90" />
+			<Piece
+				id="vlandian_noble_pommel_1"
+				Type="Pommel"
+				scale_factor="90" />
+		</Pieces>
+	</CraftedItem>
+		<CraftedItem
+		id="rho_sword_1_t5"
+		name="{=pmaoovp6}Rhodok Mountain Sword"
+		crafting_template="OneHandedSword"
+		is_merchandise="true"
+		culture="Culture.rhodok"
+		modifier_group="sword">
+		<Pieces>
+			<Piece
+				id="battania_blade_9"
+				Type="Blade"
+				scale_factor="100" />
+			<Piece
+				id="vlandian_noble_guard_2"
+				Type="Guard"
+				scale_factor="90" />
+			<Piece
+				id="nord_sword_grip_06"
+				Type="Handle"
+				scale_factor="90" />
+			<Piece
+				id="vlandian_noble_pommel_1"
+				Type="Pommel"
+				scale_factor="90" />
+		</Pieces>
+	</CraftedItem>
+	<Item
+		id="crossbow_rho"
+		name="{=I1yTY2rx}Decorated Heavy Arbalest"
+		body_name="bo_composite_crossbows"
+		culture="Culture.rhodok"
+		mesh="rho_arbalest_b"
+		weight="2.2"
+		appearance="0.7"
+		difficulty="70"
+		Type="Crossbow"
+		AmmoOffset="0.0, 0.02131, 0.22975"
+		item_holsters="crossbow_back:bow_hip:mace_right_hip:bow_hip_2"
+		holster_position_shift="0.02,0,-0.4">
+		<ItemComponent>
+			<Weapon
+				weapon_class="Crossbow"
+				ammo_class="Bolt"
+				missile_speed="100"
+				accuracy="99"
+				thrust_damage="120"
+				thrust_speed="40"
+				speed_rating="40"
+				weapon_length="95"
+				ammo_limit="1"
+				thrust_damage_type="Pierce"
+				item_usage="crossbow"
+				reload_phase_count="2"
+				physics_material="wood_weapon"
+				center_of_mass="0,0,0.4"
+				modifier_group="crossbow">
+				<WeaponFlags
+					RangedWeapon="true"
+					HasString="true"
+					CantReloadOnHorseback="true"
+					NotUsableWithOneHand="true"
+					TwoHandIdleOnMount="true"
+					CanBeUsedWhileCrouched="true" />
+			</Weapon>
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<Item
+		id="rhobolt_e"
+		name="{=I67Avuos}Rivermen Bolts"
+		body_name="bo_capsule_arrow"
+		holster_body_name="bo_bolt_bl_e_quiver"
+		mesh="bolt_bl_e"
+		holster_mesh="bolt_bl_e_quiver"
+		holster_mesh_with_weapon="bolt_bl_e_quiver"
+		flying_mesh="bolt_bl_flying"
+		culture="Culture.rhodok"
+		weight="0.04"
+		appearance="1"
+		Type="Bolts"
+		item_holsters="quiver_bolts:quiver_bolts_2:quiver_back_middle:quiver_back_top">
+		<ItemComponent>
+			<Weapon
+				weapon_class="Bolt"
+				stack_amount="22"
+				thrust_speed="0"
+				thrust_damage="2"
+				thrust_damage_type="Pierce"
+				speed_rating="0"
+				missile_speed="10"
+				weapon_length="37"
+				item_usage=""
+				passby_sound_code="event:/mission/combat/missile/passby"
+				rotation="180, 0, 0"
+				physics_material="missile"
+				sticking_position="0,-0.37,0"
+				sticking_rotation="90,0,0"
+				center_of_mass="0,0,-0.1"
+				modifier_group="bolt">
+				<WeaponFlags
+					AttachAmmoToVisual="true"
+					Consumable="true"
+					AmmoSticksWhenShot="true"
+					AmmoBreaksOnBounceBack="true" />
+			</Weapon>
+		</ItemComponent>
+		<Flags
+			ForceAttachOffHandPrimaryItemBone="true" />
+	</Item>
+		<CraftedItem
+		id="rho_pike_1_t2"
+		name="{=azZbPrLH}Rhodok Tribal Pike"
+		culture="Culture.rhodok"
+		crafting_template="Pike"
+		modifier_group="polearm">
+		<Pieces>
+			<Piece
+				id="nord_spear_blade_12"
+				Type="Blade"
+				scale_factor="110" />
+			<Piece
+				id="rho_spear_handle_6"
+				Type="Handle"
+				scale_factor="125" />
+		</Pieces>
+		<!-- Length: 233 Weight: 2.1 -->
+	</CraftedItem>
+	<CraftedItem
+		id="rholand_spear_t4"
+		name="{=rhWOdhjr}Highland War Glaive"
+		crafting_template="TwoHandedPolearm"
+		culture="Culture.battania"
+		modifier_group="polearm">
+		<Pieces>
+			<Piece
+				id="rho_highland_glaive_head"
+				Type="Blade"
+				scale_factor="75" />
+			<Piece
+				id="spear_guard_16"
+				Type="Guard"
+				scale_factor="120" />
+			<Piece
+				id="spear_handle_8"
+				Type="Handle"
+				scale_factor="70" />
+			<Piece
+				id="nord_spear_pommel_7"
+				Type="Pommel"
+				scale_factor="70" />
+		</Pieces>
+	</CraftedItem>
+	<CraftedItem
+		id="rho_spear_1_t3"
+		name="{=fATD4y2H}Rhodok War Spear"
+		culture="Culture.rhodok"
+		crafting_template="TwoHandedPolearm">
+		<Pieces>
+			<Piece
+				id="nord_spear_blade_5"
+				Type="Blade"
+				scale_factor="80" />
+			<Piece
+				id="spear_guard_16"
+				Type="Guard" />
+			<Piece
+				id="spear_handle_1"
+				Type="Handle"
+				scale_factor="80" />
+			<Piece
+				id="nord_spear_pommel_7"
+				Type="Pommel"
+				scale_factor="70" />
+		</Pieces>
+		<!-- Length: 233 Weight: 2.1 -->
+	</CraftedItem>
+			<CraftedItem
+		id="Rho2_Glaive_polearm_noble"
+		name="{=UnzLkDwh}Rhodok Sarge Voulge"
+		crafting_template="TwoHandedPolearm"
+		culture="Culture.rhodok">
+		<Pieces>
+			<Piece
+				id="rho_sarge_voulge_head"
+				Type="Blade"
+				scale_factor="90" />
+			<Piece
+				id="spear_guard_7"
+				Type="Guard"
+				scale_factor="90" />
+			<Piece
+				id="spear_handle_8"
+				Type="Handle"
+				scale_factor="90" />
+			<Piece
+				id="default_polearm_pommel"
+				Type="Pommel"
+				scale_factor="100" />
+		</Pieces>
+	</CraftedItem>
+			<CraftedItem
+		id="Rho_Glaive_polearm_noble"
+		name="{=Kb0FacoP}Rhodok Glaive"
+		crafting_template="TwoHandedPolearm"
+		culture="Culture.rhodok">
+		<Pieces>
+			<Piece
+				id="nord_spear_blade_13"
+				Type="Blade"
+				scale_factor="60" />
+			<Piece
+				id="spear_guard_16"
+				Type="Guard"
+				scale_factor="120" />
+			<Piece
+				id="spear_handle_18"
+				Type="Handle"
+				scale_factor="110" />
+			<Piece
+				id="default_polearm_pommel"
+				Type="Pommel"
+				scale_factor="100" />
+		</Pieces>
+	</CraftedItem>
+	<Item
+		id="rho_crossbow_i"
+		name="{=nq26Puio}River Crossbow"
+		body_name="bo_cross_bow_heavy"
+		mesh="crossbow_b"
+		culture="Culture.empire"
+		weight="2.0"
+		appearance="0.4"
+		difficulty="0"
+		Type="Crossbow"
+		AmmoOffset="0.0, 0.02131, 0.24975"
+		item_holsters="crossbow_back:shortbow_hip:mace_right_hip:shortbow_hip_2"
+		holster_position_shift="0.02,0,-0.4">
+		<ItemComponent>
+			<Weapon
+				weapon_class="Crossbow"
+				ammo_class="Bolt"
+				missile_speed="85"
+				accuracy="95"
+				thrust_damage="80"
+				thrust_speed="45"
+				speed_rating="45"
+				weapon_length="95"
+				ammo_limit="1"
+				thrust_damage_type="Pierce"
+				item_usage="crossbow"
+				reload_phase_count="2"
+				physics_material="wood_weapon"
+				center_of_mass="0,0,0.4"
+				modifier_group="crossbow">
+				<WeaponFlags
+					RangedWeapon="true"
+					HasString="true"
+					CantReloadOnHorseback="true"
+					NotUsableWithOneHand="true"
+					TwoHandIdleOnMount="true" />
+			</Weapon>
+		</ItemComponent>
+	</Item>
+	<Item
+		id="sling_ironammo"
+		culture="Culture.rhodok"
+		name="{=ZDZR5UzN}Iron Sling Bullets"
+		body_name="bo_sling_ammo"
+		holster_body_name="bo_axe_short"
+		flying_mesh="sling_ammo_flying"
+		mesh="sling_ammo"
+		tier_override="4"
+		value="3100"
+		holster_mesh="stone_holster"
+		holster_mesh_with_weapon="stone_holster"
+		weight="0.04"
+		appearance="1"
+		Type="SlingStones"
+		item_holsters="throwing_stone:throwing_stone_2">
+		<ItemComponent>
+			<Weapon
+				weapon_class="SlingStone"
+				stack_amount="9"
+				physics_material="missile"
+				accuracy="95"
+				thrust_speed="0"
+				speed_rating="0"
+				missile_speed="20"
+				weapon_length="10"
+				thrust_damage="15"
+				thrust_damage_type="Blunt"
+				item_usage=""
+				passby_sound_code="">
+				<WeaponFlags
+					AmmoBreaksOnBounceBack="true"
+					AttachAmmoToVisual="true"
+					Consumable="true"
+					UseHandAsThrowBase="true" />
+			</Weapon>
+		</ItemComponent>
+		<Flags
+			Stealth="true"
+			ForceAttachOffHandPrimaryItemBone="true" />
+	</Item>
+	<Item
+		id="sling_war"
+		culture="Culture.rhodok"
+		name="{=qxYDHkKl}Rhodok War Sling"
+		body_name="bo_throwing_stone"
+		skeleton_name="sling_skeleton"
+		static_animation_name="sling_drop_weapon"
+		holster_body_name="bo_axe_short"
+		holster_mesh_with_weapon="sling_holster"
+		mesh="sling_a"
+		value="6000"
+		weight="0.1"
+		appearance="1"
+		Type="Thrown"
+		AmmoOffset="-0.02, 0.0, 0.0"
+		item_holsters="throwing_stone:throwing_stone_2">
+		<ItemComponent>
+			<Weapon
+				weapon_class="Sling"
+				ammo_class="SlingStone"
+				ammo_limit="1"
+				accuracy="95"
+				thrust_speed="120"
+				speed_rating="120"
+				missile_speed="50"
+				weapon_length="20"
+				thrust_damage="72"
+				thrust_damage_type="Blunt"
+				item_usage="sling"
+				physics_material="wood_weapon"
+				center_of_mass="0,0,0.1">
+				<WeaponFlags
+					RangedWeapon="true"
+					AutoReload="true"
+					UnloadWhenSheathed="true"
+					UseHandAsThrowBase="true" />
+			</Weapon>
+		</ItemComponent>
+		<Flags
+			Stealth="true" />
+	</Item>
+	<CraftedItem
+		id="rho_cleaver_sword_6_t5"
+		name="{=x5wrWZMg}Rhodok War Cleaver"
+		crafting_template="OneHandedSword"
+		is_merchandise="true"
+		culture="Culture.rhodok"
+		modifier_group="sword">
+		<Pieces>
+			<Piece
+				id="cleaver_blade_3"
+				Type="Blade"
+				scale_factor="80" />
+			<Piece
+				id="nord_sword_guard_10"
+				Type="Guard"
+				scale_factor="90" />
+			<Piece
+				id="nord_sword_grip_01"
+				Type="Handle"
+				scale_factor="90" />
+			<Piece
+				id="nord_sword_pommel_04"
+				Type="Pommel"
+				scale_factor="90" />
+		</Pieces>
+	</CraftedItem>
+	<CraftedItem
+		id="rho_mace_2_t4"
+		name="{=fcgDtZy7}Rhodok War Mace"
+		crafting_template="Mace"
+		culture="Culture.rhodok"
+		modifier_group="mace">
+		<Pieces>
+			<Piece
+				id="mace_head_13"
+				Type="Blade"
+				scale_factor="108" />
+			<Piece
+				id="mace_handle_6"
+				Type="Handle"
+				scale_factor="101" />
+		</Pieces>
+	</CraftedItem>
+	<CraftedItem
+		id="Rho_cleaver_2hsword_t3"
+		culture="Culture.rhodok"
+		name="{=XTGdfqVV}Twohanded War Cleaver"
+		crafting_template="TwoHandedSword"
+		modifier_group="sword">
+		<Pieces>
+			<Piece
+				id="cleaver_blade_4"
+				Type="Blade"
+				scale_factor="110" />
+			<Piece
+				id="nord_sword_guard_10"
+				Type="Guard"
+				scale_factor="100" />
+			<Piece
+				id="sturgian_grip_20"
+				Type="Handle"
+				scale_factor="105" />
+			<Piece
+				id="nord_sword_pommel_04"
+				Type="Pommel"
+				scale_factor="100" />
+		</Pieces>
+	</CraftedItem>
+		<CraftedItem
+		id="rho_pike_1_t4"
+		name="{=a9RSQzhq}Rhodok War Pike"
+		culture="Culture.rhodok"
+		crafting_template="Pike"
+		modifier_group="polearm"
+		holster_position_shift="0.0,0.0,0.6">
+		<Pieces>
+			<Piece
+				id="nord_spear_blade_5"
+				Type="Blade"
+				scale_factor="90" />
+			<Piece
+				id="rho_spear_handle_21"
+				Type="Handle"
+				scale_factor="201" />
+		</Pieces>
+		<!-- Length: 233 Weight: 2.1 -->
+	</CraftedItem>
+	<CraftedItem
+		id="Rho_mace_4_t5"
+		name="{=UMX05EQF}Rhodok Shortbill"
+		crafting_template="Mace"
+		culture="Culture.rhodok"
+		modifier_group="mace">
+		<Pieces>
+			<Piece
+				id="mace_head_25"
+				Type="Blade" 
+				scale_factor="100" />
+			<Piece
+				id="sickle_handle_1"
+				Type="Handle" 
+				scale_factor="130" />
+		</Pieces>
+		<!-- Length: 55 Weight: 2.3 -->
+	</CraftedItem>
+		<CraftedItem
+		id="rho_axe1"
+		name="{=auw0MX3B}Rhodok Makeshift Axe"
+		culture="Culture.rhodok"
+		crafting_template="OneHandedAxe">
+		<Pieces>
+			<Piece
+				id="coh_mace_head_2"
+				Type="Blade" />
+			<Piece
+				id="coh_mace_handle_1"
+				Type="Handle"
+				scale_factor="115" />
+			<Piece
+				id="battania_pommel_3"
+				Type="Pommel" />
+		</Pieces>
+		<!-- Length: 119 Weight: 1.31 -->
+	</CraftedItem>
+	<CraftedItem
+		id="rho_mace_1_t2"
+		name="{=HaK3y9yi}Rhodok Spiked Club"
+		crafting_template="Mace"
+		culture="Culture.rhodok"
+		modifier_group="mace"
+		holster_position_shift="0.0,0,-2.4">
+		<Pieces>
+			<Piece
+				id="mace_head_23"
+				Type="Blade"
+				scale_factor="130" />
+			<Piece
+				id="mace_handle_11"
+				Type="Handle"
+				scale_factor="80" />
+		</Pieces>
+		<!-- Length: 119 Weight: 1.31 -->
+	</CraftedItem>
+	<Item
+		id="rhocrossbow_f"
+		name="{=TBW9E2ao}Heavy Arbalest"
+		body_name="bo_cross_bow_heavy"
+		mesh="rho_arbalest_a"
+		culture="Culture.rhodok"
+		weight="2.0"
+		appearance="0.8"
+		difficulty="70"
+		Type="Crossbow"
+		AmmoOffset="0.0, 0.02131, 0.22975"
+		item_holsters="crossbow_back:shortbow_hip:mace_right_hip:shortbow_hip_2"
+		holster_position_shift="0.02,0,-0.4">
+		<ItemComponent>
+			<Weapon
+				weapon_class="Crossbow"
+				ammo_class="Bolt"
+				ammo_limit="1"
+				thrust_speed="40"
+				speed_rating="40"
+				missile_speed="97"
+				weapon_length="90"
+				accuracy="100"
+				thrust_damage="110"
+				thrust_damage_type="Pierce"
+				item_usage="crossbow"
+				reload_phase_count="2"
+				physics_material="wood_weapon"
+				center_of_mass="0,0,0.4"
+				modifier_group="crossbow">
+				<WeaponFlags
+					RangedWeapon="true"
+					HasString="true"
+					CantReloadOnHorseback="true"
+					NotUsableWithOneHand="true"
+					TwoHandIdleOnMount="true" />
+			</Weapon>
+		</ItemComponent>
+		<Flags />
+	</Item>
+	<Item
+		id="rhobolt_e"
+		name="{=yLnC04f9}Packed Bolts"
+		body_name="bo_capsule_arrow"
+		holster_body_name="bo_bolt_bl_e_quiver"
+		mesh="bolt_bl_e"
+		holster_mesh="bolt_bl_e_quiver"
+		holster_mesh_with_weapon="bolt_bl_e_quiver"
+		flying_mesh="bolt_bl_flying"
+		culture="Culture.rhodok"
+		weight="0.04"
+		appearance="1"
+		Type="Bolts"
+		item_holsters="quiver_bolts:quiver_bolts_2:quiver_back_middle:quiver_back_top">
+		<ItemComponent>
+			<Weapon
+				weapon_class="Bolt"
+				stack_amount="25"
+				thrust_speed="0"
+				thrust_damage="3"
+				thrust_damage_type="Pierce"
+				speed_rating="0"
+				missile_speed="10"
+				weapon_length="37"
+				item_usage=""
+				passby_sound_code="event:/mission/combat/missile/passby"
+				rotation="180, 0, 0"
+				physics_material="missile"
+				sticking_position="0,-0.37,0"
+				sticking_rotation="90,0,0"
+				center_of_mass="0,0,-0.1"
+				modifier_group="bolt">
+				<WeaponFlags
+					AttachAmmoToVisual="true"
+					Consumable="true"
+					AmmoSticksWhenShot="true"
+					AmmoBreaksOnBounceBack="true" />
+			</Weapon>
+		</ItemComponent>
+		<Flags
+			ForceAttachOffHandPrimaryItemBone="true" />
+	</Item>
+	<Item
+		id="rhobolt_a"
+		name="{=wi53b5PG}Heavy Packed Bolts"
+		body_name="bo_capsule_arrow"
+		holster_body_name="bo_bolt_bl_c_quiver"
+		mesh="bolt_bl_c"
+		holster_mesh="bolt_bl_c_quiver"
+		holster_mesh_with_weapon="bolt_bl_c_quiver"
+		flying_mesh="bolt_bl_flying"
+		culture="Culture.rhodok"
+		weight="0.04"
+		appearance="1"
+		value="12000"
+		Type="Bolts"
+		item_holsters="quiver_bolts:quiver_bolts_2:quiver_back_middle:quiver_back_top">
+		<ItemComponent>
+			<Weapon
+				weapon_class="Bolt"
+				stack_amount="28"
+				thrust_speed="0"
+				thrust_damage="6"
+				thrust_damage_type="Pierce"
+				speed_rating="0"
+				missile_speed="10"
+				weapon_length="37"
+				item_usage=""
+				passby_sound_code="event:/mission/combat/missile/passby"
+				rotation="180, 0, 0"
+				physics_material="missile"
+				sticking_position="0,-0.37,0"
+				sticking_rotation="90,0,0"
+				center_of_mass="0,0,-0.1"
+				modifier_group="bolt">
+				<WeaponFlags
+					AttachAmmoToVisual="true"
+					Consumable="true"
+					AmmoSticksWhenShot="true"
+					AmmoBreaksOnBounceBack="true" />
+			</Weapon>
+		</ItemComponent>
+		<Flags
+			ForceAttachOffHandPrimaryItemBone="true" />
+	</Item>
+	<Item
+		id="rho_sling_braided"
+		culture="Culture.rhodok"
+		name="{=5ADretA1}Skiff Sling"
+		body_name="bo_throwing_stone"
+		skeleton_name="sling_skeleton"
+		static_animation_name="sling_drop_weapon"
+		holster_body_name="bo_axe_short"
+		holster_mesh_with_weapon="sling_holster"
+		mesh="sling_b"
+		value="2750"
+		weight="0.1"
+		appearance="1"
+		Type="Thrown"
+		AmmoOffset="-0.02, 0.0, 0.0"
+		item_holsters="throwing_stone:throwing_stone_2">
+		<ItemComponent>
+			<Weapon
+				weapon_class="Sling"
+				ammo_class="SlingStone"
+				ammo_limit="1"
+				accuracy="95"
+				thrust_speed="100"
+				speed_rating="100"
+				missile_speed="35"
+				weapon_length="20"
+				thrust_damage="65"
+				thrust_damage_type="Blunt"
+				item_usage="sling"
+				physics_material="wood_weapon"
+				center_of_mass="0,0,0.1">
+				<WeaponFlags
+					RangedWeapon="true"
+					AutoReload="true"
+					UnloadWhenSheathed="true"
+					UseHandAsThrowBase="true" />
+			</Weapon>
+		</ItemComponent>
+		<Flags
+			Stealth="true" />
+	</Item>
+	<CraftedItem
+		id="rho_heavy_francisca"
+		name="{=N7raeGmP}Heavy Francisca"
+		culture="Culture.rhodok"
+		crafting_template="ThrowingAxe">
+		<Pieces>
+			<Piece
+				id="axe_craft_4_head"
+				Type="Blade"
+				scale_factor="110" />
+			<Piece
+				id="naval_axe_handle08_2"
+				Type="Handle"
+				scale_factor="110" />
+		</Pieces>
+	</CraftedItem>
+	<!-- Rhodok Longbill: 2H CUTTING axe (Shortbill axehead@110 + Leatherbound Two Handed Axe Handle + Ring Pommel@110).
+	     Handle naval_axe_handle12 + pommel vlandian_pommel_10 are NavalDLC/native 2H-axe pieces (used by Nord Axe / Long Bill),
+	     so the only custom piece needing template/description registration is the hidden axehead. No Jarl's dependency. -->
+	<CraftedItem
+		id="rho_longbill"
+		name="{=N94U3vDZ}Rhodok Longbill"
+		crafting_template="TwoHandedAxe"
+		is_merchandise="true"
+		culture="Culture.rhodok"
+		has_modifier="true">
+		<Pieces>
+			<Piece id="naval_axe_handle12" Type="Handle" scale_factor="100" />
+			<Piece id="rho_shortbill_axe_head" Type="Blade" scale_factor="110" />
+			<Piece id="vlandian_pommel_10" Type="Pommel" scale_factor="110" />
+		</Pieces>
+	</CraftedItem>
+
+	<!-- ============================================================ -->
+	<!-- BLUNT TOURNAMENT WEAPONS                                      -->
+	<!-- Pre-assembled, is_merchandise="false" (not sold). Built from  -->
+	<!-- the hidden Blunt blade pieces in rho_crafting_pieces.xml, so  -->
+	<!-- they are not forgeable. Referenced by the Rhodok tournament   -->
+	<!-- templates (rhodok_tournament_characters.xml).                 -->
+	<!-- ============================================================ -->
+
+	<!-- A: Two-handed War Cleaver, blunt -->
+	<CraftedItem
+		id="rho_cleaver_2h_blunt"
+		name="{=MWn5CY3G}Tournament War Cleaver"
+		crafting_template="TwoHandedSword"
+		is_merchandise="false"
+		culture="Culture.rhodok"
+		has_modifier="false">
+		<Pieces>
+			<Piece id="rho_cleaver_blade_blunt" Type="Blade" scale_factor="110" />
+			<Piece id="nord_sword_guard_10" Type="Guard" scale_factor="100" />
+			<Piece id="sturgian_grip_20" Type="Handle" scale_factor="105" />
+			<Piece id="nord_sword_pommel_04" Type="Pommel" scale_factor="100" />
+		</Pieces>
+	</CraftedItem>
+
+	<!-- B: Two-handed Bandit Greataxe (Bandit Axe head + Gnarled Long Handle), blunt -->
+	<CraftedItem
+		id="rho_bandit_axe_2h_blunt"
+		name="{=QYz3EGy0}Tournament Bandit Greataxe"
+		crafting_template="TwoHandedAxe"
+		is_merchandise="false"
+		culture="Culture.rhodok"
+		has_modifier="false">
+		<Pieces>
+			<Piece id="rho_gnarled_long_handle" Type="Handle" scale_factor="100" />
+			<Piece id="rho_bandit_axe_head_blunt" Type="Blade" scale_factor="100" />
+		</Pieces>
+	</CraftedItem>
+
+	<!-- C: Rhodok Glaive, blunt -->
+	<CraftedItem
+		id="rho_glaive_blunt"
+		name="{=pJNK4Lxk}Tournament Glaive"
+		crafting_template="TwoHandedPolearm"
+		is_merchandise="false"
+		culture="Culture.rhodok"
+		has_modifier="false">
+		<Pieces>
+			<Piece id="rho_atgeir_head_blunt" Type="Blade" scale_factor="60" />
+			<Piece id="spear_guard_16" Type="Guard" scale_factor="120" />
+			<Piece id="spear_handle_18" Type="Handle" scale_factor="110" />
+			<Piece id="default_polearm_pommel" Type="Pommel" scale_factor="100" />
+		</Pieces>
+	</CraftedItem>
+
+	<!-- D: Rhodok Shortbill (1H), blunt -->
+	<CraftedItem
+		id="rho_shortbill_blunt"
+		name="{=bqFI6Wb0}Tournament Shortbill"
+		crafting_template="Mace"
+		is_merchandise="false"
+		culture="Culture.rhodok"
+		has_modifier="false">
+		<Pieces>
+			<Piece id="rho_bill_head_blunt" Type="Blade" scale_factor="100" />
+			<Piece id="sickle_handle_1" Type="Handle" scale_factor="130" />
+		</Pieces>
+	</CraftedItem>
+</Items>

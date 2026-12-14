@@ -214,6 +214,10 @@ namespace AffixLoot
 
                 BattleLootCountPatch.Install(_harmony);
 
+                if (Cfg.BattleEnabled)
+                {
+                    BattleWreckageLootPatch.Install(_harmony);
+                }
                 if (Cfg.ArenaEnabled)
                 {
                     InstallArenaPatch();

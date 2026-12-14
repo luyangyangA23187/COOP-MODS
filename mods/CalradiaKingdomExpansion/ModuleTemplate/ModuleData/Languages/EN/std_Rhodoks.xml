@@ -1,0 +1,220 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="English" />
+  </tags>
+  <strings>
+    <string id="0dj20Nox" text="Rhodok Trained Spearman" />
+    <string id="1vUIhkC7" text="Rhodok Long Ash Staff" />
+    <string id="2wpdwng2" text="Dunmar" />
+    <string id="3Dx5MOKn" text="Blunt Star Falchion Blade" />
+    <string id="3swwRJxl" text="Rhodok River Hunter" />
+    <string id="4n5AVfU8" text="A low, flat-bottomed river craft, stubby but the most maneuverable hull on the water." />
+    <string id="5ADretA1" text="Skiff Sling" />
+    <string id="6B744rGW" text="Rhodok Village Elder" />
+    <string id="6KGblfU4" text="Beinlandsk Drengr" />
+    <string id="75JMQE4P" text="Rhodok Veteran Crossbowman" />
+    <string id="8CmxJVBy" text="Cloth Tabbard over Mail" />
+    <string id="8OkrrMHr" text="Blunt Iron Bill Head" />
+    <string id="8bXsIwwr" text="Beinlandsk Warrior" />
+    <string id="AkYckUV0" text="High Chieftain" />
+    <string id="BbHUFRQ2" text="Rhodok Engraved Sword" />
+    <string id="BvigUPFj" text="{FIRSTNAME} Bargeman" />
+    <string id="DASj81ok" text="Rhodok Admiral Sharpshooter" />
+    <string id="DHwJGEVQ" text="Rhodok Trained Crossbowman" />
+    <string id="DSXfrmhZ" text="Rhodok River Son" />
+    <string id="DUiNrlwn" text="Rhodok Elder" />
+    <string id="Ddms2MNU" text="A broad-decked river warship with a raised mid castle, deadly for crossbows and skirmishers in ranged engagements." />
+    <string id="E0l0xTrk" text="Beinlandsk Veteran Warrior" />
+    <string id="E1eTEHAK" text="{FIRSTNAME} Swiftquarrel" />
+    <string id="ERLtabTT" text="Rhodok Thug" />
+    <string id="ElQm5sdX" text="Rhodok Wrapped Hardwood Long Shaft" />
+    <string id="GFWKiA51" text="Rhodok River Warrior" />
+    <string id="GKhz15CX" text="Blunt Atgeir Head" />
+    <string id="HmlipyMB" text="Boiled Leather Tabard over Mail" />
+    <string id="JEqowns2" text="Thornwall Banner" />
+    <string id="JUvmZOL2" text="Aldric" />
+    <string id="KI489tEn" text="Rhodok Long Ash Shaft" />
+    <string id="Kb0FacoP" text="Rhodok Glaive" />
+    <string id="L72EBw0u" text="Grunwalder" />
+    <string id="Le5Cmm8j" text="Rhodok Hardened Ashen Staff" />
+    <string id="MWn5CY3G" text="Tournament War Cleaver" />
+    <string id="MhdMIzXs" text="Rhodok Headman" />
+    <string id="N063xan8" text="Rhodok Reinforced Pine Shaft" />
+    <string id="N94U3vDZ" text="Rhodok Longbill" />
+    <string id="NPCWnCXa" text="{FIRSTNAME} Quarrelsmith" />
+    <string id="Ndtx8PxJ" text="Rhodok River Guard" />
+    <string id="NwBkcJAh" text="Barlinnger" />
+    <string id="OMUrlwUI" text="Veld" />
+    <string id="QYz3EGy0" text="Tournament Bandit Greataxe" />
+    <string id="R95UDVkS" text="Rhodok Sharpshooter" />
+    <string id="RJnUkzYx" text="Shortbill Twohanded Axehead" />
+    <string id="Rf03qDnA" text="Rhoknarr" />
+    <string id="RjuXPuBw" text="Rhodok Riverskiff" />
+    <string id="RslPcyjx" text="Rhodok Sarge" />
+    <string id="SCZlVrYh" text="Rhodok Townswoman" />
+    <string id="Sz8j1ed8" text="A broad, low, square-sailed cargo vessel. Slow in a fight but with a deep hold, the knarr hauls Rhodok trade goods and supplies along the river coasts." />
+    <string id="TQcUn609" text="Scaled Mail Chausses" />
+    <string id="U5w3CliC" text="Rhodok Mahogany Long Spear Shaft" />
+    <string id="Ulem7pYu" text="Hakon" />
+    <string id="WFLJoDgl" text="Rhodok Commander Helmet" />
+    <string id="WcJNUhZv" text="Rhodok Trader" />
+    <string id="XaUXhfTN" text="Reinforced Kettle with Mail Coif" />
+    <string id="YPKKoGq5" text="Rhodok Cured Oaken Pike Shaft" />
+    <string id="YR82DKcS" text="Rhodok Artisan" />
+    <string id="YRa2njpq" text="Quarrel Banner" />
+    <string id="YbBVskup" text="Iron Thorn" />
+    <string id="Z0kpkOoT" text="Reinforced Scale over Mail" />
+    <string id="Z2kX7Vie" text="{FIRSTNAME} Sawbones" />
+    <string id="Z84yAcxt" text="Kettle Helmet with Mailed Arming Cap" />
+    <string id="Z9vS7OQt" text="Rhodok Veteran Militiaman" />
+    <string id="ZT2jJ4So" text="{FIRSTNAME} Pikewarden" />
+    <string id="a9RSQzhq" text="Rhodok War Pike" />
+    <string id="aRseGia0" text="Brogan" />
+    <string id="bJYaTFFj" text="Rhodok River Warden" />
+    <string id="bYVKeJmx" text="Ranger's Banner" />
+    <string id="bqFI6Wb0" text="Tournament Shortbill" />
+    <string id="cJhsprIT" text="Pike Wall Banner" />
+    <string id="cL7JDXCK" text="Iron Bark" />
+    <string id="cMjxtDqf" text="Sharpshooter's Banner" />
+    <string id="d51sBtFB" text="Rhodok Scale Cuirass" />
+    <string id="dIhT6QJv" text="Rhodok Spearman" />
+    <string id="dJwvH6YJ" text="Rhodok Peasant" />
+    <string id="e5TncQNZ" text="Rhodok Veteran Spearman" />
+    <string id="eXEuP1rF" text="Rhodya" />
+    <string id="eZWUdanO" text="Rhodok Long Wrapped Oak Shaft" />
+    <string id="f8QOC9Tu" text="Rhodok Crossbowman" />
+    <string id="fATD4y2H" text="Rhodok War Spear" />
+    <string id="flFgmhjf" text="Selric" />
+    <string id="gc8RRmpS" text="Rhodok Decorated Long Pine Shaft" />
+    <string id="hNmEYEJp" text="Rhodok Village Woman" />
+    <string id="hStKlacE" text="Reinforced Scale Gloves" />
+    <string id="hcYo09jT" text="Rhodok Veteran Militia Crossbowman" />
+    <string id="hvg5jsg1" text="The Rhodok Rebellion was sparked by Grunwalder. With mountain Tribes and Riverfolk from around the Rhin. Grunwalder Taught them how defend themselves from their Vlandian opressors" />
+    <string id="kFmZ1j6C" text="Rhodok Oaken Long Spear Staff" />
+    <string id="kfpnPcwI" text="Rhodok Reinforced Long Pine Shaft" />
+    <string id="lJNlMFN7" text="{FIRSTNAME} Ironbolt" />
+    <string id="mfnFTaun" text="{FIRSTNAME} Boarbane" />
+    <string id="oWMWoiZR" text="Rhodok Extra Long Mahogany Shaft" />
+    <string id="od77XIEY" text="Rhodok Pikeman" />
+    <string id="pJNK4Lxk" text="Tournament Glaive" />
+    <string id="pmaoovp6" text="Rhodok Mountain Sword" />
+    <string id="q6gtgDrV" text="Rhodok Townsman" />
+    <string id="r4FYIK9H" text="{FIRSTNAME} Billman" />
+    <string id="r9wjwMpR" text="Bolt Storm Banner" />
+    <string id="rXWngScD" text="Rhodok Pavise" />
+    <string id="rhoD5" text="Rhodok Merchant" />
+    <string id="rho_blackfish_armor01" text="Riverscale Armor" />
+    <string id="rho_boarskin_cape01" text="Rhodok Boarskin Cape" />
+    <string id="rho_boarskin_mantle01" text="Boarskin Hood" />
+    <string id="rho_bronze_scale_shoulders01" text="Bronze Scale Shoulders" />
+    <string id="rho_darkscale_armor01" text="Darkscale Armor" />
+    <string id="rho_elite_helm01" text="Rhodok Elite Helmet" />
+    <string id="rho_hunters_shawl01" text="Rivermen Scarf" />
+    <string id="rho_mail_gorget01" text="Mail Gorget" />
+    <string id="rho_pavise_l1" text="Rhodok Board Shields" />
+    <string id="rho_pavise_l1d" text="A row of sturdy plank board shields lashed to the rails, giving the crew cover and some protection from projectiles." />
+    <string id="rho_pavise_l2" text="Rhodok Reinforced Board Shields" />
+    <string id="rho_pavise_l2d" text="Reinforced plank board shields along the sides, giving the crew cover and moderate protection from projectiles." />
+    <string id="rho_pavise_l3" text="Rhodok Pavises" />
+    <string id="rho_pavise_l3d" text="A solid wall of tall Rhodok pavises, giving the crew cover and excellent protection from projectiles." />
+    <string id="rho_plankshield01" text="Rhodok Board Shield" />
+    <string id="rho_rough_mail_cape01" text="Reinforced Woodland Cape" />
+    <string id="rho_sarge2_armor01" text="Leatherscale Armor" />
+    <string id="rho_sarge_armor01" text="Brigandine with Boiled Leather" />
+    <string id="rho_sarge_greathelm01" text="Rhodok Sergeant's Great Helm" />
+    <string id="rho_sloven_c01" text="Padded Tunic over Mail" />
+    <string id="rho_svh" text="Rhodok Sarge Voulge Head" />
+    <string id="rho_warlord_armor01" text="Leatherscale Warlord Armor" />
+    <string id="rho_warlord_boots01" text="Leatherscale Warlord Boots" />
+    <string id="rho_warlord_bracers01" text="Leatherscale Warlord Mittens" />
+    <string id="rho_warlord_shoulders01" text="Ironscale Warlord Shoulders" />
+    <string id="rho_warlord_shoulders_b01" text="Bronzescale Warlord Shoulders" />
+    <string id="rhodok_scale_hood01" text="Rhodok Scale Hood" />
+    <string id="rhw0_a" text="I trained as a bonesetter in the Rhodok hill towns. We've no coin for court physicians up there, so we make do — set the bone, pull the arrow, stitch what's left. I learned the crossbow alongside the needle. A surgeon who can't guard his own wounded is a short-lived one." />
+    <string id="rhw0_b" text="I followed the town militia from siege to siege. I've seen what a Swadian lance does to a man, and what a Rhodok bolt does to the fool on the horse. I kept more crossbowmen breathing than any priest's prayers ever did." />
+    <string id="rhw0_c" text="But there's no silver in mending the poor, and the lords only pay to patch their own. So I took up my needles and my crossbow and took to the road." />
+    <string id="rhw0_d" text="I can keep your wounded on their feet and put a bolt through whoever knocked them down. That's two honest trades in one mouth to feed." />
+    <string id="rhw0_g" text="I'm a sawbones out of the Rhodok hills — I mend men, and I shoot the ones who break them." />
+    <string id="rhw0_pre" text="Aye, I'll tell it. It's more blood than glory, mind." />
+    <string id="rhw0_r1" text="A healer who can fight. You'd be welcome." />
+    <string id="rhw0_r2" text="Bloody needles and a crossbow. I'm not certain which worries me more." />
+    <string id="rhw1_a" text="My family held a pike on the town wall for three generations. When the Swadians came up through the passes we'd no horses and no knights — only a wall of points and the nerve to stand behind them. That's the Rhodok way of war." />
+    <string id="rhw1_b" text="I took my grandfather's pike at fifteen. I stood the front rank at the high passes when the heavy horse came on, and they broke on us like water on rock. I didn't run. That is the whole of a pikeman's craft — you set your feet, and you do not run." />
+    <string id="rhw1_c" text="Then the fighting stopped, the wall had no more need of me, and a young man with a long stick and no land has to find somewhere to put it." />
+    <string id="rhw1_d" text="Give me a place in your line and a charge to break, and I'll hold the spot where braver men turn and run." />
+    <string id="rhw1_g" text="I'm a Rhodok pikeman. I hold the line and I break cavalry — simple as that." />
+    <string id="rhw1_pre" text="Happy to. There's not much of it, but every word's true." />
+    <string id="rhw1_r1" text="Steady feet in the front rank. I can use that." />
+    <string id="rhw1_r2" text="A boy and a pike. Come back when there's grey in your beard." />
+    <string id="rhw2_a" text="My father forged quarrels — crossbow bolts — for the militia, and his father before him. A Rhodok crossbow is only as good as the bolt it spits, and ours never bent, never split, never turned on plate." />
+    <string id="rhw2_b" text="I can judge a man's draw-weight by eye and forge the head to suit it. I made bolts that punched clean through Swadian harness, and the captains knew my mark and paid double for it." />
+    <string id="rhw2_c" text="But a forge chains you to one town, and I wanted to see whose armour my work was piercing. So I packed my tools, slung a crossbow of my own, and left." />
+    <string id="rhw2_d" text="I'll keep your crossbows fed with bolts that bite, and loose a fair few myself. There's never a shortage of armour wanting holes." />
+    <string id="rhw2_g" text="I'm a quarrelsmith — I forge crossbow bolts that go through anything, and I shoot straight besides." />
+    <string id="rhw2_pre" text="Gladly. I've been aching to talk to someone who isn't an anvil." />
+    <string id="rhw2_r1" text="A smith and a marksman both. That's rare." />
+    <string id="rhw2_r2" text="Eighteen and already bored of an honest trade. I'll pass." />
+    <string id="rhw3_a" text="I grew up where the Rhodok valleys spill down into the lowlands and the rivers run fast. We ran boats — trade when there was trade, and raiding when there wasn't. The lords named us bandits. We named it eating." />
+    <string id="rhw3_b" text="I know every shoal and current from the headwaters down. I took toll off Swadian barges that thought the river belonged to their masters. It belongs to whoever's quickest with a boarding hook." />
+    <string id="rhw3_c" text="I got too well known for it. A man with a price on his head learns to keep moving — or he learns nothing for very long." />
+    <string id="rhw3_d" text="I can run a boat, read a river, and take a deck by force. Point me at anything that floats and I'll have it for you." />
+    <string id="rhw3_g" text="I'm a Rhodok river raider — boats, boarding, and toll-taking. Mostly the last one." />
+    <string id="rhw3_pre" text="Short version, then. I've no patience for long talk." />
+    <string id="rhw3_r1" text="A river man who can fight. Handy on the water." />
+    <string id="rhw3_r2" text="A bandit, by your own telling. Why would I trust you?" />
+    <string id="rhw4_a" text="I carried a billhook in the town levy — the poor man's polearm, a hook on the one end to drag a rider down and a blade for everything after. Not every Rhodok can afford a proper pike, so the back ranks make do with a bill." />
+    <string id="rhw4_b" text="Truth be told, I was always better at lifting purses than lifting horsemen. The levy and I parted ways over a matter of a missing pay-chest. Their version of it, anyway." />
+    <string id="rhw4_c" text="So now it's hire on, get paid, and move along before the questions start. A bill's a bill, whether the work's a battle or a back alley." />
+    <string id="rhw4_d" text="I'll hook a knight off his saddle or watch over your camp's coin — though best not ask me to do both at once. Your choice which you trust me with." />
+    <string id="rhw4_g" text="I'm a billman out of Rhodok — good with a hook, and better with other folk's money." />
+    <string id="rhw4_pre" text="Ha. You're sure? It isn't a pretty tale." />
+    <string id="rhw4_r1" text="Honest about being a rogue, at least. Get in." />
+    <string id="rhw4_r2" text="A thief with a polearm. I'll keep my purse, and my distance." />
+    <string id="rhw5_a" text="I come from the high forests, where the boars grow bigger than a man and twice as angry. My family hunted them — spear set, feet braced, and let the beast run itself onto the point. It's how Rhodoks have always met a charge, be it four legs or four hooves." />
+    <string id="rhw5_b" text="A charging boar teaches a spearman more than any sergeant could. You do not flinch. You set your feet, you trust the haft, and you let the weight and the fear do the dying for you." />
+    <string id="rhw5_c" text="But the forests thinned, and the lords claimed the hunting rights, as lords do. A hunter with no wood left to him is just a man holding a spear, looking for something worth the killing." />
+    <string id="rhw5_d" text="Set me in your line with a spear and let the horses come. I've braced for worse than a knight — and the boar never paid half so well." />
+    <string id="rhw5_g" text="They call me Boarbane. I hunted the great boars of the Rhodok highlands, and a horse comes on much the same." />
+    <string id="rhw5_pre" text="If you've the patience. I speak slow." />
+    <string id="rhw5_r1" text="A man who's faced a charging boar won't flinch from cavalry." />
+    <string id="rhw5_r2" text="Sticking pigs isn't war, lad." />
+    <string id="rhw6_a" text="I'm a huntress out of the coast-hills. We put meat on the table with a crossbow, not a prayer. They took to calling me Ironbolt because I don't miss — and the ones I hit don't get up again." />
+    <string id="rhw6_b" text="When the raiders started coming off the water, the men were away at the passes, so the women took the cliffs. I learned to lead a moving boat and put a bolt through the steersman. A ship with no hand on the tiller goes wherever the rocks want it." />
+    <string id="rhw6_c" text="After that, a quiet hill town felt very small. The work's on the water now, and I go where the work is." />
+    <string id="rhw6_d" text="Give me a rail to brace against and I'll thin an enemy deck before they ever close. The crossbow's the same in any weather — it's the aim that's hard to come by." />
+    <string id="rhw6_g" text="I'm Ironbolt, a Rhodok huntress. I don't miss — on land or on the water." />
+    <string id="rhw6_pre" text="Briefly. I'd sooner shoot than talk." />
+    <string id="rhw6_r1" text="A markswoman who can fight at sea. Aboard, then." />
+    <string id="rhw6_r2" text="Bold words. A hilltop isn't the deck of a pitching ship." />
+    <string id="rhw7_a" text="Fastest reload in my whole valley, and I've won the wagers to prove it. Swiftquarrel, they took to calling me — I'll have a second bolt in the air before your first one's hit the dirt." />
+    <string id="rhw7_b" text="I ran as a scout for the militia, ranging ahead through the passes, counting Swadian lances and getting back alive to say how many. Speed is the whole of the trade — quick eyes, quick feet, and quick to loose." />
+    <string id="rhw7_c" text="Scouting earns nothing when there's no war on, and standing still bores me near to tears. So I went looking for a faster sort of life." />
+    <string id="rhw7_d" text="Send me ahead and I'll tell you what's over the next ridge before they know I've looked — and leave two bolts in them if they catch me at it." />
+    <string id="rhw7_g" text="I'm Swiftquarrel — fastest crossbow and fastest feet in the Rhodok hills, and I'll wager on either." />
+    <string id="rhw7_pre" text="Oh, you'll regret asking — but here it is." />
+    <string id="rhw7_r1" text="Fast eyes and a fast crossbow — just what I need ranging ahead." />
+    <string id="rhw7_r2" text="All speed and swagger. I'll believe it when I see it." />
+    <string id="ru8PhMHf" text="Rhodok Chieftain Helmet" />
+    <string id="sCyzhtcX" text="Gnarled Leatherbound Long Handle" />
+    <string id="sarcf7LK" text="Blunt Bandit Axe Head" />
+    <string id="tS6J4ps8" text="Highland War Glaive Head" />
+    <string id="trxOem9Z" text="Rhodok Preacher" />
+    <string id="u3G2eaBu" text="Iron Root" />
+    <string id="uKT7EYbB" text="Rhodok Long Mahogany Shaft" />
+    <string id="ubVJNMam" text="Steel Mail Mittens" />
+    <string id="vGIuAGeq" text="Rhodok Reinforced Ash Staff" />
+    <string id="vNk7Dmwa" text="Rhodok Tribesman" />
+    <string id="vhClekkJ" text="Rhodok Pikegarde" />
+    <string id="wgvdKZu7" text="Beirik" />
+    <string id="x5wrWZMg" text="Rhodok War Cleaver" />
+    <string id="x6CbYpyo" text="Bracing Pikes Banner" />
+    <string id="xSi9s8i9" text="Reinforced Tabbard over Mail" />
+    <string id="xfsye8CK" text="Garmund" />
+    <string id="yLnC04f9" text="Packed Bolts" />
+    <string id="z4TJef4r" text="Arbalest Banner" />
+    <string id="z5iKy4Rf" text="Rhodok Bargeman" />
+    <string id="zNnm9IYa" text="Rhodok Pilum Shaft" />
+    <string id="zibHkaLZ" text="Marksman's Banner" />
+  </strings>
+</base>

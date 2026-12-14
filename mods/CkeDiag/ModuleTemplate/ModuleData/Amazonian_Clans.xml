@@ -1,0 +1,156 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Factions>
+
+        <Faction id="clan_amazonian_1"
+                initial_home_settlement="Settlement.town_amazonian_01"
+                name="{=amazon_clan_1}nor Taarnis"
+                tier="6"
+                owner="Hero.amazonian_noble_1_1"
+                culture="Culture.amazonian"
+                super_faction="Kingdom.amazonian"
+                is_noble="true"
+                banner_key="11.1.19.1836.1836.768.788.1.0.-30.120.128.116.490.490.764.764.0.0.-1"
+                color="0xff541d1a"
+                color2="0xff541d1a"
+                text="{=amazon_clan_text_1}The Taarna's clan is wealthy and renowned. It came to power following the amazonian veche of 1074, largely due to the unified support of the steppe clans – both minor and major – while the mountain clans were mired in disputes over their own candidate."
+        />
+
+        <Faction id="clan_amazonian_2"
+                initial_home_settlement="Settlement.castle_amazonian_02"
+                name="{=amazon_clan_2}nor Laartis"
+                tier="3"
+                owner="Hero.amazonian_noble_2_1"
+                culture="Culture.amazonian"
+                super_faction="Kingdom.amazonian"
+                is_noble="true"
+                banner_key="11.145.20.1836.1836.768.788.1.0.-30.313.127.116.445.446.941.761.0.0.-224.457.127.116.333.333.638.764.0.0.90.504.127.116.100.97.734.764.0.0.90"
+                color="0xff541d1a"
+                color2="0xFF211f1f"
+                text="{=amazon_clan_text_2}The Laarta's clan is a steppe amazonian clan whose lands lie in the south of the amazonian kingdom. The women of this clan are famed horse archers and riders. This clan is entrusted with guarding the southern lands." />
+
+        <!--
+        banner_key="11.142.20.1836.1836.768.788.1.0.-30.304.128.116.425.639.643.724.0.0.-1.125.127.116.587.587.776.777.0.0.0" -->
+
+        <Faction id="clan_amazonian_3"
+                initial_home_settlement="Settlement.castle_amazonian_05"
+                name="{=amazon_clan_3}nor Hasavis"
+                tier="3"
+                owner="Hero.amazonian_noble_3_1"
+                culture="Culture.amazonian"
+                super_faction="Kingdom.amazonian"
+                is_noble="true"
+                banner_key="11.145.20.1836.1836.768.788.1.0.-30.427.127.116.284.284.764.924.0.0.0.427.127.116.284.284.914.684.0.0.0.427.127.116.284.284.614.684.0.0.0"
+                color="0xff541d1a"
+                color2="0xFF211f1f"
+                text="{=amazon_clan_text_3}The Hasava's clan stands apart in the amazonian feudal system. It is difficult to call it a steppe or mountain clan, as it consists of women and men who hail from the distant aserai lands. Nevertheless, it supported Taarna's claim to the throne in 1074."
+        />
+
+        <!--
+        banner_key="11.145.20.1836.1836.768.788.1.0.-30.310.127.116.359.397.764.816.0.0.0.428.127.116.535.535.764.789.0.0.0" -->
+
+        <Faction id="clan_amazonian_4"
+                initial_home_settlement="Settlement.castle_amazonian_04"
+                name="{=amazon_clan_4}nor Rozis"
+                tier="2"
+                owner="Hero.amazonian_noble_4_1"
+                culture="Culture.amazonian"
+                super_faction="Kingdom.amazonian"
+                is_noble="true"
+                banner_key="11.145.20.1836.1836.768.788.1.0.-30.206.127.116.579.540.674.704.0.0.6.140.127.116.574.525.794.824.0.0.0"
+                color="0xff541d1a"
+                color2="0xFF211f1f"
+                text="{=amazon_clan_text_4}The Roza's clan is a mountain clan. The clansfolk of Roza wished to see her as the ruler of amazonia, but she refused these ambitions and instead supported Astra at the amazonian veche. This is unsurprising, as their clans share distant kinship ties."
+        />
+        <!--
+        11.145.20.1836.1836.768.788.1.0.-30.301.127.116.579.726.764.764.0.1.180.206.127.116.517.517.704.829.0.0.51.206.127.116.517.517.824.829.0.1.308 -->
+
+        <Faction id="clan_amazonian_5"
+                initial_home_settlement="Settlement.castle_amazonian_01"
+                name="{=amazon_clan_5}nor Liris"
+                tier="1"
+                owner="Hero.amazonian_noble_5_1"
+                culture="Culture.amazonian"
+                super_faction="Kingdom.amazonian"
+                is_noble="true"
+                banner_key="11.145.20.1836.1836.768.788.1.0.-30.302.127.116.544.592.764.834.0.0.135.302.127.116.544.592.764.834.0.0.225.218.127.116.301.327.764.587.0.0.0"
+                color="0xff541d1a"
+                color2="0xFF211f1f"
+                text="{=amazon_clan_text_5}Nor Liris are loyal allies of Taarna. Taarna elevated this clan to the status of a great house shortly after the veche of 1074, swelling the ranks of her steppe supporters."
+        />
+        <!--
+        banner_key="11.145.20.1836.1836.768.788.1.0.-30.302.127.116.544.592.764.784.0.1.-221.302.127.116.544.592.764.784.0.0.220.408.127.116.234.255.764.576.0.0.0"
+        11.145.20.1836.1836.768.788.1.0.-30.302.127.116.544.592.764.794.0.1.-221.302.127.116.544.592.764.794.0.0.220.218.127.116.263.286.764.573.0.0.0 -->
+
+
+        <Faction id="clan_amazonian_6"
+                initial_home_settlement="Settlement.castle_amazonian_03"
+                name="{=amazon_clan_6}nor Dianis"
+                tier="3"
+                owner="Hero.amazonian_noble_6_1"
+                culture="Culture.amazonian"
+                super_faction="Kingdom.amazonian"
+                is_noble="true"
+                banner_key="11.145.20.1836.1836.768.788.1.0.-30.142.127.116.533.581.764.784.0.0.0.309.127.116.321.351.608.634.0.0.307"
+                color="0xff541d1a"
+                color2="0xFF211f1f"
+                text="{=amazon_clan_text_6}Of the Diana's clan, they say: half-steppe, half-mountain, but more ambitious than both combined. This clan has never once been the ruling dynasty in its entire history. Even so, Diana supported Taarna in 1074."
+        />
+
+        <Faction id="clan_amazonian_7"
+                initial_home_settlement="Settlement.town_amazonian_02"
+                name="{=amazon_clan_7}nor Astris"
+                tier="4"
+                owner="Hero.amazonian_noble_7_1"
+                culture="Culture.amazonian"
+                super_faction="Kingdom.amazonian"
+                is_noble="true"
+                banner_key="11.145.20.1836.1836.768.788.1.0.-30.401.127.116.644.644.764.764.0.1.-91.411.127.116.262.262.764.764.0.1.-91"
+                color="0xff541d1a"
+                color2="0xFF211f1f"
+                text="{=amazon_clan_text_7}Nor Astris is an ancient, noble, and glorious amazonian clan whose history begins with the amazonian settlement of Mount Ilthan. Representatives of this clan have not once become rulers of amazonia."
+        />
+
+        <Faction id="clan_amazonian_8"
+                initial_home_settlement="Settlement.town_amazonian_01"
+                name="{=amazon_clan_8}nor Arinis"
+                tier="1"
+                owner="Hero.amazonian_noble_8_1"
+                culture="Culture.amazonian"
+                super_faction="Kingdom.amazonian"
+                is_noble="true"
+                banner_key="11.145.20.1836.1836.768.788.1.0.-30.447.127.116.523.523.763.764.0.0.270.500.127.116.610.610.764.764.0.0.-1"
+                color="0xff541d1a"
+                color2="0xFF211f1f"
+                text="{=amazon_clan_text_8}Nor Arinis is one of the main candidates for the great houses of amazonia. It must be admitted, they have earned their castle. Taarna promised Arina a rich land grant if they supported her at the veche."
+        />
+
+        <Faction id="clan_amazonian_9"
+                initial_home_settlement="Settlement.castle_amazonian_06"
+                name="{=amazon_clan_9}nor Zenis"
+                tier="3"
+                owner="Hero.amazonian_noble_9_2"
+                culture="Culture.amazonian"
+                super_faction="Kingdom.amazonian"
+                is_noble="true"
+                banner_key="11.145.20.1836.1836.768.788.1.0.-30.404.127.116.604.604.764.764.0.0.270.413.127.116.286.286.764.764.0.0.179"
+                color="0xff541d1a"
+                color2="0xFF211f1f"
+                text="{=amazon_clan_text_9}Nor Zenis is the oldest and most noble clan of Amazonia. It is even older than nor Astris. Although nor Zenis is considered a mountain clan, they see themselves as a forest clan – a third force within the kingdom of Amazonian."
+        />
+
+        <Faction id="clan_amazonian_10"
+                initial_home_settlement="Settlement.town_amazonian_02"
+                name="{=amazon_clan_10}nor Auroris"
+                tier="2"
+                owner="Hero.amazonian_noble_10_0"
+                culture="Culture.amazonian"
+                super_faction="Kingdom.amazonian"
+                is_noble="true"
+                banner_key="11.145.20.1836.1836.768.788.1.0.-30.213.127.116.400.400.859.764.0.0.-90.213.127.116.400.400.764.859.0.0.-179.213.127.116.400.400.669.764.0.0.90.213.127.116.400.400.764.669.0.0.0.503.128.116.250.250.764.764.0.0.0"
+                color="0xff541d1a"
+                color2="0xFF211f1f"
+                text="{=amazon_clan_text_10}Aurora's clan is very young. The laws of the kingdom contain no clear definition of what may be considered a clan. Nor is it clear what status a clan must hold to possess the right to vote at the Amazon assembly. In principle, it is enough to gather any band of cutthroats, appear at the assembly, and declare: we are a true Amazon clan. Because of this, the votes of the «small» landless clans are equal to the votes of the «great houses» — those who hold castles and land. Aurora exploited this loophole and supported Taarna's candidacy for the throne. She can smell which way the wind blows. «I may not like Taarna, but I like the minority even less,» — that is how Aurora explained to her clanmates why they must vote for Taarna."
+        />
+
+        <!-- 11.145.20.1836.1836.768.788.1.0.-30.213.127.116.400.400.859.764.0.0.-90.213.127.116.400.400.764.859.0.0.-179.213.127.116.400.400.669.764.0.0.90.213.127.116.400.400.764.669.0.0.0.503.127.116.350.350.764.764.0.0.0.503.142.116.250.250.764.764.0.0.0 -->
+</Factions>

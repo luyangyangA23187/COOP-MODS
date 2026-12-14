@@ -1,0 +1,2804 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+
+Clan Leader Template
+
+<Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="2" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="8" />
+      <Trait id="Manager" value="8" />
+      <Trait id="Politician" value="8" />
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+    </Traits> 
+
+  Vassals and Notables Templates Womens
+
+  <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />      
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits> 
+
+    Vassals and Notables Templates Mens
+
+      <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits> 
+    -->
+
+<NPCCharacters>
+  <!-- nor Taarnis -->
+  <NPCCharacter id="amazonian_noble_1_0"
+    name="{=amazon_name_female_m1n2o3p4}Vika"
+    age="56"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_clan_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0005440080FC300435630C051106E183FB1B74347C8AEBD3EC77EE7B84578525068776670821C22E00000000000000000000000000000000000000006D1C30C3" />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="8" />
+      <Trait id="Manager" value="8" />
+      <Trait id="Politician" value="8" />
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+      <Trait id="Authoritarian" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="ama_king_template_bat_f" />
+      <EquipmentSet id="ama_king_template_civ_f"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_1_1"
+    name="{=amazon_name_female_c3d4e5f6}Taarna"
+    age="40"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_kingdom_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0005880080FC300AC4630C051101E743F11374347C84EB4CBC77EE7B84578522028776240801123A00000000000000000000000000000000000000006D1C10C3" />
+    </face>
+    <Traits>
+      <Trait id="BalancedFightingSkills" value="0" />
+      <Trait id="Commander" value="10" />
+      <Trait id="Politician" value="20" />
+      <Trait id="Manager" value="14" />
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Oligarchic" value="1" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="ama_king_template_bat_f" />
+      <EquipmentSet id="ama_king_template_civ_f"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_1_2"
+    name="{=amazon_name_female_i9j0k1l2}Maarna"
+    age="33"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="000030001570300AF6C56A3D4833C344604FB6D89696FC2A3E788D8D8A3A4536028776240845382D0000000000000000000000000000000000000000050C10C3" />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-2" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_1_3"
+    name="{=amazon_name_female_g5h6i7j8}Tigra"
+    age="24"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1867" build="0.3612"
+        key="001E08008000300F337255435523A238C56F39AC6977F291DD4BD79F9C48287600853603083472062654034632C200040000000000001577000000004B1410C3" />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_1_4"
+    name="{=amazon_name_female_a3b4c5d6}Hanna"
+    age="20"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_custom_taarna_daughters_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.0818" build="0.091"
+        key="00051C020000300AF3862B28A7528354B29E855C3A6BEC5CDFAA769E8B85A1840051160305351903000000000000000000000000000000000000000074BC10C3" />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="17" />
+      <Trait id="Manager" value="17" />
+      <Trait id="Politician" value="13" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_1_5"
+    name="{=amazon_name_male_aFgT1wQe}Roland"
+    age="31"
+    voice="ironic"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.6435" build="0.6219"
+        key="001310055DE43414797AA676679BA08731949648A875FB9877A28B76A99AA4540199A6130968956C0000000000000000000000000000000000000000433C3082" />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Flamboyant"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_1_6"
+    name="{=amazon_name_female_e7f8g9h0}Alina"
+    age="14"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_custom_taarna_daughters_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.3781" build="0.6373"
+        key="000290000000000A4386CB95275345476797B9742C98F8A5985ED956D6CDA6930D9A61D20BA78319000000000000000000000000000000000000000023341043" />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="17" />
+      <Trait id="Manager" value="17" />
+      <Trait id="Politician" value="13" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_1_7"
+    name="{=amazon_name_male_bHjK2lXy}Dermot"
+    age="16"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.6907" build="0.7127"
+        key="00007806CB143990A59BAF1F21B66A8AD2D7686E3765FB8A76167A9B649BB63B006BA60306CABCAE00000000000000000000000000000000000000001AD44002" />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Flamboyant"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_1_8"
+    name="{=amazon_name_male_cVbN3mZa}Ulf"
+    age="40"
+    voice="ironic"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_custom_ulf_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.2" build="0.2"
+        key="00057001408819D1ABC54935A68A16A977D84C8C60689AA638789235A654789703534635057A479D000000000000000000000000000000000000000038A46002" />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="3" />
+      <Trait id="ArcherFIghtingSkills" value="3" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- <NPCCharacter id="amazonian_noble_1_9"
+    name="{=amazon_name_male_dPlO4iUy}Moromir"
+    age="30"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.3022" build="0.3969"
+  key="000AF40090A01909DB77987A6A36B5A5E48899A64B8DBB877B732C5CA8A5987401765613077D792A000000000000000000000000000000000000000032F40043"
+  />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-2" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Calculating" value="-1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter> -->
+  <!-- nor Taarnis -->
+
+  <!-- nor Laartis -->
+  <NPCCharacter id="amazonian_noble_2_0"
+    name="{=amazon_name_female_i1j2k3l4}Zarra"
+    age="50"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_clan_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0010C80FC000300DE6F5422016D0B459EEBA874F888FF9176F414FF989045723077776780752003C000000000000000000000000000000000000000054FC10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-2" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="-2" />
+      <Trait id="Commander" value="8" />
+      <Trait id="Manager" value="8" />
+      <Trait id="Politician" value="8" />
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Clan_Leader" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_2_1"
+    name="{=amazon_name_female_m3n4o5p6}Laarta"
+    age="26"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_clan_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0010C80F0000300FE6700B2016D0B459E01A874FC8CFF9176F414FF9890457230277762407520004000000000000000000000000000000000000000054FC10C3" />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-2" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="8" />
+      <Trait id="Manager" value="8" />
+      <Trait id="Politician" value="8" />
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Clan_Leader" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_2_2"
+    name="{=amazon_name_male_eRtY5qWe}Kir"
+    age="30"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0010C80F00003254E6700B2016D0B459E01A874FC8C8F9176F414FF989045723027776240752A00D000000000000000000000000000000000000000054FC10C2"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Flamboyant"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_2_3"
+    name="{=amazon_name_female_m5n6o7p8}Lina"
+    age="23"
+    is_female="true"
+    voice="ironic"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_super_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0005F80FC014100FC673594A8575C555C056F98DEB7DFC43C6DB874B697B33A5015666140566517B00000000000000000000000000000000000000003AAC10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_2_4"
+    name="{=amazon_name_female_q9r0s1t2}Aigerim"
+    age="24"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1004" build="0.0249"
+        key="0002C40F00B4300A1C932B01AB228124F6584856FF98FEE1FD2A8A8F88A2732400802603081345090000000000000000000000000000000000000000530C10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_2_5"
+    name="{=amazon_name_male_XkLp9mNq}Timur"
+    age="36"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.8073" build="0.7638"
+        key="0002B80AC000189063A45690D6D48A3789597A3EE5DE6816869EB46B39885775026BC024069896AE00000000000000000000000000000000000000005EC03142"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_2_6"
+    name="{=amazon_name_female_u3v4w5x6}Karina"
+    age="22"
+    is_female="true"
+    voice="ironic"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.2052" build="0.2577"
+        key="00000C0F0014300F75541C0323333067EB4C876ADD7CFED1CCFACFBE8D214435014436140432D02A0000000000000000000000000000000000000000707C10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_2_7"
+    name="{=amazon_name_female_y7z8a9b0}Gulmira"
+    age="20"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.0448" build="0.01"
+        key="0013FC0E40003004F4900EC0D4B4C5453E2E848BBA7FF71CB6B37DB5838FD6620D7016D20A03B11B000000000000000000000000000000000000000044FC10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- nor Laartis -->
+
+  <!-- nor Hasavis -->
+  <NPCCharacter id="amazonian_noble_3_1"
+    name="{=amazon_name_female_c1d2e3f4}Hasava"
+    age="23"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_clan_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0026D00D0014000F8E733F1F8244892442DBCD7E6857FE1CE73E448CC47B2613005966030524183A000000000000000000000000000000000000000048BC1083"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="8" />
+      <Trait id="Manager" value="8" />
+      <Trait id="Politician" value="8" />
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Clan_Leader" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_3_2"
+    name="{=amazon_name_male_fGhJ6kLp}Adam"
+    age="45"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0026D00D001414148EE3381F8EAD822B42DBCD7E6857FE1CE73E448CE47B2613035776350564C83E000000000000000000000000000000000000000048BC1082"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Flamboyant"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_3_3"
+    name="{=amazon_name_female_k9l0m1n2}Lily"
+    age="44"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" 
+        key="002EE00F0014100E2E433E118549C924FCDBCD7E5E62FEB3373E948B247B2613035776350524183A000000000000000000000000000000000000000048BC1083"
+      />
+    </face>
+    <Traits>
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_3_4"
+    name="{=amazon_name_female_o3p4q5r6}Arianna"
+    age="21"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="002EB40D80143004397258429F711066E7AB8D68EA53EF28AB55D200FB3C7E46027596240741520700000000000000000000000000000000000000001EDC10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_3_5"
+    name="{=amazon_name_female_s7t8u9v0}Sara"
+    age="22"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0029C00F00FC10044495955AC76645B77ACE633B2A56E788995E87AF9C8DDBA50257762405557045000000000000000000000000000000000000000030B410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_3_6"
+    name="{=amazon_name_female_w1x2y3z4}Amira"
+    age="23"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_super_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0023C40F0F00300A25833CB24222B2B8EFBC3D9C2E72D23AEDEEB29E3D9E2BC60088760308D3D13D2654034632C2000400000000000015770000000065141003"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_3_7"
+    name="{=amazon_name_female_a5b6c7d8}Elmira"
+    age="24"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.2413" build="0.5988"
+        key="0020DC0F12B4300D71966B72885898CD4D7187676E81EE79AA9C88CD7DCCC33300494603043442370000000000000000000000000000000000000000589420C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_3_8"
+    name="{=amazon_name_male_RtYw2bVf}Selim"
+    age="34"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.7823" build="0.7522"
+        key="001EB00D800013C059D72B6A831B62B98C85E48673598D9499ACB82569B674D4058BC057088B789A00000000000000000000000000000000000000001F089142"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- nor Hasavis -->
+
+  <!-- nor Rozis -->
+  <NPCCharacter id="amazonian_noble_4_1"
+    name="{=amazon_name_female_e9f0g1h2}Roza"
+    age="25"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_clan_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1947" build="0.1235"
+        key="0002CC0200B4300AE0438B102103F196E16C7C747D7DF61EEEDEF2CD87431A07018236130814E2291600000000F00F000000000000001508000000006F1410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="2" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="8" />
+      <Trait id="Manager" value="8" />
+      <Trait id="Politician" value="8" />
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Clan_Leader" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_4_2"
+    name="{=amazon_name_male_gZxC7vBn}Gregor"
+    age="20"
+    voice="earnest"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.8925" build="0.8416"
+        key="000D3800801439CC64D98B76887CADC67B9677495963FE56857987B6C5574C74077DD072074A7597000000000000000000000000000000000000000048E87102"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_4_3"
+    name="{=amazon_name_male_hYuI8oPm}Maron"
+    age="19"
+    voice="earnest"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.4573" build="0.7851"
+        key="001090060600140497663BB393C98588C87D511B65845479B382776582435B67087C7882079486940E000000000000000000000050F87082000000003CD88142"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- <NPCCharacter id="amazonian_noble_4_4"
+    name="{=amazon_name_male_iKjU9lQw}Nikolas"
+    age="18"
+    voice="earnest"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+  key="00021C06C01433857393334756AC98AAB25AC96A5D52DB4775B5C4745331339608C360820A66A43B00000000000000000000000000000000000000004D903042"
+  />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter> -->
+
+  <NPCCharacter id="amazonian_noble_4_5"
+    name="{=amazon_name_female_i3j4k5l6}Amelia"
+    age="18"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.0202" build="0.483"
+        key="0008640200000004E57248333591A588B6AC8FE5E86AE87751774DA99A7C7495078706720756C4410000000000000000000000000000000000000000230410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_4_6"
+    name="{=amazon_name_female_m7n8o9p0}Marta"
+    age="23"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_super_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="00001401C088300D0A9CB6763663919927DB893E6286F8228D23B5D77B3F77C103C588350CA83B820000000000000000000000000000000000000000119410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_4_7"
+    name="{=amazon_name_female_q1r2s3t4}Timata"
+    age="22"
+    is_female="true"
+    voice="ironic"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="000DC40D80583004ED533F709473E154E10EAB933A8CF5C550B93CE0843B2322025772240523334B1600000000F00F000000000000001508000000002C9C10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- nor Rozis -->
+
+  <!-- nor Liris -->
+  <NPCCharacter id="amazonian_noble_5_1"
+    name="{=amazon_name_female_u5v6w7x8}Lira"
+    age="21"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_clan_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1296" build="0.1612"
+        key="00007C0FC0B4300EEA866E702012D098F06E88174C79FA19FFF2E13D877913330062260206534517000000000000000000000000000000000000000046C410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="8" />
+      <Trait id="Manager" value="8" />
+      <Trait id="Politician" value="8" />
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Clan_Leader" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_5_2"
+    name="{=amazon_name_female_y9z0a1b2}Narra"
+    age="23"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1372" build="0.2463"
+        key="0005880140A0300E49820C613801D113E55F7A8C4E48C92BDA44667C87FAC64200B426030B33230D0000000000000000000000000000000000000000337C10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_5_3"
+    name="{=amazon_name_male_jMnb0vCx}Lastramir"
+    age="34"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0000180F000013949D3444CFA582A83774378D5656AAD600B2D45D2483A6787501DF36130D14C11D73006F0000000000000000000000000D000000002FBC7002"
+      />
+    </face>
+    <Traits>
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Flamboyant"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_5_4"
+    name="{=amazon_name_female_g7h8i9j0}Nastya"
+    age="22"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1372" build="0.2463"
+        key="0000280F12B43006F9820A61C216D3682DB277DC7E8BEE0CFE7DD8CD83FDCDCA004426030433A3050000000000000000000000000000000000000000328C10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- nor Liris -->
+
+  <!-- nor Dianis -->
+  <NPCCharacter id="amazonian_noble_6_1"
+    name="{=amazon_name_female_k1l2m3n4}Diana"
+    age="35"
+    is_female="true"
+    voice="earnest"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_clan_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.4768" build="0.784"
+        key="0005C8078070300F6C7B4BD5C4218226E61EA8B9AB79E31CBEDCDAFE7567046602BC76240B6758630000000000000000000000000000000000000000538410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="8" />
+      <Trait id="Manager" value="8" />
+      <Trait id="Politician" value="8" />
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Clan_Leader" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_6_2"
+    name="{=amazon_name_male_kLoP1zXc}Volgemir"
+    age="42"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.7227" build="0.6873"
+        key="0008E00551003443F67428E3EC4EF17BED2F4B2A3E82DF8228DB41D872CD33D3026AB92406BCB7DC000000000000000000000000000000000000000052C830C2"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Flamboyant"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_6_3"
+    name="{=amazon_name_female_o5p6q7r8}Keit"
+    age="20"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.2506" build="0.2226"
+        key="00028C080070300A507649711614B835E33E3A45B579E8F0DB2A53C48102114308834682083413420000000000000000000000000000000000000000251410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_6_4"
+    name="{=amazon_name_male_lQwE2rTy}Ron"
+    age="26"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0010B00E400013427788973E3B38D3291FABAFC4C985C8A2D7D7E6658C2E5AF302577524051CC5CF000000000000000000000000000000000000000000A03102"
+      />
+    </face>
+    <Traits>
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Flamboyant"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_6_5"
+    name="{=amazon_name_female_a7b8c9d0}Jienne"
+    age="19"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_super_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="000000000000300F7F89750B22E7039751FF7F99BB89FF60E2D4605D7AAF0408027986240713E40000000000000000000000000000001404000000007EEC1003"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_6_6"
+    name="{=amazon_name_female_e1f2g3h4}Cruella"
+    age="22"
+    is_female="true"
+    voice="ironic"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_custom_dianis_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.4829" build="0.06"
+        key="0002640780B4300658D278878C437037D33ED6371D89DFB1CA6BDCC75B9745340141761304103302000000000000000000000000000000000000000006941043"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-2" />
+      <Trait id="Honor" value="-2" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="RogueSkills" value="15" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_6_7"
+    name="{=amazon_name_female_i5j6k7l8}Rapira"
+    age="18"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_custom_dianis_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0002840E4B00300EB5722DD202340537E15A972C3381EEC4AD9993BC47765465006F96030611C00A00000000000000000000000000000000000000003CD41083"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="RogueSkills" value="15" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_6_8"
+    name="{=amazon_name_female_m9n0o1p2}Kira"
+    age="20"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_custom_dianis_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1491" build="0.3687"
+        key="0005640A4088300FEC77465364C26048F94AC82E3575F82AFE46B09A847A285A02C626250C4535152654034632C20004000000000000157700000000299C10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="RogueSkills" value="15" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- <NPCCharacter id="amazonian_noble_6_9"
+    name="{=amazon_name_male_mAsD3fGh}Kormak"
+    age="30"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+  key="0002B8098BB4219A31AA2CB553D840E748875BA78F47F454B764369D658657150334903503EFF886000000000000000000000000000000000000000060601102"
+  />
+    </face>
+    <Traits>
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter> -->
+  <!-- nor Dianis -->
+
+  <!-- nor Astris -->
+  <NPCCharacter id="amazonian_noble_7_0"
+    name="{=amazon_name_female_q3r4s5t6}Lahta"
+    age="59"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_kingdom_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="000270008000300E0765230A595658C8B1B98B38BC84E963C737A320829B4C2706895067080884731500000000B00B000000000000000004000000004F1810C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Oligarchic" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="20" />
+      <Trait id="Manager" value="18" />
+      <Trait id="Politician" value="20" />
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="ama_king_template_bat_f" />
+      <EquipmentSet id="ama_king_template_civ_f"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_7_1"
+    name="{=amazon_name_female_u7v8w9x0}Astra"
+    age="26"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_clan_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.366" build="0.4225"
+        key="00050C0019B4300E6A44462773415579FD85874D8F68FC865899EAAEA9CC849A00865602088425140000000000000000000000000000000000000000510410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="8" />
+      <Trait id="Manager" value="8" />
+      <Trait id="Politician" value="8" />
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Clan_Leader" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_7_2"
+    name="{=amazon_name_female_y1z2a3b4}Maria"
+    age="22"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.2013" build="0.2116"
+        key="000098008000300AF7811E345051F133F13F659B464AF003E4D5B755238857540173341307424225000000000000000000000000000000000000000076F810C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_7_3"
+    name="{=amazon_name_male_nZxU4cVb}Mark"
+    age="34"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="001B200E40B439034AA34298BD32E99BDD1DAB9AFD62ED58D71A91477122122C0239902403EDDCCD000000000000000000000000000000000000000040704102"
+      />
+    </face>
+    <Traits>
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Flamboyant"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_7_4"
+    name="{=amazon_name_male_oYtR5eWq}Aleff"
+    age="24"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.8009" build="0.8873"
+        key="000270008B1439C287858CD35539FFCAF443BC5C8E71ECDDC737A3207394CC9100ADC0030A0884731500000000B00B000000000000000004000000004F5030C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Flamboyant"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_7_5"
+    name="{=amazon_name_female_c5d6e7f8}Zeina"
+    age="24"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_super_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1839" build="0.3703"
+        key="0002080080883002799886E66897A076515586436565FF66F645AAAE9CDE535500A636030A68979A0000000000000000000000000000000000000000655410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_7_6"
+    name="{=amazon_name_female_g9h0i1j2}Lubka"
+    age="23"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.4342" build="0.6582"
+        key="00021003C0A0300409834D408493E1789AED92686895FEF0CFD79CCBA487537400AA76030AB836040000000000000000000000000000000000000000514410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_7_7"
+    name="{=amazon_name_female_k3l4m5n6}Semestra"
+    age="22"
+    is_female="true"
+    voice="ironic"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="000D90080070300F2874A95928C460A63A7F76276C79F887EE9BC6EFA9F7A426009586030977754C0000000000000000000000000000000000000000473C10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="Blacksmith" value="15" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_7_8"
+    name="{=amazon_name_male_ZcVb4nMg}Marzian"
+    age="35"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="000D100F0C003A40B874A9D9DCCCEEAAD27D7B876C73C887EE9BC1EDADD737E60095860309DECDCC0000000000000000000000000000000000000000473C30C2"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_7_9"
+    name="{=amazon_name_female_o7p8q9r0}Varya"
+    age="26"
+    is_female="true"
+    voice="earnest"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.14" build="0.8781"
+        key="000A6404C070300F368A8787399295A742947635A56AFA87C994976CD68BE98301AD26130A88CC6C0000000000000000000000000000000000000000094C10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="-1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_7_10"
+    name="{=amazon_name_female_s1t2u3v4}Mira"
+    age="19"
+    is_female="true"
+    voice="earnest"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.23" build="0.2299"
+        key="0010F00F0088300A86829A11DCD521D9C3AA39493D8BED11FF2ED3AF95232168007336030761E1222654034632C200040000000000001577000000003AF410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- nor Astris -->
+
+  <!-- nor Arinis -->
+  <NPCCharacter id="amazonian_noble_8_1"
+    name="{=amazon_name_female_w5x6y7z8}Arina"
+    age="23"
+    is_female="true"
+    voice="ironic"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_clan_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1128" build="0.1274"
+        key="001EC001C0B4300ADE800EE1F211F00594616B0B1F44EE07FF79F8FF8EFDBE44017226130711006F000000000000000000000000000000000000000068E410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="2" />
+      <Trait id="Commander" value="8" />
+      <Trait id="Manager" value="8" />
+      <Trait id="Politician" value="8" />
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Clan_Leader" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_8_2"
+    name="{=amazon_name_female_a9b0c1d2}Nika"
+    age="21"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_custom_nika_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="001E940A4058000A01800C001E16D743F17F4946AE74FE8FDF2DCBCC7F8E990500301602032AD92A00000000000000000000000000000000000000004E7410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="18" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_8_3"
+    name="{=amazon_name_female_e3f4g5h6}Sonya"
+    age="22"
+    is_female="true"
+    voice="ironic"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_super_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.3" build="0.2"
+        key="0000280140FC100BFFA20781DB13E109E5BFCA6A5FAAF83DFF73A8C88D8D4144003340030303801300000000000000000000000000000000000000006C580003" />
+    </face>
+    <Traits>
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_8_4"
+    name="{=amazon_name_male_pFdS6aXz}Veliant"
+    age="24"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="000D440A4000190CAADB95C9B66291A50A9D3C8D025095A41FFCF1C93C1DED6E0198A013095F064D000000000000000000000000000000000000000055384042"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_8_5"
+    name="{=amazon_name_male_qGbh7jKl}Andrey"
+    age="25"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="0002B00F0AFC28909586357C2239732B1C5756DF48C3B1E89A6BB9AE8838EB1302531024059FC1DD000000000000000000000000000000000000000044A830C2"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_8_6"
+    name="{=amazon_name_male_rNmu8iOp}Maksimir"
+    age="26"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4"
+        key="000070078B000385F4859C3C2115D39A585D8B6E2C72ED547BB7CA9D6B74425201F750130F36461D000000000000000000000000000000000000000063E840C2"
+      />
+    </face>
+    <Traits>
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- <NPCCharacter id="amazonian_noble_8_7"
+    name="{=amazon_name_male_sJkw9lQa}Demetry"
+    age="27"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.767" build="0.7978"
+  key="001ED00980E413922888AD8E42C969C4389B8C8BB39ADD8CC87DD9597B8B7987029CC024098CBCAC00000000000000000000000000000000000000004D384102"
+  />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter> -->
+
+  <!-- <NPCCharacter id="amazonian_noble_8_8"
+    name="{=amazon_name_male_tYhn0mNb}Voldemar"
+    age="28"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.7701" build="0.8318"
+  key="0005F00E40141394F6777BCECA46EA6ADC7F7D6D3671D92EB64A9FAE7CB8A3B8018CC51308DDDB8C000000000000000000000000000000000000000007143042"
+  />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter> -->
+  <!-- nor Arinis -->
+
+  <!-- nor Zenis -->
+  <NPCCharacter id="amazonian_noble_9_0"
+    name="{=amazon_name_female_u9v0w1x2}Zama"
+    age="72"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_clan_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1833" build="0.2327"
+        key="0002EC0F04FC100F93476E21ECD3D2D9E8A1648B657EDDF8ECACD7CD6A28DE4307B336780BB8D72D00000000000000000000000000000000000000004B8410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Valor" value="-1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="8" />
+      <Trait id="Manager" value="8" />
+      <Trait id="Politician" value="8" />
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Clan_Leader" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_9_1"
+    name="{=amazon_name_male_uVcx1zLk}Marmamir"
+    age="65"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.6312" build="0.6713"
+        key="0002EC0D00FC034013476E2954225864D8A1648BDC72DDF0ECAA314A6A28834304BA96460BBCB44D00000000000000000000000000000000000000004B6C40C2"
+      />
+    </face>
+    <Traits>
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Flamboyant"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_9_2"
+    name="{=amazon_name_female_y3z4a5b6}Zena"
+    age="35"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_clan_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1833" build="0.2327"
+        key="0002EC0D8DFC000613476E215C435264D8A1648B6C7BDDF0ECA4D72D6A28834301B336130B44B21D00000000000000000000000000000000000000004B6C10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+
+      <Trait id="Commander" value="8" />
+      <Trait id="Manager" value="8" />
+      <Trait id="Politician" value="8" />
+
+
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Clan_Leader" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_9_3"
+    name="{=amazon_name_female_c7d8e9f0}Zelda"
+    age="19"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.065" build="0.4696"
+        key="0000F40E45A03006674A7F885224B16762A371386957EC99ED44CBCD8B4B925608B716820A26331C0000000000000000000000000000000000000000257C10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_9_4"
+    name="{=amazon_name_male_vBgf2dRt}Garli"
+    age="30"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.4481" build="0.7281"
+        key="0002100A49001141DA63383D1138DCBAD912AB38AC62E73AD59627819B23BDD502FB70240F23D27D00000000000000000000000000000000000000004DE84082"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_9_5"
+    name="{=amazon_name_female_g3h4i5j6}Lara"
+    age="18"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_super_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1019" build="0.437"
+        key="0000C80F03FC300F14676EC221348295B09182AAAC78EC9BEBDDDDCD89D9595800C726030CD3E76E000000000000000000000000000000000000000055A410C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="ScoutSkills" value="18" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="9" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_9_6"
+    name="{=amazon_name_female_g1h2i3j4}Leila"
+    age="23"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.0602" build="0.1235"
+        key="0000200E4500300F2772082528A3AB89681B77BBB766FB397D438DD88526362200B210030B88C10400000000000000000000000000000000000000002D701083"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_9_7"
+    name="{=amazon_name_female_k5l6m7n8}Kristina"
+    age="23"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_super_archer_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.3781" build="0.6373"
+        key="0005940140443006227DBACA2855A3B6856AD8922578F866FA4CE81EA6C77D8300AA66030A94669900000000000000000000000000000000000000003D4C10C3"
+      />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="10" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- nor Zenis -->
+
+  <!-- nor Auroris -->
+  <NPCCharacter id="amazonian_noble_10_0"
+    name="{=amazon_name_female_e2f6g9h3}Aurora"
+    age="22"
+    is_female="true"
+    voice="earnest"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_clan_leader_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.4197" build="0.3989"
+        key="0002140018B43004EE932B221121D327F9A388CCCE8DFC0EDDCDDBBE85E753C6007666040732E3041600000000F00F0000000000000015080000000074F41103" />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Honor" value="-1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="2" />
+      <Trait id="Commander" value="8" />
+      <Trait id="Manager" value="8" />
+      <Trait id="Politician" value="8" />
+      <Trait id="KnightFightingSkills" value="6" />
+      <Trait id="ArcherFIghtingSkills" value="6" />
+      <Trait id="CavalryFightingSkills" value="6" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Clan_Leader" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_10_1"
+    name="{=amazon_name_female_m3n8o2p6}Rita"
+    age="25"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_super_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.3226" build="0.3343"
+        key="0000C00080B4300F1C822D22221282D8E17488578D8BFCE2FEF4EB4D87A22344006556040634B222327777777777777777777777777777070000000074D410C3" />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="2" />
+      <Trait id="Valor" value="-2" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_10_2"
+    name="{=amazon_name_female_i7j1k5l8}Umbra"
+    age="24"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.2335" build="0.2338"
+        key="0036CC0F00FC0002D1723C2C1321E218EA9D8AAA7E7DFEEDEF2FF3EF77D232B600B446040B3325211600000000F00F000000000000001508000000001B7C20C4" />
+      <!-- <BodyProperties version="4" weight="0.7581" build="0.7742"
+      key="003CEC0F00FC0008D17ADD23DAD1EBFAFA9E875DBF7AFEFEEF1FF9FF77447EE700BCB6040B99F52D1600000000F00F000000000000001508000000001B7C20C4"
+      /> -->
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="-1" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_10_3"
+    name="{=amazon_name_female_p8q3r1s6}Hedvig"
+    age="23"
+    is_female="true"
+    voice="earnest"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_super_archer_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1142" build="0.1249"
+        key="00081808C000300321732400E401F127D0DE86F7AF8EEE21D9E2FDDD8DE7924600A226040A14D1120100101160EF01410000000000001777000000000B4C10C3" />
+      <!-- <BodyProperties version="4" weight="0.179" build="0.1569"
+      key="0002040A40B43005418222337382D759F2DC88475D7BE355D2239D5E8AA5365600B236040B43532200000000000000000000000000000000000000000D6C10C3"
+      /> -->
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-1" />
+      <Trait id="Valor" value="1" />
+      <Trait id="Honor" value="1" />
+      <Trait id="Generosity" value="0" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_10_4"
+    name="{=amazon_name_female_x2y7z4a9}Mia"
+    age="22"
+    is_female="true"
+    voice="softspoken"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1004" build="0.0883"
+        key="001B880FC000300630821A1051111218E0F58735607DEE81BD26ECCD7C442216001126040111910120440000059883350000000000001A0B000000007E2410C3" />
+      <!-- <BodyProperties version="4" weight="0.1433" build="0.1759"
+      key="0008AC0F00B4100658823C1112D23138F29F7BC2DE9EFED83122DAEF8DD8899300132604017510111600000000F00F00000000000000150800000000743410C4"
+      /> -->
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="0" />
+      <Trait id="Honor" value="0" />
+      <Trait id="Generosity" value="1" />
+      <Trait id="Calculating" value="0" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_10_5"
+    name="{=amazon_name_female_t6u1v8w3}Markula"
+    age="21"
+    is_female="true"
+    voice="curt"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_super_lady_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.1345" build="0.9247"
+        key="000080078D00200DF06ACD2DBDB2C276E29D7ADCEE7BE80FEE12E09E7DDC4393006E26040612D1121600000000F00F0000000000000015080000000058D410C4" />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="-2" />
+      <Trait id="Valor" value="2" />
+      <Trait id="Honor" value="-2" />
+      <Trait id="Generosity" value="0" />
+      <Trait id="Calculating" value="-1" />
+      <Trait id="Commander" value="5" />
+      <Trait id="Manager" value="5" />
+      <Trait id="Politician" value="3" />
+      <Trait id="KnightFightingSkills" value="5" />
+      <Trait id="ArcherFIghtingSkills" value="4" />
+      <Trait id="CavalryFightingSkills" value="5" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Heavy" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="amazonian_noble_10_6"
+    name="{=amazon_name_male_a6b1c4d9}Dragan"
+    age="28"
+    voice="ironic"
+    default_group="Cavalry"
+    is_hero="true"
+    culture="Culture.amazonian"
+    skill_template="SkillSet.amazonian_noble_man_template_skills"
+    occupation="Lord"
+    face_mesh_cache="true">
+    <face>
+      <BodyProperties version="4" weight="0.848" build="0.8062"
+        key="0002540A4B14379248923DBBBECC92BBF2BFB996AC86FDE4393E3CAD38EDCCC400CCD6040CCDCEE31600000000F00F000000000000001508000000003FA430C4" />
+    </face>
+    <Traits>
+      <Trait id="Mercy" value="1" />
+      <Trait id="Valor" value="-1" />
+      <Trait id="Honor" value="-2" />
+      <Trait id="Calculating" value="1" />
+      <Trait id="Commander" value="3" />
+      <Trait id="Manager" value="2" />
+      <Trait id="Politician" value="1" />
+      <Trait id="KnightFightingSkills" value="4" />
+      <Trait id="ArcherFIghtingSkills" value="1" />
+      <Trait id="CavalryFightingSkills" value="3" />
+    </Traits>
+    <Equipments>
+      <EquipmentRoster />
+      <EquipmentSet id="Amazonian_Noble_Battle_Heavy_Man" />
+      <EquipmentSet id="Amazonian_Noble_Civilian_Default"
+        equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+  <!-- nor Auroris -->
+
+</NPCCharacters>

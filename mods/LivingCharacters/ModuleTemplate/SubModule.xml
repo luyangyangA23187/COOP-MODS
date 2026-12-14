@@ -18,6 +18,16 @@
 			<DLLName value="LivingCharacters.dll"/>
 			<SubModuleClassType value="LivingCharacters.LivingCharactersSubModule"/>
 		</SubModule>
+		<!-- 客户端 UI 卫星：只放进 bin\Win64_Shipping_Client，条目标 DedicatedServerType=none。
+		     服务器上没有这个文件，加载器按标签跳过。 -->
+		<SubModule>
+			<Name value="LivingCharacters.ClientUi"/>
+			<DLLName value="LivingCharacters.ClientUi.dll"/>
+			<SubModuleClassType value="LivingCharacters.ClientUi.ClientUiSubModule"/>
+			<Tags>
+				<Tag key="DedicatedServerType" value="none" />
+			</Tags>
+		</SubModule>
 	</SubModules>
 	<Xmls>
 	</Xmls>

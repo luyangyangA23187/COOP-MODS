@@ -13,6 +13,9 @@ namespace MultipleFix
         public const string PerkMastery = "perk.mastery";
 
         public const string EquipSet = "equip.set";
+
+        /// <summary>派家族成员去代征兵；文档 multiplefix.companion_recruit 广播任务表。</summary>
+        public const string CompanionRecruitStart = "companion.recruit.start";
     }
 
     /// <summary>装备归属：本人或目标英雄所在部队的队长；请求者身份必须由服务端解析。</summary>

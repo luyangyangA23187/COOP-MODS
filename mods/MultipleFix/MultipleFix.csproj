@@ -4,9 +4,9 @@
        ..\..\Directory.Build.props 提供，这里只写本模组自己的东西。 -->
   <PropertyGroup>
     <AssemblyName>MultipleFix</AssemblyName>
-    <Version>2.4.2</Version>
-    <AssemblyVersion>2.4.2.0</AssemblyVersion>
-    <FileVersion>2.4.2.0</FileVersion>
+    <Version>2.5.1</Version>
+    <AssemblyVersion>2.5.1.0</AssemblyVersion>
+    <FileVersion>2.5.1.0</FileVersion>
     <RootNamespace>MultipleFix</RootNamespace>
   </PropertyGroup>
 
@@ -15,6 +15,8 @@
     <Compile Include="..\..\libs\CoopBridge\**\*.cs" LinkBase="CoopBridge" />
     <!-- 家族界面的两个按钮（改外观 / 洗点）走公共 UI 扩展层追加控件，源码级共享。 -->
     <Compile Include="..\..\libs\CoopUiExtender\**\*.cs" LinkBase="CoopUiExtender" />
+    <!-- 代征兵的对话树：只依赖对话库（CampaignSystem + 本地化），不进 UI 卫星。 -->
+    <Compile Include="..\..\libs\CoopDialogue\**\*.cs" LinkBase="CoopDialogue" />
   </ItemGroup>
 
   <!-- 客户端 UI 用的额外游戏程序集（专用服务器运行时不会加载 Gauntlet，这些只在客户端路径上调用；

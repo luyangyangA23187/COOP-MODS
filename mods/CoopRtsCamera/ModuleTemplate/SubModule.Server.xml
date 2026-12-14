@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+	<Name value="Coop RTS Camera"/>
+	<Id value="CoopRtsCamera"/>
+	<Version value="v0.1.0" />
+	<DefaultModule value="false"/>
+	<ModuleCategory value="Singleplayer"/>
+	<Official value="false"/>
+	<DependedModules>
+		<DependedModule Id="Native"/>
+		<DependedModule Id="SandBoxCore"/>
+		<DependedModule Id="Sandbox"/>
+		<DependedModule Id="Coop"/>
+	</DependedModules>
+	<!-- 服务端专用：故意没有 <SubModules>，引擎就不去找 SubModuleClassType、也不加载 DLL。
+	     相机的视图类型引用 TaleWorlds.MountAndBlade.View，而服务端没有这个程序集；
+	     整份 SubModule.xml 直接放服务端也能跑（引擎会跳过子模块），这一份只是把跳过写成显式。 -->
+	<SubModules />
+</Module>

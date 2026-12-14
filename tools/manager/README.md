@@ -1,4 +1,4 @@
-﻿# 管理器增强（新 tab + 汉化重放）
+# 管理器增强（新 tab + 汉化重放）
 
 目标：Coop 更新后，我们的配置界面和汉化还能继续用，而且不改 Coop 的页面代码（React 组件、样式、路由）。
 两个互相独立的部分：
@@ -10,6 +10,12 @@
 
 `apply.ps1 -Remove` 可以把注入逐字节还原（`*.bak-coopmods` 备份）。
 
+## 用在哪
+
+1.5.7 线的管理器是 `COOP 1.5.7\DedicatedServer-v019`（Electron 界面 = `ServerGUI.exe`）；
+`apply.ps1` 默认先找它，再找 1.4.8。也可以用 `-Install <DedicatedServer 目录>` 或环境变量 `COOP_MANAGER_ROOT` 指定。
+1.5.7 起 Coop 自带简体中文，**不需要再跑汉化**；`zh-apply.ps1` 只用于 1.4.8。
+
 ## 注入点（都靠固定文件名，不靠哈希/锚点）
 
 ```
@@ -17,14 +23,14 @@ resources\app\dist\index.html          末尾加两个 <script>（coop-mods-sche
 resources\app\dist-electron\index.mjs  末尾追加 preload 桥：window.coopMods
 resources\app\dist-electron\index.js   末尾追加主进程 IPC：coopmods:load / save / openDir / log
 ```
-
+- 管理器窗口是 `sandbox: true` + `contextIsolation: true`，**preload 按 CJS 加载**（原文件就是 `require("electron")`）：桥里优先 `require`，拿不到才退回 `await import('electron')`——`selftest.js` 用 ESM 环境跑这段，两种写法都要在；
 - 主进程那段用 `(async function(){ ... })()` 包着，文件按 CJS 还是 ESM 解析都能跑，不依赖 top-level await；
 - 注入失败只会 `console.error`，不会阻止管理器启动；
 - 页面脚本找不到 bridge/schema 时静默退出，管理器照旧。
 
 ## 新 tab 做了什么
 
-- 左侧导航追加「模组」（找不到导航就退化成右下角浮动按钮；React 重渲染把它冲掉会自动补回）；
+- 左侧导航追加「模组增强」（克隆上游「模组配置」那一项、保留图标；找不到导航就退化成右下角浮动按钮；React 重渲染把它冲掉会自动补回）；
 - 面板按模组页签切换，页签使用短名称；字段来自 `schema.json`（`familyRules` / `multipleFix` / `affixLoot` / `livingCharacters` / `battleImmersion` / `hoi`）。旧 `warCouncil` 段在 1.5.7 起不再读取。
   MultipleFix 用 `pages` 配置 6 个内部功能页签（成长 / 家族 / 王国 / 战斗 / 角色 / 排障），每组用 `page` 归属当前页；常用项直接展示，`advanced: true` 的组收进当前页独立的「高级设置（一般不用动）」。其余模组首页只显示核心玩法、高级项按类别折叠；HOI 只有开关和音量两项，直接展示；
 - 读取/保存 `CoopData\mod-config.json` 的这几个段：
@@ -39,7 +45,7 @@ resources\app\dist-electron\index.js   末尾追加主进程 IPC：coopmods:load
   - 改了 `main-append.js` 必须 `-Remove` 再 `apply`：注入是幂等的（认 `coop-mods:begin` 标记），
     已注入时不会重写主进程那段，只换 `dist\` 里的两个 js。
 
-## 汉化重放
+## 汉化重放（只用于 1.4.8；1.5.7 自带简体中文）
 
 字典在 `zh/`：`renderer.json`（页面文案）、`main.json`（主进程）、
 `commands.json`（作弊指令）、`categories.json`。

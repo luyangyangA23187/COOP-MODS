@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<SPCultures>
+  <Culture id="amazonian" name="{=amazon_kingdom_name}Amazonia" color="0xff541d1a" color2="0xff541d1a" faction_banner_key="11.1.19.1836.1836.768.788.1.0.-30.340.128.116.243.311.764.501.0.1.359.138.128.116.440.440.629.764.0.1.-1.138.128.116.440.440.899.764.0.0.0" basic_troop="NPCCharacter.amazonian_recruit" elite_basic_troop="NPCCharacter.amazonian_noble_daughter" is_main_culture="true" />
+</SPCultures>

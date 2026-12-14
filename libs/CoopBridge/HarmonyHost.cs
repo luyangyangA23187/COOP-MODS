@@ -32,6 +32,7 @@ namespace CoopBridge
         private static ConstructorInfo _harmonyCtor;
         private static ConstructorInfo _methodCtor;
         private static MethodInfo _patchMethod;
+        private static Assembly _harmonyAssembly;
 
         public static bool Available
         {
@@ -109,6 +110,7 @@ namespace CoopBridge
                     return false;
                 }
 
+                _harmonyAssembly = asm;
                 _ready = true;
                 Log.Info("[harmony] 0Harmony " + asm.GetName().Version + " @ " + SafeLocation(asm));
                 return true;
@@ -299,6 +301,16 @@ namespace CoopBridge
         {
             get { return _patchMethod; }
         }
+
+        /// <summary>Coop 已加载的 0Harmony；Transpiler 适配器要它里面的真 CodeInstruction 类型。</summary>
+        internal static Assembly HarmonyAssembly
+        {
+            get
+            {
+                Ensure();
+                return _harmonyAssembly;
+            }
+        }
     }
 
     internal sealed class HarmonyHandle
@@ -313,14 +325,15 @@ namespace CoopBridge
         }
 
         public bool Patch(MethodBase original, MethodInfo prefix = null, MethodInfo postfix = null,
-            MethodInfo finalizer = null, int? priority = null)
+            MethodInfo finalizer = null, int? priority = null,
+            MethodInfo transpiler = null, Type transpilerInstructionType = null)
         {
             if (_harmony == null || original == null)
             {
                 return false;
             }
 
-            if (prefix == null && postfix == null && finalizer == null)
+            if (prefix == null && postfix == null && finalizer == null && transpiler == null)
             {
                 return false;
             }
@@ -331,18 +344,39 @@ namespace CoopBridge
 
             try
             {
+                MethodInfo transpilerMethod = null;
+                if (transpiler != null)
+                {
+                    if (transpilerInstructionType == null)
+                    {
+                        HarmonyHost.Record(_id, target, false, "transpiler 未指定影子指令类型");
+                        Log.Error("[harmony] 补丁失败（transpiler 未指定影子指令类型） " + target);
+                        return false;
+                    }
+
+                    transpilerMethod = TranspilerAdapter.BuildAdapter(transpiler, transpilerInstructionType);
+                    if (transpilerMethod == null)
+                    {
+                        HarmonyHost.Record(_id, target, false, "transpiler 适配器构造失败");
+                        Log.Error("[harmony] 补丁失败（transpiler 适配器构造失败） " + target);
+                        return false;
+                    }
+                }
+
                 object prefixHm = HarmonyHost.MakeHarmonyMethod(prefix);
                 object postfixHm = HarmonyHost.MakeHarmonyMethod(postfix);
                 object finalizerHm = HarmonyHost.MakeHarmonyMethod(finalizer);
+                object transpilerHm = HarmonyHost.MakeHarmonyMethod(transpilerMethod);
                 if (priority.HasValue)
                 {
                     SetPriority(prefixHm, priority.Value);
                     SetPriority(postfixHm, priority.Value);
                     SetPriority(finalizerHm, priority.Value);
+                    SetPriority(transpilerHm, priority.Value);
                 }
                 object patched = HarmonyHost.PatchMethodInfo.Invoke(_harmony, new[]
                 {
-                    (object)original, prefixHm, postfixHm, null, finalizerHm,
+                    (object)original, prefixHm, postfixHm, transpilerHm, finalizerHm,
                 });
                 if (patched == null)
                 {

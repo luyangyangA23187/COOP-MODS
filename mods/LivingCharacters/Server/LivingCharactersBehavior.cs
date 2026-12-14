@@ -53,6 +53,11 @@ namespace LivingCharacters
             CampaignEvents.OnSiegeEventStartedEvent.AddNonSerializedListener(this, WarExhaustion.OnSiegeStarted);
             CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, WarExhaustion.OnDailyTick);
             CampaignEvents.MakePeace.AddNonSerializedListener(this, WarExhaustion.OnPeace);
+            // 诸侯自建军团（每 6 小时）+ 久战请和（每天）。
+            CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, WorldInitiative.OnHourlyTick);
+            CampaignEvents.DailyTickClanEvent.AddNonSerializedListener(this, WorldInitiative.OnDailyTickClan);
+            // 封地月度施政：21 天一月，只在服务端结算。
+            CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, SettlementGovernance.OnDailyTick);
 
             if (ThirdPartyIntervention.Ready)
             {
@@ -71,6 +76,25 @@ namespace LivingCharacters
             // GoToPoint/GoToSettlement 必须在 HourlyTick 下令；GetBestInitiativeBehavior 后置会被旧 bestTargetPoint 覆盖。
             // 本行为注册与 Install 顺序不固定，不能用 Installed 门控；OnHourlyTick 自行检查。
             CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, PersonalityDrivePatch.OnHourlyTick);
+            // 行军指令记账：只记内存，每小时核对一次（结论落 [track] 日志）。
+            CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, MapActionTracking.OnHourlyTick);
+            CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, MapActionTracking.OnSessionLaunched);
+
+            // 恩情记账 + 报恩救援（PM HonorDebtBehavior）：与 EventCollector 各自订阅同一释放事件。
+            CampaignEvents.HeroPrisonerTaken.AddNonSerializedListener(this, HonorDebt.OnPrisonerTaken);
+            CampaignEvents.HeroPrisonerReleased.AddNonSerializedListener(this, HonorDebt.OnPrisonerReleased);
+            CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, HonorDebt.OnHourlyTick);
+            CampaignEvents.OnGameLoadFinishedEvent.AddNonSerializedListener(this, HonorDebt.RefreshHeld);
+
+            // 交情账本（日累积 / 周衰减）、后台关系演化（日配额 + 每小时推进）、声望分（战果 / 阵斩 / 竞技场）。
+            CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, SocialBonds.OnDailyTick);
+            CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, NaturalRelations.OnDailyTick);
+            CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, NaturalRelations.OnHourlyTick);
+            CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, Admiration.OnDailyTick);
+            CampaignEvents.MapEventEnded.AddNonSerializedListener(this, Admiration.OnMapEventEnded);
+            CampaignEvents.HeroKilledEvent.AddNonSerializedListener(this, Admiration.OnHeroKilled);
+            // 慷慨赠金（PM GenerosityGiftBehavior）：每天一次，金币与关系都由 Coop 的补丁广播。
+            CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, GenerosityGift.OnDailyTick);
 
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             CampaignEvents.TickEvent.AddNonSerializedListener(this, OnTick);
@@ -193,10 +217,10 @@ namespace LivingCharacters
 
         public override void SyncData(IDataStore dataStore)
         {
-            // 旧档缺少世界状态字段时保留 0/空/0，LoadServer 才能沿用 Legacy；新档只在 OnNewGameCreated 生成种子。
+            // 读档初值用 MissingMode（-2）区分「存档不含 LC 键（单人导入 / 首次挂 LC）」与「显式存了 LegacyMode=0」。
             try
             {
-                int mode = PersonalityState.LegacyMode;
+                int mode = dataStore.IsLoading ? PersonalityState.MissingMode : PersonalityState.LegacyMode;
                 string seed = string.Empty;
                 int version = PersonalityState.LegacyAlgorithmVersion;
                 if (dataStore.IsSaving && !PersonalityState.TrySnapshot(out mode, out seed, out version))
@@ -211,7 +235,15 @@ namespace LivingCharacters
                 dataStore.SyncData("LC_PersonalityVersion", ref version);
                 if (dataStore.IsLoading)
                 {
-                    PersonalityState.LoadServer(mode, seed, version);
+                    if (mode == PersonalityState.MissingMode)
+                    {
+                        Log.Info("[personality] 存档不含 LC 世界种子（单人导入或首次启用），按新战役生成随机种子");
+                        PersonalityState.BeginNewCampaign();
+                    }
+                    else
+                    {
+                        PersonalityState.LoadServer(mode, seed, version);
+                    }
                 }
             }
             catch (Exception e)
@@ -300,7 +332,7 @@ namespace LivingCharacters
 
             try
             {
-                string exh = WarExhaustion.Export();
+                string exh = dataStore.IsSaving ? WarExhaustion.Export() : string.Empty;
                 dataStore.SyncData("LC_WarExhaustion", ref exh);
                 if (dataStore.IsLoading)
                 {
@@ -321,6 +353,84 @@ namespace LivingCharacters
             {
                 Log.Error("[save] war-exhaustion sync failed", e);
             }
+
+            try
+            {
+                string debts = dataStore.IsSaving ? HonorDebt.Serialize() : string.Empty;
+                dataStore.SyncData("LC_HonorDebt", ref debts);
+                if (dataStore.IsLoading)
+                {
+                    HonorDebt.Load(debts);
+                    Log.Info("[save] loaded honor-debts=" + HonorDebt.Count);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[save] honor-debt sync failed", e);
+            }
+
+            try
+            {
+                string bonds = dataStore.IsSaving ? SocialBonds.Serialize() : string.Empty;
+                dataStore.SyncData("LC_SocialBonds", ref bonds);
+                if (dataStore.IsLoading)
+                {
+                    SocialBonds.Load(bonds);
+                    Log.Info("[save] loaded social-bonds=" + SocialBonds.Count);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[save] social-bond sync failed", e);
+            }
+
+            try
+            {
+                string merits = dataStore.IsSaving ? Admiration.Serialize() : string.Empty;
+                dataStore.SyncData("LC_Admiration", ref merits);
+                if (dataStore.IsLoading)
+                {
+                    Admiration.Load(merits);
+                    Log.Info("[save] loaded admiration=" + Admiration.Count);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[save] admiration sync failed", e);
+            }
+
+            try
+            {
+                string gifts = dataStore.IsSaving ? GenerosityGift.Serialize() : string.Empty;
+                string giftGlobal = dataStore.IsSaving ? GenerosityGift.GlobalSerialize() : string.Empty;
+                dataStore.SyncData("LC_GiftCooldown", ref gifts);
+                dataStore.SyncData("LC_GiftGlobal", ref giftGlobal);
+                if (dataStore.IsLoading)
+                {
+                    GenerosityGift.Load(gifts);
+                    GenerosityGift.GlobalLoad(giftGlobal);
+                    Log.Info("[save] loaded gift-cooldowns=" + GenerosityGift.Count);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[save] gift-cooldown sync failed", e);
+            }
+
+            try
+            {
+                string offers = dataStore.IsSaving ? GiftService.Serialize() : string.Empty;
+                dataStore.SyncData("LC_GiftOffers", ref offers);
+                if (dataStore.IsLoading)
+                {
+                    GiftService.Load(offers);
+                    Log.Info("[save] loaded gift-offers=" + GiftService.Count);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[save] gift-offer sync failed", e);
+            }
         }
 
         private static void OnNewGameCreated(CampaignGameStarter starter)
@@ -335,12 +445,27 @@ namespace LivingCharacters
 
                 int before = MemoryStore.Instance.Count;
                 int buckets = WarExhaustion.Count;
-                if (before > 0 || buckets > 0)
+                int debts = HonorDebt.Count;
+                int bonds = SocialBonds.Count;
+                int merits = Admiration.Count;
+                int gifts = GenerosityGift.Count;
+                int offers = GiftService.Count;
+                MemoryStore.Instance.Clear();
+                WarExhaustion.Clear();
+                HonorDebt.Clear();
+                SocialBonds.Clear();
+                Admiration.Clear();
+                NaturalRelations.Clear();
+                WorldInitiative.Clear();
+                SettlementGovernance.Clear();
+                GenerosityGift.Clear();
+                GiftService.Clear();
+                if (before > 0 || buckets > 0 || debts > 0 || bonds > 0 || merits > 0 || gifts > 0 || offers > 0)
                 {
-                    MemoryStore.Instance.Clear();
-                    WarExhaustion.Clear();
                     Log.Info("[save] 新战役：清掉上一局残留（records=" + before
-                        + " war-exhaustion=" + buckets + "）");
+                        + " war-exhaustion=" + buckets + " honor-debts=" + debts
+                        + " social-bonds=" + bonds + " admiration=" + merits
+                        + " gifts=" + gifts + " offers=" + offers + "）");
                 }
 
             }

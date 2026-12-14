@@ -208,42 +208,42 @@ namespace LivingCharacters
 
                 case "tp_reinforce":
                     if (actor == null || target == null) return null;
-                    text = new TextObject("{=!}{A.LINK}率军赶来增援{B.LINK}。");
+                    text = new TextObject("{=!}{A.LINK}为报旧恩，率军支援{B.LINK}。");
                     SetHero(text, "A", actor);
                     SetHero(text, "B", target);
                     return text;
 
                 case "tp_chivalry":
                     if (actor == null || target == null) return null;
-                    text = new TextObject("{=!}{A.LINK}路见不平，率部驰援{B.LINK}。");
+                    text = new TextObject("{=!}{A.LINK}路见不平，率军支援{B.LINK}。");
                     SetHero(text, "A", actor);
                     SetHero(text, "B", target);
                     return text;
 
                 case "tp_revenge":
                     if (actor == null || target == null) return null;
-                    text = new TextObject("{=!}{A.LINK}闻讯仇人{B.LINK}在此，率军杀来。");
+                    text = new TextObject("{=!}{A.LINK}率军攻击仇人{B.LINK}。");
                     SetHero(text, "A", actor);
                     SetHero(text, "B", target);
                     return text;
 
                 case "tp_betray":
                     if (actor == null || target == null) return null;
-                    text = new TextObject("{=!}{A.LINK}假意增援{B.LINK}，实则倒戈。");
+                    text = new TextObject("{=!}{A.LINK}假意支援{B.LINK}，随即倒戈。");
                     SetHero(text, "A", actor);
                     SetHero(text, "B", target);
                     return text;
 
                 case "tp_spy":
                     if (actor == null || target == null) return null;
-                    text = new TextObject("{=!}{A.LINK}率部混入{B.LINK}的阵营，意图不明。");
+                    text = new TextObject("{=!}{A.LINK}趁乱加入{B.LINK}一方。");
                     SetHero(text, "A", actor);
                     SetHero(text, "B", target);
                     return text;
 
                 case "tp_loot":
                     if (actor == null || target == null) return null;
-                    text = new TextObject("{=!}{A.LINK}趁乱向{B.LINK}的部队逼近。");
+                    text = new TextObject("{=!}{A.LINK}趁乱加入{B.LINK}一方，沿途劫掠。");
                     SetHero(text, "A", actor);
                     SetHero(text, "B", target);
                     return text;
@@ -379,37 +379,37 @@ namespace LivingCharacters
                     actor = HeroName(actorId);
                     target = HeroName(targetId);
                     if (actor == null || target == null) return null;
-                    return actor + "率军赶来增援" + target + "。";
+                    return actor + "为报旧恩，率军支援" + target + "。";
 
                 case "tp_chivalry":
                     actor = HeroName(actorId);
                     target = HeroName(targetId);
                     if (actor == null || target == null) return null;
-                    return actor + "路见不平，率部驰援" + target + "。";
+                    return actor + "路见不平，率军支援" + target + "。";
 
                 case "tp_revenge":
                     actor = HeroName(actorId);
                     target = HeroName(targetId);
                     if (actor == null || target == null) return null;
-                    return actor + "闻讯仇人" + target + "在此，率军杀来。";
+                    return actor + "率军攻击仇人" + target + "。";
 
                 case "tp_betray":
                     actor = HeroName(actorId);
                     target = HeroName(targetId);
                     if (actor == null || target == null) return null;
-                    return actor + "假意增援" + target + "，实则倒戈。";
+                    return actor + "假意支援" + target + "，随即倒戈。";
 
                 case "tp_spy":
                     actor = HeroName(actorId);
                     target = HeroName(targetId);
                     if (actor == null || target == null) return null;
-                    return actor + "率部混入" + target + "的阵营，意图不明。";
+                    return actor + "趁乱加入" + target + "一方。";
 
                 case "tp_loot":
                     actor = HeroName(actorId);
                     target = HeroName(targetId);
                     if (actor == null || target == null) return null;
-                    return actor + "趁乱向" + target + "的部队逼近。";
+                    return actor + "趁乱加入" + target + "一方，沿途劫掠。";
 
                 default:
                     return null;

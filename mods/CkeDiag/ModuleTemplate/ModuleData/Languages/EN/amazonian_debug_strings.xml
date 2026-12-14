@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='utf-8'?>
+<base type="string">
+  <tags>
+    <tag language="English" />
+  </tags>
+  <strings>
+    <string id="amazon_debug_marriage_title" text="Marriage check" />
+    <string id="amazon_debug_tournament_title" text="Tournament equipment check" />
+    <string id="amazon_debug_load_campaign" text="Load a campaign, then open Mod Options from the pause menu." />
+    <string id="amazon_debug_error" text="The check could not finish. Details are in the game log." />
+    <string id="amazon_debug_close" text="OK" />
+    <string id="amazon_debug_ai_amazons" text="AI-controlled Amazonians" />
+    <string id="amazon_debug_blocked" text="Marriage outside their culture is blocked." />
+    <string id="amazon_debug_amazon_pair" text="Two Amazonians" />
+    <string id="amazon_debug_normal_pair" text="They can marry under the usual rules." />
+    <string id="amazon_debug_other_cultures" text="Characters of other cultures" />
+    <string id="amazon_debug_normal_rules" text="The usual marriage rules apply." />
+    <string id="amazon_debug_your_hero" text="Your hero" />
+    <string id="amazon_debug_your_clan" text="Your clan" />
+    <string id="amazon_debug_failure_block" text="Failed. The game allowed a marriage outside the culture." />
+    <string id="amazon_debug_failure_chance" text="Failed. The restriction changed the chance of marriage." />
+    <string id="amazon_debug_skipped" text="Not checked. There is no suitable couple in this save." />
+    <string id="amazon_debug_gear_on" text="Setting on: standard weapons." />
+    <string id="amazon_debug_gear_off" text="Setting off: original loadouts with stones and Pugio daggers." />
+    <string id="amazon_debug_group" text="Debug" />
+    <string id="amazon_debug_run" text="Run" />
+    <string id="amazon_debug_marriage_button" text="Check marriages" />
+    <string id="amazon_debug_tournament_button" text="Check tournament loadouts" />
+    <string id="amazon_debug_marriage_hint" text="Compare marriage chances for couples in the loaded campaign." />
+    <string id="amazon_debug_tournament_hint" text="Run the game's equipment selection in both modes and show the result." />
+    <string id="amazon_debug_clan_leader" text="Kill a clan leader" />
+    <string id="amazon_debug_clan_leader_hint" text="Choose an AI Amazonian clan and trigger normal succession." />
+    <string id="amazon_debug_clan_fallback" text="Test a clan with no female heirs" />
+    <string id="amazon_debug_clan_fallback_hint" text="Kill the eligible women in a selected clan, then its leader." />
+    <string id="amazon_debug_ruler" text="Kill the ruler of Amazonia" />
+    <string id="amazon_debug_ruler_hint" text="Trigger the normal transfer of power in Amazonia." />
+    <string id="amazon_debug_kingdom_fallback" text="Test Amazonia with no female candidates" />
+    <string id="amazon_debug_kingdom_fallback_hint" text="Kill adult noblewomen of Amazonia outside your clan, then the ruler." />
+    <string id="amazon_debug_no_clans" text="No eligible AI Amazonian clan was found." />
+    <string id="amazon_debug_choose_clan" text="Choose an Amazonian clan" />
+    <string id="amazon_debug_use_test_save" text="Use a separate test save. The game will apply real campaign deaths." />
+    <string id="amazon_debug_next" text="Next" />
+    <string id="amazon_debug_cancel" text="Cancel" />
+    <string id="amazon_debug_no_ruler" text="No eligible AI ruler of Amazonia was found. Your hero and clan are protected." />
+    <string id="amazon_debug_already_queued" text="A test is already queued. Close Mod Options and the pause menu to continue." />
+    <string id="amazon_debug_targets_changed" text="The targets have changed. Open Debug and choose the test again." />
+    <string id="amazon_debug_death_title" text="Confirm succession test" />
+    <string id="amazon_debug_death_confirm" text="Leader: {VALUE0}. Heroes to remove: {VALUE1}. Reload your test save when done." />
+    <string id="amazon_debug_no_fallback_clans" text="No eligible Amazonian clan has an adult male heir in this save." />
+    <string id="amazon_debug_return_to_map" text="Close Mod Options and the pause menu. The test will continue on the map or in the town menu." />
+    <string id="amazon_debug_death_stopped" text="The test stopped before the leader died. Heroes removed: {VALUE0} of {VALUE1}. Reload your test save." />
+    <string id="amazon_debug_successor" text="Current leader: {VALUE0}." />
+    <string id="amazon_debug_no_successor" text="There is no surviving leader." />
+    <string id="amazon_debug_tournament_pass" text="All 11 loadouts work in both modes." />
+    <string id="amazon_debug_tournament_failed" text="{VALUE0} of {VALUE1} loadouts passed. Expected 11. Check the game log for details." />
+    <string id="amazon_debug_culture_missing" text="The Amazonian culture is not loaded." />
+    <string id="amazon_debug_succession_title" text="Succession test" />
+    <string id="amazon_debug_no_ready_clans" text="No clan is ready for the test. {VALUE0} Let some time pass, then try again." />
+    <string id="amazon_debug_target_unavailable" text="{VALUE0} is no longer eligible for the test." />
+    <string id="amazon_debug_target_in_battle" text="{VALUE0} is in a battle." />
+    <string id="amazon_debug_target_in_siege" text="{VALUE0} is in a siege." />
+    <string id="amazon_debug_death_not_applied" text="The game did not complete the death of {VALUE0}." />
+    <string id="amazon_debug_captor_in_battle" text="{VALUE0} is being held by a party in battle." />
+    <string id="amazon_debug_captor_in_siege" text="{VALUE0} is being held by a party in a siege." />
+  </strings>
+</base>

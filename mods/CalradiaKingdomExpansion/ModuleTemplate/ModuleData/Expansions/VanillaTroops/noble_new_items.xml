@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <CraftedItem
+  id="HYYYD"
+  name="红缨偃月刀"
+  crafting_template="TwoHandedPolearm"
+  culture="Culture.khuzait"
+  modifier_group="polearm">
+  <Pieces>
+  <Piece
+  id="spear_blade_19"
+  Type="Blade"
+  scale_factor="110" />
+  <Piece
+  id="spear_banner_17"
+  Type="Guard"
+  scale_factor="90" />
+  <Piece
+  id="spear_handle_15"
+  Type="Handle"
+  scale_factor="105" />
+  <Piece
+  id="default_polearm_pommel"
+  Type="Pommel" />
+  </Pieces>
+  </CraftedItem>
+</Items>

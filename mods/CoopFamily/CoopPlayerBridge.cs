@@ -22,6 +22,8 @@ namespace CoopFamily
         private static List<Hero> _heroCache;
         private static string _heroCacheSignature;
         private static DateTime _heroCacheTime;
+        private static DateTime _resolveBlockedUntil;
+        private static bool _resolveFailLogged;
 
         public static bool TryIsPlayerHero(Hero hero, out bool isPlayer)
         {
@@ -291,6 +293,8 @@ namespace CoopFamily
             _tryGetPlayerForHero = null;
             _heroCache = null;
             _heroCacheSignature = null;
+            _resolveBlockedUntil = DateTime.MinValue;
+            _resolveFailLogged = false;
         }
 
         private static bool EnsureResolved()
@@ -299,6 +303,11 @@ namespace CoopFamily
             if (_playerManager != null && _tryGetPlayerForHero != null)
             {
                 return true;
+            }
+
+            if (DateTime.UtcNow < _resolveBlockedUntil)
+            {
+                return false;
             }
 
             _playerManager = null;
@@ -315,8 +324,7 @@ namespace CoopFamily
                 Type ifaceType = CoopReflect.FindType("GameInterface.Services.Players.IPlayerManager", "GameInterface");
                 if (containerType == null || ifaceType == null)
                 {
-                    Log.Info("[players] ContainerProvider/IPlayerManager not found");
-                    return false;
+                    return BlockResolve("ContainerProvider/IPlayerManager not found");
                 }
 
                 MethodInfo tryResolve = null;
@@ -331,16 +339,14 @@ namespace CoopFamily
 
                 if (tryResolve == null)
                 {
-                    Log.Info("[players] ContainerProvider.TryResolve<T> not found");
-                    return false;
+                    return BlockResolve("ContainerProvider.TryResolve<T> not found");
                 }
 
                 object[] resolveArgs = new object[] { null };
                 bool ok = (bool)tryResolve.MakeGenericMethod(ifaceType).Invoke(null, resolveArgs);
                 if (!ok || resolveArgs[0] == null)
                 {
-                    Log.Info("[players] IPlayerManager not resolvable yet");
-                    return false;
+                    return BlockResolve("IPlayerManager not resolvable yet");
                 }
 
                 _playerManager = resolveArgs[0];
@@ -369,6 +375,19 @@ namespace CoopFamily
                 Log.Warn("[players] resolve failed: " + e.GetType().Name + ": " + e.Message);
                 return false;
             }
+        }
+
+        // 解析失败后 10 秒内不再重试，避免每英雄每帧反射 + 刷日志。
+        private static bool BlockResolve(string reason)
+        {
+            _resolveBlockedUntil = DateTime.UtcNow.AddSeconds(10);
+            if (!_resolveFailLogged)
+            {
+                _resolveFailLogged = true;
+                Log.Info("[players] " + reason + "（10 秒内不再重试，本条只记一次）");
+            }
+
+            return false;
         }
     }
 }

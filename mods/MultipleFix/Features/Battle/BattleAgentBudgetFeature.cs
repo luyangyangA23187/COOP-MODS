@@ -6,11 +6,13 @@ using TaleWorlds.MountAndBlade;
 namespace MultipleFix
 {
     /// <summary>Coop BattleAgentBudget.MaxRenderedAgents 硬编码 2000，各生成路径都先检查它；它不知道原生池已扩到 6750，会把后落地一侧算成 0。
-    /// MaxRenderedAgents / RemainingCapacity / HasCapacityFor / ClampToCapacity 必须一起对齐；容量未知保持 Coop 原值，mission==null 不限。</summary>
+    /// MaxRenderedAgents / CountLiveAgents / RemainingCapacity / HasCapacityFor / ClampToCapacity 必须一起对齐；容量未知保持 Coop 原值，mission==null 不限。
+    /// CountLiveAgents 另做尸体口径修正，见 CountLivePrefix。</summary>
     internal sealed class BattleAgentBudgetFeature : ModFeature
     {
         private const string AssemblyName = "GameInterface";
         private const string TypeName = "GameInterface.Services.MapEvents.BattleAgentBudget";
+        private const int VanillaSlots = 2048;
 
         private static bool _installed;
         private static bool _gaveUp;
@@ -18,7 +20,7 @@ namespace MultipleFix
         private static int _limit;
         private static bool _loggedLimit;
         private static bool _loggedRetry;
-        private static bool _loggedMissing;
+        private static bool _loggedLiveShift;
 
         public override string Id
         {
@@ -67,12 +69,13 @@ namespace MultipleFix
                 }
 
                 MethodInfo getMax = CoopReflect.Method(budgetType, "get_MaxRenderedAgents", Type.EmptyTypes);
+                MethodInfo countLive = CoopReflect.Method(budgetType, "CountLiveAgents", typeof(Mission));
                 MethodInfo remaining = CoopReflect.Method(budgetType, "RemainingCapacity", typeof(int));
                 MethodInfo hasCapacity = CoopReflect.Method(budgetType, "HasCapacityFor",
                     typeof(Mission), typeof(int));
                 MethodInfo clamp = CoopReflect.Method(budgetType, "ClampToCapacity",
                     typeof(Mission), typeof(int));
-                if (getMax == null || remaining == null || hasCapacity == null || clamp == null)
+                if (getMax == null || countLive == null || remaining == null || hasCapacity == null || clamp == null)
                 {
                     _gaveUp = true;
                     Log.Error("[battle-budget] BattleAgentBudget 的容量成员签名变化，跳过本功能");
@@ -88,6 +91,8 @@ namespace MultipleFix
 
                 bool patched = handle.Patch(getMax,
                         CoopReflect.Method(typeof(BattleAgentBudgetFeature), "MaxRenderedPrefix"));
+                patched = handle.Patch(countLive,
+                    CoopReflect.Method(typeof(BattleAgentBudgetFeature), "CountLivePrefix")) && patched;
                 patched = handle.Patch(remaining,
                     CoopReflect.Method(typeof(BattleAgentBudgetFeature), "RemainingPrefix")) && patched;
                 patched = handle.Patch(hasCapacity,
@@ -167,6 +172,63 @@ namespace MultipleFix
             }
             __result = limit;
             return false;
+        }
+
+        /// <summary>1.5.7 起 Coop 的 CountLiveAgents 仍返回 AllAgents（含已移除、待引擎删除的尸体）。
+        /// 原生池扩容后尸体有单独的余量，预算该按活体算、并保证引擎槽位占满时归零：
+        /// 取 max(活体数, 本机预算 - 引擎剩余槽位)。本机预算 == 原生容量（默认）时结果与 Coop 原值一致，
+        /// 只有在 battle_max_live_agents 配得比原生容量小、给尸体留了余地时才生效。</summary>
+        private static bool CountLivePrefix(Mission mission, ref int __result)
+        {
+            int limit = CurrentLimit();
+            int slots = NativeSlots();
+            if (limit <= 0 || slots <= VanillaSlots)
+            {
+                return true;
+            }
+            try
+            {
+                if (mission == null || mission.Agents == null || mission.AllAgents == null)
+                {
+                    return true;
+                }
+                int alive = mission.Agents.Count;
+                int slotsLeft = slots - mission.AllAgents.Count;
+                if (slotsLeft < 0)
+                {
+                    slotsLeft = 0;
+                }
+                int byBudget = limit - slotsLeft;
+                __result = byBudget > alive ? byBudget : alive;
+                if (!_loggedLiveShift && alive < mission.AllAgents.Count)
+                {
+                    _loggedLiveShift = true;
+                    Log.Info("[battle-budget] 尸体口径生效：活体 " + alive + " / 全部 " + mission.AllAgents.Count
+                        + " / 本机预算 " + limit);
+                }
+                return false;
+            }
+            catch
+            {
+                return true;
+            }
+        }
+
+        private static int NativeSlots()
+        {
+            try
+            {
+                uint capacity = BattleNative.Capacity;
+                if (capacity < 2 || capacity > int.MaxValue)
+                {
+                    return 0;
+                }
+                return (int)capacity;
+            }
+            catch
+            {
+                return 0;
+            }
         }
 
         private static bool RemainingPrefix(int liveAgents, ref int __result)

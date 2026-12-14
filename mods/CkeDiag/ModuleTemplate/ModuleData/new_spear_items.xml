@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <CraftedItem id="DGYZF" name="卡拉德战斧" crafting_template="OneHandedAxe" culture="Culture.empire" modifier_group="axe">
+    <Pieces>
+      <Piece id="axe_craft_19_head" Type="Blade" scale_factor="90"/>
+      <Piece id="axe_craft_24_handle" Type="Handle" scale_factor="80"/>
+      <Piece id="empire_noble_pommel_1" Type="Pommel" scale_factor="100"/>
+    </Pieces>
+  </CraftedItem>
+</Items>

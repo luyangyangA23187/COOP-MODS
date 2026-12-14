@@ -62,6 +62,7 @@
 
 几个容易踩的点：
   · "playerMaxChildren" / "lordMaxChildren" 填 0 表示该家族「不再生育」，不是「不限」。真要放开请填 300。
+  · "perHeroChildLimit"（默认 3）是单人上限：父母任一方自己活着的孩子达到这个数就不再怀；一夫多妻时按父母各自的孩子数分开算，填 0 表示关闭（只按家族上限）。
   · "minRelationForMarriage" 填 0 表示关闭关系门槛；它只控制玩家的「直接求婚」选项，不限制原版追求流程或 NPC 婚姻。"applyRelationGateToNpc" 已废弃，保留键位仅为兼容旧配置，不影响规则。
   · "allowMultipleSpouses"（多配偶）默认 false。客户端与服务端必须装同一版本，否则客户端不会放宽求婚对话选项（服务端仍然能放行，但界面里点不出来）。
   · 客户端读不到自己的 familyRules 时用宽松显示默认值（关系门槛 0、同性/近亲允许、多配偶开），"minRelationForMarriage" 只有显式配置过才生效；真正判定以服务端那份配置为准。
