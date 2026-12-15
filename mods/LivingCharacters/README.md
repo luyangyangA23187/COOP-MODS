@@ -41,7 +41,7 @@ powershell -File mods\LivingCharacters\build.ps1
   "revenge_oath": true, "ai_battle_stance": true,
   "ai_war_exhaustion": true, "ai_war_exhaustion_scale": 1.0,
   "ai_track": true, "ai_world_initiative": true, "ai_governance": true, "ai_honor_debt": true, "ai_generosity_gift": true, "gift_offer": true, "ai_notify": false,
-  "ai_social_bonds": true, "ai_natural_relations": false, "ai_natural_relation_points_per_year": 6, "ai_admiration": true,
+  "ai_social_bonds": true, "ai_natural_relations": true, "ai_natural_relation_points_per_year": 6, "ai_admiration": true,
   "guard_game_texts": true, "guard_find_text": false, "encyclopedia_section": true, "encyclopedia_events": true, "show_numbers": true
 }
 ```
@@ -94,7 +94,7 @@ powershell -File mods\LivingCharacters\build.ps1
 ### 后台关系网（PM 的社交层）
 
 - 交情账本（`Server\SocialBonds.cs`，`ai_social_bonds`）：同处一地的领主每天累积交情（0.25~1.25/天，随性格相似度浮动）、每周衰减 3%、上限 100；只在服务端记账，存档键 `LC_SocialBonds`（只存 ≥5 的对，≤900 对）。供关系演化与后续界面读取。
-- 后台关系演化（`Server\NaturalRelations.cs`，`ai_natural_relations`，默认关）：每年 6 点配额，每小时最多处理 100 对族长、按本轮步长朝目标推进。目标 = 父母 +20、同向原版特质每条按较小绝对值 ×10、同文化 +10 / 异文化 −10、同王国 +5 / 异王国 −5 且交战再 −15、性格相似度 ×5、交情/20、记忆好感 ×2.5。写关系走 `Hero.SetPersonalRelation`，Coop 的关系补丁会把它同步到两端。
+- 后台关系演化（`Server\NaturalRelations.cs`，`ai_natural_relations`，默认开）：每年 6 点配额，每小时最多处理 100 对族长、按本轮步长朝目标推进。目标 = 父母 +20、同向原版特质每条按较小绝对值 ×10、同文化 +10 / 异文化 −10、同王国 +5 / 异王国 −5 且交战再 −15、性格相似度 ×5、交情/20、记忆好感 ×2.5。写关系走 `Hero.SetPersonalRelation`，Coop 的关系补丁会把它同步到两端。
 - 声望分（`Server\Admiration.cs`，`ai_admiration`）：记战场胜仗 / 阵斩 / 竞技场胜场，`Score(observer, subject)` 按 PM 公式给出 0~1 敬仰，存档键 `LC_Admiration`。目前只有数据层，界面还没有消费方。
 - 慷慨赠金（`Server\GenerosityGift.cs`，`ai_generosity_gift`，受 `ai_enable` 约束）：有慷慨特质（或 `pm_benevolent / pm_heroic / pm_chivalrous / pm_grateful`）的领主每 3 天最多送一次钱给关系 ≥20、金币 <2 万、距离 55 内的在线玩家（按天轮转玩家起点），单次 ≤2000 且受其钱包 15% 上限，好感 +1。金币走 `GiveGoldAction`、关系走 `ChangeRelationAction`，两者在 Coop 都由服务端补丁广播；冷却存档键 `LC_GiftCooldown`。客户端只给收礼本机玩家弹【慷慨赠金】提示，同时写 `[ai] 慷慨赠金` 日志。
 - AI 行动通知（`ai_notify`，默认关）：追击 / 驰援 / 回防 / 第三方介入 / 复仇立誓这些客户端弹窗由它控制，关闭时只留服务端日志，避免每小时刷屏；赠金提示不受它影响。
@@ -134,11 +134,15 @@ PM `GrudgeBattleBehavior.ProcessThirdPartyInterventions` 的移植。战斗开�
 
 ## 对话层
 
-只客户端编。所有对话从 `Dialogue\DialogueEntry.cs` 进：`Configure("lc")`（行 id 都是 `lc.*`）、统一标记 `◆ `（`Dialogue.Marker`）、`MeProvider`（Coop 下「我」走玩家表）。领主对话只有一条入口 `Dialogue\TalkDialogue.cs`（「我有件事和你谈谈。」），求婚/送礼等子项各自挂在 `TalkDialogue.Start` 上，`RegisterAll()` 里先 `Register` 再 `Commit`（`Dialogue.Register` 会校验节点引用）。加一条新子项 = 新建 `XxxDialogue.cs` + 在 `RegisterAll()` 里 `TalkDialogue.Commit()` 之前挂上去。入口文案全模组统一为「我有件事和你谈谈。」（MultipleFix 的代招兵同句，但对象是队内同伴、锚点 `hero_main_options`，`CoopDialogue` 的注册表按程序集隔离，所以统一的是文案而不是同一行菜单）。门槛不满足不再藏选项：选项 `When` 是硬条件（不满足才不出现），`Block` 返回一句话就置灰并由原版 `ConversationSentence.HintText` 通道弹 tooltip。
+只客户端编。所有对话从 `Dialogue\DialogueEntry.cs` 进：`Configure("lc")`（行 id 都是 `lc.*`）、`MeProvider`（Coop 下「我」走玩家表）。领主对话只有一条入口 `Dialogue\TalkDialogue.cs`（「我有件事和你谈谈。」），求婚/送礼等子项各自挂在 `TalkDialogue.Start` 上，`RegisterAll()` 里先 `Register` 再 `Commit`（`Dialogue.Register` 会校验节点引用）。加一条新子项 = 新建 `XxxDialogue.cs` + 在 `RegisterAll()` 里 `TalkDialogue.Commit()` 之前挂上去。入口文案全模组统一为「我有件事和你谈谈。」（MultipleFix 的代招兵同句，但对象是队内同伴、锚点 `hero_main_options`，`CoopDialogue` 的注册表按程序集隔离，所以统一的是文案而不是同一行菜单）。门槛不满足不再藏选项：选项 `When` 是硬条件（不满足才不出现），`Block` 返回一句话就置灰并由原版 `ConversationSentence.HintText` 通道弹 tooltip。
 
 送礼（`gift_offer`）：统一入口下的「我想送你些薄礼」子项，四档 10k/50k/100k/200k 第纳尔。`Dialogue\GiftDialogue.cs` 只发命令 `lc.gift`，服务端 `Server\GiftService.cs` 校验开关、玩家身份（`PlayerProbe`）、双方非被俘且非交战、金币与 72 小时冷却，走 `GiveGoldAction` 扣钱、按领主性格算好感（`PersonalityModifiers.GiftRelation`：魅力 + 经济 + 慷慨/仁慈/荣誉，单次 1~20 点，关系 40 以上递减），再走 `ChangeRelationAction` 加关系；金币与关系的广播都来自 Coop 服务端补丁。冷却存档键 `LC_GiftOffers`，客户端本地也存一份只为置灰选项。
 
 机制在 CoopFamily（`mods\CoopFamily\DialogueApi.cs`，契约 v1：`LocalPlayer` / `CanOffer` / `BlockReason` / `StartBarter` / `Describe`），经 `Dialogue\CoopFamilyBridge.cs` 反射调用；两个模组之间没有项目引用，CoopFamily 没装只是没有提亲选项，对方版本低于 v1 会被版本敲门挡掉。Coop 客户端 `MarriageAction` 会被硬拦，所以主路径发服务端命令，结局只显示中性的等待文案和服务端回执。
+
+## 任务系统（CoopQuest）
+
+LC 作为宿主接入 `libs\CoopQuest`：服务端把任务状态存到 `Paths.DataRoot\CoopQuest\store`，经 `coopquest.state` 文档同步到客户端，并显示在原版任务日志中；任务定义在 `Quest\LcQuests.cs`。控制台调试命令为 `coop.debug.quest.*`（`Quest\LcQuestCommands.cs`，`coop.debug.quest.help` 查看全部），读取类命令双端可用，写操作只在服务端生效；存储格式与完整命令说明见 `libs\CoopQuest\README.md`。
 
 ## 百科区块（`encyclopedia_section` / `encyclopedia_events`）
 

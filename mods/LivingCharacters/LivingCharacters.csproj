@@ -24,6 +24,7 @@
          双端同一份 DLL 是硬要求，所以不再按端排除。 -->
     <Compile Include="..\..\libs\CoopUiExtender\**\*.cs" LinkBase="CoopUiExtender" />
     <Compile Include="..\..\libs\CoopDialogue\**\*.cs" LinkBase="CoopDialogue" />
+    <Compile Include="..\..\libs\CoopQuest\**\*.cs" LinkBase="CoopQuest" />
   </ItemGroup>
 
   <ItemGroup>

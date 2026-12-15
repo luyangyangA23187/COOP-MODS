@@ -93,6 +93,7 @@ namespace LivingCharacters
                 }
 
                 Session.NotifyNewGame("game-start");
+                LcQuests.Install(starter);
 
                 if (Env.IsServer)
                 {
@@ -173,6 +174,7 @@ namespace LivingCharacters
         {
             // 请求在游戏线程处理；物品账本只走文件，必须在同步层可用性判断前执行。
             LcSync.TickServer();
+            LcQuests.Tick();
 
             if (_bootstrap != null && !_bootstrap.Done)
             {
@@ -244,6 +246,7 @@ namespace LivingCharacters
             }
 
             bool personalityChanged = LcSync.TickClient();
+            LcQuests.Tick();
             ClientNotifierBehavior.TickServerActions();
             if (personalityChanged)
             {

@@ -48,7 +48,7 @@ Dialogue.Define("propose")
 | `Targets(predicate)` | 目标筛选（`DialogueTarget.Lord/Wanderer/Notable/PlayerCompanion/Custom`） |
 | `Visible(...)` / `When(...)` | 显示条件：不满足时选项根本不出现 |
 | `Block(...)` / `BlockedBy(...)` | 可点条件：返回一句话 = 置灰 + 鼠标悬停提示这句话；返回 null = 可点 |
-| `PlayerSays(...)` | 玩家台词（自动加统一标记 `◆ `，插在 `{=!}` 之后） |
+| `PlayerSays(...)` | 玩家台词（原样显示；字面量以 `{=!}` 开头） |
 | `Priority(...)` | 同锚点排序，默认 200（原版选项一般 100） |
 | `Reply(...)` | 领主回应；省略 = 点击后直接执行效果并结束 |
 | `OnReply(...)` | 效果：玩家点击（有回应时是领主回应那句）时执行 |
@@ -72,7 +72,7 @@ Dialogue.Define("propose")
 ```csharp
 DialogueMenu menu = Dialogue.Menu("companion_recruit");
 menu.Anchors.Add("hero_main_options");
-menu.EntryText = "我有件事跟你谈谈。";        // 入口台词（自动加 ◆ ）
+menu.EntryText = "我有件事跟你谈谈。";        // 入口台词
 menu.Priority = 210;
 menu.Target = ctx => IsFamilyInParty(ctx);    // 谁能看到入口
 menu.BackText = "← 返回";                      // 各节点默认返回文案
@@ -102,10 +102,10 @@ Dialogue.Register(menu);
 | `option.When` | 不满足 → 选项不出现 |
 | `option.Block` | 返回一句话 → 置灰 + 悬停提示 |
 | `option.Effect` | 点击时本地执行；下一次渲染时所有行的条件会重算 |
-| `option.Priority` | 同节点排序（选项默认 200，返回行 100） |
+| `option.Priority` | 同节点排序（选项默认 200，返回行 100；要让返回行保持在最后，选项优先级需高于返回行） |
 | `option.GoTo` | 下一节点标识；空 = 结束对话 |
 
-静态文案和 `TextProvider` 动态文案都会自动加 `◆ `（动态走 `MBTextManager.SetTextVariable`，每行一个独立变量名，多个动态行不会互相覆盖）。
+静态文案和 `TextProvider` 动态文案都按原文显示（动态走 `MBTextManager.SetTextVariable`，每行一个独立变量名，多个动态行不会互相覆盖）；字面量中的 `{=!}` 由调用方保留在最前。
 
 返回行是普通玩家选项，所以「退回上一步」只是跳回上一个状态，**撤销不了已经执行的 `Effect`**。要让玩家改选，把选择存在 `Effect` 之外的静态字段里，构建文案/条件时按当前状态重算。
 

@@ -177,6 +177,8 @@ namespace MultipleFix
                 return false;
             }
 
+            MarkTraveling(companion);
+
             Log.Info("[companion] 已派出：" + mission.HeroName + "(" + mission.HeroId + ")"
                 + " 目标=" + choice.Culture.StringId + "/" + troop.StringId
                 + " 数量=" + count + " 预付=" + price + " 天数=" + days
@@ -199,8 +201,14 @@ namespace MultipleFix
             for (int i = 0; i < snapshot.Count; i++)
             {
                 CompanionRecruitMission mission = snapshot[i];
-                if (mission == null || mission.ReturnDay > today)
+                if (mission == null)
                 {
+                    continue;
+                }
+                if (mission.ReturnDay > today)
+                {
+                    // 旧存档里的在途任务没有旅行状态；每小时顺手补齐，避免一直显示「停留」。
+                    MarkTraveling(HeroLookup.Find(mission.HeroId));
                     continue;
                 }
 
@@ -230,6 +238,7 @@ namespace MultipleFix
 
             if (party == null || troop == null)
             {
+                RestoreIdle(hero);
                 Log.Warn("[companion] 到期任务无法交付，已丢弃：" + mission.HeroName + "(" + mission.HeroId + ")"
                     + " 部队=" + (party == null ? "<找不到>" : "在") + " 兵种=" + mission.TroopId);
                 return false;
@@ -252,6 +261,7 @@ namespace MultipleFix
                 {
                     try
                     {
+                        RestoreIdle(hero);
                         AddHeroToPartyAction.Apply(hero, party, false);
                         rejoined = true;
                     }
@@ -270,6 +280,44 @@ namespace MultipleFix
                 + " 交付=" + mission.Count + "×" + troop.StringId
                 + " 回队=" + (rejoined ? "是" : "否") + " 部队=" + mission.PartyId);
             return true;
+        }
+
+        /// <summary>派出期间使用原版 Traveling 状态，家族页位置会显示「旅行中」。</summary>
+        private static void MarkTraveling(Hero hero)
+        {
+            if (hero == null || hero.IsDead || !hero.IsActive || hero.IsTraveling || hero.PartyBelongedTo != null
+                || hero.PartyBelongedToAsPrisoner != null
+                || hero.CurrentSettlement != null || hero.IsPrisoner)
+            {
+                return;
+            }
+
+            try
+            {
+                hero.ChangeState(Hero.CharacterStates.Traveling);
+            }
+            catch (Exception e)
+            {
+                Log.Error("[companion] 设置旅行状态失败：" + hero.StringId, e);
+            }
+        }
+
+        /// <summary>回队前和任务丢弃时把在外的英雄恢复为 Active，避免永久停在旅行状态。</summary>
+        private static void RestoreIdle(Hero hero)
+        {
+            if (hero == null || hero.IsDead || !hero.IsTraveling || hero.PartyBelongedTo != null)
+            {
+                return;
+            }
+
+            try
+            {
+                hero.ChangeState(Hero.CharacterStates.Active);
+            }
+            catch (Exception e)
+            {
+                Log.Error("[companion] 恢复英雄状态失败：" + hero.StringId, e);
+            }
         }
 
         public static void Publish()

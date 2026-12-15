@@ -114,7 +114,7 @@ namespace CoopDialogue
 
         public DialogueBuilder PlayerSays(string text)
         {
-            _definition.PlayerText = Dialogue.Marked(text);
+            _definition.PlayerText = text;
             return this;
         }
 

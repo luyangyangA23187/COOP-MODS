@@ -80,8 +80,8 @@ namespace LivingCharacters
         /// <summary>PM SocialBondBehavior：同处一地的领主每天累积交情、每周衰减 3%，供关系演化与界面读取。</summary>
         public bool AiSocialBonds = true;
 
-        /// <summary>PM NaturalRelationsBehavior：每小时把成对领主的关系朝性格/文化/家族/记忆推出的目标值推进 1 点。PM 默认关。</summary>
-        public bool AiNaturalRelations = false;
+        /// <summary>PM NaturalRelationsBehavior：每小时把成对领主的关系朝性格/文化/家族/记忆推出的目标值推进 1 点。PM 默认关，本模组默认开。</summary>
+        public bool AiNaturalRelations = true;
 
         /// <summary>PM NaturalRelationPointsPerYear 默认 6。</summary>
         public int AiNaturalRelationPointsPerYear = 6;

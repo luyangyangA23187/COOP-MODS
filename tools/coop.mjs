@@ -411,6 +411,10 @@ function mapChangedFilesToTestIds(files, allTests) {
       add('lcwire');
     } else if (p.startsWith('libs/CoopUiExtender/')) {
       add('lcsection');
+    } else if (p.startsWith('libs/CoopQuest/')) {
+      add('coopquest');
+      add('lcwire');
+      add('sync');
     } else if (p.startsWith('mods/AffixLoot/')) {
       add('affixloot');
       add('sync');

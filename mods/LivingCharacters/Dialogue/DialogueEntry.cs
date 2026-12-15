@@ -34,7 +34,6 @@ namespace LivingCharacters
                 TalkDialogue.Commit();
 
                 Log.Info("[dlg] 对话入口就绪：prefix=" + Dialogue.Prefix
-                    + " marker=「" + Dialogue.Marker + "」"
                     + " 定义=" + Dialogue.Definitions.Count
                     + " CoopFamily=" + (CoopFamilyBridge.Available ? "已接上" : "未安装/未加载"));
             }

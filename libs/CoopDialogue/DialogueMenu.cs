@@ -151,7 +151,7 @@ namespace CoopDialogue
     {
         public string Text;
 
-        /// <summary>动态文案，优先于 <see cref="Text"/>；返回值自带或不带 `◆ ` 标记都行。</summary>
+        /// <summary>动态文案，优先于 <see cref="Text"/>；按原文显示。</summary>
         public Func<DialogueContext, string> TextProvider;
 
         /// <summary>下一节点 id；null/空 = 结束对话。</summary>
@@ -186,10 +186,10 @@ namespace CoopDialogue
             return text;
         }
 
-        /// <summary>把 `◆ ` 标记补上：动态文案走的是运行时替换，<see cref="Dialogue.Marked"/> 在注册期用不上。</summary>
+        /// <summary>动态文案走运行时替换，原文直接写入变量。</summary>
         internal void Publish(string text)
         {
-            TaleWorlds.Localization.MBTextManager.SetTextVariable(Variable, Dialogue.Marked(text), false);
+            TaleWorlds.Localization.MBTextManager.SetTextVariable(Variable, text, false);
         }
     }
 }

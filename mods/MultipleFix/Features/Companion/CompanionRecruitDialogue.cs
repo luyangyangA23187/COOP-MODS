@@ -159,7 +159,8 @@ namespace MultipleFix
                 DialogueOption option = count.AddOption(
                     delegate (DialogueContext context) { return CountText(context, amount); },
                     "done");
-                option.Priority = 300 - amount;
+                // 比返回行的 100 高，按列表顺序从 300 递减。
+                option.Priority = 300 - i;
                 option.When = null;
                 option.Block = delegate (DialogueContext context) { return CountBlock(context, amount); };
                 option.Effect = delegate (DialogueContext context) { Submit(context, amount); };

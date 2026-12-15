@@ -19,7 +19,7 @@ namespace LivingCharacters
             try
             {
                 DialogueOption option = start.AddOption("我想与你结为夫妻。", null);
-                option.Priority = 10;
+                option.Priority = 190;
                 option.When = ctx => CoopFamilyBridge.CanOffer(ctx.Me, ctx.Npc);
                 option.Block = ctx => CoopFamilyBridge.BlockReason(ctx.Me, ctx.Npc);
                 option.Effect = ctx => CoopFamilyBridge.StartBarter(ctx.Me, ctx.Npc);

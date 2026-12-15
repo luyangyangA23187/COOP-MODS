@@ -17,9 +17,6 @@ namespace CoopDialogue
         private static CampaignGameStarter _installedFor;
         private static CampaignGameStarter _launchedStarter;
 
-        /// <summary>hero_main_options 无法区分自定义台词；U+25C6 位于 GB2312 符号区，中文字体可显示。</summary>
-        public static string Marker = "◆ ";
-
         public static Action<string> Info = delegate { };
 
         public static Action<string> Warn = delegate { };
@@ -185,23 +182,6 @@ namespace CoopDialogue
                 throw new ArgumentException("dialogue id is required", "id");
             }
             return new DialogueBuilder(Normalize(id));
-        }
-
-        public static string Marked(string text)
-        {
-            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(Marker))
-            {
-                return text;
-            }
-
-            // `{=!}` 必须留在最前面：它是 TextObject 里「这段是字面量、别去查本地化」的标记，插到它前面会变成 "◆ {=!}文字"，前半段被当成待查词条。
-            const string literal = "{=!}";
-            int at = text.StartsWith(literal, StringComparison.Ordinal) ? literal.Length : 0;
-            if (string.CompareOrdinal(text, at, Marker, 0, Marker.Length) == 0)
-            {
-                return text;
-            }
-            return text.Substring(0, at) + Marker + text.Substring(at);
         }
 
         public static DialogueDefinition Register(DialogueDefinition definition)

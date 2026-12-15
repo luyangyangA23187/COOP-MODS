@@ -50,7 +50,7 @@ namespace LivingCharacters
                 gift.BackText = "← 返回";
 
                 DialogueOption entry = start.AddOption("我想送你些薄礼。", "gift");
-                entry.Priority = 20;
+                entry.Priority = 200;
                 entry.Block = ctx => SyncKernel.Available ? null : "同步通道还没就绪，进游戏后稍等再试。";
 
                 for (int i = 0; i < GiftMath.Tiers.Length; i++)

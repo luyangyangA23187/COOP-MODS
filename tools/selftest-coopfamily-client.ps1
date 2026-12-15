@@ -421,32 +421,38 @@ if ($null -eq $apiType) {
         Write-Host ("  bridge Available=" + $bridgeOk + " CanOffer(null,null)=" + $bridgeCanOffer) -ForegroundColor DarkGray
         if ($bridgeCanOffer) { $bridgeOk = $false }
 
-        # 统一标记必须插在 `{=!}` 后面（否则前半段会被当成待查的本地化词条）
+        # 求婚/送礼入口必须挂进 LC 对话菜单；Block/When 委托非空，优先级高于返回行，台词不带菱形前缀。
         $dialogueType = $lcAsm.GetType('CoopDialogue.Dialogue', $true)
-        $marker = [string]$dialogueType.GetField('Marker', $flags).GetValue($null)
-        $markedSample = [string]$dialogueType.GetMethod('Marked', $flags).Invoke(
-            $null, [object[]]@('{=!}测试台词'))
-        $markerOk = ($markedSample -eq ('{=!}' + $marker + '测试台词'))
-        Write-Host ("  marker=「" + $marker + "」 Marked({=!}测试台词)=" + $markedSample) -ForegroundColor DarkGray
-        if (-not $markerOk) { $bridgeOk = $false }
-
-        # Block 委托必须非空，否则门槛项永远可点。
         $entryType = $lcAsm.GetType('LivingCharacters.DialogueEntry', $true)
         $entryType.GetMethod('RegisterAll', $flags).Invoke($null, [object[]]@()) | Out-Null
-        $definitions = $dialogueType.GetProperty('Definitions', $flags).GetValue($null, $null)
-        $count = 0
-        $blockWired = $false
-        $textHasMarker = $false
-        foreach ($d in $definitions) {
-            $count++
-            if ($null -ne $d.Block) { $blockWired = $true }
-            if ($d.PlayerText -like ('*' + $marker + '*')) { $textHasMarker = $true }
-            Write-Host ("  def  " + $dialogueType.GetMethod('FullId', $flags).Invoke($null, [object[]]@($d)) +
-                " anchors=" + $d.Anchors.Count + " block=" + ($null -ne $d.Block) +
-                " text=" + $d.PlayerText) -ForegroundColor DarkGray
+        $menus = $dialogueType.GetProperty('Menus', $flags).GetValue($null, $null)
+        $talkMenu = $null
+        foreach ($m in $menus) {
+            if ($m.Id -eq 'talk') { $talkMenu = $m }
         }
-        $entryOk = ($count -eq 1) -and $blockWired -and $textHasMarker
-        Write-Host ("  entry 定义数=" + $count + " 有置灰委托=" + $blockWired + " 台词带标记=" + $textHasMarker) -ForegroundColor DarkGray
+        $marriageWired = $false
+        $giftWired = $false
+        $priorityOk = $true
+        $diamondFree = $true
+        if ($null -ne $talkMenu) {
+            if ($talkMenu.EntryText -like '*◆*') { $diamondFree = $false }
+            $startNode = $talkMenu.FindNode('start')
+            if ($null -ne $startNode) {
+                foreach ($o in $startNode.Options) {
+                    if ($o.Priority -le $startNode.BackPriority) { $priorityOk = $false }
+                    if ($null -ne $o.Text -and $o.Text -like '*◆*') { $diamondFree = $false }
+                    if ($o.Text -like '*结为夫妻*') {
+                        $marriageWired = ($null -ne $o.Block) -and ($null -ne $o.When)
+                    }
+                    if ($o.Text -like '*薄礼*') {
+                        $giftWired = ($null -ne $o.Block)
+                    }
+                }
+            }
+        }
+        $entryOk = ($null -ne $talkMenu) -and $marriageWired -and $giftWired -and $priorityOk -and $diamondFree
+        Write-Host ("  talk 菜单=" + ($null -ne $talkMenu) + " 求婚=" + $marriageWired + " 送礼=" + $giftWired +
+            " 优先级>返回=" + $priorityOk + " 无菱形=" + $diamondFree) -ForegroundColor DarkGray
         if (-not $entryOk) { $bridgeOk = $false }
     }
 }

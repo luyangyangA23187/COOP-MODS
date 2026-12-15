@@ -1141,9 +1141,9 @@
         {
           "key": "ai_natural_relations",
           "label": "后台关系演化",
-          "description": "每天给定额度，把成对领主的关系朝性格 / 文化 / 家族 / 交情 / 记忆推出的目标值推进，每年 6 点。PM 默认关。",
+          "description": "每天给定额度，把成对领主的关系朝性格 / 文化 / 家族 / 交情 / 记忆推出的目标值推进，每年 6 点。PM 默认关，本模组默认开。",
           "type": "bool",
-          "default": false
+          "default": true
         },
         {
           "key": "ai_natural_relation_points_per_year",
