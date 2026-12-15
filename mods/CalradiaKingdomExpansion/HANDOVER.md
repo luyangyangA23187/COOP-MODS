@@ -266,8 +266,6 @@ $t = & 'D:\File\WorkSpace\dsh-im\coop-mods-workspace\tools\ilspy\ilspycmd.exe' -
 
 | 旧件 | 现位置 | 注意 |
 |---|---|---|
-| 旧源码 `CalradiaKingdomExpansion` / `RhodokDLC` / `AmazonKingdom` | `_backup\prev-cke-20261213\mods\` | 归档，本轮未参考 |
-| 旧资产库 | `_backup\prev-cke-20261213\coop-assets\CalradiaKingdomExpansion` | 归档；同名新库已重建 |
-| 客户端旧安装（含空壳 `Amazon_Kingdom`） | `_backup\prev-cke-client-20261213\DO-NOT-RECURSE-DELETE-含目录联接\` | 里面有 `警告-勿递归删除.txt`，junction 可能指向实时资产库 |
+| 旧源码 `CalradiaKingdomExpansion` / `RhodokDLC` / `AmazonKingdom`、旧资产库、客户端旧安装 | 已删除 | 原 `_backup\prev-cke-*` 归档已清理 |
 | `reference\Rise of the Rhodoks`、`reference\亚马逊\`、`reference\Amazon_Kingdom_WarSails_Patch` | 只读 | 未采用其中代码 |
 | `_scratch\tpac\` | 打包器 + 罗多克整表 | 已用于 §3.1，可复用 |
